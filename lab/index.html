@@ -74,7 +74,7 @@ button:active{transform:scale(.96)}
 #done.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 body.zen #done{opacity:0;pointer-events:none}
 #lvnote{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,88vw);
-  display:none;resize:none;font:inherit;font-size:15px;color:#e8eeff;background:rgba(12,16,30,.92);border:1px solid rgba(190,225,255,.35);
+  display:none;resize:none;font:inherit;font-size:16px;color:#e8eeff;background:rgba(12,16,30,.92);border:1px solid rgba(190,225,255,.35);
   border-radius:12px;padding:9px 12px;outline:none}
 #lvnote.show{display:block}
 #lvnote:focus{border-color:rgba(190,225,255,.8)}
@@ -89,6 +89,7 @@ body.zen #lvnote{display:none}
 #menu .mwrap{max-width:520px;margin:0 auto;padding-top:58px}
 body.menu-open #top{z-index:21;background:none}
 body.menu-open #top > :not(#burger){visibility:hidden}
+#menu textarea,#menu input{font-size:16px !important}   /* under 16px, mobile browsers zoom in when you tap a text field */
 #menu .back{background:none;border:0;padding:0 4px;height:36px;margin:0 0 6px;opacity:.8;font-size:15px}
 #menu [hidden]{display:none !important}
 #menu section{margin:0 0 22px}
