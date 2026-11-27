@@ -909,8 +909,11 @@ function initParticles() {
   parts = dfbo(n, n, PFMT, PFMT[2], gl.NEAREST, d);
 }
 // screen size & camera limits
+let lastDpr = 0;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+  if (lastDpr && cam.s && dpr !== lastDpr) cam.s *= dpr / lastDpr;   // keep the same view when the pixel density changes (quality step)
+  lastDpr = dpr;
   cw = canvas.width = ui.width = Math.round(innerWidth * dpr);
   ch = canvas.height = ui.height = Math.round(innerHeight * dpr);
   topPad = 92 * dpr; botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : 70) * dpr;
@@ -945,13 +948,28 @@ function clampCam() {
   cam.x = halfW * 2 >= VW + .5 + 2 * shift ? VW / 2 + shift : Math.max(halfW - .25, Math.min(VW + .25 - halfW + 2 * shift, cam.x));
 }
 // simulation buffers sized to the tank
+function dyeDims() {
+  const area = DW * DH / (10.7 * 20.7), pix = CFG.DYE_PIX * Math.min(2.2, Math.max(1, area));
+  const dyeW = Math.round(Math.min(640 * DW / 10.7, Math.sqrt(pix * DW / DH))), dyeH = Math.round(dyeW * DH / DW);
+  return { dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
+}
+// quality change mid-level: only the ink image changes size, so resample it instead of starting over
+function resizeDyeKeep() {
+  const { dyeW, dyeH, bW, bH } = dyeDims(), HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
+  if (dyeW === dye.w && dyeH === dye.h) return;
+  const old = [dye.read, dye.write, bloomA, bloomB], nd = dfbo(dyeW, dyeH, FMT.rgba, HF, LIN);
+  P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, dye.read.attach(0)); gl.uniform1f(P.clear.u.value, 1); blit(nd.read);
+  for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
+  allTargets = allTargets.filter(o => !old.includes(o));
+  dye = nd; bloomA = fbo(bW, bH, FMT.rgba, HF, LIN); bloomB = fbo(bW, bH, FMT.rgba, HF, LIN);
+  if (CFG.PARTS && !parts) initParticles();
+  buildMask(dyeW, dyeH);
+}
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);   // same cell size on every tank
-  const area = DW * DH / (10.7 * 20.7), pix = CFG.DYE_PIX * Math.min(2.2, Math.max(1, area));
-  const dyeW = Math.round(Math.min(640 * DW / 10.7, Math.sqrt(pix * DW / DH))), dyeH = Math.round(dyeW * DH / DW);
-  const bW = Math.round(dyeW * CFG.BLOOM_F), bH = Math.round(dyeH * CFG.BLOOM_F);
+  const { dyeW, dyeH, bW, bH } = dyeDims();
   const HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
   dye = dfbo(dyeW, dyeH, FMT.rgba, HF, LIN);
   vel = dfbo(simW, simH, FMT.rg, HF, LIN);
@@ -1881,7 +1899,7 @@ function openMenu(page) {
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
     if (qPref === 'auto') autoTier = 0;
     try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
-    perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref); openMenu(); };
+    perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
   m.querySelector('#set-cap').onclick = () => { fpsPref = fpsPref === 60 ? 30 : fpsPref === 30 ? 0 : 60; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   m.querySelector('#set-export').onclick = async () => {
     saveStats();
@@ -2874,7 +2892,7 @@ function simStep() {
   }
 }
 let last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
-function applyTier(t) { tierSettings(t); resize(); buildSim(); clearSim(); }
+function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
   if (fpsCap && now - last < 1000 / fpsCap - 4) { requestAnimationFrame(loop); return; }   // frame cap: skip screen refreshes, sim keeps 60 steps/s
   const real = Math.min((now - last) / 1000, .1); last = now;
@@ -2888,7 +2906,7 @@ function loop(now) {
       if (perfBad >= 2 && tier < TIERS.length - 1) { t = tier + 1; perfBad = 0; steppedDown = true; }   // two slow windows in a row: step down
       else if (fps >= 57 && ++perfGood >= 6 && tier > 0 && !steppedDown) { t = tier - 1; perfGood = 0; }   // smooth for 15 s: try better quality next level
       if (t !== tier && t !== pendingTier) { autoTier = t; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
-        if (t > tier) { pendingTier = null; applyTier(autoTier); levelTime = Math.min(levelTime, 1); } else pendingTier = t; }   // better quality waits for the next level, so no ink is lost
+        pendingTier = null; applyTier(autoTier, true); }   // seamless: the ink is resampled, nothing restarts   // better quality waits for the next level, so no ink is lost
       perfT = perfN = 0;
     }
   }
