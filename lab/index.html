@@ -86,7 +86,11 @@ body.zen #lvnote{display:none}
 @keyframes introFade{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0;visibility:hidden}}
 #perf{position:fixed;left:12px;top:calc(110px + env(safe-area-inset-top));font:12px/1.35 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.55);padding:6px 9px;border-radius:8px;pointer-events:none;white-space:pre}
 #menu{position:fixed;inset:0;z-index:20;background:rgba(2,3,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow-y:auto;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
-#menu .mwrap{max-width:520px;margin:0 auto}
+#menu .mwrap{max-width:520px;margin:0 auto;padding-top:58px}
+body.menu-open #top{z-index:21;background:none}
+body.menu-open #top > :not(#burger){visibility:hidden}
+#menu .back{background:none;border:0;padding:0 4px;height:36px;margin:0 0 6px;opacity:.8;font-size:15px}
+#menu [hidden]{display:none !important}
 #menu section{margin:0 0 22px}
 #menu h3{margin:0;font-weight:500;font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
 #menu h3 span{font-weight:300;font-size:14px;opacity:.6}
@@ -1803,28 +1807,43 @@ function renderHead() {
   $('dots').innerHTML = C.levels.map(lv => `<i class="${doneSet.has(lv.name) ? 'done' : ''} ${lv === L ? 'cur' : ''}"></i>`).join('');
 }
 // chapter menu: tap the level title
-function openMenu() {
+let menuPage = 'home';
+function openMenu(page) {
   const m = $('menu');
-  m.innerHTML = '<div class="mwrap">' + CHAPTERS.map((C, ci) => {
+  if (typeof page === 'string') menuPage = page;
+  const nDone = LEVELS.filter(l => doneSet.has(l.name)).length;
+  const home = `<section class="pg" data-pg="home"><div class="set">
+      <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
+      <button id="set-how">How to play<span>the basics</span></button>
+      ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, copy for Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
+      <button data-go="settings">Settings<span>look, sound, quality</span></button></div></section>`;
+  m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
-    const head = ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: stroke the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
-    return head + `<section><h3>${C.name}<span>${n}/${C.levels.length}</span></h3><p>${C.blurb}</p><div class="lv">` +
+    const head = window.EDDY_LAB && !C.custom ? '' : ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: stroke the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
+    return head + `<section><h3>${C.name}<span>${n}/${C.levels.length}</span></h3><div class="lv">` +
       C.levels.map((l, k) => `<button data-i="${LEVELS.indexOf(l)}" class="${doneSet.has(l.name) ? 'done' : ''} ${l === L ? 'cur' : ''}" aria-label="${l.name}">${k + 1}${bestStars[l.name] && l.flow ? `<i>${starStr(3)}</i>` : ''}${bestStars[l.name] && !l.flow ? `<i>${starStr(bestStars[l.name])}</i><em>${l.zones && !Object.keys(l.tools).length ? (bestPower[l.name] ?? 0) : (bestPower[l.name] ?? 0).toFixed(1)}/${l.par}</em>` : ''}</button>`).join('') +
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
-  }).join('') + `<section><h3>Settings</h3><div class="set">
-      <button id="set-how">How to play<span>all the basics</span></button>
+  }).join('') + `</div>
+    <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
+      <button id="set-look" aria-pressed="${lookLines}">Look<span>${lookLines ? 'lines: bright edges' : 'glow'}</span></button>
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
-      <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed: bands 10% wider, one star at most' : 'precise'}</span></button>
+      <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Quality<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref === 60 ? '60 fps' : fpsPref === 30 ? '30 fps, saves battery' : 'as fast as the screen'}</span></button>
-      <button id="set-look" aria-pressed="${lookLines}">Look<span>${lookLines ? 'lines: bright edges' : 'glow'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
-      ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few more, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
+      <button id="set-move">Move my progress<span>to another phone</span></button>
+      <button class="reset">Reset all progress</button></div></section>
+    <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
+      ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
       <button id="set-export">${window.EDDY_LAB ? 'Copy my feedback<span>then send it to Marius</span>' : 'Copy my results<span>to paste into the chat</span>'}</button>
-      <button id="set-move">Move my progress<span>to another phone or the app</span></button>
-      <button class="reset">Reset all progress</button></div><textarea id="export" hidden readonly></textarea></section>` +
+      </div><textarea id="export" hidden readonly></textarea></section>` +
     '<button class="close" aria-label="Close">Close</button></div>';
   m.hidden = false;
+  const show = p => { menuPage = p; m.querySelectorAll('.pg').forEach(e => e.hidden = e.dataset.pg !== p); m.scrollTop = 0;
+    if (p === 'levels') { const c = m.querySelector('.lv .cur'); if (c) c.closest('section').scrollIntoView({ block: 'center' }); } };
+  show(menuPage);
+  m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+  m.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
   m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
   m.querySelector('#set-how').onclick = () => {
     m.innerHTML = '<div class="mwrap how"><h3>How to play</h3>' + Object.entries(TEACH).filter(([k]) => k !== 'lock').flatMap(([, v]) => v).map(c => `<h4>${c[0]}</h4><p>${c[1]}</p>`).join('') +
@@ -1854,7 +1873,7 @@ function openMenu() {
   };
   m.querySelector('#set-relax').onclick = () => { relaxed = !relaxed; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); setHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); };
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
-  m.querySelector('#set-look').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} lookT0 = performance.now(); markHint('look'); openMenu(); };
+  m.querySelector('#set-look').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} lookT0 = performance.now(); markHint('look'); $('lookb').classList.toggle('on', lookLines); openMenu(); };
   m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
@@ -2017,7 +2036,7 @@ function openSurvey() {
   };
   const save = () => { survey.name = m.querySelector('#sv-name').value; survey.best = m.querySelector('#sv-best').value; survey.worst = m.querySelector('#sv-worst').value; try { LS.setItem('eddy-survey', JSON.stringify(survey)); } catch (e) {} };
   m.querySelector('.close').onclick = () => { save(); m.hidden = true; };
-  m.querySelector('#sv-done').onclick = () => { save(); openMenu(); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
+  m.querySelector('#sv-done').onclick = () => { save(); openMenu('feedback'); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
 }
 // sampler feedback: two quick ratings at the end of each chapter
 let ratings = {};
@@ -2903,12 +2922,13 @@ function perfTick(now, real) {
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount;
   }
 }
-$('title').addEventListener('click', openMenu);
-$('burger').addEventListener('click', openMenu);
+$('title').addEventListener('click', () => openMenu('levels'));
+$('burger').addEventListener('click', () => { if (!$('menu').hidden) { $('menu').hidden = true; return; } openMenu('home'); });
+new MutationObserver(() => document.body.classList.toggle('menu-open', !$('menu').hidden)).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
 if (window.EDDY_LAB) { $('lookb').hidden = false; $('lookb').classList.toggle('on', lookLines); }
 $('lookb').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} markHint('look'); saveStats();
   $('lookb').classList.toggle('on', lookLines); setHint(lookLines ? 'Look: lines, bright edges' : 'Look: glow', true); Snd.tick(4, .6); };
-$('hint').addEventListener('click', openMenu);
+$('hint').addEventListener('click', () => openMenu('home'));
 let titleTaps = [];
 $('dots').addEventListener('click', () => {
   const t = performance.now(); titleTaps = titleTaps.filter(x => t - x < 1200); titleTaps.push(t);
