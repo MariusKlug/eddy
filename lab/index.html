@@ -1797,9 +1797,9 @@ function renderTools() {
     if (easySet.has(L.name)) easySet.delete(L.name); else easySet.add(L.name);
     try { LS.setItem('eddy-easy', JSON.stringify([...easySet])); } catch (e) {}
     goals.forEach((g, i) => { const r = L.goals[i].req; if (r) g.req = [0, 1, 2].map(k => widen(r[k] || [0, 1])); });
-    setHint(easyNow() ? 'Easy mix: every band is much wider. One star at most.' : 'Exact mix again.', true); Snd.tick(4, .6); renderTools(); };
+    setHint(easyNow() ? 'Easy mix: every band is much wider. One star at most.' : 'Exact mix again.', true); markHint('easy'); Snd.tick(4, .6); renderTools(); };
   shownPower = ''; updatePower();
-  for (const b of $('tools').children) b.onclick = () => { curTool = b.dataset.k; renderTools(); Snd.tick(4, .8); };
+  for (const b of $('tools').querySelectorAll('.tool')) b.onclick = () => { curTool = b.dataset.k; renderTools(); Snd.tick(4, .8); };
 }
 function renderHead() {
   const C = CHAPTERS[L.ch];
@@ -1902,7 +1902,7 @@ function openMenu(page) {
         for (const [k, l] of SURVEY_LIKE) if (survey[k]) lines.push(`${l}: ${survey[k]}/5`);
         if (survey.top) lines.push('Liked most: ' + survey.top + (survey.low ? ', least: ' + survey.low : ''));
         if (survey.look) lines.push('Preferred look: ' + survey.look);
-        if (survey.easy) lines.push('Wants an easier mode: ' + survey.easy);
+        if (survey.easy) lines.push('Easy mix switch: ' + survey.easy);
         if (survey.phone || survey.pc) lines.push(`Plays games on phone: ${survey.phone || '-'}, on computer/console: ${survey.pc || '-'}`);
         if (survey.more) lines.push('Would play a full game: ' + survey.more);
         if (survey.best) lines.push('Enjoyed most: ' + survey.best.trim());
@@ -2015,8 +2015,8 @@ function openSurvey() {
     <div class="pick" data-k="top">${CHAPTERS.filter(C => !C.custom).map(C => `<button data-v="${C.name}" class="${survey.top === C.name ? 'on' : ''}">${C.name}</button>`).join('')}</div>
     <p class="note">And which did you like <b>least</b>?</p>
     <div class="pick" data-k="low">${CHAPTERS.filter(C => !C.custom).map(C => `<button data-v="${C.name}" class="${survey.low === C.name ? 'on' : ''}">${C.name}</button>`).join('')}</div>
-    <p class="note">Would you like an "easy mix" switch on recipe levels (much wider bands, one star at most)?</p>
-    <div class="rate" data-k="easy">${['no', 'maybe', 'yes'].map(v => `<button data-v="${v}" class="${survey.easy === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <p class="note">The "easy mix" switch on recipe levels (wider bands, one star at most): did it help?</p>
+    <div class="rate" data-k="easy">${['helped', 'did not need it', 'did not notice it'].map(v => `<button data-v="${v}" class="${survey.easy === v ? 'on' : ''}">${v}</button>`).join('')}</div>
     <p class="note">Which look did you like better? (switch it under Settings › Look)</p>
     <div class="rate" data-k="look">${['glow', 'lines', 'no preference'].map(v => `<button data-v="${v}" class="${survey.look === v ? 'on' : ''}">${v}</button>`).join('')}</div>
     <p class="note">How often do you play games on your phone?</p>
@@ -2312,7 +2312,7 @@ function hintBubble(px, py, text, key, tgt) {
   if (key && !noX(key)) text += '  ×';
   if (tgt) {   // thin pointer down to the button it is about
     ctx.globalAlpha = a * .8; ctx.strokeStyle = 'rgba(255,214,120,.7)'; ctx.lineWidth = 1.2 * dpr; ctx.setLineDash([2 * dpr, 4 * dpr]);
-    ctx.beginPath(); ctx.moveTo(px, py + h / 2); ctx.lineTo(tgt[0], tgt[1]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(px, tgt[1] < py ? py - h / 2 : py + h / 2); ctx.lineTo(tgt[0], tgt[1]); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(255,214,120,.9)'; ctx.beginPath(); ctx.arc(tgt[0], tgt[1], 2.6 * dpr, 0, 6.283); ctx.fill();
   }
   ctx.globalAlpha = a; ctx.fillStyle = 'rgba(8,10,24,.85)'; ctx.strokeStyle = 'rgba(255,214,120,.6)'; ctx.lineWidth = 1 * dpr;
@@ -2401,7 +2401,8 @@ let aimDrags = 0;
 function pointAt(el, key, text, push) {   // a hint about a button: bubble over the middle of the screen, a thin line down to the button
   if (!el || done || ED || (!push && seen.has('h:' + key))) return null;
   const r = el.getBoundingClientRect(); if (!r.width) return null;
-  const c = { key, px: cw / 2, py: (r.top - 58) * dpr, text, tgt: [(r.left + r.width / 2) * dpr, (r.top - 2) * dpr] };
+  const up = r.top * dpr > ch / 2;   // buttons low on screen get the bubble above them, high ones below
+  const c = { key, px: cw / 2, py: (up ? r.top - 58 : r.bottom + 58) * dpr, text, tgt: [(r.left + r.width / 2) * dpr, (up ? r.top - 2 : r.bottom + 2) * dpr] };
   if (push !== false) hintCands.push(c); return c;
 }
 function screenHint(key, px, py, text) {
@@ -2500,6 +2501,7 @@ function liveHints() {
     else if (seen.has('h:undo') && undoStack.length >= 4) pointAt($('wash'), 'restart', 'hold to start over'); }
   if (LAB && CHAPTERS[L.ch].name === 'Moving parts' && L.k === 0 && levelTime > 8) {   // halfway through: invite a look at the other style
     pointAt($('lookb'), 'look', 'try the other look'); }
+  if (LAB && $('easy') && levelTime > 25 && goals.some(g => g.req && !g.done)) pointAt($('easy'), 'easy', 'too fiddly? easy mix: wider bands, one star');
   if (tall()) { const m = mapRect(); screenHint('map', m.mx + m.mw / 2 - 40 * dpr, m.my + 14 * dpr, 'drag here to look around'); }
 }
 // ================================================================ onboarding: a short card the first time a mechanic appears,
