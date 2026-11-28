@@ -12,6 +12,299 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../icon-192.png">
 <script>window.EDDY_NS = "lab:"; window.EDDY_LAB = 1;</script>
+<script>// language: English source text, German shown through a lookup at display time (data and logs stay English)
+var LANG = (function () {
+  try { var v = localStorage.getItem('eddy-lang'); if (v === 'en' || v === 'de') return v; } catch (e) {}
+  var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+  return /^de\b/i.test(l) ? 'de' : 'en';
+})();
+document.documentElement.lang = LANG;
+var DE = {}, DE_RX = [], DE_OUT = new Set(), TR_MISS = new Set();
+function tr(s) {
+  if (LANG !== 'de' || typeof s !== 'string') return s;
+  var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+  if (!/[A-Za-z]{2}/.test(core) || DE_OUT.has(core)) return s;
+  var t = DE[core];
+  if (t === undefined) for (var i = 0; i < DE_RX.length; i++) {
+    var r = DE_RX[i], g = core.match(r[0]);
+    if (g) { t = typeof r[1] === 'function' ? r[1].apply(null, g) : core.replace(r[0], r[1]); if (t !== undefined) break; }
+  }
+  if (t === undefined) { TR_MISS.add(core); return s; }
+  DE_OUT.add(t); return m[1] + t + m[3];
+}
+function setLang(l) { try { localStorage.setItem('eddy-lang', l); } catch (e) {} location.reload(); }
+(function () {
+  if (LANG !== 'de') return;
+  var SKIP = { TEXTAREA: 1, SCRIPT: 1, STYLE: 1, INPUT: 1 };
+  function skip(n) { for (var e = n.nodeType === 1 ? n : n.parentNode; e; e = e.parentNode) { if (SKIP[e.nodeName] || e.id === 'perf' || e.id === 'export' || (e.__trh && e.innerHTML === e.__trh)) return true; } return false; }
+  var INL = { B: 1, BR: 1, I: 1, EM: 1, STRONG: 1 };
+  function rich(e) {   // a sentence with bold words in it: translate it whole, so the word order can change
+    var has = false;
+    for (var c = e.firstChild; c; c = c.nextSibling) { if (c.nodeType === 1) { if (!INL[c.nodeName]) return false; if (c.nodeName === 'B' || c.nodeName === 'BR') has = true; } }
+    return has;
+  }
+  function attrs(e) {
+    ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute && e.getAttribute(a); if (v) { var t = tr(v); if (t !== v) e.setAttribute(a, t); } });
+  }
+  function walk(n) {
+    if (n.nodeType === 3) { if (!skip(n)) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; }
+    if (n.nodeType !== 1 || SKIP[n.nodeName] && n.nodeName !== 'TEXTAREA' && n.nodeName !== 'INPUT') return;
+    if (n.id === 'perf' || n.id === 'export') return;
+    attrs(n);
+    if (SKIP[n.nodeName]) return;
+    if (n.__trh && n.innerHTML === n.__trh) return;
+    if (rich(n)) {
+      var k = n.innerHTML.replace(/\s+/g, ' ').trim(), t = DE[k];
+      if (t !== undefined) { n.innerHTML = t; n.__trh = n.innerHTML; DE_OUT.add(t); } else if (!DE_OUT.has(k)) TR_MISS.add(k);
+      return;
+    }
+    for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+  }
+  function start() {
+    walk(document.body);
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) {
+        var m = ms[i];
+        if (m.type === 'characterData') walk(m.target);
+        else if (m.type === 'attributes') attrs(m.target);
+        else if (m.target.nodeType === 1 && rich(m.target)) walk(m.target); else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
+// German texts: English source on the left, shown as German when the language is Deutsch
+Object.assign(DE, {
+// ---- chapters, areas
+'Currents': 'Strömungen', 'Pumps, strength, and pools that leak and drink.': 'Pumpen, Stärke und Becken, die lecken und trinken.',
+'Mixing': 'Mischen', 'Recipes: the right share of each colour, tighter and tighter.': 'Rezepte: der richtige Anteil jeder Farbe, immer genauer.',
+'Drains': 'Abflüsse', 'Hazards that swallow ink, your own drains, and pools that pull.': 'Fallen, die Tinte schlucken, eigene Abflüsse und Becken, die ziehen.',
+'Tides': 'Gezeiten', 'Sources that change colour, and pumps that have to keep up.': 'Quellen, die die Farbe wechseln, und Pumpen, die mithalten müssen.',
+'Systems': 'Systeme', 'Big tanks where everything works together, and pools that must all be full at once.': 'Große Becken, in denen alles zusammenspielt, und Becken, die alle gleichzeitig voll sein müssen.',
+'Landscapes': 'Landschaften', 'Wide country to explore. Pinch, drag with two fingers, or use the map in the corner.': 'Weites Land zum Erkunden. Mit zwei Fingern zoomen und verschieben, oder die Karte in der Ecke nutzen.',
+'Flow': 'Fluss', 'flow': 'Fluss', 'No tools, no par. Stroke the water and watch it go.': 'Keine Werkzeuge, kein Par. Streich übers Wasser und schau, wohin es fließt.',
+'Rapids': 'Stromschnellen', 'Currents, colours and big water. Stroke as much as you like.': 'Strömungen, Farben und viel Wasser. Streich, so viel du willst.',
+'Garden': 'Garten', 'No goals. Just play.': 'Keine Ziele. Einfach spielen.', 'No goal. Just play.': 'Kein Ziel. Einfach spielen.',
+// ---- levels
+'First Light': 'Erstes Licht', 'Touch the water to place a pump, keep dragging to aim it.': 'Tipp ins Wasser, um eine Pumpe zu setzen, und zieh weiter, um sie auszurichten.',
+'Shelf': 'Sims', 'This pool leaks fast and drinks a lot. Keep a strong stream on it.': 'Dieses Becken leckt schnell und trinkt viel. Halt einen kräftigen Strom darauf.',
+'Detour': 'Umweg', 'Straight up is blocked. Find a way around.': 'Gerade nach oben ist versperrt. Finde einen Weg drumherum.',
+'Fork': 'Gabelung', 'Two pools, one pump. A full pool stays full.': 'Zwei Becken, eine Pumpe. Ein volles Becken bleibt voll.',
+'Pinball': 'Flipper', 'A field of pegs. Look for the open lane.': 'Ein Feld voller Stifte. Such die freie Bahn.',
+'Far Apart': 'Weit auseinander', 'Opposite corners. Both pools leak.': 'Gegenüberliegende Ecken. Beide Becken lecken.',
+'Narrows': 'Engstellen', 'A long way round. Every turn needs a push.': 'Ein langer Umweg. Jede Kurve braucht einen Schubs.',
+'Upstream': 'Stromaufwärts', 'The water already flows the other way.': 'Das Wasser fließt schon in die andere Richtung.',
+'Three Pools': 'Drei Becken', 'One stream, three pools. They leak while they wait.': 'Ein Strom, drei Becken. Sie lecken, während sie warten.',
+'Switchback': 'Serpentine', 'A tall climb. Pumps only fit on the pads.': 'Ein hoher Aufstieg. Pumpen passen nur auf die Plätze.',
+'Half and Half': 'Halbe-halbe', 'At least 30% of each. The bars show what arrives.': 'Mindestens 30 % von jeder Farbe. Die Balken zeigen, was ankommt.',
+'Dial': 'Drehregler', 'A stronger pump sends more. Pull its dot farther out or closer in.': 'Eine stärkere Pumpe schickt mehr. Zieh ihren Punkt weiter raus oder näher ran.',
+'Two to One': 'Zwei zu eins', 'Twice as much blue as pink, roughly. Pink flows stronger.': 'Ungefähr doppelt so viel Blau wie Pink. Pink fließt stärker.',
+'Parting': 'Trennung', 'Each pool wants its own colour, almost pure.': 'Jedes Becken will seine eigene Farbe, fast rein.',
+'Thirds': 'Drittel', 'At least a fifth of each. Pads only.': 'Mindestens ein Fünftel von jeder. Nur auf den Plätzen.',
+'Balance': 'Gleichgewicht', 'At least 45% of each. The sources are not equal.': 'Mindestens 45 % von jeder. Die Quellen sind nicht gleich stark.',
+'Thin Blue': 'Dünnes Blau', 'Mostly blue, a little pink, and the pool is off to one side.': 'Vor allem Blau, ein bisschen Pink, und das Becken liegt abseits.',
+'Gold Touch': 'Hauch von Gold', 'Blue and pink, with just a touch of gold.': 'Blau und Pink, mit einem Hauch Gold.',
+'Long Way Down': 'Weit hinunter', 'Half to two thirds blue, the rest pink, a long way down.': 'Die Hälfte bis zwei Drittel Blau, der Rest Pink, weit unten.',
+'Palette': 'Palette', 'Purple on the left, orange on the right. Pink has to go both ways.': 'Lila links, Orange rechts. Pink muss in beide Richtungen.',
+'Undertow': 'Sog', 'Drains swallow ink. Keep clear of them.': 'Abflüsse schlucken Tinte. Halt Abstand.',
+'Pull': 'Zug', 'Your own drain. It draws everything toward it.': 'Dein eigener Abfluss. Er zieht alles zu sich.',
+'Gauntlet': 'Spießrutenlauf', 'Three hungry drains along the way.': 'Drei hungrige Abflüsse am Weg.',
+'Bait': 'Köder', 'A drain sits between the source and the pool. Pull the ink around it.': 'Zwischen Quelle und Becken sitzt ein Abfluss. Zieh die Tinte drumherum.',
+'Sweet Spot': 'Genau richtig', 'One drain. Where it sits decides the mix.': 'Ein Abfluss. Wo er sitzt, entscheidet über die Mischung.',
+'Two Drains': 'Zwei Abflüsse', 'No pumps. Lead the ink with two drains.': 'Keine Pumpen. Lenk die Tinte mit zwei Abflüssen.',
+'No Gold': 'Kein Gold', 'Blue and pink only. Gold has to go somewhere.': 'Nur Blau und Pink. Das Gold muss irgendwohin.',
+'Thirst': 'Durst', 'This pool pulls water toward it. Mostly blue, please.': 'Dieses Becken zieht Wasser an. Bitte vor allem Blau.',
+'Sinkhole': 'Erdloch', 'Everything wants to fall into the middle.': 'Alles will in die Mitte fallen.',
+'Filter': 'Filter', 'Pink only, at least 70%. Two drains to clean up the rest.': 'Nur Pink, mindestens 70 %. Zwei Abflüsse räumen den Rest weg.',
+'Alternating': 'Im Wechsel', 'Blue to the left pool, pink to the right. The source keeps switching.': 'Blau ins linke Becken, Pink ins rechte. Die Quelle wechselt ständig.',
+'Sorting': 'Sortieren', 'Blue goes in the pool, gold goes down the drain. Keep up.': 'Blau kommt ins Becken, Gold in den Abfluss. Bleib dran.',
+'Relay': 'Staffel', 'Pools drink whatever reaches them. A full pool lets ink pass.': 'Becken trinken alles, was sie erreicht. Ein volles Becken lässt Tinte durch.',
+'Ascent': 'Aufstieg', 'A tall tank. Drag the bar on the right to scroll, pinch to zoom.': 'Ein hohes Becken. Zieh die Leiste rechts zum Scrollen, zoom mit zwei Fingern.',
+'Delta': 'Delta', 'Pink has to feed both pools.': 'Pink muss beide Becken versorgen.',
+'Seesaw': 'Wippe', 'Both pools at once. They leak until both are full.': 'Beide Becken gleichzeitig. Sie lecken, bis beide voll sind.',
+'Two Kitchens': 'Zwei Küchen', 'Purple on the left, pink on the right, both at once.': 'Lila links, Pink rechts, beides gleichzeitig.',
+'Trickle': 'Rinnsal', 'Pure blue below, purple above, both at once.': 'Reines Blau unten, Lila oben, beides gleichzeitig.',
+'Confluence': 'Zusammenfluss', 'Purple left, orange right, both at once. Pink has to go both ways.': 'Lila links, Orange rechts, beides gleichzeitig. Pink muss in beide Richtungen.',
+'Locks': 'Schleusen', 'Three pools stacked up. A full pool lets ink pass, so the order matters.': 'Drei Becken übereinander. Ein volles Becken lässt Tinte durch, also zählt die Reihenfolge.',
+'Lowlands': 'Tiefland', 'The ink has a long way east. Fill the pools one by one.': 'Die Tinte hat einen weiten Weg nach Osten. Füll die Becken nacheinander.',
+'Two Rivers': 'Zwei Flüsse', 'Each river feeds its own pool, and both meet in the middle. All three at once.': 'Jeder Fluss füllt sein eigenes Becken, und beide treffen sich in der Mitte. Alle drei gleichzeitig.',
+'Brush': 'Pinsel', 'Stroke the water anywhere to push the ink into the pool.': 'Streich irgendwo übers Wasser, um die Tinte ins Becken zu schieben.',
+'Around': 'Drumherum', 'A rock in the way. Sweep the ink around it.': 'Ein Felsen im Weg. Wisch die Tinte drumherum.',
+'Purple': 'Lila', 'Blue and pink together, any mix of the two.': 'Blau und Pink zusammen, egal in welchem Verhältnis.',
+'Zigzag': 'Zickzack', 'Shelf after shelf. Keep it moving.': 'Sims um Sims. Halt sie in Bewegung.',
+'Two Pools': 'Zwei Becken', 'Each colour to its own pool. Rocks sit right above the sources.': 'Jede Farbe in ihr eigenes Becken. Felsen sitzen direkt über den Quellen.',
+'Marsh': 'Sumpf', 'Hungry drains everywhere. Guide the ink between them.': 'Überall hungrige Abflüsse. Führ die Tinte zwischen ihnen hindurch.',
+'Slow Tide': 'Langsame Flut', 'The source turns from blue to gold and back. Send the blue up, let the gold sink away.': 'Die Quelle wechselt von Blau zu Gold und zurück. Schick das Blau nach oben, lass das Gold versinken.',
+'Fountain': 'Brunnen', 'A tall tank and three pools. Scroll with the bar on the right.': 'Ein hohes Becken und drei Ziele. Scroll mit der Leiste rechts.',
+'Stir': 'Umrühren', 'No tools at all. Stroke the ink toward the pool inside the zone.': 'Gar keine Werkzeuge. Streich die Tinte innerhalb der Zone zum Becken.',
+'Hands': 'Hände', 'Two zones. Stroke the ink from one to the next.': 'Zwei Zonen. Streich die Tinte von einer zur nächsten.',
+'The source changes colour. Stir only the blue through the gap.': 'Die Quelle wechselt die Farbe. Rühr nur das Blau durch die Lücke.',
+'Gatekeeper': 'Torwächter', 'Pink switches sides every few seconds. Stroke it from whichever side it is on into the gap.': 'Pink wechselt alle paar Sekunden die Seite. Streich es von der Seite, auf der es gerade ist, in die Lücke.',
+'Whirlpool': 'Strudel', 'The water circles the pool. Stroke the ink inward.': 'Das Wasser kreist um das Becken. Streich die Tinte nach innen.',
+'Waterfall': 'Wasserfall', 'The middle pours down. Climb up along the sides.': 'In der Mitte stürzt es hinab. Kletter an den Seiten hoch.',
+'Crossing': 'Überquerung', 'A river runs east through the middle. Get the ink across to the pool.': 'Ein Fluss läuft mitten hindurch nach Osten. Bring die Tinte hinüber zum Becken.',
+'A shape splits the stream. Fill both pools.': 'Eine Form teilt den Strom. Füll beide Becken.',
+'The paddle keeps turning. Stroke the ink past it.': 'Das Paddel dreht sich ständig. Streich die Tinte daran vorbei.',
+'A rock swings back and forth across the way.': 'Ein Felsen schwingt quer über den Weg hin und her.',
+'A big current blows on and off. Stroke with its rhythm.': 'Eine große Strömung kommt und geht. Streich in ihrem Rhythmus.',
+'This current sweeps from side to side.': 'Diese Strömung schwenkt hin und her.',
+'A strong river runs east. Get the ink across it.': 'Ein starker Fluss läuft nach Osten. Bring die Tinte hinüber.',
+'Gold is heavy and sinks. A drain can pull it where you want.': 'Gold ist schwer und sinkt. Ein Abfluss kann es ziehen, wohin du willst.',
+'Pink is light and rises. Guide it to the pool.': 'Pink ist leicht und steigt. Führ es zum Becken.',
+'Pink up to the left, gold down to the right, both at once.': 'Pink hoch nach links, Gold runter nach rechts, beides gleichzeitig.',
+'Tap the gate to open it, then stroke the ink through.': 'Tipp auf das Tor, um es zu öffnen, dann streich die Tinte hindurch.',
+'The first pool opens the way to the second.': 'Das erste Becken öffnet den Weg zum zweiten.',
+'Open the gate for the colour that flows right now.': 'Öffne das Tor für die Farbe, die gerade fließt.',
+'The band keeps gold out. Only blue gets through.': 'Das Band hält Gold fern. Nur Blau kommt durch.',
+'Blue that passes the box turns pink.': 'Blau, das durch den Kasten fließt, wird pink.',
+'This box paints slowly. A purple pool needs some of each.': 'Dieser Kasten färbt langsam. Ein lila Becken braucht von beidem etwas.',
+'The dotted water is thick and slow. Stroke the ink around it.': 'Das gepunktete Wasser ist dick und träge. Streich die Tinte drumherum.',
+'This source runs out. Set up first, then let it flow.': 'Diese Quelle versiegt. Erst aufbauen, dann fließen lassen.',
+'No pools. Touch every lantern with ink.': 'Keine Becken. Berühre jede Laterne mit Tinte.',
+'The drain swallows ink and the far ring pours it out again.': 'Der Abfluss schluckt Tinte, und der ferne Ring gießt sie wieder aus.',
+'A portal, a gate and a pool. In that order.': 'Ein Portal, ein Tor und ein Becken. In dieser Reihenfolge.',
+'Two Drains ': 'Zwei Abflüsse',
+});
+Object.assign(DE, {
+// ---- Lab chapters and levels
+'Stroking': 'Streichen', 'Stroke the water and watch the ink ride along.': 'Streich übers Wasser und schau, wie die Tinte mitfließt.',
+'Pumps': 'Pumpen', 'Place a pump, aim it, make it stronger.': 'Pumpe setzen, ausrichten, stärker machen.',
+'Stars': 'Sterne', 'Less power for more stars.': 'Weniger Kraft für mehr Sterne.',
+'Holes that pull and swallow.': 'Löcher, die ziehen und schlucken.',
+'Recipes': 'Rezepte', 'Rings that want a certain mix.': 'Ringe, die eine bestimmte Mischung wollen.',
+'Moving parts': 'Bewegte Teile', 'Shapes that slant, spin and swing.': 'Formen, die schräg stehen, sich drehen und schwingen.',
+'Weather': 'Wetter', 'Currents that pulse, sweep and rush.': 'Strömungen, die pulsieren, schwenken und rauschen.',
+'Weight': 'Gewicht', 'Gold sinks, silver rises.': 'Gold sinkt, Silber steigt.',
+'Gates': 'Tore', 'Walls that open by tapping, or when a ring fills.': 'Wände, die sich per Tippen öffnen oder wenn ein Ring voll wird.',
+'Filters and paint': 'Filter und Farbe', 'Bands that keep a colour out, boxes that repaint it.': 'Bänder, die eine Farbe fernhalten, Kästen, die sie umfärben.',
+'Portals': 'Portale', 'Drains that pour out somewhere else.': 'Abflüsse, die woanders wieder ausgießen.',
+'Lanterns': 'Laternen', 'Light them to clear the mist.': 'Zünde sie an, um den Nebel zu lichten.',
+'Running out': 'Versiegen', 'Sources that run dry, and thick water.': 'Quellen, die versiegen, und dickes Wasser.',
+'All at once': 'Alles zusammen', 'Everything you know, together.': 'Alles, was du kennst, zusammen.',
+'First Strokes': 'Erste Striche', 'Second Light': 'Zweites Licht', 'Decoy': 'Lockvogel', 'Wedge': 'Keil', 'Paddle': 'Paddel', 'Pendulum': 'Pendel',
+'Gust': 'Böe', 'Lighthouse': 'Leuchtturm', 'River': 'Fluss', 'Sediment': 'Sediment', 'Bubbles': 'Blasen', 'Layers': 'Schichten',
+'Doorway': 'Durchgang', 'Chain': 'Kette', 'Chains': 'Ketten', 'Sorter': 'Sortierer', 'Sieve': 'Sieb', 'Paint': 'Farbe', 'Half Paint': 'Halb gefärbt',
+'Wormhole': 'Wurmloch', 'Closed Room': 'Geschlossener Raum', 'Detour Portal': 'Portal-Umweg', 'Spark': 'Funke', 'Hidden Way': 'Versteckter Weg',
+'Three Lights': 'Drei Lichter', 'One Shot': 'Ein Schuss', 'Honey': 'Honig', 'Honey Shot': 'Honigschuss', 'Finale': 'Finale', 'Everything': 'Alles',
+'Hold': 'Halten', 'Big tanks': 'Große Becken', 'Lanterns and mist': 'Laternen und Nebel', 'Sources that run out, thick water': 'Versiegende Quellen, dickes Wasser',
+'Yours': 'Deine', 'Your levels': 'Deine Level',
+// ---- top bar, buttons, labels
+'Eddy': 'Eddy', 'steer the light': 'lenke das Licht', 'Menu': 'Menü', 'Previous level': 'Vorheriges Level', 'Next level': 'Nächstes Level',
+'Full screen': 'Vollbild', 'Switch look': 'Look wechseln', 'Hide the interface': 'Oberfläche ausblenden', 'Undo, hold to restart': 'Rückgängig, halten zum Neustart',
+'Tuning': 'Feintuning', 'Sound': 'Ton', 'Pumps left': 'Pumpen übrig', 'Drains left': 'Abflüsse übrig', 'pumps you can still place': 'Pumpen, die du noch setzen kannst',
+'easy mix': 'leichte Mischung', 'easy mix ✓': 'leichte Mischung ✓', 'Close': 'Schließen', 'Got it': 'Verstanden', 'Skip': 'Überspringen', 'Next': 'Weiter', 'Done': 'Fertig',
+'All filled · next ›': 'Alle voll · weiter ›', 'Filled · next ›': 'Voll · weiter ›', '★★★ · next ›': '★★★ · weiter ›',
+'free until ink reaches a pool': 'kostenlos, bis Tinte ein Becken erreicht', 'strokes': 'Striche',
+'Anything about this level? (optional)': 'Etwas zu diesem Level? (optional)',
+'WebGL2 needed': 'WebGL2 nötig', 'This needs a browser with WebGL2 and float render targets. Recent Chrome on Android works.': 'Dafür braucht es einen Browser mit WebGL2 und Float-Render-Targets. Ein aktuelles Chrome auf Android geht.',
+// ---- menu
+'‹ Back': '‹ Zurück', 'Levels': 'Level', 'How to play': 'So wird gespielt', 'the basics': 'die Grundlagen',
+'Feedback': 'Feedback', 'questions, copy for Marius': 'Fragen, Kopie für Marius', 'My results': 'Meine Ergebnisse', 'copy to share': 'zum Teilen kopieren',
+'Settings': 'Einstellungen', 'look, sound, graphics, water detail': 'Look, Ton, Grafik, Wasserdetail',
+'Language': 'Sprache', 'Deutsch': 'Deutsch', 'English': 'English',
+'Look': 'Look', 'glow': 'Leuchten', 'lines': 'Linien', 'lines: bright edges': 'Linien: helle Kanten',
+'on': 'an', 'off': 'aus', 'precise': 'genau', 'relaxed, one star at most': 'locker, höchstens ein Stern',
+'Graphics': 'Grafik', 'Water detail': 'Wasserdetail', 'Frame rate': 'Bildrate', 'Show frame rate': 'Bildrate anzeigen',
+'sliders, for testing': 'Regler, zum Testen', 'Move my progress': 'Fortschritt übertragen', 'to another phone': 'auf ein anderes Handy',
+'Reset all progress': 'Allen Fortschritt löschen', 'Tap again to erase all progress and stars': 'Nochmal tippen, um allen Fortschritt und alle Sterne zu löschen',
+'Frames per second': 'Bilder pro Sekunde', 'Water steps per second': 'Wasserschritte pro Sekunde', 'Water cell size': 'Wasserzellen-Größe',
+'Solver passes per step': 'Löser-Durchläufe pro Schritt', 'Back to automatic': 'Zurück auf automatisch', 'auto': 'auto', 'auto ·': 'auto ·', 'every refresh': 'jede Bildwiederholung',
+'Anything set here turns the automatic adjustment off. Turn on "Show frame rate" to see the live numbers.': 'Alles, was du hier einstellst, schaltet die automatische Anpassung aus. Schalte „Bildrate anzeigen“ ein, um die Live-Werte zu sehen.',
+'Last questions': 'Letzte Fragen', 'a few, at the end': 'ein paar, zum Schluss',
+'Anything else? What was confusing, what did you love?': 'Sonst noch was? Was war verwirrend, was hat dir richtig gefallen?',
+'Save as a file': 'Als Datei speichern', 'to send by mail or chat': 'zum Verschicken per Mail oder Chat',
+'Copy my feedback': 'Mein Feedback kopieren', 'then send it to Marius': 'und dann an Marius schicken', 'Copy my results': 'Meine Ergebnisse kopieren', 'to paste into the chat': 'zum Einfügen in den Chat',
+'copied, paste it into the chat': 'kopiert, füg es in den Chat ein', 'select the text below and copy it': 'markier den Text unten und kopier ihn', 'shared': 'geteilt',
+'This code holds your stars, settings and your own levels. It is copied. Paste it into Eddy on the other phone or in the app, under Move my progress.': 'Dieser Code enthält deine Sterne, Einstellungen und eigenen Level. Er ist kopiert. Füg ihn in Eddy auf dem anderen Handy oder in der App ein, unter Fortschritt übertragen.',
+'Or paste a code from elsewhere here. It replaces the progress on this device.': 'Oder füg hier einen Code von woanders ein. Er ersetzt den Fortschritt auf diesem Gerät.',
+'Load this progress': 'Diesen Fortschritt laden', 'That code did not work. Copy all of it and try again.': 'Der Code hat nicht funktioniert. Kopier ihn vollständig und versuch es nochmal.',
+'+ New level': '+ Neues Level', 'Import a level': 'Level importieren', '✎ Edit this level': '✎ Dieses Level bearbeiten', 'Import': 'Importieren',
+'Tinker': 'Tüfteln',
+// ---- survey
+'Your first name or a nickname': 'Dein Vorname oder ein Spitzname', 'How much do you like… (1 not at all, 5 a lot)': 'Wie sehr magst du… (1 gar nicht, 5 sehr)',
+'Stroking the water by hand': 'Das Wasser mit dem Finger streichen', 'Placing and aiming pumps': 'Pumpen setzen und ausrichten', 'Mixing exact recipes': 'Genaue Rezepte mischen',
+'Moving shapes': 'Bewegte Formen', 'Changing currents': 'Wechselnde Strömungen', 'Heavy gold, light silver': 'Schweres Gold, leichtes Silber',
+'Which chapter did you like <b>most</b>?': 'Welches Kapitel hat dir <b>am besten</b> gefallen?', 'And which did you like <b>least</b>?': 'Und welches <b>am wenigsten</b>?',
+'The "easy mix" switch on recipe levels (wider bands, one star at most): did it help?': 'Der Schalter „leichte Mischung“ bei Rezept-Leveln (breitere Bänder, höchstens ein Stern): hat er geholfen?',
+'helped': 'geholfen', 'did not need it': 'nicht gebraucht', 'did not notice it': 'nicht bemerkt',
+'Which look did you like better? (switch it under Settings › Look)': 'Welcher Look hat dir besser gefallen? (umschalten unter Einstellungen › Look)', 'no preference': 'egal',
+'How often do you play games on your phone?': 'Wie oft spielst du Spiele auf dem Handy?', 'And on a computer or console?': 'Und am Computer oder an der Konsole?',
+'rarely': 'selten', 'sometimes': 'manchmal', 'a lot': 'oft', 'Would you play a full game of this, with many more levels?': 'Würdest du ein ganzes Spiel davon spielen, mit vielen weiteren Leveln?',
+'no': 'nein', 'maybe': 'vielleicht', 'yes': 'ja', 'What did you enjoy most?': 'Was hat dir am meisten Spaß gemacht?', 'What was confusing, boring or annoying?': 'Was war verwirrend, langweilig oder nervig?',
+'Save and copy my feedback': 'Speichern und Feedback kopieren',
+// ---- status line
+'Easy mix: every band is much wider. One star at most.': 'Leichte Mischung: jedes Band ist viel breiter. Höchstens ein Stern.', 'Exact mix again.': 'Wieder genaue Mischung.',
+'Relaxed recipes: every band is 10% wider on both sides.': 'Lockere Rezepte: jedes Band ist auf beiden Seiten 10 % breiter.', 'Precise recipes.': 'Genaue Rezepte.',
+'Progress erased. Fresh start.': 'Fortschritt gelöscht. Neuer Anfang.', 'Nothing to undo. Hold the button to restart.': 'Nichts rückgängig zu machen. Halte den Knopf für einen Neustart.',
+'Level restarted.': 'Level neu gestartet.', 'Full screen is not available here.': 'Vollbild ist hier nicht verfügbar.',
+'All tools placed. Drag one to move it, hold it to pick it up.': 'Alle Werkzeuge gesetzt. Zieh eins, um es zu verschieben, halte es, um es aufzuheben.',
+'Tools only fit on the round pads.': 'Werkzeuge passen nur auf die runden Plätze.',
+'Strength locked: dragging the dot only turns it. Tap again to unlock, hold to pick it up.': 'Stärke gesperrt: Ziehen am Punkt dreht sie nur. Nochmal tippen zum Entsperren, halten zum Aufheben.',
+'Unlocked.': 'Entsperrt.', 'Filled. Stay as long as you like.': 'Voll. Bleib, so lange du magst.', '★★★  Filled. Stay as long as you like.': '★★★  Voll. Bleib, so lange du magst.',
+'Tuning unlocked': 'Feintuning freigeschaltet', 'Look: lines, bright edges': 'Look: Linien, helle Kanten', 'Look: glow': 'Look: Leuchten',
+'tuning unavailable until test is finished': 'Feintuning erst nach dem Test verfügbar',
+// ---- hints on the water
+'tip: full screen': 'Tipp: Vollbild', 'stroke the water': 'streich übers Wasser', 'stroke the water in the dashed zone': 'streich in der gestrichelten Zone übers Wasser',
+'touch the water and drag: place and aim a pump': 'tipp ins Wasser und zieh: Pumpe setzen und ausrichten', 'drag the dot to aim it again': 'zieh nochmal am Punkt zum Ausrichten',
+'drag the dot to aim': 'zieh am Punkt zum Ausrichten', 'dot farther out: stronger pump': 'Punkt weiter draußen: stärkere Pumpe', 'drag the dot farther out: stronger pump': 'zieh den Punkt weiter raus: stärkere Pumpe',
+'drag a pump to move it': 'zieh eine Pumpe, um sie zu verschieben', 'drag the pump to move it': 'zieh die Pumpe, um sie zu verschieben', 'hold a pump to remove it': 'halte eine Pumpe, um sie zu entfernen',
+'tap the pump to lock its strength': 'tipp auf die Pumpe, um ihre Stärke zu sperren', 'tap the pump to lock it: re-aim it without adding power': 'tipp auf die Pumpe zum Sperren: neu ausrichten ohne mehr Kraft',
+'now dragging the dot only turns it': 'jetzt dreht Ziehen am Punkt sie nur noch', 'every bar inside its band, then it fills': 'jeder Balken in seinem Band, dann füllt es sich',
+'the bars show the mix that arrives': 'die Balken zeigen die ankommende Mischung', 'linked pools: they only count when all are full at once': 'verbundene Becken: sie zählen nur, wenn alle gleichzeitig voll sind',
+'this current comes and goes': 'diese Strömung kommt und geht', 'this current sweeps from side to side': 'diese Strömung schwenkt hin und her', 'this current turns': 'diese Strömung dreht sich',
+'switches on and off': 'schaltet an und aus', 'changes colour; the arc counts down': 'wechselt die Farbe; der Bogen zählt runter', 'switches colour': 'wechselt die Farbe',
+'runs out': 'versiegt', 'swallows ink': 'schluckt Tinte', 'thick, slow water': 'dickes, träges Wasser', 'touch it with ink': 'berühr sie mit Tinte',
+'light the lantern to clear the mist': 'zünde die Laterne an, um den Nebel zu lichten', 'light the lantern to find the pool': 'zünde die Laterne an, um das Becken zu finden',
+'opens when its pool is full': 'öffnet sich, wenn sein Becken voll ist', 'tap to open and close': 'tippen zum Öffnen und Schließen', 'what this drain swallows comes out there': 'was dieser Abfluss schluckt, kommt dort raus',
+'ran dry? hold this to start over': 'versiegt? Halte das für einen Neustart', 'hold to start over': 'halten für einen Neustart', 'tap to undo the last change': 'tippen, um die letzte Änderung rückgängig zu machen',
+'less power while it fills: more stars': 'weniger Kraft beim Füllen: mehr Sterne', 'stuck? › skips ahead, ‹ goes back': 'festgesteckt? › springt weiter, ‹ geht zurück',
+'try the other look': 'probier den anderen Look', 'too fiddly? easy mix: wider bands, one star': 'zu fummelig? leichte Mischung: breitere Bänder, ein Stern',
+'drag here to look around': 'hier ziehen, um dich umzusehen', 'gold sinks': 'Gold sinkt', 'silver rises': 'Silber steigt', 'gold sinks, silver rises': 'Gold sinkt, Silber steigt',
+'keeps out gold': 'hält Gold fern', 'keeps out green': 'hält Grün fern', 'keeps out blue': 'hält Blau fern', 'keeps out pink': 'hält Pink fern', 'keeps out silver': 'hält Silber fern',
+'blue turns pink': 'Blau wird pink', 'a gentle pull gives the box time to repaint': 'ein sanfter Zug gibt dem Kasten Zeit zum Umfärben',
+'drag the drain up next to the pool': 'zieh den Abfluss hoch neben das Becken', 'drag the ring out: the drain pulls harder': 'zieh den Ring raus: der Abfluss zieht stärker',
+'one pump stronger: more of its colour': 'eine Pumpe stärker: mehr von ihrer Farbe', 'same strength on both sides: an even mix': 'gleiche Stärke auf beiden Seiten: eine gleichmäßige Mischung',
+'ink flowing in fills the ring': 'einfließende Tinte füllt den Ring', 'slides sideways': 'gleitet seitwärts', 'slides up and down': 'gleitet auf und ab', 'spins fast': 'dreht sich schnell', 'spins slowly': 'dreht sich langsam',
+'not solved': 'nicht gelöst', 'this pump is in the way: hold it to pick it up': 'diese Pumpe ist im Weg: halte sie, um sie aufzuheben', 'swipe': 'wischen',
+// ---- teaching cards (titles; bodies below as HTML)
+'Fill the pool': 'Füll das Becken', 'Moving and locking': 'Verschieben und sperren', 'New: locking a pump': 'Neu: eine Pumpe sperren',
+'Your own drain': 'Dein eigener Abfluss', 'Stirring': 'Rühren', 'Changing colours': 'Wechselnde Farben', 'Hold them all': 'Alle halten',
+'Glowing ink flows from the <b>source</b>. Steer it into the <b>ring</b>: the pool fills while ink pours in, and slowly empties when it stops.': 'Leuchtende Tinte fließt aus der <b>Quelle</b>. Lenk sie in den <b>Ring</b>: das Becken füllt sich, solange Tinte hineinfließt, und leert sich langsam, wenn sie aufhört.',
+'<b>Touch the water</b> to place a pump and keep your finger down to point it. Its <b>dot</b> sets the strength: farther out is stronger.': '<b>Tipp ins Wasser</b>, um eine Pumpe zu setzen, und lass den Finger drauf, um sie auszurichten. Ihr <b>Punkt</b> bestimmt die Stärke: weiter draußen ist stärker.',
+'Drag a pump to <b>move</b> it. <b>Hold</b> it to pick it up.<br><b>Tap</b> it to <b>lock its strength</b>: the dot gets a golden ring and dragging it only turns the pump. Tap again to unlock.': 'Zieh eine Pumpe, um sie zu <b>verschieben</b>. <b>Halte</b> sie, um sie aufzuheben.<br><b>Tipp</b> sie an, um <b>ihre Stärke zu sperren</b>: der Punkt bekommt einen goldenen Ring und Ziehen dreht die Pumpe nur noch. Nochmal tippen zum Entsperren.',
+'Tap a pump to <b>lock its strength</b>: the dot gets a golden ring and dragging it only turns the pump. Tap again to unlock. <b>Hold</b> a pump to pick it up.': 'Tipp eine Pumpe an, um <b>ihre Stärke zu sperren</b>: der Punkt bekommt einen goldenen Ring und Ziehen dreht die Pumpe nur noch. Nochmal tippen zum Entsperren. <b>Halte</b> eine Pumpe, um sie aufzuheben.',
+'Every pump costs <b>power</b>, its strength. Your score is the power you used while the pools were filling, so trying things out before the ink arrives is free.<br>Reach the <b>par</b> for three stars.': 'Jede Pumpe kostet <b>Kraft</b>, nämlich ihre Stärke. Gezählt wird die Kraft, die du benutzt, während sich die Becken füllen. Ausprobieren, bevor die Tinte ankommt, ist also kostenlos.<br>Schaff das <b>Par</b> für drei Sterne.',
+'This pool wants a <b>mix</b>. The bars under it show what is arriving right now, the bright band is what it needs.<br>It only fills while <b>every bar sits in its band</b>. A low murmur means the mix is off.': 'Dieses Becken will eine <b>Mischung</b>. Die Balken darunter zeigen, was gerade ankommt, das helle Band ist, was es braucht.<br>Es füllt sich nur, solange <b>jeder Balken in seinem Band liegt</b>. Ein tiefes Brummen heißt: die Mischung stimmt nicht.',
+'Rings with arrows pointing in are <b>drains</b>. They pull water toward them and swallow the ink. Steer around them.': 'Ringe mit Pfeilen nach innen sind <b>Abflüsse</b>. Sie ziehen Wasser an und schlucken die Tinte. Lenk drumherum.',
+'Place a drain like a pump. It draws everything toward it, so the ink follows. Its <b>dot</b> sets how hard it pulls.': 'Setz einen Abfluss wie eine Pumpe. Er zieht alles zu sich, also folgt die Tinte. Sein <b>Punkt</b> bestimmt, wie stark er zieht.',
+'No tools here. <b>Stroke your finger</b> through the water to push it, and the ink rides along.<br>No par here: however you get it there, it counts.': 'Hier gibt es keine Werkzeuge. <b>Streich mit dem Finger</b> durchs Wasser, um es zu schieben, und die Tinte fließt mit.<br>Kein Par: egal wie du sie hinbringst, es zählt.',
+'No tools here. <b>Stroke your finger</b> inside the dashed zone to push the water.': 'Hier gibt es keine Werkzeuge. <b>Streich mit dem Finger</b> innerhalb der gestrichelten Zone, um das Wasser zu schieben.',
+'This source <b>switches colour</b>. The arc around it counts down to the next one, in the colour that comes next.': 'Diese Quelle <b>wechselt die Farbe</b>. Der Bogen um sie zählt bis zur nächsten herunter, in der Farbe, die als Nächstes kommt.',
+'In these tanks a full pool does <b>not</b> stay full on its own. It keeps leaking, and the level is done when <b>every pool is full at the same time</b>. Solid rings are full right now.': 'In diesen Becken bleibt ein volles Becken <b>nicht</b> von selbst voll. Es leckt weiter, und das Level ist geschafft, wenn <b>alle Becken gleichzeitig voll sind</b>. Volle Ringe sind gerade voll.',
+'A full pool stays full': 'Ein volles Becken bleibt voll', 'Once a pool is full it is done. Then you can send the stream somewhere else.': 'Ist ein Becken voll, ist es erledigt. Dann kannst du den Strom woanders hinschicken.',
+'Chains': 'Ketten', 'Pools drink whatever reaches them. A full pool lets the ink pass on to the next one.': 'Becken trinken alles, was sie erreicht. Ein volles Becken lässt die Tinte zum nächsten weiter.',
+'Pinch to zoom, drag with two fingers or use the bar on the right to scroll.': 'Zoom mit zwei Fingern, verschieb mit zwei Fingern oder scroll mit der Leiste rechts.',
+'No par here: however you get it there, it counts.': 'Kein Par: egal wie du sie hinbringst, es zählt.', 'No tools here.': 'Hier gibt es keine Werkzeuge.',
+});
+DE_RX.push(
+  [/^(.+) (\d+)$/, (s, a, n) => { const t = tr(a); return t !== a ? t + ' ' + n : undefined; }],
+  [/^(.+) · (\d+)\/(\d+) done$/, (s, a, x, y) => tr(a) + ' · ' + x + '/' + y + ' geschafft'],
+  [/^Auto · (.+)$/, (s, a) => 'Auto · ' + ({ High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Full: 'Voll', Light: 'Leicht', Lighter: 'Leichter' }[a] || a)],
+  [/^(High|Medium|Low|Lowest|Full|Light|Lighter)$/, (s, a) => ({ High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Full: 'Voll', Light: 'Leicht', Lighter: 'Leichter' }[a])],
+  [/^([\d.]+) fps · screen rate( \(default\))?$/, (s, f, d) => f + ' fps · Bildschirmrate' + (d ? ' (Standard)' : '')],
+  [/^([\d.]+) fps · 1\/(\d) screen( \(default\))?$/, (s, f, k, d) => f + ' fps · 1/' + k + ' Bildschirm' + (d ? ' (Standard)' : '')],
+  [/^auto · (.*)$/, (s, a) => 'auto · ' + (a.replace('(normal)', '(normal)').replace('finer', 'feiner').replace('coarser', 'gröber'))],
+  [/^(.*) (finer|coarser)$/, (s, a, b) => a + (b === 'finer' ? ' feiner' : ' gröber')],
+  [/^score ([\d.]+), counts while pools fill$/, (s, a) => 'Kraft ' + a + ', zählt, während sich Becken füllen'],
+  [/^(.+): how was it\?$/, (s, a) => tr(a) + ': wie war es?'],
+  [/^([★☆]+)  ([\d.]+) strokes, par ([\d.]+)(\. Fewer strokes earn more stars\.|\.)$/, (s, st, a, p, e) => st + '  ' + a + ' Striche, Par ' + p + (e.length > 1 ? '. Weniger Striche bringen mehr Sterne.' : '.')],
+  [/^([★☆]+)  power ([\d.]+), par ([\d.]+)(\. Less power earns more stars\.|\.)$/, (s, st, a, p, e) => st  + '  Kraft ' + a + ', Par ' + p + (e.length > 1 ? '. Weniger Kraft bringt mehr Sterne.' : '.')],
+  [/^([★☆]+) · next ›$/, (s, st) => st + ' · weiter ›'],
+  [/^saved to your downloads: (.+)$/, (s, a) => 'in deinen Downloads gespeichert: ' + a],
+  [/^Share "(.+)"$/, (s, a) => '„' + tr(a) + '“ teilen'],
+  [/^(\d+)\/(\d+) (pumps|drains)$/, (s, a, b, c) => a + '/' + b + (c === 'pumps' ? ' Pumpen' : ' Abflüsse')]
+);
+</script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
@@ -238,7 +531,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 08:24 UTC 0ed4bf0';
+const BUILD = '2026-11-28 12:14 UTC ff6a31e';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1654,7 +1947,7 @@ function drawFeature(f, u, t, fixed) {
 // one consistent halo for everything drawn over the ink
 const HALO = 'rgba(0,0,0,.62)', HALO_W = 1.6;
 function halo(w) { const lw = ctx.lineWidth, ss = ctx.strokeStyle, dash = ctx.getLineDash(); ctx.setLineDash([]); ctx.strokeStyle = HALO; ctx.lineWidth = lw + HALO_W * dpr; ctx.stroke(); ctx.strokeStyle = ss; ctx.lineWidth = lw; ctx.setLineDash(dash); }
-function txt(str, x, y) { ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.strokeText(str, x, y); ctx.restore(); ctx.fillText(str, x, y); }
+function txt(str, x, y) { if (typeof tr === 'function') str = tr(str); ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3 * dpr; ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.strokeText(str, x, y); ctx.restore(); ctx.fillText(str, x, y); }
 function fmtRange(lo, hi) {
   if (hi >= 1) return `≥${Math.round(lo * 100)}%`;
   if (lo <= 0) return `≤${Math.round(hi * 100)}%`;
@@ -1918,6 +2211,7 @@ function openMenu(page) {
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
   }).join('') + `</div>
     <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
+      ${typeof LANG !== 'undefined' ? `<button id="set-lang">Language<span>${LANG === 'de' ? 'Deutsch' : 'English'}</span></button>` : ''}
       <button id="set-look" aria-pressed="${lookLines}">Look<span>${lookLines ? 'lines: bright edges' : 'glow'}</span></button>
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
@@ -1948,6 +2242,7 @@ function openMenu(page) {
   show(menuPage);
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
   m.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
+  if (m.querySelector('#set-lang')) m.querySelector('#set-lang').onclick = () => setLang(LANG === 'de' ? 'en' : 'de');
   m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
   m.querySelector('#set-how').onclick = () => {
     m.innerHTML = '<div class="mwrap how"><h3>How to play</h3>' + Object.entries(TEACH).filter(([k]) => k !== 'lock').flatMap(([, v]) => v).map(c => `<h4>${c[0]}</h4><p>${c[1]}</p>`).join('') +
@@ -2460,6 +2755,7 @@ function drawHintSlot() {
   hintBubble(c.px, c.py, c.text, c.key, c.tgt);
 }
 function hintBubble(px, py, text, key, tgt) {
+  if (typeof tr === 'function') text = tr(text);
   ctx.save(); ctx.font = `500 ${12.5 * dpr}px Outfit, sans-serif`;
   const w = ctx.measureText(text).width + 18 * dpr, h = 24 * dpr, a = .8 + .2 * Math.sin(performance.now() / 500);
   px = Math.max(w / 2 + 6 * dpr, Math.min(cw - w / 2 - 6 * dpr, px)); py = Math.max(topPad + h, Math.min(ch - botPad - h / 2, py));
@@ -2633,6 +2929,8 @@ function liveHints() {
   const pump = tools.find(t => t.type === 'pump' && !t.fresh);
   if (pump) { const h = aimPos(pump); objHint('aim', h.x, h.y + .7, 'drag the dot to aim'); }
   const LAB = !!window.EDDY_LAB;
+  if (L.ch === 0 && L.k === 0 && levelTime < 7 && !tools.length && !strokes && !$('fs').hidden) {   // very first moments of the game: offer full screen before anything else
+    const c = pointAt($('fs'), 'fs', 'tip: full screen', false); if (c) hintCands.unshift(c); }
   if (pump && seen.has('h:aim') && !LAB) objHint('strength', aimPos(pump).x, aimPos(pump).y + .7, 'dot farther out: stronger pump');
   if (pump && seen.has('h:strength') && tools.length && !LAB) objHint('move', pump.x, pump.y - .8, 'drag a pump to move it');
   if (pump && seen.has('h:move') && !LAB) objHint('remove', pump.x, pump.y - .8, 'hold a pump to remove it');
