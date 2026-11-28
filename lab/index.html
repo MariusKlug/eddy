@@ -238,7 +238,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 07:07 UTC efd78c2';
+const BUILD = '2026-11-28 07:53 UTC 7192ace';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -3018,21 +3018,17 @@ function simStep() {
     }
   }
 }
-let refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
   rafN++;
   if (hzN < 90 && !forcedHz) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); setStepHz(); } }
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
-  if (fpsCap && fpsCap < screenHz - .5) {
-    const k = screenHz / fpsCap;
-    if (Math.abs(k - Math.round(k)) < .05) {   // the cap divides the refresh rate (45 on 90, 30 on 60): draw exactly every k-th refresh, no drift
-      if (++refreshN % Math.round(k)) { requestAnimationFrame(loop); return; }
-    } else {   // otherwise on a schedule, so 60 on a 90 Hz screen is 2 of 3 refreshes
-      const step = 1000 / fpsCap;
-      if (now < nextFrameT - 2) { requestAnimationFrame(loop); return; }
-      nextFrameT = now - nextFrameT > 50 ? now + step : nextFrameT + step;
-    }
+  { const d = now - rafLast; rafLast = now; if (d > 3 && d < 60) rafIv += (d - rafIv) * .1; }   // live refresh interval: phones with a variable rate change it while you touch
+  if (fpsCap && 1000 / fpsCap > rafIv * 1.25) {   // cap below the live refresh rate: draw on a schedule, with half a refresh of slack so no frame is ever missed by a hair
+    const step = 1000 / fpsCap;
+    if (now < nextFrameT - rafIv * .5) { requestAnimationFrame(loop); return; }
+    nextFrameT = now - nextFrameT > step ? now + step : nextFrameT + step;
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
@@ -3174,6 +3170,18 @@ window.__eddy = { set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = 
   toScreen(x, y) { const [a, b] = toPx(x, y); return [a / dpr, b / dpr]; },
   setCam(x, y, s) { cam.x = x; cam.y = y; if (s) cam.s = s; clampCam(); },
   swipe(x, y, dx, dy) { swipes.push({ x, y, dx, dy }); },
+  setTune(o) { Object.assign(tune, o); applyTune(); },
+  get stepHz() { return stepHz; },
+  get cells() { return [vel.w, vel.h]; },
+  dyeMap(nx, ny) {   // testing: the ink, binned into nx*ny cells (r,g,b sums)
+    const w = nx * 4, h = ny * 4, f = fbo(w, h, FMT.rgba, gl.HALF_FLOAT, gl.LINEAR);
+    P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, dye.read.attach(0)); gl.uniform1f(P.clear.u.value, 1); blit(f);
+    const buf = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, buf);
+    gl.deleteTexture(f.tex); gl.deleteFramebuffer(f.fbo); allTargets = allTargets.filter(o => o !== f);
+    const out = new Float32Array(nx * ny * 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, b = ((y >> 2) * nx + (x >> 2)) * 3; out[b] += buf[i]; out[b + 1] += buf[i + 1]; out[b + 2] += buf[i + 2]; }
+    return Array.from(out, v => v / 16);
+  },
   manualStep(k, draw = true) { for (let i = 0; i < k; i++) simStep(); if (draw) { render(simTime); drawUI(simTime); } } };
 
 }
