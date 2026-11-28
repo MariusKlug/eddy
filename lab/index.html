@@ -223,13 +223,13 @@ const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM:
 let physPref = 'auto', autoPhys = 0, phys = 0;
 try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = +(LS.getItem('eddy-phys-auto') || 0); } catch (e) {}
 function physSettings(p) { phys = p; CFG.SIM = PHYS[p].SIM; CFG.PRESSURE_IT = PHYS[p].PRESSURE_IT; }
-let qPref = 'auto', autoTier = 0, fpsPref = 60, tier = 0, dprCap = 2, fpsCap = 60;
+let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : LS.getItem('eddy-cap') === '1' ? 30 : 60; if (![0, 30, 60].includes(fpsPref)) fpsPref = 60; } catch (e) {}   // '1' was written by the old frame-rate display toggle
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : 0; if (![0, 30, 45, 60].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // 0 = match the screen (default); '1' was written by the old frame-rate display toggle
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
   CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
-  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? 30 : fpsPref;   // 60 by default: the simulation runs at 60 steps anyway, more frames only cost battery
+  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? 30 : fpsPref;   // 0 = every screen refresh
 }
 if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
 tierSettings(qPref === 'auto' ? autoTier : qPref);
@@ -1870,7 +1870,7 @@ function openMenu(page) {
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
       <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
-      <button id="set-cap">Frame rate<span>${fpsPref === 60 ? '60 fps' : fpsPref === 30 ? '30 fps, saves battery' : 'as fast as the screen'}</span></button>
+      <button id="set-cap">Frame rate<span>${fpsPref ? fpsPref + ' fps' + (fpsPref === 30 ? ', saves battery' : '') : 'match the screen · ' + screenHz + ' Hz'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       <button id="set-move">Move my progress<span>to another phone</span></button>
       <button class="reset">Reset all progress</button></div></section>
@@ -1926,7 +1926,7 @@ function openMenu(page) {
     if (qPref === 'auto') autoTier = 0;
     try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
     perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
-  m.querySelector('#set-cap').onclick = () => { fpsPref = fpsPref === 60 ? 30 : fpsPref === 30 ? 0 : 60; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
+  m.querySelector('#set-cap').onclick = () => { fpsPref = fpsPref === 0 ? 60 : fpsPref === 60 ? 45 : fpsPref === 45 ? 30 : 0; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   m.querySelector('#set-export').onclick = async () => {
     saveStats();
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
@@ -2917,9 +2917,10 @@ function simStep() {
     }
   }
 }
-let perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
+  if (hzN < 90) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); } }
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
   if (fpsCap) {   // frame cap on a schedule, so 60 on a 90 Hz screen is 2 of 3 refreshes (60 fps), not every other one (45 fps)
     const step = 1000 / fpsCap;
@@ -2931,7 +2932,7 @@ function loop(now) {
   if ((qPref === 'auto' || physPref === 'auto') && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
-      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = fpsCap || 60;
+      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
       const behind = sps < 55, slow = fps < target * .85;   // water in slow motion / frames below target
       perfBad = behind || slow ? perfBad + 1 : 0; if (fps < target * .95 || behind) perfGood = 0;
       if (perfBad >= (behind ? 2 : 3)) {
