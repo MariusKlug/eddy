@@ -238,7 +238,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 07:53 UTC 7192ace';
+const BUILD = '2026-11-28 08:07 UTC b9ce7c8';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -3078,12 +3078,12 @@ function perfTick(now, real) {
   if (pT >= 1) {
     const el = $('perf');
     el.hidden = false;
-    el.textContent = `${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
+    el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
       `ink ${dye.w}x${dye.h}  water cells ${vel.w}x${vel.h} (cell ${cellLabel(CFG.SIM).split(' ')[0]})\n` +
       `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : PHYS[phys].name + (physPref === 'auto' ? ' (auto)' : '')}\n` +
-      `${devLine()}\nbuild ${BUILD}\n` +
+      `${devLine()}\n` +
       `frame cap ${fpsCap ? +fpsCap.toFixed(1) + ' fps' : 'none'}${tune.fps !== null ? ' (tuned)' : ''}  steps ${stepHz}/s${tune.steps ? ' (tuned)' : ''}`;
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0;
   }
@@ -3103,7 +3103,8 @@ function renderTune() {
   let p = $('tunep');
   if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
   p.innerHTML = TUNE_ROWS.map(([k, name, list, lab]) => `<div class="row"><span>${name}</span><input type="range" data-k="${k}" min="0" max="${list.length - 1}" step="1" value="${Math.max(0, list.indexOf(tuneVal(k)))}"><span class="v" data-v="${k}">${lab(tuneVal(k))}</span></div>`).join('') +
-    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-close">close</button></div>`;
+    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-close">close</button></div>` +
+    `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, [, , list, lab] = TUNE_ROWS.find(r => r[0] === k);
     const set = () => {
