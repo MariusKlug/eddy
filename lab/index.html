@@ -214,20 +214,27 @@ try { easySet = new Set(JSON.parse(LS.getItem('eddy-easy') || '[]')); } catch (e
 const easyNow = () => typeof L !== 'undefined' && L && easySet.has(L.name);
 const widen = r => easyNow() ? [r[0] > 0 ? Math.max(0, r[0] - .2) : 0, r[1] < 1 ? Math.min(1, r[1] + .2) : 1] : relaxed ? [r[0] > 0 ? Math.max(0, r[0] - .1) : 0, r[1] < 1 ? Math.min(1, r[1] + .1) : 1] : r;
 const TIERS = [
-  { name: 'High', DYE_PIX: 820000, PRESSURE_IT: 24, BLOOM_F: .3, PARTS: true, dpr: 2, cap: false },
-  { name: 'Medium', DYE_PIX: 450000, PRESSURE_IT: 18, BLOOM_F: .25, PARTS: true, dpr: 2, cap: false },
-  { name: 'Low', DYE_PIX: 250000, PRESSURE_IT: 14, BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
-  { name: 'Lowest', DYE_PIX: 200000, PRESSURE_IT: 12, BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];
+  { name: 'High', DYE_PIX: 820000, BLOOM_F: .3, PARTS: true, dpr: 2, cap: false },
+  { name: 'Medium', DYE_PIX: 450000, BLOOM_F: .25, PARTS: true, dpr: 1.75, cap: false },
+  { name: 'Low', DYE_PIX: 250000, BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
+  { name: 'Lowest', DYE_PIX: 200000, BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];
+// water: a coarser grid and fewer solver passes behave slightly differently, but beat slow motion on weak phones
+const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM: 112, PRESSURE_IT: 18 }, { name: 'Lighter', SIM: 96, PRESSURE_IT: 14 }, { name: 'Lightest', SIM: 80, PRESSURE_IT: 12 }];
+let physPref = 'auto', autoPhys = 0, phys = 0;
+try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = +(LS.getItem('eddy-phys-auto') || 0); } catch (e) {}
+function physSettings(p) { phys = p; CFG.SIM = PHYS[p].SIM; CFG.PRESSURE_IT = PHYS[p].PRESSURE_IT; }
 let qPref = 'auto', autoTier = 0, fpsPref = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : LS.getItem('eddy-cap') === '1' ? 30 : 60; if (![0, 30, 60].includes(fpsPref)) fpsPref = 60; } catch (e) {}   // '1' was written by the old frame-rate display toggle
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
-  CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.PRESSURE_IT = T.PRESSURE_IT; CFG.BLOOM_F = T.BLOOM_F;
+  CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
   CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? 30 : fpsPref;   // 60 by default: the simulation runs at 60 steps anyway, more frames only cost battery
 }
 if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
 tierSettings(qPref === 'auto' ? autoTier : qPref);
+if (physPref === 'auto' && autoPhys > 0) autoPhys--;
+physSettings(physPref === 'auto' ? autoPhys : physPref);
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
 const INKS = [
   { name: 'blue', rgb: [0.12, 0.52, 1.0] },
@@ -965,6 +972,19 @@ function resizeDyeKeep() {
   if (CFG.PARTS && !parts) initParticles();
   buildMask(dyeW, dyeH);
 }
+function resizeVelKeep() {
+  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);
+  if (simW === vel.w && simH === vel.h) return;
+  const HF = gl.HALF_FLOAT, oldK = kCells, newK = simH / DH;
+  const old = [vel.read, vel.write, press.read, press.write, div, curlT], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
+  P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, vel.read.attach(0)); gl.uniform1f(P.clear.u.value, newK / oldK); blit(nv.read);   // speeds are in cells, so rescale
+  for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
+  allTargets = allTargets.filter(o => !old.includes(o));
+  vel = nv; press = dfbo(simW, simH, FMT.r, HF, gl.NEAREST); div = fbo(simW, simH, FMT.r, HF, gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.NEAREST);
+  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  kCells = newK;
+}
+function applyPhys(p) { physSettings(p); if (vel) resizeVelKeep(); try { LS.setItem('eddy-phys-auto', autoPhys); } catch (e) {} }
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -1836,7 +1856,7 @@ function openMenu(page) {
       <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, copy for Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
-      <button data-go="settings">Settings<span>look, sound, quality</span></button></div></section>`;
+      <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button></div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
     const head = window.EDDY_LAB && !C.custom ? '' : ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: stroke the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
@@ -1848,7 +1868,8 @@ function openMenu(page) {
       <button id="set-look" aria-pressed="${lookLines}">Look<span>${lookLines ? 'lines: bright edges' : 'glow'}</span></button>
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
-      <button id="set-q">Quality<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
+      <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
+      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref === 60 ? '60 fps' : fpsPref === 30 ? '30 fps, saves battery' : 'as fast as the screen'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       <button id="set-move">Move my progress<span>to another phone</span></button>
@@ -1895,6 +1916,11 @@ function openMenu(page) {
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
   m.querySelector('#set-look').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} lookT0 = performance.now(); markHint('look'); $('lookb').classList.toggle('on', lookLines); openMenu(); };
   m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
+  m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Lightest -> Auto
+    physPref = physPref === 'auto' ? 0 : physPref >= PHYS.length - 1 ? 'auto' : physPref + 1;
+    if (physPref === 'auto') autoPhys = 0;
+    try { LS.setItem('eddy-phys', physPref); } catch (e) {}
+    perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
     if (qPref === 'auto') autoTier = 0;
@@ -1904,7 +1930,7 @@ function openMenu(page) {
   m.querySelector('#set-export').onclick = async () => {
     saveStats();
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, quality ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
+    const lines = [`Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''}${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
@@ -2891,7 +2917,7 @@ function simStep() {
     }
   }
 }
-let nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
@@ -2902,19 +2928,23 @@ function loop(now) {
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
-  if (qPref === 'auto' && fpsCap !== 30 && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
+  if ((qPref === 'auto' || physPref === 'auto') && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
-      const fps = perfN / perfT;
-      perfBad = fps < 45 ? perfBad + 1 : 0; if (fps < 57) perfGood = 0;
-      let t = tier;
-      if (perfBad >= 3 && tier < TIERS.length - 1) { t = tier + 1; perfBad = 0; steppedDown = true; }   // two slow windows in a row: step down
-      else if (fps >= 57 && ++perfGood >= 6 && tier > 0 && !steppedDown) { t = tier - 1; perfGood = 0; }   // smooth for 15 s: try better quality next level
-      if (t !== tier && t !== pendingTier) { autoTier = t; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
-        pendingTier = null; applyTier(autoTier, true); }   // seamless: the ink is resampled, nothing restarts   // better quality waits for the next level, so no ink is lost
-      perfT = perfN = 0;
+      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = fpsCap || 60;
+      const behind = sps < 55, slow = fps < target * .85;   // water in slow motion / frames below target
+      perfBad = behind || slow ? perfBad + 1 : 0; if (fps < target * .95 || behind) perfGood = 0;
+      if (perfBad >= (behind ? 2 : 3)) {
+        perfBad = 0; steppedDown = true;
+        const gOk = qPref === 'auto' && tier < TIERS.length - 1, pOk = physPref === 'auto' && phys < PHYS.length - 1;
+        if (gOk && !behind) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
+        else if (pOk) { autoPhys = phys + 1; applyPhys(autoPhys); }
+        else if (gOk) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
+      } else if (++perfGood >= 6 && !steppedDown && qPref === 'auto' && tier > 0 && pendingTier === null) { pendingTier = tier - 1; autoTier = tier - 1; perfGood = 0;
+        try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} }   // smooth for 15 s: better looks from the next level
+      perfT = perfN = 0; perfSteps0 = stepCount;
     }
-  }
+  } else perfSteps0 = stepCount;
   if (!window.__eddyPause) {
     acc += real;
     let n = 0;
@@ -2946,7 +2976,7 @@ function perfTick(now, real) {
     el.textContent = `${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
       `sim ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of 60\n` +
       `ink ${dye.w}x${dye.h}  vel ${vel.w}x${vel.h}\n` +
-      `screen ${cw}x${ch} @${dpr}x  quality ${TIERS[tier].name}${fpsCap ? ' cap ' + fpsCap : ''}`;
+      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}  water ${PHYS[phys].name}${fpsCap ? '  cap ' + fpsCap : ''}`;
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount;
   }
 }
