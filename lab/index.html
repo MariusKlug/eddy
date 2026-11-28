@@ -53,12 +53,22 @@ button:active{transform:scale(.96)}
 .tool.empty{opacity:.4}
 .tool b{font-weight:500}
 #side{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
-@media (max-width:440px){#side{gap:4px}#side .icon{width:38px;height:38px}#bottom{gap:6px;padding:10px 8px}}
+@media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}}
 .pw{display:flex;flex-direction:column;justify-content:center;line-height:1.1;padding:0 4px;text-shadow:0 1px 6px #000}
 .pw b{font-weight:600;font-size:14px}.pw small{font-weight:300;font-size:11px;opacity:.75}
 .pw b i{font-style:normal;font-weight:400;opacity:.6}
 .chip{height:34px;align-self:center;padding:0 12px;border-radius:17px;font-size:12px;background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.3);color:#dfe8ff}
 #easy{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 96px);z-index:6}
+#tunep{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(380px,94vw);z-index:12;
+  background:rgba(6,8,18,.86);border:1px solid rgba(190,225,255,.22);border-radius:14px;padding:10px 14px 8px;font-size:13px;color:#dfe8ff;backdrop-filter:blur(6px)}
+#tunep .row{display:grid;grid-template-columns:108px 1fr 92px;align-items:center;gap:8px;height:34px}
+#tunep input[type=range]{width:100%;accent-color:#ffd678;height:28px}
+#tunep .v{text-align:right;font-variant-numeric:tabular-nums;opacity:.9;font-size:12px}
+#tunep .bt{display:flex;justify-content:space-between;margin-top:4px}
+#tunep button{background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.25);color:#dfe8ff;border-radius:10px;padding:5px 12px;font:inherit;font-size:12px}
+#tunep button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
+#tuneb.locked{opacity:.28}
+#tuneb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
 #lookb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
 .chip.on{background:rgba(255,214,120,.28);border-color:rgba(255,214,120,.7)}
 .pw.ok b{color:#bfe8c8}.pw.mid b{color:#ffe2a8}.pw.hi b{color:#ffb8c4}
@@ -84,7 +94,7 @@ body.zen #lvnote{display:none}
 #intro h1{margin:0;font-weight:300;font-size:64px;letter-spacing:.18em;padding-left:.18em}
 #intro p{margin:6px 0 0;font-weight:300;opacity:.7;letter-spacing:.08em}
 @keyframes introFade{0%{opacity:0}18%{opacity:1}65%{opacity:1}100%{opacity:0;visibility:hidden}}
-#perf{position:fixed;left:12px;top:calc(110px + env(safe-area-inset-top));font:12px/1.35 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.55);padding:6px 9px;border-radius:8px;pointer-events:none;white-space:pre}
+#perf{position:fixed;left:12px;top:calc(110px + env(safe-area-inset-top));font:12px/1.35 ui-monospace,monospace;color:#cfe;background:rgba(0,0,0,.55);padding:6px 9px;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 24px);word-break:break-word;z-index:13}
 #menu{position:fixed;inset:0;z-index:20;background:rgba(2,3,10,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow-y:auto;touch-action:pan-y;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
 #menu .mwrap{max-width:520px;margin:0 auto;padding-top:58px}
 body.menu-open #top{z-index:21;background:none}
@@ -164,6 +174,7 @@ body.editing #bottom{display:none}
 <div class="hud" id="bottom">
   <div id="tools"></div>
   <div id="side">
+    <button class="icon" id="tuneb" aria-label="Tuning" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#05060c"/><circle cx="15" cy="12" r="2" fill="#05060c"/><circle cx="8" cy="18" r="2" fill="#05060c"/></svg></button>
     <button class="icon" id="lookb" aria-label="Switch look" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
     <button class="icon" id="snd" aria-label="Sound"></button>
     <button class="icon" id="wash" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
@@ -219,28 +230,60 @@ const TIERS = [
   { name: 'Low', DYE_PIX: 250000, BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
   { name: 'Lowest', DYE_PIX: 200000, BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];
 // water: a coarser grid and fewer solver passes behave slightly differently, but beat slow motion on weak phones
-const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM: 112, PRESSURE_IT: 18 }, { name: 'Lighter', SIM: 96, PRESSURE_IT: 14 }, { name: 'Lightest', SIM: 80, PRESSURE_IT: 12 }];
+const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM: 112, PRESSURE_IT: 18 }, { name: 'Lighter', SIM: 96, PRESSURE_IT: 14 }];   // an 80-cell grid smears ink too thin for pools to count it (Bubbles, Wedge never fill)
 let physPref = 'auto', autoPhys = 0, phys = 0;
-try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = +(LS.getItem('eddy-phys-auto') || 0); } catch (e) {}
-function physSettings(p) { phys = p; CFG.SIM = PHYS[p].SIM; CFG.PRESSURE_IT = PHYS[p].PRESSURE_IT; }
+try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = Math.min(2, +(LS.getItem('eddy-phys-auto') || 0)); if (physPref !== 'auto') physPref = Math.min(2, physPref); } catch (e) {}
+function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; CFG.SIM = (typeof tune !== 'undefined' && tune.grid) || PHYS[p].SIM; CFG.PRESSURE_IT = (typeof tune !== 'undefined' && tune.passes) || PHYS[p].PRESSURE_IT; }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : 0; if (fpsPref === 60 || fpsPref === 45) fpsPref = 1; else if (fpsPref === 30) fpsPref = 2; else if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // 0 = match the screen (default); '1' was written by the old frame-rate display toggle
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-function setStepHz() {
-  let best = 60, bd = 1e9;
+const BUILD = '2026-11-28 07:07 UTC efd78c2';
+const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
+(() => {
+  const ua = navigator.userAgent;
+  DEVICE.browser = /Firefox\/(\d+)/.test(ua) ? 'Firefox ' + RegExp.$1 : /EdgA?\/(\d+)/.test(ua) ? 'Edge ' + RegExp.$1 : /Chrome\/(\d+)/.test(ua) ? 'Chrome ' + RegExp.$1 : /Version\/(\d+).*Safari/.test(ua) ? 'Safari ' + RegExp.$1 : 'browser';
+  DEVICE.os = /Android ([\d.]+)/.test(ua) ? 'Android ' + RegExp.$1 : /iPhone OS ([\d_]+)/.test(ua) ? 'iOS ' + RegExp.$1.replace(/_/g, '.') : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const m = ua.match(/Android [\d.]+; ([^;)]+)\)/); if (m && m[1] !== 'K') DEVICE.model = m[1].trim();
+  if (/iPhone/.test(ua)) DEVICE.model = 'iPhone';
+  try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(v => { if (v.model) DEVICE.model = v.model; if (v.platformVersion && /Android/.test(DEVICE.os)) DEVICE.os = 'Android ' + v.platformVersion.split('.')[0]; }).catch(() => {}); } catch (e) {}
+})();
+const devLine = () => [DEVICE.model || 'unknown phone', DEVICE.os, DEVICE.browser, DEVICE.gpu, DEVICE.cores ? DEVICE.cores + ' cores' : '', DEVICE.mem ? DEVICE.mem + ' GB' : ''].filter(Boolean).join(', ');
+let tune = { fps: null, steps: null, grid: null, passes: null };
+try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40] };   // sliders: further right = more
+function applyTune() {
+  if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
+  if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
+  else { physSettings(phys); if (vel) resizeVelKeep(); }
+  tierSettings(tier);
+}
+function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
+function setStepHzAuto() {
+  let best = Math.min(60, screenHz), bd = 1e9;   // never more water steps than the screen shows
   for (let k = 1; k <= 4; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
   stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
 }
+if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; }
 const forcedHz = +(location.search.match(/[?&]hz=(\d+)/) || [])[1] || 0;   // ?hz=90 pretends a 90 Hz screen (testing)
+// frame rates that fit both the screen and the water evenly: whole refreshes per frame, whole water steps per frame (or whole frames per step)
+function frameDivs() {
+  const out = [];
+  for (let k = 1; k <= 4; k++) { const f = screenHz / k, r = stepHz / f; if (f < 20) break; if (Math.abs(r - Math.round(r)) < .02 || Math.abs(1 / r - Math.round(1 / r)) < .02) out.push(k); }
+  return out;
+}
+const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
+const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes${tune.grid || tune.passes || tune.steps ? ' (tuned)' : physPref === 'auto' ? ' (auto ' + PHYS[phys].name + ')' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz, ${lookLines ? 'lines' : 'glow'}${easyNow() ? ', easy mix' : ''}`;
+const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
   CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
-  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? Math.round(stepHz / 2) : fpsPref === 1 ? stepHz : fpsPref === 2 ? Math.round(stepHz / 2) : 0;   // 0 = every screen refresh
+  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
 if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
+{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) { physPref = +fp; physSettings(+fp); } }   // ?phys=2 forces a water level (testing)
 if (physPref === 'auto' && autoPhys > 0) autoPhys--;
 physSettings(physPref === 'auto' ? autoPhys : physPref);
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
@@ -337,6 +380,7 @@ const CAM = `uniform vec2 uScreen; uniform vec4 uCam; uniform vec3 uDom;
 vec2 worldUv(vec2 sUv){ float px=sUv.x*uScreen.x; float pyTop=(1.-sUv.y)*uScreen.y;
   float x=uCam.x+(px-uScreen.x*.5)/uCam.z; float y=uCam.y-(pyTop-uCam.w)/uCam.z;
   return vec2((x+uDom.x)/uDom.y,(y+uDom.x)/uDom.z); }\n`;
+try { const di = gl.getExtension('WEBGL_debug_renderer_info'); DEVICE.gpu = (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''; DEVICE.gpu = DEVICE.gpu.replace(/^ANGLE \((.*)\)$/, '$1').replace(/\s*\(TM\)/g, '').slice(0, 60); } catch (e) {}
 const P = {
   clear: program(`uniform sampler2D uTexture; uniform float value;
     void main(){ fragColor = value*texture(uTexture,vUv); }`),
@@ -787,9 +831,9 @@ const NEW = {
     goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: 'r', x: 4.2, y: 10, w: 6.4, h: .45 }], tools: { drain: 1 } },
   'Bubbles': { par: 1.5, hint: 'Pink is light and rises. Guide it to the pool.', dens: [0, -1, 0], src: [{ x: 3, y: 3, dx: 0, dy: 1, ink: 1, rate: .8 }],
     goals: [{ x: 1.6, y: 16.8, r: 1.2 }], obs: [{ t: 'r', x: 4, y: 12, w: 8, h: .45 }], tools: { pump: 1 } },
-  'Layers': { par: 1.2, hint: 'Pink up to the left, gold down to the right, both at once.', dens: [0, -1, 1],
+  'Layers': { par: 2.4, hint: 'Pink up to the left, gold down to the right, both at once.', dens: [0, -1, 1],
     src: [{ x: 1.5, y: 10, dx: 1, dy: 0, ink: 2 }, { x: 8.5, y: 10, dx: -1, dy: 0, ink: 1 }],
-    goals: [{ x: 1.8, y: 17, r: 1.3, req: [, [.7, 1]] }, { x: 8.2, y: 3, r: 1.3, req: [, , [.7, 1]] }],
+    goals: [{ x: 8.2, y: 17, r: 1.3, req: [, [.7, 1]] }, { x: 1.8, y: 3, r: 1.3, req: [, , [.7, 1]] }],   // the natural drift lands in the wrong corners
     obs: [{ t: 'r', x: 6.5, y: 12, w: 7, h: .45 }, { t: 'r', x: 3.5, y: 8, w: 7, h: .45 }], tools: { pump: 2 } },
   // ---------- gates
   'Doorway': { flow: true, hint: 'Tap the gate to open it, then stroke the ink through.', src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }],
@@ -1618,6 +1662,7 @@ function fmtRange(lo, hi) {
 }
 // recipe meters: one row per constrained ink — allowed band, and a marker for what is arriving now
 function drawReq(g, x, yTop, u) {
+  if (L.fog && fogged(g)) return;   // a pool hidden in the mist keeps its recipe hidden too
   const rows = [0, 1, 2].filter(i => g.req[i][0] > 0 || g.req[i][1] < 1);
   const W = Math.min(2.8 * u, 170 * dpr), rh = 16 * dpr, x0 = Math.max(14 * dpr, Math.min(cw - W - 60 * dpr, x - W / 2 - 20 * dpr));
   ctx.save(); ctx.font = `600 ${11.5 * dpr}px Outfit, sans-serif`; ctx.textBaseline = 'middle';
@@ -1855,7 +1900,7 @@ function renderHead() {
   $('dots').innerHTML = C.levels.map(lv => `<i class="${doneSet.has(lv.name) ? 'done' : ''} ${lv === L ? 'cur' : ''}"></i>`).join('');
 }
 // chapter menu: tap the level title
-let menuPage = 'home';
+let menuPage = 'home', lastExport = '';
 function openMenu(page) {
   const m = $('menu');
   if (typeof page === 'string') menuPage = page;
@@ -1878,12 +1923,22 @@ function openMenu(page) {
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
       <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
-      <button id="set-cap">Frame rate<span>${fpsPref === 1 ? stepHz + ' fps, every water step' : fpsPref === 2 ? Math.round(stepHz / 2) + ' fps, saves battery' : 'match the screen · ' + screenHz + ' Hz'}</span></button>
+      <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
+      ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
       <button id="set-move">Move my progress<span>to another phone</span></button>
       <button class="reset">Reset all progress</button></div></section>
+    <section class="pg" data-pg="tune"><button class="back">‹ Back</button><h3>Tuning</h3><div class="set">
+      <button data-t="fps">Frames per second<span>${tune.fps === null ? 'auto' : tune.fps === 0 ? 'every refresh' : tune.fps + ' fps'}</span></button>
+      <button data-t="steps">Water steps per second<span>${tune.steps ? tune.steps + ' steps' : 'auto · ' + stepHz}</span></button>
+      <button data-t="grid">Water cell size<span>${tune.grid ? cellLabel(tune.grid) : 'auto · ' + cellLabel(CFG.SIM)}</span></button>
+      <button data-t="passes">Solver passes per step<span>${tune.passes || 'auto · ' + CFG.PRESSURE_IT}</span></button>
+      <button id="set-q2">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
+      <button id="tune-reset">Back to automatic</button></div>
+      <p class="note">Anything set here turns the automatic adjustment off. Turn on "Show frame rate" to see the live numbers.</p></section>
     <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
       ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
+      <button id="set-file">Save as a file<span>to send by mail or chat</span></button>
       <button id="set-export">${window.EDDY_LAB ? 'Copy my feedback<span>then send it to Marius</span>' : 'Copy my results<span>to paste into the chat</span>'}</button>
       </div><textarea id="export" hidden readonly></textarea></section>` +
     '<button class="close" aria-label="Close">Close</button></div>';
@@ -1924,7 +1979,13 @@ function openMenu(page) {
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
   m.querySelector('#set-look').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} lookT0 = performance.now(); markHint('look'); $('lookb').classList.toggle('on', lookLines); openMenu(); };
   m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
-  m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Lightest -> Auto
+  if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
+  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    const k = b.dataset.t, L2 = TUNE[k], i = L2.indexOf(tune[k]); tune[k] = L2[(i + 1) % L2.length];
+    try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
+  m.querySelector('#tune-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); } catch (e) {} qPref = 'auto'; try { LS.setItem('eddy-q', 'auto'); } catch (e) {} applyTier(autoTier, true); applyTune(); openMenu(); };
+  m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
+  m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Auto
     physPref = physPref === 'auto' ? 0 : physPref >= PHYS.length - 1 ? 'auto' : physPref + 1;
     if (physPref === 'auto') autoPhys = 0;
     try { LS.setItem('eddy-phys', physPref); } catch (e) {}
@@ -1934,17 +1995,19 @@ function openMenu(page) {
     if (qPref === 'auto') autoTier = 0;
     try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
     perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
-  m.querySelector('#set-cap').onclick = () => { fpsPref = (fpsPref + 1) % 3; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
+  m.querySelector('#set-cap').onclick = () => { const ks = [0, ...frameDivs().filter(k => k !== Math.round(screenHz / stepHz))], i = ks.indexOf(fpsPref); fpsPref = ks[(i + 1) % ks.length]; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   m.querySelector('#set-export').onclick = async () => {
     saveStats();
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
+    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
       const sc = l.flow && doneSet.has(l.name) ? 'done' : bestStars[l.name] ? `${'*'.repeat(bestStars[l.name])} ${(bestPower[l.name] ?? 0).toFixed(1)}/${l.par}` : (doneSet.has(l.name) ? 'done' : 'not solved');
       lines.push(`${C.name} ${k + 1} ${l.name}: ${sc}, first fill ${S.first === null ? '-' : fmt(S.first)}, played ${fmt(S.time)}, opened ${S.plays}x, edits ${S.edits}, ${fps} fps${S.sol ? ' | solved with: ' + S.sol : S.last ? ' | left with: ' + S.last : ''}`);
       if (easySet.has(l.name)) lines[lines.length - 1] += ' (easy mix)';
+      for (const r of S.skips || []) lines.push(`   ${r.dir === 'back' ? 'went back' : 'skipped'} ${new Date(r.at).toLocaleString()} after ${r.t}s${r.setup ? ' | set up: ' + r.setup : ''} | ${r.set}`);
+      for (const r of S.runs || []) lines.push(`   solved ${new Date(r.at).toLocaleString()} in ${r.t}s, build ${r.build} | ${r.set} | ${r.perf}`);
       if (S.note && S.note.trim()) lines.push('   comment: ' + S.note.trim().replace(/\s*\n\s*/g, ' / '));
     }));
     if (window.EDDY_LAB) {
@@ -1965,10 +2028,19 @@ function openMenu(page) {
       const note = (m.querySelector('#lab-note') || {}).value; if (note) lines.push('', 'Note: ' + note.trim());
     }
     const text = lines.join('\n');
+    lastExport = text;
     const ta = m.querySelector('#export'); ta.hidden = false; ta.value = text;
     const lab = m.querySelector('#set-export span');
     try { await navigator.clipboard.writeText(text); lab.textContent = 'copied, paste it into the chat'; }
     catch (e) { ta.focus(); ta.select(); lab.textContent = 'select the text below and copy it'; }
+  };
+  m.querySelector('#set-file').onclick = async () => {
+    m.querySelector('#set-export').click(); await new Promise(r => setTimeout(r, 50));
+    const who = (survey.name || 'tester').replace(/[^\w-]+/g, '_'), name = `eddy-lab-${who}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
+    const file = new File([lastExport], name, { type: 'text/plain' }), lab = m.querySelector('#set-file span');
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Eddy Lab feedback' }); lab.textContent = 'shared'; return; } } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    lab.textContent = 'saved to your downloads: ' + name;
   };
   const rb = m.querySelector('.reset');
   rb.onclick = () => {   // two taps, so it can't happen by accident
@@ -1991,7 +2063,9 @@ function setHint(h, temp) {
   clearTimeout(hintTimer);
   if (temp) hintTimer = setTimeout(() => { $('hint').textContent = restHint(); }, 2600);
 }
+let lvFT = [], lvSteps0 = 0;
 function loadLevel(i) {
+  lvFT = []; lvSteps0 = stepCount;
   if (typeof L !== 'undefined' && L && L.name && !done && (tools.length || strokes)) { st0().last = setupStr(); saveStats(); }
   if (ED) { ED = null; document.body.classList.remove('editing'); renderEd(); }
   if (L && stats[L.name]) saveStats();
@@ -2027,7 +2101,12 @@ function goalDone(g) {
   if (goals.every(q => q.done) && allLit()) complete();
 }
 function complete() {
-  st0().sol = setupStr(); delete st0().last; saveStats();
+  st0().sol = setupStr(); delete st0().last;
+  { const f = lvFT.slice().sort((a, b) => a - b), n = f.length, mean = n ? f.reduce((a, b) => a + b, 0) / n : 0;
+    const run = { at: new Date().toISOString(), t: Math.round(levelTime), build: BUILD, set: setSnap(),
+      perf: n ? `mean ${mean.toFixed(1)} ms, slowest 1% ${f[Math.min(n - 1, Math.floor(n * .99))].toFixed(1)} ms, slowest ${f[n - 1].toFixed(0)} ms, water ${(levelTime > 0 ? (stepCount - lvSteps0) / levelTime : 0).toFixed(0)} steps/s` : '' };
+    const S = st0(); S.runs = (S.runs || []).slice(-4); S.runs.push(run); }
+  saveStats();
   for (const k of shownHints) markHint(k);
   done = true;
   for (const q of goals) q.bloom = 2.2;
@@ -2090,7 +2169,7 @@ function openSurvey() {
   };
   const save = () => { survey.name = m.querySelector('#sv-name').value; survey.best = m.querySelector('#sv-best').value; survey.worst = m.querySelector('#sv-worst').value; try { LS.setItem('eddy-survey', JSON.stringify(survey)); } catch (e) {} };
   m.querySelector('.close').onclick = () => { save(); m.hidden = true; };
-  m.querySelector('#sv-done').onclick = () => { save(); openMenu('feedback'); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
+  m.querySelector('#sv-done').onclick = () => { survey.done = new Date().toISOString(); save(); refreshTuneLock(); openMenu('feedback'); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
 }
 // sampler feedback: two quick ratings at the end of each chapter
 let ratings = {};
@@ -2113,8 +2192,18 @@ function askRating(name, then) {
   };
   el.hidden = false;
 }
-$('prev').onclick = () => loadLevel(li - 1);
-$('next').onclick = () => loadLevel(li + 1);
+// leaving an unsolved level is recorded (when, how long, what was set up); skipping the Lab's last level leads to the closing questions
+function noteLeave(dir) {
+  if (!L || !L.goals || done || ED || levelTime < 3) return;   // just flipping through doesn't count
+  const S = st0(); S.skips = (S.skips || []).slice(-4);
+  S.skips.push({ at: new Date().toISOString(), t: Math.round(levelTime), dir, setup: setupStr(), set: setSnap() }); saveStats();
+}
+$('prev').onclick = () => { noteLeave('back'); loadLevel(li - 1); };
+$('next').onclick = () => {
+  noteLeave('skip');
+  if (lastLab()) { const C = CHAPTERS[L.ch]; if (!ratings[C.name]) askRating(C.name, openSurvey); else openSurvey(); return; }
+  loadLevel(li + 1);
+};
 $('done').onclick = () => {   // the Lab asks about a chapter when you leave it, and ends with the closing questions instead of wrapping around
   const C = CHAPTERS[L.ch], fin = lastLab(), go = () => fin ? openSurvey() : loadLevel(li + 1);
   if (window.EDDY_LAB && !C.custom && L.k === C.levels.length - 1 && !ratings[C.name]) askRating(C.name, go); else go();
@@ -2329,8 +2418,8 @@ ui.addEventListener('wheel', e => {
 }, { passive: false });
 addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   // typing a comment must not switch levels
-  if (e.key === 'ArrowLeft') loadLevel(li - 1);
-  if (e.key === 'ArrowRight') loadLevel(li + 1);
+  if (e.key === 'ArrowLeft') $('prev').click();
+  if (e.key === 'ArrowRight') $('next').click();
   if (e.key === 'z') document.body.classList.toggle('zen');
 });
 
@@ -2350,7 +2439,10 @@ function objHint(key, x, y, text) {
   if (done || ED || seen.has('h:' + key)) return;
   const [px, py] = toPx(x, y); hintCands.push({ key, px, py, text });
 }
+let lockTipUntil = 0, lockTipAt = null;
+function drawLockTip() { if (!lockTipAt || performance.now() > lockTipUntil) return; ctx.save(); hintBubble(Math.max(150 * dpr, Math.min(cw - 150 * dpr, lockTipAt[0])), lockTipAt[1], 'tuning unavailable until the test is finished', null, [lockTipAt[2], lockTipAt[3]]); ctx.restore(); }
 function drawHintSlot() {
+  drawLockTip();
   const busy = performance.now() - lastStrokeT < 1800;   // mid-stroke, eyes are on the finger: hold info back
   const c = hintCands.find(h => !busy || h.key === hintNow || noX(h.key) || ACTION.has(h.key)); hintCands = [];   // a hint already on screen stays put
   if (!c) { hintNow = null; lastBubble = null; return; }
@@ -2554,6 +2646,7 @@ function liveHints() {
   { const b = $('wash').getBoundingClientRect(), bx = (b.left + b.width / 2) * dpr, by = (b.top - 18) * dpr;
     if (undoStack.length >= 2 && !L.tut) pointAt($('wash'), 'undo', 'tap to undo the last change');
     else if (seen.has('h:undo') && undoStack.length >= 4) pointAt($('wash'), 'restart', 'hold to start over'); }
+  if (LAB && CHAPTERS[L.ch].name === 'Drains' && L.k === 0 && levelTime > 6) pointAt($('next'), 'skip', 'stuck? › skips ahead, ‹ goes back');
   if (LAB && CHAPTERS[L.ch].name === 'Moving parts' && L.k === 0 && levelTime > 8) {   // halfway through: invite a look at the other style
     pointAt($('lookb'), 'look', 'try the other look'); }
   if (LAB && $('easy') && levelTime > 25 && goals.some(g => g.req && !g.done)) pointAt($('easy'), 'easy', 'too fiddly? easy mix: wider bands, one star');
@@ -2928,9 +3021,10 @@ function simStep() {
 let refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
+  rafN++;
   if (hzN < 90 && !forcedHz) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); setStepHz(); } }
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
-  if (fpsCap && fpsCap < screenHz - 1) {
+  if (fpsCap && fpsCap < screenHz - .5) {
     const k = screenHz / fpsCap;
     if (Math.abs(k - Math.round(k)) < .05) {   // the cap divides the refresh rate (45 on 90, 30 on 60): draw exactly every k-th refresh, no drift
       if (++refreshN % Math.round(k)) { requestAnimationFrame(loop); return; }
@@ -2942,7 +3036,7 @@ function loop(now) {
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
-  if ((qPref === 'auto' || physPref === 'auto') && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
+  if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
@@ -2973,12 +3067,13 @@ function loop(now) {
     drawUI(simTime);
   }
   perfTick(now, real);
+  if (L.goals && !window.__eddyPause && real > 0 && real < .5 && $('menu').hidden && lvFT.length < 30000) lvFT.push(real * 1000);
   if (L.goals && !window.__eddyPause && real > 0) { const S = st0(); S.frames++; S.ftime += real; if (S.frames % 600 === 0) saveStats(); }
   requestAnimationFrame(loop);
 }
 
 // ---- performance readout: tap the level title three times (or open with #fps) to toggle
-let perfOn = location.hash === '#fps', pFrames = 0, pT = 0, pWorst = 0, pLastSteps = 0;
+let rafN = 0, perfOn = location.hash === '#fps', pFrames = 0, pT = 0, pWorst = 0, pLastSteps = 0;
 try { if (LS.getItem('eddy-showfps') === '1') perfOn = true; } catch (e) {}
 function setPerf(v) { perfOn = v; $('perf').hidden = !v; try { LS.setItem('eddy-showfps', v ? '1' : '0'); } catch (e) {} }
 function perfTick(now, real) {
@@ -2988,15 +3083,60 @@ function perfTick(now, real) {
     const el = $('perf');
     el.hidden = false;
     el.textContent = `${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
-      `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}  screen ${screenHz} Hz\n` +
-      `ink ${dye.w}x${dye.h}  vel ${vel.w}x${vel.h}\n` +
-      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}  water ${PHYS[phys].name}${fpsCap ? '  cap ' + fpsCap : ''}`;
-    pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount;
+      `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
+      `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
+      `ink ${dye.w}x${dye.h}  water cells ${vel.w}x${vel.h} (cell ${cellLabel(CFG.SIM).split(' ')[0]})\n` +
+      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : PHYS[phys].name + (physPref === 'auto' ? ' (auto)' : '')}\n` +
+      `${devLine()}\nbuild ${BUILD}\n` +
+      `frame cap ${fpsCap ? +fpsCap.toFixed(1) + ' fps' : 'none'}${tune.fps !== null ? ' (tuned)' : ''}  steps ${stepHz}/s${tune.steps ? ' (tuned)' : ''}`;
+    pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0;
   }
 }
 $('title').addEventListener('click', () => openMenu('levels'));
 $('burger').addEventListener('click', () => { if (!$('menu').hidden) { $('menu').hidden = true; return; } openMenu('home'); });
 new MutationObserver(() => document.body.classList.toggle('menu-open', !$('menu').hidden)).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
+// tuning panel (Lab testing): sliders over the same settings, applied live
+const TUNE_ROWS = [
+  ['fps', 'Frames/s', TUNE.fps, v => v === null ? 'auto · ' + (+fpsCap.toFixed(1) || 'all') : v === 0 ? 'every refresh' : v + ' fps'],
+  ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
+  ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
+  ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'auto · ' + CFG.PRESSURE_IT : v + ' passes'],
+  ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name]];
+function tuneVal(k) { return k === 'gfx' ? qPref : tune[k]; }
+function renderTune() {
+  let p = $('tunep');
+  if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
+  p.innerHTML = TUNE_ROWS.map(([k, name, list, lab]) => `<div class="row"><span>${name}</span><input type="range" data-k="${k}" min="0" max="${list.length - 1}" step="1" value="${Math.max(0, list.indexOf(tuneVal(k)))}"><span class="v" data-v="${k}">${lab(tuneVal(k))}</span></div>`).join('') +
+    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-close">close</button></div>`;
+  p.querySelectorAll('input').forEach(inp => {
+    const k = inp.dataset.k, [, , list, lab] = TUNE_ROWS.find(r => r[0] === k);
+    const set = () => {
+      const v = list[+inp.value];
+      if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); }
+      else { tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); }
+      perfT = perfN = 0; p.querySelectorAll('.v').forEach(e => { const r = TUNE_ROWS.find(x => x[0] === e.dataset.v); e.textContent = r[3](tuneVal(r[0])); });
+    };
+    inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
+    if (k === 'grid') inp.addEventListener('input', () => { p.querySelector('[data-v=grid]').textContent = lab(list[+inp.value]) + ' …'; });
+  });
+  p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); renderTune(); };
+  p.querySelector('#tp-close').onclick = () => toggleTune(false);
+  p.querySelector('#tp-perf').onclick = e => { setPerf(!perfOn); if (!perfOn) $('perf').hidden = true; e.currentTarget.classList.toggle('on', perfOn); };
+}
+function toggleTune(on) { on = on ?? !$('tunep'); if (on) renderTune(); else if ($('tunep')) $('tunep').remove(); $('tuneb').classList.toggle('on', !!on); }
+// testers get the tuning only after the whole test; three quick taps unlock it early (for Marius)
+let tuneTaps = [];
+const tuneOpen = () => { try { if (LS.getItem('eddy-tune-unlock') === '1') return true; } catch (e) {} return !!survey.done; };   // the closing questions are the end of the test (the big last tank may stay unsolved)
+function refreshTuneLock() { $('tuneb').classList.toggle('locked', !tuneOpen()); }
+if (window.EDDY_LAB) {
+  $('tuneb').hidden = false; refreshTuneLock();
+  $('tuneb').onclick = () => {
+    if (tuneOpen()) { toggleTune(); return; }
+    const now = performance.now(); tuneTaps = tuneTaps.filter(t => now - t < 900); tuneTaps.push(now);
+    if (tuneTaps.length >= 3) { try { LS.setItem('eddy-tune-unlock', '1'); } catch (e) {} refreshTuneLock(); setHint('Tuning unlocked', true); Snd.tick(4, .6); return; }
+    const b = $('tuneb').getBoundingClientRect(); lockTipUntil = performance.now() + 2500; lockTipAt = [(b.left + b.width / 2) * dpr, (b.top - 58) * dpr, (b.left + b.width / 2) * dpr, (b.top - 2) * dpr];
+  };
+}
 if (window.EDDY_LAB) { $('lookb').hidden = false; $('lookb').classList.toggle('on', lookLines); }
 $('lookb').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} markHint('look'); saveStats();
   $('lookb').classList.toggle('on', lookLines); setHint(lookLines ? 'Look: lines, bright edges' : 'Look: glow', true); Snd.tick(4, .6); };
@@ -3028,7 +3168,7 @@ loadLevel(li);
 requestAnimationFrame(loop);
 
 for (const l of LEVELS) if (l.zones && !Object.keys(l.tools).length && bestPower[l.name] === 0) { delete bestPower[l.name]; delete bestStars[l.name]; }
-window.__eddy = { set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
+window.__eddy = { set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
   loadLevel, place(type, x, y, a, p) { const t = { type, x, y, a: a === undefined ? Math.PI / 2 : a, p: p || 1, pad: (L.pads || []).find(q => q.x === x && q.y === y) || null }; tools.push(t); renderTools(); return t; },
   clearTools() { tools = []; renderTools(); },
   toScreen(x, y) { const [a, b] = toPx(x, y); return [a / dpr, b / dpr]; },
