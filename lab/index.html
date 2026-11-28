@@ -223,16 +223,24 @@ const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM:
 let physPref = 'auto', autoPhys = 0, phys = 0;
 try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = +(LS.getItem('eddy-phys-auto') || 0); } catch (e) {}
 function physSettings(p) { phys = p; CFG.SIM = PHYS[p].SIM; CFG.PRESSURE_IT = PHYS[p].PRESSURE_IT; }
-let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
+let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : 0; if (![0, 30, 45, 60].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // 0 = match the screen (default); '1' was written by the old frame-rate display toggle
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : 0; if (fpsPref === 60 || fpsPref === 45) fpsPref = 1; else if (fpsPref === 30) fpsPref = 2; else if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // 0 = match the screen (default); '1' was written by the old frame-rate display toggle
+// the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
+function setStepHz() {
+  let best = 60, bd = 1e9;
+  for (let k = 1; k <= 4; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
+  stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
+}
+const forcedHz = +(location.search.match(/[?&]hz=(\d+)/) || [])[1] || 0;   // ?hz=90 pretends a 90 Hz screen (testing)
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
   CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
-  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? 30 : fpsPref;   // 0 = every screen refresh
+  CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = T.cap && qPref !== 'auto' ? Math.round(stepHz / 2) : fpsPref === 1 ? stepHz : fpsPref === 2 ? Math.round(stepHz / 2) : 0;   // 0 = every screen refresh
 }
 if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
 tierSettings(qPref === 'auto' ? autoTier : qPref);
+if (forcedHz) { screenHz = forcedHz; setStepHz(); }
 if (physPref === 'auto' && autoPhys > 0) autoPhys--;
 physSettings(physPref === 'auto' ? autoPhys : physPref);
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
@@ -1149,7 +1157,7 @@ function force(x, y, r, tx, ty, amt) {
   gl.uniform2f(P.force.u.point, u, v);
   gl.uniform1f(P.force.u.radius, rUV(r) ** 2);
   gl.uniform2f(P.force.u.target, tx * kCells, ty * kCells);
-  gl.uniform1f(P.force.u.amount, amt);
+  gl.uniform1f(P.force.u.amount, 1 - Math.pow(1 - Math.min(amt, .999), CFG.DT * 60));   // tuned per 1/60 s step; same pull per second at any step size
   blit(vel.write); vel.swap();
 }
 const allFeatures = () => (L.cur || []).concat(tools);
@@ -1870,7 +1878,7 @@ function openMenu(page) {
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
       <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
-      <button id="set-cap">Frame rate<span>${fpsPref ? fpsPref + ' fps' + (fpsPref === 30 ? ', saves battery' : '') : 'match the screen · ' + screenHz + ' Hz'}</span></button>
+      <button id="set-cap">Frame rate<span>${fpsPref === 1 ? stepHz + ' fps, every water step' : fpsPref === 2 ? Math.round(stepHz / 2) + ' fps, saves battery' : 'match the screen · ' + screenHz + ' Hz'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       <button id="set-move">Move my progress<span>to another phone</span></button>
       <button class="reset">Reset all progress</button></div></section>
@@ -1926,11 +1934,11 @@ function openMenu(page) {
     if (qPref === 'auto') autoTier = 0;
     try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
     perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
-  m.querySelector('#set-cap').onclick = () => { fpsPref = fpsPref === 0 ? 60 : fpsPref === 60 ? 45 : fpsPref === 45 ? 30 : 0; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
+  m.querySelector('#set-cap').onclick = () => { fpsPref = (fpsPref + 1) % 3; try { LS.setItem('eddy-fps', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   m.querySelector('#set-export').onclick = async () => {
     saveStats();
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''}${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
+    const lines = [`Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
@@ -2917,15 +2925,20 @@ function simStep() {
     }
   }
 }
-let hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
-  if (hzN < 90) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); } }
+  if (hzN < 90 && !forcedHz) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); setStepHz(); } }
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
-  if (fpsCap) {   // frame cap on a schedule, so 60 on a 90 Hz screen is 2 of 3 refreshes (60 fps), not every other one (45 fps)
-    const step = 1000 / fpsCap;
-    if (now < nextFrameT - 2) { requestAnimationFrame(loop); return; }
-    nextFrameT = now - nextFrameT > 50 ? now + step : nextFrameT + step;
+  if (fpsCap && fpsCap < screenHz - 1) {
+    const k = screenHz / fpsCap;
+    if (Math.abs(k - Math.round(k)) < .05) {   // the cap divides the refresh rate (45 on 90, 30 on 60): draw exactly every k-th refresh, no drift
+      if (++refreshN % Math.round(k)) { requestAnimationFrame(loop); return; }
+    } else {   // otherwise on a schedule, so 60 on a 90 Hz screen is 2 of 3 refreshes
+      const step = 1000 / fpsCap;
+      if (now < nextFrameT - 2) { requestAnimationFrame(loop); return; }
+      nextFrameT = now - nextFrameT > 50 ? now + step : nextFrameT + step;
+    }
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
@@ -2933,7 +2946,7 @@ function loop(now) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
-      const behind = sps < 55, slow = fps < target * .85;   // water in slow motion / frames below target
+      const behind = sps < stepHz * .92, slow = fps < target * .85;   // water in slow motion / frames below target
       perfBad = behind || slow ? perfBad + 1 : 0; if (fps < target * .95 || behind) perfGood = 0;
       if (perfBad >= (behind ? 2 : 3)) {
         perfBad = 0; steppedDown = true;
@@ -2948,9 +2961,9 @@ function loop(now) {
   } else perfSteps0 = stepCount;
   if (!window.__eddyPause) {
     acc += real;
-    let n = 0;
-    while (acc >= CFG.DT && n < 3) { simStep(); acc -= CFG.DT; n++; }
-    if (n === 3) acc = 0;
+    let n = Math.min(4, Math.max(0, Math.round(acc / CFG.DT)));   // round, not floor: a refresh that comes a hair early still gets its step
+    for (let i = 0; i < n; i++) simStep();
+    acc -= n * CFG.DT; if (Math.abs(acc) > CFG.DT) acc = 0;
     render(simTime);
     zoneFlash = Math.max(0, zoneFlash - real * 1.5);
     for (const k of touches) k.t -= real * 1.6;
@@ -2975,7 +2988,7 @@ function perfTick(now, real) {
     const el = $('perf');
     el.hidden = false;
     el.textContent = `${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
-      `sim ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of 60\n` +
+      `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}  screen ${screenHz} Hz\n` +
       `ink ${dye.w}x${dye.h}  vel ${vel.w}x${vel.h}\n` +
       `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}  water ${PHYS[phys].name}${fpsCap ? '  cap ' + fpsCap : ''}`;
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount;
