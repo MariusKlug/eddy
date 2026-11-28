@@ -192,7 +192,8 @@ Object.assign(DE, {
 'Eddy': 'Eddy', 'steer the light': 'lenke das Licht', 'Menu': 'Menü', 'Previous level': 'Vorheriges Level', 'Next level': 'Nächstes Level',
 'Full screen': 'Vollbild', 'Switch look': 'Look wechseln', 'Hide the interface': 'Oberfläche ausblenden', 'Undo, hold to restart': 'Rückgängig, halten zum Neustart',
 'Tuning': 'Feintuning', 'Sound': 'Ton', 'Pumps left': 'Pumpen übrig', 'Drains left': 'Abflüsse übrig', 'pumps you can still place': 'Pumpen, die du noch setzen kannst',
-'easy mix': 'leichte Mischung', 'easy mix ✓': 'leichte Mischung ✓', 'Close': 'Schließen', 'Got it': 'Verstanden', 'Skip': 'Überspringen', 'Next': 'Weiter', 'Done': 'Fertig',
+'easy mix': 'leichte Mischung', 'easy mix ✓': 'leichte Mischung ✓', 'Close': 'Schließen', 'Got it': 'Verstanden', 'Thanks for testing!': 'Danke fürs Testen!',
+'This is an early test of <b>Eddy</b>. It shows the game idea and its mechanics, a short chapter for each, so expect rough edges. Your feedback is what this is for.<br>Your progress is saved in this browser: you can stop anytime and pick up where you left off.<br>When you are done, or anytime in between, open <b>Menu → Feedback → Save as a file</b> and send it to me. Thank you! Marius': 'Das ist eine frühe Testversion von <b>Eddy</b>. Sie zeigt die Spielidee und ihre Mechaniken, ein kurzes Kapitel für jede, also rechne mit Ecken und Kanten. Genau dafür ist dein Feedback da.<br>Dein Fortschritt wird in diesem Browser gespeichert: Du kannst jederzeit aufhören und später weitermachen.<br>Wenn du fertig bist, oder auch zwischendurch, öffne <b>Menü → Feedback → Als Datei speichern</b> und schick mir die Datei. Danke! Marius', 'Skip': 'Überspringen', 'Next': 'Weiter', 'Done': 'Fertig',
 'All filled · next ›': 'Alle voll · weiter ›', 'Filled · next ›': 'Voll · weiter ›', '★★★ · next ›': '★★★ · weiter ›',
 'free until ink reaches a pool': 'kostenlos, bis Tinte ein Becken erreicht', 'strokes': 'Striche',
 'Anything about this level? (optional)': 'Etwas zu diesem Level? (optional)',
@@ -287,6 +288,7 @@ Object.assign(DE, {
 'No par here: however you get it there, it counts.': 'Kein Par: egal wie du sie hinbringst, es zählt.', 'No tools here.': 'Hier gibt es keine Werkzeuge.',
 });
 DE_RX.push(
+  [/^(.+?)  (\d+)\/(\d+)$/, (s, a, x, y) => { const t = tr(a); return t !== a ? t + '  ' + x + '/' + y : undefined; }],
   [/^(.+) (\d+)$/, (s, a, n) => { const t = tr(a); return t !== a ? t + ' ' + n : undefined; }],
   [/^(.+) · (\d+)\/(\d+) done$/, (s, a, x, y) => tr(a) + ' · ' + x + '/' + y + ' geschafft'],
   [/^Auto · (.+)$/, (s, a) => 'Auto · ' + ({ High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Full: 'Voll', Light: 'Leicht', Lighter: 'Leichter' }[a] || a)],
@@ -531,7 +533,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 12:14 UTC ff6a31e';
+const BUILD = '2026-11-28 12:29 UTC f63de72';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2848,7 +2850,7 @@ function drawMechanics(u, t) {
   liveHints();
 }
 // teaching while you play: each hint appears where and when it matters, and is gone once used
-let aimDrags = 0;
+let aimDrags = 0, fsTipL = null, fsTipUntil = 0;
 function pointAt(el, key, text, push) {   // a hint about a button: bubble over the middle of the screen, a thin line down to the button
   if (!el || done || ED || (!push && seen.has('h:' + key))) return null;
   const r = el.getBoundingClientRect(); if (!r.width) return null;
@@ -2929,7 +2931,9 @@ function liveHints() {
   const pump = tools.find(t => t.type === 'pump' && !t.fresh);
   if (pump) { const h = aimPos(pump); objHint('aim', h.x, h.y + .7, 'drag the dot to aim'); }
   const LAB = !!window.EDDY_LAB;
-  if (L.ch === 0 && L.k === 0 && levelTime < 7 && !tools.length && !strokes && !$('fs').hidden) {   // very first moments of the game: offer full screen before anything else
+  if (!fsTipL) { fsTipL = L; seen.delete('h:fs'); }   // every time the game is opened
+  if (L === fsTipL && !fsTipUntil && levelTime > 3 && $('teach').hidden) fsTipUntil = levelTime + 6;   // after the title and any welcome card
+  if (L === fsTipL && levelTime < fsTipUntil && !tools.length && !strokes && !$('fs').hidden) {   // a few seconds after opening: offer full screen before anything else
     const c = pointAt($('fs'), 'fs', 'tip: full screen', false); if (c) hintCands.unshift(c); }
   if (pump && seen.has('h:aim') && !LAB) objHint('strength', aimPos(pump).x, aimPos(pump).y + .7, 'dot farther out: stronger pump');
   if (pump && seen.has('h:strength') && tools.length && !LAB) objHint('move', pump.x, pump.y - .8, 'drag a pump to move it');
@@ -2988,6 +2992,7 @@ let seen = new Set();
 try { seen = new Set(JSON.parse(LS.getItem('eddy-seen') || '[]')); } catch (e) {}
 const markSeen = k => { seen.add(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} };
 let teachQ = [], teachTimer = 0, demoT0 = 0, demoOff = false;
+const WELCOME = [['Thanks for testing!', 'This is an early test of <b>Eddy</b>. It shows the game idea and its mechanics, a short chapter for each, so expect rough edges. Your feedback is what this is for.<br>Your progress is saved in this browser: you can stop anytime and pick up where you left off.<br>When you are done, or anytime in between, open <b>Menu → Feedback → Save as a file</b> and send it to me. Thank you! Marius']];
 function showTeach() {
   const c = teachQ.shift(), el = $('teach');
   if (!c) { el.hidden = true; demoT0 = performance.now(); return; }
@@ -3002,7 +3007,8 @@ function maybeTeach() {
   demoOff = false; demoT0 = performance.now();
   let key = TEACH[L.name] && !seen.has(L.name) ? L.name : L.hold && !seen.has('hold') ? 'hold' : null;
   if (!key && L.tools && L.tools.pump && !seen.has('lock')) key = 'lock';   // players from before the lock existed
-  const T = null;   // cards retired: hints now sit on the objects while you play (see liveHints)
+  let T = null;   // cards retired: hints now sit on the objects while you play (see liveHints)
+  if (window.EDDY_LAB && !seen.has('welcome')) { key = 'welcome'; T = WELCOME; }   // the Lab opens with a thank-you and what this test is
   if (!T) return;
   teachTimer = setTimeout(() => {   // only counts as seen once it is actually on screen
     markSeen(key); if (key === 'First Light') markSeen('lock');
