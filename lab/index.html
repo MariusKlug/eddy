@@ -238,7 +238,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 08:07 UTC b9ce7c8';
+const BUILD = '2026-11-28 08:24 UTC 0ed4bf0';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2063,9 +2063,9 @@ function setHint(h, temp) {
   clearTimeout(hintTimer);
   if (temp) hintTimer = setTimeout(() => { $('hint').textContent = restHint(); }, 2600);
 }
-let lvFT = [], lvSteps0 = 0;
+let lvFT = [], lvTouch = [], lvSteps0 = 0, lastPtrT = 0;
 function loadLevel(i) {
-  lvFT = []; lvSteps0 = stepCount;
+  lvFT = []; lvTouch = []; lvSteps0 = stepCount;
   if (typeof L !== 'undefined' && L && L.name && !done && (tools.length || strokes)) { st0().last = setupStr(); saveStats(); }
   if (ED) { ED = null; document.body.classList.remove('editing'); renderEd(); }
   if (L && stats[L.name]) saveStats();
@@ -2100,11 +2100,18 @@ function goalDone(g) {
   openGatesFor(goals.indexOf(g));
   if (goals.every(q => q.done) && allLit()) complete();
 }
+function hitchStr() {   // frames that took clearly longer than usual, split by whether a finger was on the screen
+  const f = lvFT.slice().sort((a, b) => a - b); if (!f.length) return '';
+  const lim = f[Math.floor(f.length / 2)] * 1.4; let tN = 0, tH = 0, oN = 0, oH = 0;
+  lvFT.forEach((v, i) => { if (lvTouch[i]) { tN++; if (v > lim) tH++; } else { oN++; if (v > lim) oH++; } });
+  const pc = (h, n) => n ? (100 * h / n).toFixed(1) + '%' : '-';
+  return `, hitches touching ${tH}/${tN} (${pc(tH, tN)}), not touching ${oH}/${oN} (${pc(oH, oN)})`;
+}
 function complete() {
   st0().sol = setupStr(); delete st0().last;
   { const f = lvFT.slice().sort((a, b) => a - b), n = f.length, mean = n ? f.reduce((a, b) => a + b, 0) / n : 0;
     const run = { at: new Date().toISOString(), t: Math.round(levelTime), build: BUILD, set: setSnap(),
-      perf: n ? `mean ${mean.toFixed(1)} ms, slowest 1% ${f[Math.min(n - 1, Math.floor(n * .99))].toFixed(1)} ms, slowest ${f[n - 1].toFixed(0)} ms, water ${(levelTime > 0 ? (stepCount - lvSteps0) / levelTime : 0).toFixed(0)} steps/s` : '' };
+      perf: n ? `mean ${mean.toFixed(1)} ms, slowest 1% ${f[Math.min(n - 1, Math.floor(n * .99))].toFixed(1)} ms, slowest ${f[n - 1].toFixed(0)} ms, water ${(levelTime > 0 ? (stepCount - lvSteps0) / levelTime : 0).toFixed(0)} steps/s` + hitchStr() : '' };
     const S = st0(); S.runs = (S.runs || []).slice(-4); S.runs.push(run); }
   saveStats();
   for (const k of shownHints) markHint(k);
@@ -2346,6 +2353,7 @@ ui.addEventListener('pointerdown', e => {
   q.mode = 'pending';   // nothing placed: a drag pans the view instead
 });
 ui.addEventListener('pointermove', e => {
+  lastPtrT = performance.now();
   const q = ptrs.get(e.pointerId); if (!q) return;
   q.sx = e.clientX * dpr; q.sy = e.clientY * dpr;
   const p = fromPx(q.sx, q.sy);
@@ -3024,7 +3032,7 @@ function loop(now) {
   rafN++;
   if (hzN < 90 && !forcedHz) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[hzS.length >> 1]; screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); setStepHz(); } }
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
-  { const d = now - rafLast; rafLast = now; if (d > 3 && d < 60) rafIv += (d - rafIv) * .1; }   // live refresh interval: phones with a variable rate change it while you touch
+  { const d = now - rafLast; rafLast = now; if (d > 3 && d < 60) rafIv += (d - rafIv) * (d < rafIv * 1.5 ? .1 : .01); }   // missed frames barely move it, a real rate change still does   // live refresh interval: phones with a variable rate change it while you touch
   if (fpsCap && 1000 / fpsCap > rafIv * 1.25) {   // cap below the live refresh rate: draw on a schedule, with half a refresh of slack so no frame is ever missed by a hair
     const step = 1000 / fpsCap;
     if (now < nextFrameT - rafIv * .5) { requestAnimationFrame(loop); return; }
@@ -3063,7 +3071,7 @@ function loop(now) {
     drawUI(simTime);
   }
   perfTick(now, real);
-  if (L.goals && !window.__eddyPause && real > 0 && real < .5 && $('menu').hidden && lvFT.length < 30000) lvFT.push(real * 1000);
+  if (L.goals && !window.__eddyPause && real > 0 && real < .5 && $('menu').hidden && lvFT.length < 30000) { lvFT.push(real * 1000); lvTouch.push(ptrs.size > 0 || now - lastPtrT < 150 ? 1 : 0); }
   if (L.goals && !window.__eddyPause && real > 0) { const S = st0(); S.frames++; S.ftime += real; if (S.frames % 600 === 0) saveStats(); }
   requestAnimationFrame(loop);
 }
