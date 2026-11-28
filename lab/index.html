@@ -363,6 +363,7 @@ Object.assign(DE, { 'Hide the interface': 'Oberfläche ausblenden', 'tap the wat
 Object.assign(DE, { 'A new version': 'Eine neue Version', 'Start fresh': 'Neu anfangen', 'Keep my progress': 'Fortschritt behalten',
 'Thanks for playing the first round! This version explains things much better: cards like this one, a power meter, a new mix display in the pools, and pumps that show where they push.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.':
 'Danke, dass du die erste Runde gespielt hast! Diese Version erklärt vieles besser: Karten wie diese, eine Kraftanzeige, eine neue Mischungsanzeige in den Becken und Pumpen, die zeigen, wohin sie schieben.<br>Ich würde dir empfehlen, <b>neu anzufangen</b>, damit du alles von Anfang an siehst. Deine alten Ergebnisse bleiben erhalten und kommen ans Ende deiner Feedback-Datei.' });
+Object.assign(DE, { "tools can't go inside pools": 'Werkzeuge passen nicht in Becken', "tools can't go here": 'Hier kann kein Werkzeug hin' });
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -618,7 +619,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 20:48 UTC 364f8a1';
+const BUILD = '2026-11-28 22:54 UTC 9037bfc';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -741,7 +742,10 @@ const DYN = `uniform vec4 dA[8]; uniform vec4 dB[8]; uniform int nDyn; uniform v
 vec2 toW(vec2 uv){ return vec2(uv.x*uW.x-uW.z, uv.y*uW.y-uW.z); }
 float dynSd(vec2 uv, out vec2 ov){ ov=vec2(0.); float best=1e3; if(nDyn==0) return best; vec2 w=toW(uv);
   for(int i=0;i<8;i++){ if(i>=nDyn) break; vec2 d=w-dA[i].xy; float sd;
-    if(dA[i].w<0.) sd=length(d)-dA[i].z;
+    if(dA[i].w<-2.){ float n=-dA[i].w, an=3.14159265/n, ri=dA[i].z*cos(an), c=cos(dB[i].x), s=sin(dB[i].x);   // regular polygon (a spinning wedge), vertex up at rotation 0
+      vec2 q=vec2(c*d.x+s*d.y,-s*d.x+c*d.y); float ph=atan(q.y,q.x)-(1.5707963+an); float a=ph-2.*an*floor((ph+an)/(2.*an));
+      vec2 p=length(q)*vec2(cos(a),sin(a)); float he=ri*tan(an); sd=length(p-vec2(ri,clamp(p.y,-he,he)))*sign(p.x-ri); }
+    else if(dA[i].w<0.) sd=length(d)-dA[i].z;
     else { float c=cos(dB[i].x), s=sin(dB[i].x); vec2 q=vec2(c*d.x+s*d.y,-s*d.x+c*d.y); float rr=min(dA[i].z,dA[i].w)*.98;
       vec2 a=abs(q)-(vec2(dA[i].z,dA[i].w)-rr); sd=length(max(a,0.))+min(max(a.x,a.y),0.)-rr; }
     if(sd<best){ best=sd; ov=(vec2(-dB[i].y*d.y,dB[i].y*d.x)+dB[i].zw)*kC; } }
@@ -1451,7 +1455,7 @@ function updateDyn() {
       x += o.slide.dx * Math.sin(ph); y += o.slide.dy * Math.sin(ph); vx = o.slide.dx * Math.cos(ph) * w; vy = o.slide.dy * Math.cos(ph) * w; }
     const ang = (o.rot || 0) + (o.spin || 0) * t, i = nDyn * 4;
     dynA[i] = x; dynA[i + 1] = y;
-    if (o.t === 'c') { dynA[i + 2] = o.r; dynA[i + 3] = -1; } else { dynA[i + 2] = o.w / 2; dynA[i + 3] = o.h / 2; }
+    if (o.t === 'c') { dynA[i + 2] = o.r; dynA[i + 3] = -1; } else if (o.t === 'p') { dynA[i + 2] = o.r; dynA[i + 3] = -(o.n || 3); } else { dynA[i + 2] = o.w / 2; dynA[i + 3] = o.h / 2; }   // polygons were packed as rects with no size, so a spinning wedge was invisible and let water through
     dynB[i] = ang; dynB[i + 1] = o.spin || 0; dynB[i + 2] = vx; dynB[i + 3] = vy;
     o.cx = x; o.cy = y; o.ca = ang; nDyn++;
   }
@@ -2020,12 +2024,12 @@ function drawFeature(f, u, t, fixed) {
     g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(.7, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, .55 * u, 0, 6.283); ctx.fill();
   }
-  if (fixed && inward) { ctx.save(); ctx.shadowColor = 'rgba(255,140,170,.9)'; ctx.shadowBlur = 10 * dpr; ctx.strokeStyle = 'rgba(255,150,180,.85)'; ctx.lineWidth = 2 * dpr;
+  if (fixed && inward) { ctx.save(); ctx.shadowColor = 'rgba(225,230,255,.8)'; ctx.shadowBlur = 10 * dpr; ctx.strokeStyle = 'rgba(232,236,250,.85)'; ctx.lineWidth = 2 * dpr;
     ctx.beginPath(); ctx.arc(x, y, .46 * u, 0, 6.283); ctx.stroke(); ctx.restore(); }   // level drains: a bright rim, so they never hide on a dark background
-  ctx.strokeStyle = fixed ? 'rgba(255,190,205,.9)' : (inward ? 'rgba(200,220,255,.85)' : 'rgba(255,236,200,.85)');
+  ctx.strokeStyle = fixed ? 'rgba(236,240,252,.9)' : (inward ? 'rgba(200,220,255,.85)' : 'rgba(255,236,200,.85)');
   ctx.lineWidth = 1.6 * dpr; ctx.setLineDash([]);
   ctx.beginPath(); ctx.arc(x, y, .42 * u, 0, 6.283); halo(); ctx.stroke(); ctx.restore();
-  ringMarks(x, y, 1.1 * u, inward, t, fixed ? '#ffb4c8' : (inward ? '#cfe0ff' : '#ffe9c4'), fixed ? .7 : .6);
+  ringMarks(x, y, 1.1 * u, inward, t, fixed ? '#e8ebf7' : (inward ? '#cfe0ff' : '#ffe9c4'), fixed ? .7 : .6);
   if (!fixed) {   // strength ring: drag the ring (or its knob) outward = pulls harder. No direction, so no line.
     const p = f.p || 1, R = (RING0 + p * RING_K) * u, h = aimPos(f), [hx, hy] = toPx(h.x, h.y), ka = Math.atan2(-(hy - y), hx - x);
     ctx.save();
@@ -2108,6 +2112,16 @@ function drawPreview(u, t) {
     ctx.fillStyle = `rgba(255,224,140,${a})`; ctx.beginPath(); ctx.arc(sx, sy, 2.8 * dpr, 0, 6.283); ctx.fill();
   }
   ctx.restore();
+}
+function drawGhosts(u) {   // a tool dragged over a spot it can't take: a dashed red outline at the finger, tied to the tool
+  const now = performance.now();
+  for (const t of tools) {
+    const g = t.ghost; if (!g || ![...ptrs.values()].some(q => q.tool === t)) { t.ghost = null; continue; }   // as long as the finger is still down on it
+    const [x, y] = toPx(g.x, g.y), [tx, ty] = toPx(t.x, t.y);
+    ctx.save(); ctx.strokeStyle = 'rgba(255,130,150,.9)'; ctx.lineWidth = 1.6 * dpr; ctx.setLineDash([4 * dpr, 4 * dpr]);
+    ctx.beginPath(); ctx.arc(x, y, .42 * u, 0, 6.283); ctx.moveTo(tx, ty); ctx.lineTo(x, y); halo(); ctx.stroke(); ctx.restore();
+    if (!done) hintCands.unshift({ key: null, px: x, py: y - .9 * u, text: g.why });
+  }
 }
 function drawHoldRings(u) {   // holding a tool still: a ring fills up, and when it closes the tool is picked up. Moving cancels it.
   const now = performance.now();
@@ -2313,7 +2327,7 @@ function drawUI(t) {
   }
   drawPreview(u, t);
   for (const tt of tools) drawFeature(tt, u, t, false);
-  drawHoldRings(u);
+  drawHoldRings(u); drawGhosts(u);
   for (const k of touches) {
     const [x, y] = toPx(k.x, k.y);
     ctx.save(); ctx.globalAlpha = k.t * .5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * dpr;
@@ -2806,8 +2820,8 @@ function moveTool(t, p) {
   }
   if (validSpot(p, t)) {
     if (Math.hypot(p.x - (t.lastTick || t).x, p.y - (t.lastTick || t).y) > .6) { t.lastTick = { x: p.x, y: p.y }; Snd.tick(1, .5); }
-    t.x = p.x; t.y = p.y;
-  }
+    t.x = p.x; t.y = p.y; t.ghost = null;
+  } else if (inField(p)) t.ghost = { x: p.x, y: p.y, at: performance.now(), why: goals.some(g => Math.hypot(p.x - g.x, p.y - g.y) < g.r + .3) ? 'tools can\'t go inside pools' : 'tools can\'t go here' };   // show where the finger is and why the tool waits
 }
 function tryPlace(p) {
   let type = curTool;
@@ -3110,8 +3124,8 @@ const TUT = {
     { k: 'move', text: 'drag the pump to move it', at: () => { const t = tools[0]; return t ? [t.x, t.y - .9] : [5, 6]; }, done: () => seen.has('h:move') }],
   'Decoy': [{ k: 'remove', text: 'this pump is in the way: hold it to pick it up', gate: true, at: () => { const t = tools.find(t => t.decoy); return t ? [t.x, t.y - .9] : [5, 6]; }, done: () => !tools.some(t => t.decoy) }],
   'Pull': [{ k: 'moveD', text: 'drag the drain up next to the pool', gate: true, at: () => { const t = toolOf('drain'); return t ? [t.x, t.y + 1] : [5, 6]; },
-    done: () => tools.some(t => t.type === 'drain' && Math.hypot(t.x - goals[0].x, t.y - goals[0].y) < 3) }],
-  'Bait': [{ k: 'drainP', text: 'drag the ring out: the drain pulls harder', at: () => dotAt('drain', null), done: () => !toolOf('drain') && false }],
+    done: () => tools.some(t => t.type === 'drain' && Math.hypot(t.x - goals[0].x, t.y - goals[0].y) < 3) },
+    { k: 'drainP', text: 'drag the ring out: the drain pulls harder', at: () => dotAt('drain', null), done: () => { const t = toolOf('drain'); return !t || t.p > 1.05 || done; } }],   // taught where the drain is new, not one level later
   'Stir': [{ k: 'stir', text: 'stroke the water in the dashed zone', at: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2]; }, done: () => strokes > 0 }],
   'Half and Half': [{ k: 'bars', text: 'inside: the mix arriving right now', at: () => [goals[0].x, goals[0].y - goals[0].r - 2.2], done: () => false },
     { k: 'sym', text: 'same strength on both sides: an even mix', at: () => [goals[0].x, goals[0].y - goals[0].r - 2.2], done: () => false }],
