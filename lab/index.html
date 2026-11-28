@@ -2891,11 +2891,15 @@ function simStep() {
     }
   }
 }
-let last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
   if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
-  if (fpsCap && now - last < 1000 / fpsCap - 4) { requestAnimationFrame(loop); return; }   // frame cap: skip screen refreshes, sim keeps 60 steps/s
+  if (fpsCap) {   // frame cap on a schedule, so 60 on a 90 Hz screen is 2 of 3 refreshes (60 fps), not every other one (45 fps)
+    const step = 1000 / fpsCap;
+    if (now < nextFrameT - 2) { requestAnimationFrame(loop); return; }
+    nextFrameT = now - nextFrameT > 50 ? now + step : nextFrameT + step;
+  }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
   if (qPref === 'auto' && fpsCap !== 30 && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
