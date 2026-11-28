@@ -220,7 +220,7 @@ const TIERS = [
   { name: 'Lowest', DYE_PIX: 200000, PRESSURE_IT: 12, BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];
 let qPref = 'auto', autoTier = 0, fpsPref = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : LS.getItem('eddy-cap') === '1' ? 30 : 60; } catch (e) {}
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = f !== null ? +f : LS.getItem('eddy-cap') === '1' ? 30 : 60; if (![0, 30, 60].includes(fpsPref)) fpsPref = 60; } catch (e) {}   // '1' was written by the old frame-rate display toggle
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
   CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.PRESSURE_IT = T.PRESSURE_IT; CFG.BLOOM_F = T.BLOOM_F;
@@ -909,7 +909,7 @@ function initParticles() {
   parts = dfbo(n, n, PFMT, PFMT[2], gl.NEAREST, d);
 }
 // screen size & camera limits
-let lastDpr = 0;
+let lastDpr = 0, simReady = false;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, dprCap);
   if (lastDpr && cam.s && dpr !== lastDpr) cam.s *= dpr / lastDpr;   // keep the same view when the pixel density changes (quality step)
@@ -1976,7 +1976,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    buildSim();
+    buildSim(); simReady = true;
     cam.s = 0; resize();
     cam.s = cam.fit;
     cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2;
@@ -2894,6 +2894,7 @@ function simStep() {
 let last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function loop(now) {
+  if (!simReady || gl.isContextLost()) { requestAnimationFrame(loop); return; }   // nothing to draw yet: keep the loop alive
   if (fpsCap && now - last < 1000 / fpsCap - 4) { requestAnimationFrame(loop); return; }   // frame cap: skip screen refreshes, sim keeps 60 steps/s
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
@@ -2901,9 +2902,9 @@ function loop(now) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT;
-      perfBad = fps < 50 ? perfBad + 1 : 0; if (fps < 57) perfGood = 0;
+      perfBad = fps < 45 ? perfBad + 1 : 0; if (fps < 57) perfGood = 0;
       let t = tier;
-      if (perfBad >= 2 && tier < TIERS.length - 1) { t = tier + 1; perfBad = 0; steppedDown = true; }   // two slow windows in a row: step down
+      if (perfBad >= 3 && tier < TIERS.length - 1) { t = tier + 1; perfBad = 0; steppedDown = true; }   // two slow windows in a row: step down
       else if (fps >= 57 && ++perfGood >= 6 && tier > 0 && !steppedDown) { t = tier - 1; perfGood = 0; }   // smooth for 15 s: try better quality next level
       if (t !== tier && t !== pendingTier) { autoTier = t; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
         pendingTier = null; applyTier(autoTier, true); }   // seamless: the ink is resampled, nothing restarts   // better quality waits for the next level, so no ink is lost
@@ -2930,8 +2931,8 @@ function loop(now) {
 
 // ---- performance readout: tap the level title three times (or open with #fps) to toggle
 let perfOn = location.hash === '#fps', pFrames = 0, pT = 0, pWorst = 0, pLastSteps = 0;
-try { if (LS.getItem('eddy-fps') === '1') perfOn = true; } catch (e) {}
-function setPerf(v) { perfOn = v; $('perf').hidden = !v; try { LS.setItem('eddy-fps', v ? '1' : '0'); } catch (e) {} }
+try { if (LS.getItem('eddy-showfps') === '1') perfOn = true; } catch (e) {}
+function setPerf(v) { perfOn = v; $('perf').hidden = !v; try { LS.setItem('eddy-showfps', v ? '1' : '0'); } catch (e) {} }
 function perfTick(now, real) {
   if (!perfOn) return;
   pFrames++; pT += real; pWorst = Math.max(pWorst, real);
@@ -2959,7 +2960,11 @@ $('dots').addEventListener('click', () => {
 });
 
 let rz;
-addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resize(); }, 120); });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resize(); if (!simReady && cw > 1) loadLevel(li); }, 120); });   // started before the window had a size (cold app start)
+// the phone can take the GPU away while the app sits in the background: come back with a fresh start (progress is saved)
+canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+canvas.addEventListener('webglcontextrestored', () => location.reload());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && gl.isContextLost()) location.reload(); });
 
 let start = 0;
 try {   // resume by name, so new chapters do not shift you to another level
