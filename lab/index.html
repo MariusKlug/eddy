@@ -96,7 +96,7 @@ Object.assign(DE, {
 'Upstream': 'Stromaufwärts', 'The water already flows the other way.': 'Das Wasser fließt schon in die andere Richtung.',
 'Three Pools': 'Drei Becken', 'One stream, three pools. They leak while they wait.': 'Ein Strom, drei Becken. Sie lecken, während sie warten.',
 'Switchback': 'Serpentine', 'A tall climb. Pumps only fit on the pads.': 'Ein hoher Aufstieg. Pumpen passen nur auf die Plätze.',
-'Half and Half': 'Halbe-halbe', 'At least 30% of each. The bars show what arrives.': 'Mindestens 30 % von jeder Farbe. Die Balken zeigen, was ankommt.',
+'Half and Half': 'Halbe-halbe', 'Some of Each': 'Von beidem etwas', 'At least 30% of each. The bars show what arrives.': 'Mindestens 30 % von jeder Farbe. Die Balken zeigen, was ankommt.',
 'Dial': 'Drehregler', 'A stronger pump sends more. Pull its dot farther out or closer in.': 'Eine stärkere Pumpe schickt mehr. Zieh ihren Punkt weiter raus oder näher ran.',
 'Two to One': 'Zwei zu eins', 'Twice as much blue as pink, roughly. Pink flows stronger.': 'Ungefähr doppelt so viel Blau wie Pink. Pink fließt stärker.',
 'Parting': 'Trennung', 'Each pool wants its own colour, almost pure.': 'Jedes Becken will seine eigene Farbe, fast rein.',
@@ -364,6 +364,70 @@ Object.assign(DE, { 'A new version': 'Eine neue Version', 'Start fresh': 'Neu an
 'Thanks for playing the first round! This version explains things much better: cards like this one, a power meter, a new mix display in the pools, and pumps that show where they push.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.':
 'Danke, dass du die erste Runde gespielt hast! Diese Version erklärt vieles besser: Karten wie diese, eine Kraftanzeige, eine neue Mischungsanzeige in den Becken und Pumpen, die zeigen, wohin sie schieben.<br>Ich würde dir empfehlen, <b>neu anzufangen</b>, damit du alles von Anfang an siehst. Deine alten Ergebnisse bleiben erhalten und kommen ans Ende deiner Feedback-Datei.' });
 Object.assign(DE, { "tools can't go inside pools": 'Werkzeuge passen nicht in Becken', "tools can't go here": 'Hier kann kein Werkzeug hin' });
+Object.assign(DE, { 'grains sink': 'Körner sinken', 'bubbles rise': 'Blasen steigen', 'grains sink, bubbles rise': 'Körner sinken, Blasen steigen',
+'Ink with <b>grains</b> in it is heavy and sinks.': 'Tinte mit <b>Körnchen</b> darin ist schwer und sinkt.',
+'Ink with <b>bubbles</b> in it is light and rises.': 'Tinte mit <b>Bläschen</b> darin ist leicht und steigt.',
+'This band lets water through but <b>keeps out gold</b> ink.': 'Dieses Band lässt Wasser durch, <b>hält aber goldene</b> Tinte auf.',
+'Heavy and light ink (grains and bubbles)': 'Schwere und leichte Tinte (Körner und Blasen)', 'Ink with grains sinks, ink with bubbles rises.': 'Tinte mit Körnern sinkt, Tinte mit Blasen steigt.',
+'keeps out cyan': 'lässt kein Türkis durch' });
+DE_RX.push([/^(more|less) cyan$/, (s, a) => (a === 'more' ? 'mehr ' : 'weniger ') + 'Türkis']);
+Object.assign(DE, { 'Colours': 'Farben', 'No goal. Stroke the water and see which colours you like.': 'Kein Ziel. Streich übers Wasser und schau, welche Farben dir gefallen.',
+'Colours 1': 'Farben 1', 'Colours 2': 'Farben 2', 'Colours 3': 'Farben 3', 'the rest of the game': 'die im restlichen Spiel', 'no preference': 'egal',
+'Which colours did you like best? (the Colours chapter at the end)': 'Welche Farben haben dir am besten gefallen? (das Kapitel Farben am Ende)' });
+Object.assign(DE, { 'The last three levels have no goal. Each shows a different colour set. Stroke the water, play around, and at the end tell me which one you liked best.': 'Die letzten drei Level haben kein Ziel. Jedes zeigt andere Farben. Streich übers Wasser, spiel herum und sag mir am Ende, welche dir am besten gefallen haben.' });
+Object.assign(DE, { 'Set A': 'Satz A', 'Set B': 'Satz B', 'Set C': 'Satz C' });
+Object.assign(DE, { 'This current <b>comes and goes</b>. You can only stroke below it, so use its pauses.': 'Diese Strömung <b>kommt und geht</b>. Streichen kannst du nur darunter, also nutz ihre Pausen.',
+'<b>Currents</b> push the water by themselves. This one runs all the time.': '<b>Strömungen</b> schieben das Wasser von selbst. Diese hier läuft die ganze Zeit.',
+'Tools cannot go inside pools, so place yours next to them.': 'Werkzeuge kann man nicht in Becken setzen, also stell deine daneben.' });
+Object.assign(DE, { 'drops sink': 'Tropfen sinken', 'drops sink, bubbles rise': 'Tropfen sinken, Blasen steigen', 'Three Inks': 'Drei Tinten',
+'Ink with little <b>drops</b> in it is heavy and sinks.': 'Tinte mit kleinen <b>Tropfen</b> darin ist schwer und sinkt.',
+'Heavy and light ink (drops and bubbles)': 'Schwere und leichte Tinte (Tropfen und Blasen)', 'Ink with drops sinks, ink with bubbles rises.': 'Tinte mit Tropfen sinkt, Tinte mit Blasen steigt.',
+'No goal here: three inks side by side. <b>Drops</b> sink, <b>bubbles</b> rise, plain sparkles just float along. Stroke them around and compare.': 'Hier gibt es kein Ziel: drei Tinten nebeneinander. <b>Tropfen</b> sinken, <b>Blasen</b> steigen, normale Funken treiben einfach mit. Streich sie herum und vergleich.' });
+Object.assign(DE, { 'Set D': 'Satz D', 'Why?': 'Warum?', 'Colours (the last chapter): which set did you like <b>best</b>?': 'Farben (das letzte Kapitel): Welcher Satz hat dir am <b>besten</b> gefallen?', 'And which <b>least</b>?': 'Und welcher am <b>wenigsten</b>?',
+'The last four levels have no goal. Each shows a different colour set. Stroke the water, play around, and at the end tell me which you liked best and least.': 'Die letzten vier Level haben kein Ziel. Jedes zeigt andere Farben. Streich übers Wasser, spiel herum und sag mir am Ende, welche dir am besten und welche am wenigsten gefallen haben.' });
+Object.assign(DE, { 'Your Look': 'Dein Look', 'Your look': 'Dein Look', 'Old green': 'Alt grün', 'Old gold': 'Alt gold', 'New gold': 'Neu gold', 'New cyan': 'Neu türkis', 'Bright': 'Hell', 'Soft': 'Weich', 'Glow': 'Leuchten', 'Lines': 'Linien', 'Style': 'Stil', 'Colours': 'Farben',
+'colours, glow, style': 'Farben, Leuchten, Stil', 'grains sink, bubbles rise': 'Körner sinken, Blasen steigen',
+'Before we start: pick the look you like. Stroke the water and try the options. You can change them anytime with this button. Tap <b>›</b> at the top when you are done.': 'Bevor es losgeht: Such dir den Look aus, der dir gefällt. Streich übers Wasser und probier die Optionen aus. Du kannst sie jederzeit mit diesem Knopf ändern. Tipp oben auf <b>›</b>, wenn du fertig bist.',
+'Ink with dark <b>grains</b> in it is heavy and sinks.': 'Tinte mit dunklen <b>Körnchen</b> darin ist schwer und sinkt.',
+'Heavy and light ink (grains and bubbles)': 'Schwere und leichte Tinte (Körner und Blasen)', 'Ink with grains sinks, ink with bubbles rises.': 'Tinte mit Körnern sinkt, Tinte mit Blasen steigt.',
+'No goal here: three inks side by side. Ink with dark <b>grains</b> sinks, ink with <b>bubbles</b> rises, the third just floats along. Stroke them around and compare.': 'Hier gibt es kein Ziel: drei Tinten nebeneinander. Tinte mit dunklen <b>Körnchen</b> sinkt, Tinte mit <b>Bläschen</b> steigt, die dritte treibt einfach mit. Streich sie herum und vergleich.',
+'Which colours did you like <b>best</b>? (try them under the look button)': 'Welche Farben haben dir am <b>besten</b> gefallen? (ausprobieren über den Look-Knopf)', 'Which glow did you like better?': 'Welches Leuchten hat dir besser gefallen?', 'Which style did you like better, glow or lines?': 'Welcher Stil hat dir besser gefallen, Leuchten oder Linien?',
+'This band lets water through but <b>keeps out gold</b> ink.': 'Dieses Band lässt Wasser durch, <b>hält aber goldene</b> Tinte auf.', 'This band lets water through but <b>keeps out cyan</b> ink.': 'Dieses Band lässt Wasser durch, <b>hält aber türkise</b> Tinte auf.' });
+DE_RX.push([/^keeps out (\w+)$/, (s, c) => 'lässt kein ' + ({ blue: 'Blau', pink: 'Pink', green: 'Grün', gold: 'Gold', cyan: 'Türkis' }[c] || c) + ' durch'], [/^(\w+) turns (\w+)$/, (s, a, b) => { const n = { blue: 'Blau', pink: 'Pink', green: 'Grün', gold: 'Gold', cyan: 'Türkis' }; return n[a] && n[b] ? 'aus ' + n[a] + ' wird ' + n[b] : undefined; }]);
+Object.assign(DE, { 'Ink 1': 'Tinte 1', 'Ink 2': 'Tinte 2', 'Ink 3': 'Tinte 3',
+'No goal here: the same ink three times, in three lanes. At the top it just floats, in the middle it has <b>bubbles</b> and rises, at the bottom it has <b>grains</b> and sinks. Stroke them and compare.': 'Hier gibt es kein Ziel: dreimal dieselbe Tinte, in drei Bahnen. Oben treibt sie einfach mit, in der Mitte hat sie <b>Bläschen</b> und steigt, unten hat sie <b>Körnchen</b> und sinkt. Streich sie an und vergleiche.',
+'Pick the look you like: a colour for each ink, the glow and the style. Stroke the water to see them. You can change them anytime with this button.': 'Such dir deinen Look aus: eine Farbe pro Tinte, das Leuchten und den Stil. Streich übers Wasser, um sie zu sehen. Du kannst das jederzeit mit diesem Knopf ändern.',
+'Colours: set the look button to the colours you like best (they are saved with your answers). Was there a colour you did not like?': 'Farben: Stell im Look-Knopf die Farben ein, die dir am besten gefallen (sie werden mit deinen Antworten gespeichert). Gab es eine Farbe, die dir nicht gefallen hat?' });
+Object.assign(DE, { 'Vivid': 'Kräftig', 'Pastel': 'Pastell' });
+Object.assign(DE, { 'Contrast': 'Kontrast', 'High': 'Hoch', 'Low': 'Niedrig', 'Which contrast did you like better?': 'Welcher Kontrast hat dir besser gefallen?' });
+Object.assign(DE, { 'More stars': 'Mehr Sterne',
+'Stay at or below the mark, the <b>par</b>, for three stars. A pump with its <b>dot pulled close</b> is weaker and costs less. Less power, more stars.': 'Bleib bei oder unter der Markierung, dem <b>Par</b>, für drei Sterne. Eine Pumpe mit <b>nah herangezogenem Punkt</b> ist schwächer und kostet weniger. Weniger Kraft, mehr Sterne.' });
+Object.assign(DE, { 'Pump strength': 'Pumpenstärke', 'Drain pull': 'Sog des Abflusses', 'Linked pools': 'Verbundene Becken',
+'These pools are <b>linked</b> (see the thread between them). Linked pools <b>keep leaking</b> until <b>all of them are full at the same time</b>. Pools without a link still stay full.': 'Diese Becken sind <b>verbunden</b> (siehe den Faden zwischen ihnen). Verbundene Becken <b>laufen weiter aus</b>, bis <b>alle gleichzeitig voll</b> sind. Becken ohne Verbindung bleiben weiterhin voll.',
+'Pools joined by a thread are <b>linked</b>. A linked pool does <b>not</b> stay full on its own: it keeps leaking until <b>all linked pools are full at the same time</b>. Solid rings are full right now. Pools without a link stay full as usual.': 'Becken, die ein Faden verbindet, sind <b>verbunden</b>. Ein verbundenes Becken bleibt <b>nicht</b> von allein voll: Es läuft weiter aus, bis <b>alle verbundenen Becken gleichzeitig voll</b> sind. Durchgezogene Ringe sind gerade voll. Becken ohne Verbindung bleiben wie gewohnt voll.' });
+Object.assign(DE, { 'Reach': 'Weit weg', 'Gentle': 'Sanft', 'Two Colours': 'Zwei Farben', 'Stretch': 'Ausdehnen', 'Strength': 'Stärke', 'Less power': 'Weniger Kraft', 'counts': 'zählt', 'free': 'gratis', 'finish ›': 'fertig ›',
+'<b>Touch the water</b> to place a pump. Keep your finger down and <b>drag</b> to point it. It pushes the water the way it points.': '<b>Berühr das Wasser</b>, um eine Pumpe zu setzen. Lass den Finger unten und <b>zieh</b>, um sie auszurichten. Sie schiebt das Wasser in die Richtung, in die sie zeigt.',
+'Push the ink into the ring.': 'Schieb die Tinte in den Ring.',
+'This pool is far away. Drag a pump\'s <b>dot farther out</b> to make it stronger. The number next to it shows the strength.': 'Dieses Becken ist weit weg. Zieh den <b>Punkt</b> einer Pumpe <b>weiter hinaus</b>, dann wird sie stärker. Die Zahl daneben zeigt die Stärke.',
+'One pump, two pools. A stream that hits the <b>wedge</b> is split in two. A full pool stays full.': 'Eine Pumpe, zwei Becken. Ein Strahl, der auf den <b>Keil</b> trifft, teilt sich in zwei. Ein volles Becken bleibt voll.',
+'Two streams with a wall between them, and <b>two pumps</b>. Each stream needs its own.': 'Zwei Ströme mit einer Wand dazwischen, und <b>zwei Pumpen</b>. Jeder Strom braucht seine eigene.',
+'Here the par is only <b>0.6</b>. The pool is close, so a gentle pump is enough: pull its <b>dot in close</b> and it gets weaker and cheaper.': 'Hier ist das Par nur <b>0.6</b>. Das Becken ist nah, also reicht eine sanfte Pumpe: Zieh ihren <b>Punkt nah heran</b>, dann wird sie schwächer und billiger.',
+'This pump sits in a useless spot. <b>Drag the pump itself</b> to move it somewhere better.': 'Diese Pumpe steht an einer nutzlosen Stelle. <b>Zieh die Pumpe selbst</b>, um sie woandershin zu setzen.',
+'This drain belongs to the level, and it steals your ink. Place yours by the pool and make it <b>stronger</b>: drag the dot on its <b>ring</b> farther out.': 'Dieser Abfluss gehört zum Level und stiehlt deine Tinte. Setz deinen ans Becken und mach ihn <b>stärker</b>: Zieh den Punkt auf seinem <b>Ring</b> weiter hinaus.',
+'It only counts <b>while ink fills a pool</b>: your score is the <b>average</b> power during the filling. Before the ink arrives, everything is free.': 'Sie zählt nur, <b>während Tinte ein Becken füllt</b>: Dein Ergebnis ist die <b>durchschnittliche</b> Kraft während des Füllens. Bevor die Tinte ankommt, ist alles gratis.',
+'The gold mark is the <b>par</b>: stay at or below it for three stars. Here it is 2.0, and one pump can never use more, so three stars are yours.': 'Die goldene Marke ist das <b>Par</b>: Bleib darunter oder genau darauf für drei Sterne. Hier liegt es bei 2.0, und eine Pumpe kann nie mehr brauchen, also hast du die drei Sterne sicher.',
+'This pump was already here, and it is in the way. <b>Hold it still</b> until the ring closes to pick it up.': 'Diese Pumpe war schon da, und sie steht im Weg. <b>Halt sie still</b>, bis sich der Ring schließt, dann nimmst du sie auf.',
+'A <b>drain</b> pulls water toward it and swallows ink. Drag it to move it.': 'Ein <b>Abfluss</b> zieht Wasser zu sich und schluckt Tinte. Zieh ihn, um ihn zu verschieben.' });
+DE_RX.push([/^More stars with less power: three stars need ([\d.]+) or less, you used ([\d.]+)\. A pump whose .*hold ↻.*$/s, (s, p, u) => `Mehr Sterne mit weniger Kraft: Für drei Sterne brauchst du ${p} oder weniger, du hast ${u} gebraucht. Eine Pumpe, deren <b>Punkt ganz herausgezogen</b> ist, kostet am meisten. Zieh den Punkt <b>näher an die Pumpe</b>, dann ist sie schwächer und billiger. Um es noch einmal zu versuchen, <b>halt ↻ gedrückt</b>, dann startet das Level neu.`]);
+Object.assign(DE, { 'you can still place a pump: tap here': 'du kannst noch eine Pumpe setzen: tipp hier' });
+Object.assign(DE, { 'Shapes that turn and push the water.': 'Formen, die sich drehen und das Wasser schieben.' });
+Object.assign(DE, { '=== Earlier rounds ===': '=== Frühere Runden ===',
+'Thanks for playing! This version reworks the first chapters: new levels for pumps, stars and drains, short animations that show each new move, and a clearer explanation of stars.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.': 'Danke fürs Spielen! In dieser Version sind die ersten Kapitel überarbeitet: neue Level für Pumpen, Sterne und Abflüsse, kurze Animationen, die jeden neuen Handgriff zeigen, und eine klarere Erklärung der Sterne.<br>Ich würde dir empfehlen, <b>neu anzufangen</b>, damit du alles von Anfang an siehst. Deine alten Ergebnisse bleiben erhalten und werden ans Ende deiner Feedback-Datei angehängt.' });
+Object.assign(DE, { 'next ›': 'weiter ›' });
+Object.assign(DE, { 'Lead the ink around this drain. While you place or turn a pump, the <b>orange dots</b> show where the water will flow.': 'Führ die Tinte um diesen Abfluss herum. Während du eine Pumpe setzt oder drehst, zeigen die <b>orangen Punkte</b>, wohin das Wasser fließen wird.' });
+Object.assign(DE, { 'Did you like this mechanic? (1 not at all, 5 loved it)': 'Hat dir diese Mechanik gefallen? (1 gar nicht, 5 sehr)', 'Clear what to do? (1 lost, 5 obvious)': 'War klar, was zu tun ist? (1 ratlos, 5 ganz klar)' });
+Object.assign(DE, { 'Leave the game': 'Spiel verlassen', 'your progress is saved': 'dein Fortschritt bleibt gespeichert', 'Bye for now': 'Bis bald',
+'Your progress is saved, so you can simply close this now: the <b>back</b> gesture, the <b>home</b> button, or swipe up. Next time you open the link, you continue where you left off.': 'Dein Fortschritt ist gespeichert, du kannst das hier also einfach schließen: mit der <b>Zurück</b>-Geste, der <b>Home</b>-Taste oder per Wischen nach oben. Wenn du den Link das nächste Mal öffnest, geht es da weiter, wo du aufgehört hast.' });
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -395,6 +459,17 @@ body.zen .hud button{pointer-events:none}
 .mini svg{width:16px;height:16px}
 .mini.on{border-color:rgba(255,214,120,.8);color:#ffe2a8}
 #spot{position:fixed;inset:0;z-index:16;touch-action:none}
+#lookp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--botbar,84px) + 8px + env(safe-area-inset-bottom));width:min(400px,95vw);z-index:12;background:rgba(6,8,18,.9);border:1px solid rgba(190,225,255,.22);border-radius:14px;padding:10px 12px 8px;color:#dfe8ff;backdrop-filter:blur(6px)}
+#lookp[hidden]{display:none}
+#lookp .lrow{display:flex;align-items:center;gap:8px;margin:3px 0}
+#lookp #lookp-close{margin-left:auto}
+#lookp .lrow>span{width:62px;flex-shrink:0;font-size:13px;opacity:.8}
+#lookp .lrow>div{display:flex;flex-wrap:wrap;gap:6px}
+#lookp button{background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.25);color:#dfe8ff;border-radius:10px;padding:7px 10px;font:500 13px Outfit,sans-serif}
+#lookp button.on{background:rgba(255,214,120,.24);border-color:rgba(255,214,120,.7)}
+#lookp button.sw{width:31px;height:31px;border-radius:50%;padding:0;border:2px solid transparent;background:radial-gradient(circle,var(--c) 0 42%,transparent 70%),#0b0e18;box-shadow:0 0 8px var(--c)}
+#lookp button.sw.on{border-color:#fff;background:radial-gradient(circle,var(--c) 0 42%,transparent 70%),#0b0e18}
+#lookp .bt{display:flex;justify-content:flex-end;margin-top:4px}
 #spot[hidden]{display:none}
 #spot .dim{position:absolute;inset:0}
 #spot .ring{position:absolute;border-radius:50%;border:2px solid rgba(255,214,120,.95);box-shadow:0 0 18px rgba(255,214,120,.55),inset 0 0 12px rgba(255,214,120,.25);pointer-events:none}
@@ -403,6 +478,7 @@ body.zen .hud button{pointer-events:none}
 #spot h3:empty{display:none}
 #spot .tx p{margin:0 0 10px;font-weight:400;font-size:18px;line-height:1.42}
 #spot .tx b{font-weight:600;color:#ffe2a8}
+#spot canvas.anim{position:static;inset:auto;z-index:auto;display:block;width:100%;height:120px;border-radius:12px;margin:2px 0 10px;border:1px solid rgba(255,214,120,.18)}
 #spot .row{display:flex;align-items:center;gap:10px}
 #spot .row .n{flex:1;text-align:center;font-size:13px;opacity:.55}
 #spot .row button{border:0;border-radius:12px;font:500 16px Outfit,sans-serif;color:#fff;padding:11px 16px}
@@ -424,7 +500,7 @@ button:active{transform:scale(.96)}
 .tool.empty{opacity:.4}
 .tool b{font-weight:500}
 #side{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
-@media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}#lookb,#zen{display:none}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
+@media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}#zen{display:none}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
 .pw{display:flex;flex-direction:column;justify-content:center;gap:3px;line-height:1.1;padding:0 4px;text-shadow:0 1px 6px #000;min-width:104px}
 .pw .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .pw .top b{font-size:16px}
@@ -456,6 +532,7 @@ button:active{transform:scale(.96)}
 #menu .lv button i{font-style:normal;font-size:8px;letter-spacing:-.5px;margin-top:2px;color:#ffe2a8}
 #menu .lv button em{font-style:normal;font-size:8.5px;font-weight:400;opacity:.8;margin-top:1px;white-space:nowrap}
 #menu .lv button{width:50px !important;height:50px}
+#menu .mx{position:sticky;top:0;display:block;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(190,225,255,.3);background:rgba(10,12,28,.9);color:#fff;font:400 22px Outfit,sans-serif;line-height:1;padding:0;margin:0 0 6px auto}
 .icon{padding:0;width:44px;display:grid;place-items:center}
 .icon svg{width:20px;height:20px}
 #done{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
@@ -566,6 +643,7 @@ body.editing #bottom{display:none}
 <div id="menu" hidden></div>
 <div id="intro"><h1>Eddy</h1><p>steer the light</p></div>
 <div id="teach" hidden><div class="card"><h3></h3><div class="tx"></div><button>Got it</button></div></div>
+<div id="lookp" hidden></div>
 <div id="spot" hidden><div class="dim"></div><div class="ring"></div><div class="card"><h3></h3><div class="tx"></div><div class="row"><button class="skip">Skip</button><span class="n"></span><button class="go">Next</button></div></div></div>
 <div id="edbar" hidden></div>
 <button id="done">All filled · next ›</button>
@@ -598,8 +676,8 @@ const CFG = {
   SINK: 2.5, FILL_K: 4.5, FILL_MIN: 0.015, LEAK: 0.03, SOFT: 0.015, PULL: 9, RATE: 0.13
 };
 // quality tiers: Auto steps down while the frame rate stays under ~50 fps, remembered per device
-let relaxed = false, lookLines = false, lookT0 = 0, lookTime = { glow: 0, lines: 0 };
-try { lookLines = LS.getItem('eddy-look') === 'lines'; lookTime = JSON.parse(LS.getItem('eddy-looktime') || '{"glow":0,"lines":0}'); } catch (e) {}
+let relaxed = false, lookLines = false, lookT0 = 0, lookTime = { glow: 0, lines: 0 }, lookPal = 'old-green', lookSoft = false, lookInk = ['blue', 'pink', 'gold'], lookVivid = false;   /* defaults: blue, pink, gold, pastel, low contrast, glow */
+try { lookLines = LS.getItem('eddy-look') === 'lines'; lookTime = JSON.parse(LS.getItem('eddy-looktime') || '{"glow":0,"lines":0}'); lookPal = LS.getItem('eddy-pal') || 'old-green'; lookSoft = LS.getItem('eddy-glowsoft') !== '0'; } catch (e) {}
 try { relaxed = LS.getItem('eddy-relaxed') === '1'; } catch (e) {}
 let easySet = new Set();
 try { easySet = new Set(JSON.parse(LS.getItem('eddy-easy') || '[]')); } catch (e) {}
@@ -619,7 +697,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-11-28 22:54 UTC 9037bfc';
+const BUILD = '2026-11-29 17:44 UTC 7e60f54';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -661,6 +739,7 @@ function tierSettings(t) {
   CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
   CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
+autoTier = Math.min(autoTier, TIERS.length - 2);   // an old automatic Lowest is lifted to Low
 if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
@@ -673,11 +752,38 @@ const INKS = [
   { name: 'pink', rgb: [1.0, 0.16, 0.62] },
   { name: 'gold', rgb: [1.0, 0.68, 0.10] }
 ];
-if (window.EDDY_LAB) INKS[2] = { name: 'green', rgb: [0.30, 0.92, 0.40] };   // Lab: the third normal ink is green, so gold can mean 'sinks'
+const PALETTE = { blue: [0.239, 0.482, 1.0], pink: [1.04, 0.31, 0.54], gold: [0.984, 0.694, 0.235], cyan: [0.31, 0.878, 0.824] };   // worked out in CIELAB: all four stay apart for the common colour blindnesses
+if (window.EDDY_LAB) INKS[2] = { name: 'green', rgb: [0.30, 0.92, 0.40] };   // Lab default for now; the new palette is tried per level (colours: 'new')
+if (window.EDDY_PAL) window.EDDY_PAL.forEach((c, i) => { if (c) INKS[i] = { ...INKS[i], rgb: c }; });   // test hook for trying palettes
 const INKS0 = INKS.map(k => ({ ...k }));
 const WEIGHT_INKS = [null, { name: 'silver', rgb: [0.72, 0.80, 0.95] }, { name: 'copper', rgb: [0.95, 0.40, 0.16] }];
-function setInks(d) {   // an ink that rises is silver, one that sinks is copper, in every level
-  for (let i = 0; i < 3; i++) INKS[i] = d && d[i] < 0 ? { name: 'silver', rgb: [0.72, 0.80, 0.95] } : d && d[i] > 0 ? { name: 'gold', rgb: [1.0, 0.68, 0.10] } : { ...INKS0[i] };
+const PALS = {   // the four colour sets players can pick in the Lab
+  'old-green': [[0.12, 0.52, 1.0], [1.0, 0.16, 0.62], [0.30, 0.92, 0.40], 'green'], 'old-gold': [[0.12, 0.52, 1.0], [1.0, 0.16, 0.62], [1.0, 0.68, 0.10], 'gold'],
+  'new-gold': [PALETTE.blue, PALETTE.pink, PALETTE.gold, 'gold'], 'new-cyan': [PALETTE.blue, PALETTE.pink, PALETTE.cyan, 'cyan'] };
+/* Ink colours, built the same way for every hue: full brightness (max channel 1) and one of two whiteness levels.
+   The weaker channels decide how fast a thick core glows towards white, so with the same level every hue behaves alike. */
+const HUE_DEG = { blue: 214, cyan: 174, green: 130, gold: 39, pink: 327 }, HUES = Object.keys(HUE_DEG);
+const SAT = { vivid: .88, pastel: .74 };   // weak channels at 12% (vivid) or 26% (pastel) of the strong one
+function hsv(h, sat) { const f = n => { const k = (n + h / 60) % 6; return 1 - sat * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
+const luma = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+const HUE_LOOK = { pink: .7 };   /* saturated magenta looks brighter than its numbers say (Helmholtz-Kohlrausch), so it gets dimmed to match by eye */
+const CORE_P = [.5, 0, .45];   // how fast the light core grows once an ink's strongest colour is full, and how close to white it goes
+function coreGain(c) {   // blue's own core comes from its second colour (green, which looks bright); inks whose other colours look dark get the missing share added
+  const m = Math.max(...c), p = c.map(x => x / m), sec = luma(p) - [.2126, .7152, .0722][p.indexOf(1)], ref = .7152 * .5 + .2126 * .12;
+  return Math.sqrt(Math.max(0, (ref - sec) / ref));   /* sqrt: pink's magenta core needs more than a straight share */
+}
+function inkRGB(hue) {   // all inks as bright as blue in the thin parts, so green, cyan and gold stop flooding; the thick core gets the streak in the shader
+  const sat = lookVivid ? SAT.vivid : SAT.pastel, c = hsv(HUE_DEG[hue], sat), k = Math.min(1, luma(hsv(HUE_DEG.blue, sat)) / luma(c)) * (HUE_LOOK[hue] || 1);
+  return c.map(x => x * k);
+}
+try { const v = JSON.parse(LS.getItem('eddy-inks') || 'null'); if (Array.isArray(v) && v.length === 3) { const h = v.map(k => String(k).replace(/[AB]$/, '')); if (h.every(k => HUES.includes(k)) && new Set(h).size === 3) lookInk = h; } lookVivid = LS.getItem('eddy-sat') === 'vivid'; } catch (e) {}
+function setInks(lv) {   // colours come from the player's choice per ink; heavy and light show as particles, not as colours
+  for (let i = 0; i < 3; i++) INKS[i] = { ...INKS0[i] };
+  if (window.EDDY_LAB) for (let i = 0; i < 3; i++) INKS[i] = { name: lookInk[i], rgb: inkRGB(lookInk[i]) };
+  if (lv && lv.mono) { INKS[1] = { ...INKS[0] }; INKS[2] = { ...INKS[0] }; }   // one colour for all three inks: only their weight differs
+  if (window.EDDY_LAB && lv && lv.colours === 'old') { INKS[0] = { name: 'blue', rgb: [0.12, 0.52, 1.0] }; INKS[1] = { name: 'pink', rgb: [1.0, 0.16, 0.62] }; INKS[2] = { name: 'green', rgb: [0.30, 0.92, 0.40] }; }   // Set D keeps round 1's colours even after the default changes
+  if (window.EDDY_LAB && lv && lv.colours === 'new') { INKS[0] = { name: 'blue', rgb: PALETTE.blue }; INKS[1] = { name: 'pink', rgb: PALETTE.pink }; INKS[2] = { name: lv.third || 'gold', rgb: PALETTE[lv.third || 'gold'] }; }
+  if (!window.EDDY_LAB && lv && lv.dens) for (let i = 0; i < 3; i++) if (lv.dens[i] < 0) INKS[i] = { name: 'silver', rgb: [0.72, 0.80, 0.95] }; else if (lv.dens[i] > 0) INKS[i] = { name: 'gold', rgb: [1.0, 0.68, 0.10] };
 }
 const inkCss = (i, a = 1) => `rgba(${INKS[i].rgb.map(v => Math.round(90 + v * 165)).join(',')},${a})`;
 function mixRgb(w) { const t = w[0] + w[1] + w[2] || 1; return [0, 1, 2].map(c => (w[0] * INKS[0].rgb[c] + w[1] * INKS[1].rgb[c] + w[2] * INKS[2].rgb[c]) / t); }
@@ -758,7 +864,17 @@ float inR(vec2 w,int i){ vec2 d=w-fA[i].xy; if(fA[i].w<0.) return 1.-smoothstep(
   vec2 a=abs(d)-fA[i].zw; return 1.-smoothstep(-.12,0.,max(a.x,a.y)); }
 `;
 const HASH = `float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n`;
-const INK = `uniform vec3 pal0; uniform vec3 pal1; uniform vec3 pal2; vec3 ink(vec3 d){ return pal0*d.r+pal1*d.g+pal2*d.b; }\n// dense ink saturates in its own hue instead of clipping to white\nvec3 inkT(vec3 d){ vec3 c=ink(d); float m=max(c.r,max(c.g,c.b)); return m>1e-4 ? c*(1.-exp(-1.7*m))/m : c; }\n`;
+const INK = `uniform vec3 pal0; uniform vec3 pal1; uniform vec3 pal2; vec3 ink(vec3 d){ return pal0*d.r+pal1*d.g+pal2*d.b; }\n// dense ink saturates in its own hue instead of clipping to white\nuniform float toneOn; uniform vec3 toneP;
+vec3 tone(vec3 c){ float m=max(c.r,max(c.g,c.b)); if(toneOn<.5||m<1e-4) return c; float t=1.-exp(-toneP.x*m);
+  vec3 pc=1.-exp(-toneP.x*c), hp=c/m*t; vec3 r=mix(hp,pc,toneP.y); return mix(r, vec3(t), smoothstep(.85,1.,t)*toneP.z); }   // per-channel soft clip lets dense ink glow into its lighter neighbour hue (blue -> cyan), like light does, for every ink alike
+uniform float coreOn; uniform vec3 coreP; uniform vec3 coreG;
+float mx3(vec3 p){ return max(p.r,max(p.g,p.b)); }
+vec3 lite(vec3 p){ p/=max(mx3(p),1e-3); return 1.-(1.-p)*coreP.z; }
+vec3 core(vec3 c, vec3 d){ if(coreOn<.5) return c;   /* where an ink is so thick that its strongest colour is used up, the rest turns into a lighter core.
+     Blue does this by itself (its green part keeps rising), so each ink only gets the share it lacks: coreG, set from the colours. */
+  vec3 o=max(d*vec3(mx3(pal0),mx3(pal1),mx3(pal2))-1.,0.)*coreG*coreP.x;
+  return min(c,vec3(1.))+lite(pal0)*o.r+lite(pal1)*o.g+lite(pal2)*o.b; }
+vec3 inkT(vec3 d){ vec3 c=ink(d); float m=max(c.r,max(c.g,c.b)); return m>1e-4 ? c*(1.-exp(-1.7*m))/m : c; }\n`;
 // screen -> tank uv through the camera
 const CAM = `uniform vec2 uScreen; uniform vec4 uCam; uniform vec3 uDom;
 vec2 worldUv(vec2 sUv){ float px=sUv.x*uScreen.x; float pyTop=(1.-sUv.y)*uScreen.y;
@@ -779,7 +895,7 @@ const P = {
     uniform vec2 simTexel; uniform float dt; uniform float dissipation; uniform float aspectRatio;
     uniform vec4 sinks[12]; uniform int nSinks;
     void main(){ vec2 coord=vUv-dt*texture(uVelocity,vUv).xy*simTexel; vec4 r=texture(uSource,coord);
-      r/=1.+dissipation*dt; float m=texture(uMask,vUv).r; r*=1.-smoothstep(.35,.65,m); vec2 ov; if(dynSd(vUv,ov)<0.) r*=0.;
+      r/=1.+dissipation*dt; float m=texture(uMask,vUv).r; r*=1.-smoothstep(.35,.65,m);   /* ink under a moving shape is kept: it rides along and reappears behind it, instead of being wiped out */
       for(int i=0;i<12;i++){ if(i>=nSinks) break; vec2 p=vUv-sinks[i].xy; p.x*=aspectRatio;
         float inG=1.-smoothstep(sinks[i].z*.7,sinks[i].z,length(p)); r*=1.-clamp(inG*sinks[i].w*dt,0.,1.); }
       fragColor=r; }`),
@@ -787,7 +903,11 @@ const P = {
     uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
     void main(){ vec2 C=texture(uVelocity,vUv).xy;
       float L=texture(uVelocity,vL).x; float R=texture(uVelocity,vR).x; float T=texture(uVelocity,vT).y; float B=texture(uVelocity,vB).y;
-      if(vL.x<0.||S(vL)>.5) L=-C.x; if(vR.x>1.||S(vR)>.5) R=-C.x; if(vT.y>1.||S(vT)>.5) T=-C.y; if(vB.y<0.||S(vB)>.5) B=-C.y;
+      vec2 o;   /* a solid neighbour reflects the flow; a moving shape adds its own speed, so it pushes the water instead of acting like a still wall */
+      if(vL.x<0.) L=-C.x; else if(S(vL)>.5) L=(dynSd(vL,o)<0.?2.*o.x:0.)-C.x;
+      if(vR.x>1.) R=-C.x; else if(S(vR)>.5) R=(dynSd(vR,o)<0.?2.*o.x:0.)-C.x;
+      if(vT.y>1.) T=-C.y; else if(S(vT)>.5) T=(dynSd(vT,o)<0.?2.*o.y:0.)-C.y;
+      if(vB.y<0.) B=-C.y; else if(S(vB)>.5) B=(dynSd(vB,o)<0.?2.*o.y:0.)-C.y;
       float src=0.;
       for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); }
       fragColor=vec4(.5*(R-L+T-B)-src,0.,0.,1.); }`),
@@ -821,7 +941,7 @@ const P = {
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
-      vec3 c=ink(texture(uTexture,uv).rgb);
+      vec3 d0=texture(uTexture,uv).rgb, c=ink(d0);
       float l0=length(texture(uTexture,uv-vec2(dyeTexel.x,0.)).rgb), r0=length(texture(uTexture,uv+vec2(dyeTexel.x,0.)).rgb);
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       vec3 n=normalize(vec3(r0-l0,t0-b0,length(dyeTexel)));
@@ -831,7 +951,7 @@ const P = {
         vec3 hue=c/max(m,1e-3)*min(m,1.);
         c=hue*(.2+2.8*clamp(g*8.,0.,1.));
       }
-      vec3 bloom=texture(uBloom,uv).rgb; c+=bloom*(look>.5?.45:1.1);
+      vec3 bloom=texture(uBloom,uv).rgb; c+=bloom*(look>.5?.45:1.1); c=tone(c); if(look<.5) c=core(c,d0);   /* every ink glows the same way: no clipping into cyan or white-yellow */
       float m=texture(uMask,uv).r; vec2 e=maskTexel*1.5;
       float gx=texture(uMask,uv+vec2(e.x,0.)).r-texture(uMask,uv-vec2(e.x,0.)).r;
       float gy=texture(uMask,uv+vec2(0.,e.y)).r-texture(uMask,uv-vec2(0.,e.y)).r;
@@ -860,36 +980,49 @@ const P = {
         for(int j=0;j<12;j++){ float a=6.2831853*(float(j)+.5*float(i))/12.;
           sum+=texture(uTexture,point+vec2(cos(a)/aspectRatio,sin(a))*rr).rgb; } }
       fragColor=vec4(clamp(sum/96./2.,0.,1.),1.); }`),
-  pUpdate: program(DYN + `uniform sampler2D uPos; uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform float time;` + HASH + `
+  pUpdate: program(DYN + `uniform sampler2D uPos; uniform sampler2D uVelocity; uniform sampler2D uMask; uniform sampler2D uDye; uniform vec3 dens; uniform float wDrift; uniform vec2 simTexel; uniform float dt; uniform float time;` + HASH + `
     void main(){ vec4 p=texture(uPos,vUv);
       vec2 v=texture(uVelocity,p.xy).xy;
       p.xy+=v*simTexel*dt*1.06; p.z-=dt;
+      { vec3 dr=texture(uDye,p.xy).rgb; float sm=dr.r+dr.g+dr.b; float w=sm>.02?dot(dr,dens)/sm:0.;   // heavy ink: its specks drift down through it, light ink: bubbles drift up and wobble
+        p.y-=w*wDrift*dt; if(w<-.25) p.x+=sin(time*3.+p.w*60.)*wDrift*.35*dt; }
       vec2 ov; bool dead=p.z<0.||p.x<0.||p.y<0.||p.x>1.||p.y>1.||texture(uMask,p.xy).r>.5||dynSd(p.xy,ov)<0.;
       if(dead){ float t=floor(time*7.)+p.w*91.7; p.xy=vec2(hash(vec2(t,p.w*13.1)),hash(vec2(p.w*7.7,t+3.1))); p.z=1.5+hash(vec2(t,p.w))*4.5; }
       fragColor=p; }`)
 };
 const PVS = `#version 300 es
 precision highp float; precision highp sampler2D;
-uniform sampler2D uPos; uniform sampler2D uDye; uniform int pw; uniform float time; uniform float psize;
+uniform sampler2D uPos; uniform sampler2D uDye; uniform int pw; uniform float time; uniform float psize; uniform vec3 dens; uniform float onlyW; uniform float darkPass;
 uniform vec2 uScreen; uniform vec4 uCam; uniform vec3 uDom;
 ` + INK + `
-out vec3 vCol; out float vA;
+out vec3 vCol; out float vA; out float vW;
 void main(){ ivec2 ij=ivec2(gl_VertexID%pw, gl_VertexID/pw); vec4 p=texelFetch(uPos,ij,0);
-  vec3 d=ink(texture(uDye,p.xy).rgb); float b=max(d.r,max(d.g,d.b));
+  vec3 dr=texture(uDye,p.xy).rgb; vec3 d=ink(dr); float b=max(d.r,max(d.g,d.b));
+  float sm=dr.r+dr.g+dr.b, w=sm>.02?dot(dr,dens)/sm:0.; vW=w;
   float tw=.55+.45*sin(time*(2.+fract(p.w*17.)*4.)+p.w*40.);
   float life=smoothstep(0.,.8,p.z);
-  vA=smoothstep(.12,1.1,b)*tw*life;
-  vCol=mix(d/max(b,1e-3),vec3(1.),.55);
-  gl_PointSize=(1.2+fract(p.w*31.)*2.2)*psize*(.7+.3*tw);
+  if(abs(w)>.25){   // weighted ink: steady specks or bubbles, visible even in thin ink
+    vA=smoothstep(.05,.5,b)*life*(fract(p.w*7.3)<(w<0.?.3:.5)?1.:0.)*(w<0.?.6:1.); vCol=mix(d/max(b,1e-3),vec3(1.),.55);
+    if((w>0.)!=(darkPass>.5)) vA=0.;   // heavy grains are drawn in the darkening pass, everything else in the glowing one
+    gl_PointSize=(w<0.?(2.6+fract(p.w*31.)*1.8):(1.6+fract(p.w*31.)*.9)) * psize;
+  } else {
+    vA=smoothstep(.12,1.1,b)*tw*life*(1.-onlyW)*(1.-darkPass);
+    vCol=mix(d/max(b,1e-3),vec3(1.),.55);
+    gl_PointSize=(1.2+fract(p.w*31.)*2.2)*psize*(.7+.3*tw);
+  }
   float x=p.x*uDom.y-uDom.x, y=p.y*uDom.z-uDom.x;
   float px=uScreen.x*.5+(x-uCam.x)*uCam.z, pyTop=uCam.w-(y-uCam.y)*uCam.z;
   gl_Position=vec4(px/uScreen.x*2.-1.,1.-pyTop/uScreen.y*2.,0.,1.); }`;
 const PFS = `#version 300 es
 precision highp float;
-in vec3 vCol; in float vA; out vec4 fragColor;
-void main(){ vec2 q=gl_PointCoord*2.-1.; float f=max(0.,1.-dot(q,q)); fragColor=vec4(vCol*vA*f*f*1.6,1.); }`;
+in vec3 vCol; in float vA; in float vW; out vec4 fragColor;
+void main(){ vec2 q=gl_PointCoord*2.-1.; float r=length(q);
+  if(vW<-.25){ float f=smoothstep(.45,.65,r)*(1.-smoothstep(.75,.95,r))*.55+(1.-smoothstep(0.,.28,length(q-vec2(-.32,-.32))))*.9; fragColor=vec4(vCol*vA*f,1.); return; }   // bubble: a faint ring with a small highlight
+  if(vW>.25){ float f=1.-smoothstep(.55,.95,r); fragColor=vec4(vec3(.3*vA*f),1.); return; }   // grain: a dark speck, as if sand or metal sank through the ink
+  float f=max(0.,1.-dot(q,q)); fragColor=vec4(vCol*vA*f*f*1.6,1.); }`;
 P.pDraw = link(compile(gl.VERTEX_SHADER, PVS), compile(gl.FRAGMENT_SHADER, PFS));
-function setPal(prog) { gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }
+const TONE_P = [2.2, 1, 0];   // brightness curve, where the white core starts, how white it gets: shared by all inks
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); if (prog.u.coreOn) { gl.uniform1f(prog.u.coreOn, window.EDDY_LAB ? 1 : 0); gl.uniform3fv(prog.u.coreP, window.EDDY_COREP || CORE_P); gl.uniform3fv(prog.u.coreG, INKS.map(k => coreGain(k.rgb))); } } gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -1205,12 +1338,19 @@ const NEW = {
     goals: [{ x: 5, y: 17, r: 1.3 }], obs: [{ t: 'c', x: 5, y: 10.5, r: 1.6, slide: { dx: 3, dy: 0, per: 8 } }], tools: { pump: 1 } },
   // ---------- weather
   'Gust': { flow: true, hint: 'A big current blows on and off. Stroke with its rhythm.', src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }],
-    goals: [{ x: 8, y: 16, r: 1.2 }], cur: [{ type: 'pump', x: 5.5, y: 11, a: Math.PI, p: 1.3, r: 1.6, pulse: .5, per: 6 }], obs: [], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }], tools: {} },
+    goals: [{ x: 8, y: 16, r: 1.2 }], cur: [{ type: 'pump', x: 5.5, y: 11, a: Math.PI, p: 1.3, r: 1.6, pulse: .5, per: 6 }], obs: [], zones: [{ x: .3, y: .3, w: 9.4, h: 9 }], tools: {} },   // stroke only below the current, so its rhythm matters
   'Lighthouse': { par: 3, hint: 'This current sweeps from side to side.', src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }],
     goals: [{ x: 1.5, y: 17.5, r: 1.1 }, { x: 8.5, y: 17.5, r: 1.1 }], cur: [{ type: 'pump', x: 5, y: 8, a: Math.PI / 2, p: .8, r: 1.1, sweep: .9, per: 8 }], obs: [], tools: { pump: 2 } },
   'River': { par: 2.2, hint: 'A strong river runs east. Get the ink across it.', src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }],
     goals: [{ x: 5, y: 15.5, r: 1.4 }], cur: [1.5, 5, 8.5].map(x => ({ type: 'pump', x, y: 10.5, a: 0, p: .4, r: 1 })), obs: [], tools: { drain: 1 } },
   // ---------- weight
+  // the colour test: three sandboxes, the same layout, different palette and glow
+  'Colours 1': { title: 'Set A', flow: true, nopar: true, tools: {}, goals: [], colours: 'new', third: 'gold', hint: 'New colours, soft glow.', src: [{ x: 1.2, y: 2, dx: .5, dy: 1, ink: 0 }, { x: 8.8, y: 2, dx: -.5, dy: 1, ink: 1 }, { x: 5, y: 18.5, dx: 0, dy: -1, ink: 2 }], obs: [{ t: 'c', x: 5, y: 9.5, r: 1 }], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },
+  'Colours 2': { title: 'Set B', flow: true, nopar: true, tools: {}, goals: [], colours: 'new', third: 'cyan', hint: 'New colours with cyan, soft glow.', src: [{ x: 1.2, y: 2, dx: .5, dy: 1, ink: 0 }, { x: 8.8, y: 2, dx: -.5, dy: 1, ink: 1 }, { x: 5, y: 18.5, dx: 0, dy: -1, ink: 2 }], obs: [{ t: 'c', x: 5, y: 9.5, r: 1 }], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },
+  'Colours 3': { title: 'Set C', flow: true, nopar: true, tools: {}, goals: [], colours: 'new', third: 'gold', glow: 'classic', hint: 'New colours, classic glow.', src: [{ x: 1.2, y: 2, dx: .5, dy: 1, ink: 0 }, { x: 8.8, y: 2, dx: -.5, dy: 1, ink: 1 }, { x: 5, y: 18.5, dx: 0, dy: -1, ink: 2 }], obs: [{ t: 'c', x: 5, y: 9.5, r: 1 }], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },
+  'Three Inks': { flow: true, nopar: true, mono: true, tools: {}, goals: [], dens: [0, -1, 1], src: [{ x: 1.5, y: 16.67, dx: 1, dy: 0, ink: 0, rate: .6 }, { x: 1.5, y: 10, dx: 1, dy: 0, ink: 1, rate: .6 }, { x: 1.5, y: 3.33, dx: 1, dy: 0, ink: 2, rate: .6 }], obs: [{ t: 'r', x: 5, y: 13.33, w: 10, h: .3 }, { t: 'r', x: 5, y: 6.67, w: 10, h: .3 }], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },   // three stacked lanes, one colour: plain on top, light (bubbles) in the middle, heavy (grains) below
+  'Colours 4': { title: 'Set D', colours: 'old', glow: 'classic', flow: true, nopar: true, tools: {}, goals: [], hint: 'Blue, pink and green, classic glow.', src: [{ x: 1.2, y: 2, dx: .5, dy: 1, ink: 0 }, { x: 8.8, y: 2, dx: -.5, dy: 1, ink: 1 }, { x: 5, y: 18.5, dx: 0, dy: -1, ink: 2 }], obs: [{ t: 'c', x: 5, y: 9.5, r: 1 }], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },   // today's colours, for comparison
+  'Your Look': { flow: true, nopar: true, diss: .16, tools: {}, goals: [], src: [{ x: 5, y: 18.95, dx: 0, dy: -1, ink: 0, rate: .6 }, { x: 1.05, y: 12.05, dx: .66, dy: .75, ink: 1, rate: .6 }, { x: 8.95, y: 12.05, dx: -.66, dy: .75, ink: 2, rate: .6 }], obs: [{ t: 'c', x: 5, y: 14.4, r: .9 }],   /* pumps as far from the top wall as the lower two are from the side walls; the side pumps aim a little high because the open space below pulls their ink down; circle at the triangle's centre, which looks right with the aim; ink 1 top, 2 left, 3 right */ zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }] },   // the first screen: pick colours, contrast and style; everything sits above the panel
   'Sediment': { par: 1.4, hint: 'Gold is heavy and sinks. A drain can pull it where you want.', dens: [0, 0, 1], src: [{ x: 5, y: 17.5, dx: 0, dy: -1, ink: 2 }],
     goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: 'r', x: 4.2, y: 10, w: 6.4, h: .45 }], tools: { drain: 1 } },
   'Bubbles': { par: 1.5, hint: 'Pink is light and rises. Guide it to the pool.', dens: [0, -1, 0], src: [{ x: 3, y: 3, dx: 0, dy: 1, ink: 1, rate: .8 }],
@@ -1251,6 +1391,13 @@ const NEW = {
     obs: [{ t: 'r', x: 5, y: 7, w: .45, h: 14 }, { t: 'r', x: 5, y: 14.2, w: 10, h: .45, gate: { goal: 0 } }], tools: { pump: 2 } },
 // ---------- plan v2: new levels
   'First Strokes': { flow: true, src: [{ x: 4, y: 3, dx: 0, dy: 1, ink: 0, rate: .8 }], goals: [{ x: 7.2, y: 12.5, r: 1.5 }], obs: [], zones: [{ x: .3, y: .3, w: 9.4, h: 19.4 }], tools: {} },
+  'Reach': { nopar: true, src: [{ x: 2, y: 2.5, dx: 1, dy: 0, ink: 1 }], goals: [{ x: 7.5, y: 17, r: 1.2 }], obs: [], tools: { pump: 1 } },   // the pool is far: a pump at 100% runs out of push, about 150%+ gets there
+  'Gentle': { par: .6, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 6.4, y: 6.5, r: 1.2 }], obs: [], tools: { pump: 1 } },   // the pool is close: a weak pump (30-60%) fills it, a strong one only costs power
+  'Two Colours': { nopar: true, src: [{ x: 2.4, y: 3, dx: 0, dy: 1, ink: 0 }, { x: 7.6, y: 3, dx: 0, dy: 1, ink: 1 }],   // two separate halves: each stream needs its own pump
+    goals: [{ x: 2, y: 16, r: 1.3, req: [[.6, 1]] }, { x: 8, y: 16, r: 1.3, req: [, [.6, 1]] }],
+    obs: [{ t: 'r', x: 5, y: 10, w: .5, h: 20 }, { t: 'r', x: 2.4, y: 8.5, w: 3.4, h: .5 }, { t: 'r', x: 7.6, y: 8.5, w: 3.4, h: .5 }], tools: { pump: 2 } },
+  'Stretch': { par: 1.9, src: [{ x: 6.5, y: 3, dx: 0, dy: 1, ink: 2 }], goals: [{ x: 1.6, y: 15, r: 1.2 }], obs: [],   // a level drain competes for the ink
+    cur: [{ type: 'drain', x: 8.6, y: 15, p: 1 }], tools: { drain: 1 } },   // level drain at pool height: yours at 100% gets the pool halfway, about 190% fills it
   'Second Light': { par: .8, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 2.6, y: 15.5, r: 1.3 }], obs: [], tools: { pump: 1 } },
   'Decoy': { par: 1.2, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 2 }], goals: [{ x: 6.5, y: 15.5, r: 1.3 }], obs: [],
     pre: [{ type: 'pump', x: 7.5, y: 6, a: Math.PI * .85, p: 1.5, decoy: true }], tools: { pump: 2 } },
@@ -1291,30 +1438,33 @@ const NEW = {
   for (const c of MAIN) for (const l of c.levels) all[l.name] = Object.assign(JSON.parse(JSON.stringify(l)), c.area === 'flow' ? { flow: true } : {});
   // Lab-only adjustments to main-game levels (round 3 playtest)
   const TWEAK = {
-    'Detour': { par: 1.7 },
+    'Detour': { par: 1.7, pre: [{ type: 'pump', x: 8.6, y: 17, a: -Math.PI / 2, p: 1 }] },   // one of the two pumps sits uselessly in a corner: move it
+    'Second Light': { par: 2 },   // one pump can never use more than 2.0, so this par always gives three stars
+    'Fork': { obs: [{ t: 'p', n: 3, x: 5, y: 12, r: 1.5, rot: Math.PI }] },   // a wedge pointing down splits the stream into both pools
+    'Wedge': { par: 1.3 },   // the wedge only became solid in round 2; one pump under it solves it at 1.2
     'Pull': { par: 1, pre: [{ type: 'drain', x: 7.5, y: 5.5, a: Math.PI * .75, p: 1 }] },
-    'Bait': { par: 2.6 },
-    'Half and Half': { par: 1.7 },
+    'Bait': { par: 1.6, tools: { pump: 1 } },   // one pump is enough; Marius got 1.6
+    'Half and Half': { par: 1.7, title: 'Some of Each' },   // the rule is 'at least 30% of each', not 50/50 (this key was listed twice, so the title never applied)
     'Two to One': { par: 1.7 },
     'Trickle': { tools: { pump: 1 } }
   };
   const pick = n => { const l = all[n] ? all[n] : Object.assign({ name: n }, NEW[n]); if (!l.src) throw new Error('missing level ' + n); delete l.hint; Object.assign(l, TWEAK[n] || {}); return l; };
   const ch = (name, blurb, names, extra) => ({ name, blurb, levels: names.map(pick).map(l => Object.assign(l, extra || {})) });
   return [
-    ch('Stroking', 'Stroke the water and watch the ink ride along.', ['First Strokes', 'Around', 'Two Pools']),
-    ch('Pumps', 'Place a pump, aim it, make it stronger.', ['First Light', 'Far Apart', 'Fork'], { nopar: true }),
-    ch('Stars', 'Less power for more stars.', ['Second Light', 'Detour', 'Decoy']),
-    ch('Drains', 'Holes that pull and swallow.', ['Pull', 'Bait', 'Marsh']),
+    ch('Stroking', 'Stroke the water and watch the ink ride along.', ['Your Look', 'First Strokes', 'Around', 'Two Pools']),
+    ch('Pumps', 'Place a pump, aim it, make it stronger.', ['First Light', 'Reach', 'Fork'], { nopar: true }),
+    ch('Stars', 'Less power for more stars.', ['Second Light', 'Gentle', 'Decoy', 'Detour']),
+    ch('Drains', 'Holes that pull and swallow.', ['Pull', 'Stretch', 'Bait', 'Marsh']),
     ch('Recipes', 'Rings that want a certain mix.', ['Half and Half', 'Two to One', 'Purple']),
-    ch('Moving parts', 'Shapes that slant, spin and swing.', ['Wedge', 'Paddle', 'Pendulum']),
-    ch('Weather', 'Currents that pulse, sweep and rush.', ['Gust', 'Lighthouse', 'River']),
-    ch('Weight', 'Gold sinks, silver rises.', ['Sediment', 'Bubbles', 'Layers']),
+    ch('Moving parts', 'Shapes that turn and push the water.', ['Wedge', 'Paddle']),
+    ch('Weather', 'Currents that pulse, sweep and rush.', ['River', 'Gust', 'Lighthouse']),
+    ch('Weight', 'Ink with grains sinks, ink with bubbles rises.', ['Sediment', 'Bubbles', 'Layers', 'Three Inks']),
     ch('Gates', 'Walls that open by tapping, or when a ring fills.', ['Doorway', 'Chain', 'Sorter']),
     ch('Filters and paint', 'Bands that keep a colour out, boxes that repaint it.', ['Sieve', 'Paint', 'Half Paint']),
     ch('Portals', 'Drains that pour out somewhere else.', ['Wormhole', 'Closed Room', 'Detour Portal']),
     ch('Lanterns', 'Light them to clear the mist.', ['Spark', 'Hidden Way', 'Three Lights']),
     ch('Running out', 'Sources that run dry, and thick water.', ['One Shot', 'Honey', 'Honey Shot']),
-    ch('All at once', 'Everything you know, together.', ['Seesaw', 'Trickle', 'Finale', 'Everything'])
+    ch('All at once', 'Everything you know, together.', ['Seesaw', 'Trickle', 'Finale', 'Everything']),
   ];
 })()
 ;
@@ -1346,6 +1496,8 @@ const rUV = r => r / DH;
 const tall = () => H > 21 || VW > 10.5;
 const wide = () => VW > 10.5;
 
+const hasWeight = () => !!(L && L.dens && L.dens.some(v => v));
+const partsOn = () => CFG.PARTS || hasWeight();
 function initParticles() {
   const n = CFG.PARTICLES, d = new Float32Array(n * n * 4);
   for (let i = 0; i < n * n; i++) { d[i*4] = Math.random(); d[i*4+1] = Math.random(); d[i*4+2] = Math.random() * 5; d[i*4+3] = Math.random(); }
@@ -1362,7 +1514,7 @@ function resize() {
   topPad = Math.max(92, $('top').offsetHeight + 2) * dpr; botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : Math.max(70, $('bottom').offsetHeight + 6)) * dpr;   // the tank sits between the bars, never under them
   const availH = ch - topPad - botPad;
   midY = topPad + availH / 2;
-  document.documentElement.style.setProperty('--topbar', topPad / dpr + 'px');
+  document.documentElement.style.setProperty('--topbar', topPad / dpr + 'px'); document.documentElement.style.setProperty('--botbar', botPad / dpr + 'px');
   const sideW = cw - (tall() && !wide() ? (MAP_W + 10) * dpr : 0);
   cam.min = Math.min(sideW / (VW + .5), availH / (H + .5));          // whole tank visible
   cam.fit = Math.min(sideW / (Math.min(VW, 10) + .5), availH / (Math.min(H, 20) + .5));
@@ -1406,7 +1558,7 @@ function resizeDyeKeep() {
   for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
   allTargets = allTargets.filter(o => !old.includes(o));
   dye = nd; bloomA = fbo(bW, bH, FMT.rgba, HF, LIN); bloomB = fbo(bW, bH, FMT.rgba, HF, LIN);
-  if (CFG.PARTS && !parts) initParticles();
+  if (partsOn() && !parts) initParticles();
   buildMask(dyeW, dyeH);
 }
 function resizeVelKeep() {
@@ -1726,12 +1878,14 @@ function step(dt) {
     blit(dye.write); dye.swap();
   }
 
-  if (!CFG.PARTS) return;
+  if (!partsOn()) return;
+  if (!parts) initParticles();
   P.pUpdate.bind();
   gl.uniform2f(P.pUpdate.u.texelSize, parts.tx, parts.ty);
   gl.uniform1i(P.pUpdate.u.uPos, parts.read.attach(0));
   gl.uniform1i(P.pUpdate.u.uVelocity, vel.read.attach(1));
   gl.uniform1i(P.pUpdate.u.uMask, bindMask(2)); setDyn(P.pUpdate);
+  gl.uniform1i(P.pUpdate.u.uDye, dye.read.attach(3)); gl.uniform3fv(P.pUpdate.u.dens, L.dens || [0, 0, 0]); gl.uniform1f(P.pUpdate.u.wDrift, .45 / DH);
   gl.uniform2f(P.pUpdate.u.simTexel, sr.tx, sr.ty);
   gl.uniform1f(P.pUpdate.u.dt, dt);
   gl.uniform1f(P.pUpdate.u.time, simTime);
@@ -1833,16 +1987,21 @@ function render(t) {
   gl.uniform1i(P.display.u.uMask, bindMask(2)); setDyn(P.display);
   gl.uniform1f(P.display.u.time, t);
   blit(null);
-  if (!CFG.PARTS) return;
+  if (!partsOn() || !parts) return;
   P.pDraw.bind(); setPal(P.pDraw); setCam(P.pDraw);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniform1i(P.pDraw.u.uPos, parts.read.attach(0));
   gl.uniform1i(P.pDraw.u.uDye, dye.read.attach(1));
-  gl.uniform1i(P.pDraw.u.pw, CFG.PARTICLES);
+  gl.uniform1i(P.pDraw.u.pw, CFG.PARTICLES); gl.uniform3fv(P.pDraw.u.dens, L.dens || [0, 0, 0]); gl.uniform1f(P.pDraw.u.onlyW, CFG.PARTS ? 0 : 1);
   gl.uniform1f(P.pDraw.u.time, t);
   gl.uniform1f(P.pDraw.u.psize, dpr * Math.sqrt(cam.s / cam.fit));
   gl.bindVertexArray(pointVao);
+  gl.uniform1f(P.pDraw.u.darkPass, 0);
   gl.drawArrays(gl.POINTS, 0, CFG.PARTICLES * CFG.PARTICLES);
+  if (L.dens && L.dens.some(v => v > 0)) {   // heavy ink: dark grains, which only a darkening pass can draw
+    gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_COLOR); gl.uniform1f(P.pDraw.u.darkPass, 1);
+    gl.drawArrays(gl.POINTS, 0, CFG.PARTICLES * CFG.PARTICLES);
+  }
   gl.bindVertexArray(quadVao);
   gl.disable(gl.BLEND);
 }
@@ -2008,7 +2167,7 @@ function drawFeature(f, u, t, fixed) {
     if (f.lock) lockRing(hx, hy, dr);
     ctx.fillStyle = 'rgba(6,10,22,.7)'; ctx.strokeStyle = 'rgba(225,242,255,.9)'; ctx.lineWidth = 1.6 * dpr;
     ctx.beginPath(); ctx.arc(x, y, .42 * u, 0, 6.283); ctx.fill(); halo(); ctx.stroke();
-    if (f.showP > 0) { ctx.globalAlpha = Math.min(1, f.showP); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center';
+    { ctx.globalAlpha = Math.max(.7, Math.min(1, f.showP || 0)); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center';   /* always shown, brighter while you change it */
       ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
       txt(`${Math.round(p * 100)}%${f.lock ? ' locked' : ''}`, x - Math.cos(f.a) * .95 * u, y + Math.sin(f.a) * .95 * u); }
     ctx.restore();
@@ -2041,7 +2200,7 @@ function drawFeature(f, u, t, fixed) {
     ctx.fillStyle = HALO; ctx.beginPath(); ctx.arc(hx, hy, dr + HALO_W * dpr, 0, 6.283); ctx.fill();
     ctx.fillStyle = inward ? 'rgba(210,228,255,.95)' : 'rgba(255,238,205,.95)'; ctx.beginPath(); ctx.arc(hx, hy, dr, 0, 6.283); ctx.fill();
     if (f.lock) lockRing(hx, hy, dr);
-    if (f.showP > 0) { ctx.globalAlpha = Math.min(1, f.showP); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    { ctx.globalAlpha = Math.max(.7, Math.min(1, f.showP || 0)); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fff'; txt(`${Math.round(p * 100)}%${f.lock ? ' locked' : ''}`, x - Math.cos(ka) * .95 * u, y + Math.sin(ka) * .95 * u); }
     ctx.restore();
   }
@@ -2410,7 +2569,7 @@ function updatePower() {   // a meter: the bar fills with power (or strokes), th
 let lastBH = 0;
 function buildExport(m) {   // the feedback file: this round, then round 1 if the player started fresh after the update
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m)`];
+    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
@@ -2430,6 +2589,7 @@ function buildExport(m) {   // the feedback file: this round, then round 1 if th
         for (const [k, l] of SURVEY_LIKE) if (survey[k]) lines.push(`${l}: ${survey[k]}/5`);
         if (survey.top) lines.push('Liked most: ' + survey.top + (survey.low ? ', least: ' + survey.low : ''));
         if (survey.look) lines.push('Preferred look: ' + survey.look);
+        lines.push(`Colours at the end: ${lookInk.join(' + ')} ${lookVivid ? 'vivid' : 'pastel'}, contrast ${lookSoft ? 'low' : 'high'} (preferred: ${survey.glowPref || '-'})` + (survey.colBad ? ', disliked: ' + survey.colBad.trim() : '') + (survey.colWhy ? ', why: ' + survey.colWhy.trim() : ''));
         if (survey.easy) lines.push('Easy mix switch: ' + survey.easy);
         if (survey.phone || survey.pc) lines.push(`Plays games on phone: ${survey.phone || '-'}, on computer/console: ${survey.pc || '-'}`);
         if (survey.more) lines.push('Would play a full game: ' + survey.more);
@@ -2438,7 +2598,7 @@ function buildExport(m) {   // the feedback file: this round, then round 1 if th
       }
       const note = (m.querySelector('#lab-note') || {}).value; if (note) lines.push('', 'Note: ' + note.trim());
     }
-    try { const r1 = LS.getItem('eddy-round1'); if (r1) lines.push('', '=== Round 1 (before the new version) ===', r1); } catch (e) {}
+    try { const r1 = LS.getItem('eddy-round1'); if (r1) lines.push('', '=== Earlier rounds ===', r1); } catch (e) {}
     return lines.join('\n');
 }
 function renderTools() {
@@ -2459,7 +2619,7 @@ function renderTools() {
 }
 function renderHead() {
   const C = CHAPTERS[L.ch];
-  $('title').innerHTML = `<small>${C.name} ${L.k + 1}</small>${L.name}`;
+  $('title').innerHTML = `<small>${C.name} ${L.k + 1}</small>${L.title || L.name}`;   // title: a shown name that can differ from the name logs and progress are keyed by
   $('dots').innerHTML = C.levels.map(lv => `<i class="${doneSet.has(lv.name) ? 'done' : ''} ${lv === L ? 'cur' : ''}"></i>`).join('');
 }
 // chapter menu: tap the level title
@@ -2472,17 +2632,18 @@ function openMenu(page) {
       <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, copy for Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
-      <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button></div></section>`;
+      <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button>
+      <button id="set-quit">Leave the game<span>your progress is saved</span></button></div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
     const head = window.EDDY_LAB && !C.custom ? '' : ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: stroke the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
     return head + `<section><h3>${C.name}<span>${n}/${C.levels.length}</span></h3><div class="lv">` +
-      C.levels.map((l, k) => `<button data-i="${LEVELS.indexOf(l)}" class="${doneSet.has(l.name) ? 'done' : ''} ${l === L ? 'cur' : ''}" aria-label="${l.name}">${k + 1}${bestStars[l.name] && l.flow ? `<i>${starStr(3)}</i>` : ''}${bestStars[l.name] && !l.flow ? `<i>${starStr(bestStars[l.name])}</i><em>${l.zones && !Object.keys(l.tools).length ? (bestPower[l.name] ?? 0) : (bestPower[l.name] ?? 0).toFixed(1)}/${l.par}</em>` : ''}</button>`).join('') +
+      C.levels.map((l, k) => `<button data-i="${LEVELS.indexOf(l)}" class="${doneSet.has(l.name) ? 'done' : ''} ${l === L ? 'cur' : ''}" aria-label="${l.title || l.name}">${k + 1}${bestStars[l.name] && l.flow ? `<i>${starStr(3)}</i>` : ''}${bestStars[l.name] && !l.flow ? `<i>${starStr(bestStars[l.name])}</i><em>${l.zones && !Object.keys(l.tools).length ? (bestPower[l.name] ?? 0) : (bestPower[l.name] ?? 0).toFixed(1)}/${l.par}</em>` : ''}</button>`).join('') +
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
   }).join('') + `</div>
     <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
       ${typeof LANG !== 'undefined' ? `<button id="set-lang">Language<span>${LANG === 'de' ? 'Deutsch' : 'English'}</span></button>` : ''}
-      <button id="set-look" aria-pressed="${lookLines}">Look<span>${lookLines ? 'lines: bright edges' : 'glow'}</span></button>
+      <button id="set-look">Look<span>colours, glow, style</span></button>
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
@@ -2516,6 +2677,12 @@ function openMenu(page) {
   if (m.querySelector('#set-lang')) m.querySelector('#set-lang').onclick = () => setLang(LANG === 'de' ? 'en' : 'de');
   m.querySelector('#set-zen').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); $('zen').click(); };
   m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
+  m.querySelector('#set-quit').onclick = () => {   // a web page cannot close itself, so: leave full screen, try to close, else say how
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    try { window.close(); } catch (e) {}
+    m.hidden = true;
+    setTimeout(() => startSpot([{ title: 'Bye for now', text: 'Your progress is saved, so you can simply close this now: the <b>back</b> gesture, the <b>home</b> button, or swipe up. Next time you open the link, you continue where you left off.', go: 'OK' }]), 300);
+  };
   m.querySelector('#set-how').onclick = () => {
     m.innerHTML = '<div class="mwrap how"><h3>How to play</h3>' + Object.entries(TEACH).filter(([k]) => k !== 'lock').flatMap(([, v]) => v).map(c => `<h4>${c[0]}</h4><p>${c[1]}</p>`).join('') +
       '<button class="close" aria-label="Close">Close</button></div>';
@@ -2544,7 +2711,7 @@ function openMenu(page) {
   };
   m.querySelector('#set-relax').onclick = () => { relaxed = !relaxed; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); setHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); };
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
-  m.querySelector('#set-look').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} lookT0 = performance.now(); markHint('look'); $('lookb').classList.toggle('on', lookLines); openMenu(); };
+  m.querySelector('#set-look').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); };
   m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
   if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -2610,12 +2777,14 @@ function loadLevel(i) {
   li = (i + LEVELS.length) % LEVELS.length;
   mStale = !!mFence;
   L = LEVELS[li];
-  H = L.h || 20; VW = L.w || 10; setInks(L.dens);
+  H = L.h || 20; VW = L.w || 10; setInks(L);
   tools = (L.pre || []).map(t => ({ showP: 0, ...t })); done = false; levelTime = 0; doneHint = ''; fillW = 0; fillN = 0; strokes = 0;
   resetMechanics();
   if (L.goals) st0().plays++;
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null,
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
+  edits0 = st0().edits;
+  if (window.EDDY_LAB && !(L.goals || []).length) setTimeout(() => { if (!(L.goals || []).length) { $('done').textContent = lastLab() ? 'finish ›' : 'next ›'; $('done').classList.add('show'); } }, 1500);   // sandboxes have nothing to fill: show the way on
   $('done').classList.remove('show'); $('lvnote').classList.remove('show'); $('noteb').classList.remove('on'); $('lvnote').blur && $('lvnote').blur();
   setHint('');
   renderHead();
@@ -2669,6 +2838,10 @@ function complete() {
     try { LS.setItem('eddy5-stars', JSON.stringify(bestStars)); LS.setItem('eddy5-power', JSON.stringify(bestPower)); } catch (e) {}
     doneHint = strokeLevel() ? `${starStr(st)}  ${pw} strokes, par ${L.par}${st < 3 ? '. Fewer strokes earn more stars.' : '.'}`
       : `${starStr(st)}  power ${pw.toFixed(1)}, par ${L.par}${st < 3 ? '. Less power earns more stars.' : '.'}`; setHint(doneHint);
+    if (st < 3 && !strokeLevel()) {   // the first few times: point at the meter and say what to change (testers kept every pump at full strength)
+      const k = ['starhint1', 'starhint2', 'starhint3'].find(x => !seen.has(x));
+      if (k) { markSeen(k); setTimeout(() => { if (done && !spotOn) startSpot([{ el: 'pw', title: 'More stars', text: (typeof tr === 'function' ? tr : x => x)(`More stars with less power: three stars need ${L.par} or less, you used ${pw.toFixed(1)}. A pump whose <b>dot is pulled out all the way</b> costs the most. Drag the dot <b>closer to the pump</b> for a weaker, cheaper one. To try again, <b>hold ↻</b> to start the level over.`) }]); }, 1400); }
+    }
     $('done').textContent = `${starStr(st)} · next ›`;
   } else if (L.flow || L.nopar) {   // flow levels and early levels: getting there is the whole point
     bestStars[L.name] = 3; try { LS.setItem('eddy5-stars', JSON.stringify(bestStars)); } catch (e) {}
@@ -2683,7 +2856,10 @@ const lastLab = () => !!window.EDDY_LAB && L.ch === CHAPTERS.length - 2 && L.k =
 // sampler feedback: the closing questions
 let survey = {};
 try { survey = JSON.parse(LS.getItem('eddy-survey') || '{}'); } catch (e) {}
-const SURVEY_LIKE = [['stroke', 'Stroking the water by hand'], ['pumps', 'Placing and aiming pumps'], ['drains', 'Drains'], ['recipes', 'Mixing exact recipes'], ['moving', 'Moving shapes'], ['weather', 'Changing currents'], ['weight', 'Heavy gold, light silver'], ['gates', 'Gates'], ['filters', 'Filters and paint'], ['portals', 'Portals'], ['lanterns', 'Lanterns and mist'], ['runout', 'Sources that run out, thick water']];
+const SURVEY_LIKE = [['stroke', 'Stroking the water by hand'], ['pumps', 'Placing and aiming pumps'], ['drains', 'Drains'], ['recipes', 'Mixing exact recipes'], ['moving', 'Moving shapes'], ['weather', 'Changing currents'], ['weight', 'Heavy and light ink (grains and bubbles)'], ['gates', 'Gates'], ['filters', 'Filters and paint'], ['portals', 'Portals'], ['lanterns', 'Lanterns and mist'], ['runout', 'Sources that run out, thick water']];
+// every menu page gets a close button at the top right, not only the one at the very bottom
+new MutationObserver(() => { const m = $('menu'), w = m.querySelector('.mwrap'), c = m.querySelector('.close'); if (!w || !c || w.querySelector('.mx')) return;
+  const x = document.createElement('button'); x.className = 'mx'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕'; x.onclick = () => c.click(); w.prepend(x); }).observe($('menu'), { childList: true });
 function openSurvey() {
   const m = $('menu'); m.hidden = false;
   const rate = (k, lab) => `<p class="note">${lab}</p><div class="rate" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${(survey[k] || 0) >= n ? 'on' : ''}">${n}</button>`).join('')}</div>`;
@@ -2695,8 +2871,12 @@ function openSurvey() {
     <div class="pick" data-k="low">${CHAPTERS.filter(C => !C.custom).map(C => `<button data-v="${C.name}" class="${survey.low === C.name ? 'on' : ''}">${C.name}</button>`).join('')}</div>
     <p class="note">The "easy mix" switch on recipe levels (wider bands, one star at most): did it help?</p>
     <div class="rate" data-k="easy">${['helped', 'did not need it', 'did not notice it'].map(v => `<button data-v="${v}" class="${survey.easy === v ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <p class="note">Which look did you like better? (switch it under Settings › Look)</p>
+    <p class="note">Which style did you like better, glow or lines?</p>
     <div class="rate" data-k="look">${['glow', 'lines', 'no preference'].map(v => `<button data-v="${v}" class="${survey.look === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+    ${window.EDDY_LAB ? `<p class="note">Colours: set the look button to the colours you like best (they are saved with your answers). Was there a colour you did not like?</p><textarea id="sv-colbad">${survey.colBad || ''}</textarea>
+    <p class="note">Which contrast did you like better?</p>
+    <div class="rate" data-k="glowPref">${['High', 'Low', 'no preference'].map(v => `<button data-v="${v}" class="${survey.glowPref === v ? 'on' : ''}">${v}</button>`).join('')}</div>
+    <p class="note">Why?</p><textarea id="sv-colwhy">${survey.colWhy || ''}</textarea>` : ''}
     <p class="note">How often do you play games on your phone?</p>
     <div class="rate" data-k="phone">${['rarely', 'sometimes', 'a lot'].map(v => `<button data-v="${v}" class="${survey.phone === v ? 'on' : ''}">${v}</button>`).join('')}</div>
     <p class="note">And on a computer or console?</p>
@@ -2712,7 +2892,7 @@ function openSurvey() {
     const k = b.parentNode.dataset.k; survey[k] = b.dataset.v || +b.dataset.n;
     for (const x of b.parentNode.children) x.classList.toggle('on', x.dataset.v ? x.dataset.v === survey[k] : +x.dataset.n <= survey[k]);
   };
-  const save = () => { survey.name = m.querySelector('#sv-name').value; survey.best = m.querySelector('#sv-best').value; survey.worst = m.querySelector('#sv-worst').value; try { LS.setItem('eddy-survey', JSON.stringify(survey)); } catch (e) {} };
+  const save = () => { survey.name = m.querySelector('#sv-name').value; survey.best = m.querySelector('#sv-best').value; survey.worst = m.querySelector('#sv-worst').value; { const cw = m.querySelector('#sv-colwhy'); if (cw) survey.colWhy = cw.value; const cb = m.querySelector('#sv-colbad'); if (cb) survey.colBad = cb.value; } try { LS.setItem('eddy-survey', JSON.stringify(survey)); } catch (e) {} };
   m.querySelector('.close').onclick = () => { save(); m.hidden = true; };
   m.querySelector('#sv-done').onclick = () => { survey.done = new Date().toISOString(); save(); refreshTuneLock(); openMenu('feedback'); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
 }
@@ -2990,8 +3170,17 @@ function objHint(key, x, y, text) {
 }
 let lockTipUntil = 0, lockTipAt = null;
 function drawLockTip() { if (!lockTipAt || performance.now() > lockTipUntil) return; ctx.save(); hintBubble(Math.max(150 * dpr, Math.min(cw - 150 * dpr, lockTipAt[0])), lockTipAt[1], 'tuning unavailable until the test is finished', null, [lockTipAt[2], lockTipAt[3]]); ctx.restore(); }
+function drawStrengthTop() {   // while a finger changes a tool's strength, show it big at the top where the finger does not cover it
+  const q = [...ptrs.values()].find(q => q.mode === 'tool' && q.part === 'aim' && q.aimed && q.tool && !q.tool.lock); if (!q) return false;
+  const t = q.tool, pct = Math.round((t.p || 1) * 100), text = (typeof tr === 'function' ? tr(t.type === 'pump' ? 'Pump strength' : 'Drain pull') : (t.type === 'pump' ? 'Pump strength' : 'Drain pull')) + '  ' + pct + '%';
+  ctx.save(); ctx.font = `600 ${15 * dpr}px Outfit, sans-serif`; const w = ctx.measureText(text).width + 26 * dpr, h = 30 * dpr, x = cw / 2, y = topPad + h / 2 + 6 * dpr;
+  ctx.fillStyle = 'rgba(8,10,24,.92)'; ctx.strokeStyle = 'rgba(255,214,120,.8)'; ctx.lineWidth = 1.2 * dpr;
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffe9bd'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y); ctx.restore(); return true;
+}
 function drawHintSlot() {
   if (spotOn) { hintCands = []; return; }
+  if (drawStrengthTop()) { hintCands = []; return; }
   drawLockTip();
   const busy = performance.now() - lastStrokeT < 1800;   // mid-stroke, eyes are on the finger: hold info back
   const c = hintCands.find(h => !busy || h.key === hintNow || noX(h.key) || ACTION.has(h.key)); hintCands = [];   // a hint already on screen stays put
@@ -2999,7 +3188,8 @@ function drawHintSlot() {
   const now = performance.now();
   if (!hintNow || hintNow !== c.key) { hintNow = c.key; hintSince = now; }
   shownHints.add(c.key);
-  hintBubble(c.px, c.py, c.text, c.key, c.tgt);
+  if (c.tgt) hintBubble(c.px, c.py, c.text, c.key, c.tgt);
+  else hintBubble(cw / 2, 0, c.text, c.key);   /* tips sit at the top, where no finger covers them */
 }
 function hintBubble(px, py, text, key, tgt) {
   if (typeof tr === 'function') text = tr(text);
@@ -3094,7 +3284,7 @@ function drawMechanics(u, t) {
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
     ctx.restore();
   }
-  if (L.dens) objHint('dens', VW / 2, H - 1.2, [L.dens.some(v => v > 0) ? 'gold sinks' : '', L.dens.some(v => v < 0) ? 'silver rises' : ''].filter(Boolean).join(', '));
+  if (L.dens) objHint('dens', VW / 2, H - 1.2, [L.dens.some(v => v > 0) ? 'grains sink' : '', L.dens.some(v => v < 0) ? 'bubbles rise' : ''].filter(Boolean).join(', '));
   liveHints();
 }
 // teaching while you play: each hint appears where and when it matters, and is gone once used
@@ -3110,6 +3300,8 @@ function screenHint(key, px, py, text) {
   if (done || ED || seen.has('h:' + key)) return;
   hintCands.push({ key, px, py, text });
 }
+let edits0 = 0;
+const stuck = () => levelTime > 150 || st0().edits - edits0 >= 25;   // a long time or many changes in this level
 const toolOf = k => tools.find(t => t.type === k);
 const dotAt = (k, fb) => { const t = toolOf(k); if (!t) return fb; const h = aimPos(t); return [h.x, h.y - .8]; };
 const TUT = {
@@ -3119,13 +3311,9 @@ const TUT = {
   'First Light': [
     { k: 'place', text: 'touch the water and drag: place and aim a pump', gate: true, at: () => [L.src[0].x + 1.2, L.src[0].y + 2.6], done: () => tools.some(t => !t.fresh) && aimDrags >= 1 },
     { k: 'aim', text: 'drag the dot to aim it again', n: 3, cnt: () => aimDrags, gate: true, at: () => dotAt('pump', [L.src[0].x + 1.2, L.src[0].y + 2.6]), done: () => aimDrags >= 3 }],
-  'Far Apart': [{ k: 'strength', text: 'drag the dot farther out: stronger pump', gate: true, at: () => dotAt('pump', [5, 7]), done: () => tools.some(t => (t.p || 1) >= 1.3) }],
-  'Detour': [{ k: 'count', text: 'pumps you can still place', pill: 'tool', done: () => false },
-    { k: 'move', text: 'drag the pump to move it', at: () => { const t = tools[0]; return t ? [t.x, t.y - .9] : [5, 6]; }, done: () => seen.has('h:move') }],
   'Decoy': [{ k: 'remove', text: 'this pump is in the way: hold it to pick it up', gate: true, at: () => { const t = tools.find(t => t.decoy); return t ? [t.x, t.y - .9] : [5, 6]; }, done: () => !tools.some(t => t.decoy) }],
   'Pull': [{ k: 'moveD', text: 'drag the drain up next to the pool', gate: true, at: () => { const t = toolOf('drain'); return t ? [t.x, t.y + 1] : [5, 6]; },
-    done: () => tools.some(t => t.type === 'drain' && Math.hypot(t.x - goals[0].x, t.y - goals[0].y) < 3) },
-    { k: 'drainP', text: 'drag the ring out: the drain pulls harder', at: () => dotAt('drain', null), done: () => { const t = toolOf('drain'); return !t || t.p > 1.05 || done; } }],   // taught where the drain is new, not one level later
+    done: () => tools.some(t => t.type === 'drain' && Math.hypot(t.x - goals[0].x, t.y - goals[0].y) < 3) }],   // drain strength is taught in Stretch, where it is needed
   'Stir': [{ k: 'stir', text: 'stroke the water in the dashed zone', at: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2]; }, done: () => strokes > 0 }],
   'Half and Half': [{ k: 'bars', text: 'inside: the mix arriving right now', at: () => [goals[0].x, goals[0].y - goals[0].r - 2.2], done: () => false },
     { k: 'sym', text: 'same strength on both sides: an even mix', at: () => [goals[0].x, goals[0].y - goals[0].r - 2.2], done: () => false }],
@@ -3197,22 +3385,23 @@ function liveHints() {
   if (L.src.some(s => s.cyc) && pump && aimDrags >= 3) objHint('lock', pump.x, pump.y - .8, 'tap the pump to lock its strength');
   if (pump && pump.lock && seen.has('h:lock')) objHint('turn', aimPos(pump).x, aimPos(pump).y + .7, 'now dragging the dot only turns it');
   const req = goals.find(g => g.req && !g.done);
-  if (req && fillN === 0 && levelTime > 6) objHint('recipe', req.x, req.y + req.r + .9, 'dividing lines in the grey, then it fills');
+  if (req && L.name === 'Half and Half' && fillN === 0 && levelTime > 6) objHint('recipe', req.x, req.y + req.r + .9, 'dividing lines in the grey, then it fills');
   if (L.hold && goals.length > 1) objHint('hold', (goals[0].x + goals[1].x) / 2, Math.max(goals[0].y, goals[1].y) + 2, 'linked pools: they only count when all are full at once');
   for (const c of L.cur || []) if (c.type === 'pump' && (c.pulse || c.sweep)) { objHint(c.pulse ? 'pulse' : 'sweep', c.x, c.y + (c.r || 1) + .8, c.pulse ? 'this current comes and goes' : 'this current sweeps from side to side'); break; }
   if (L.fog && goals.some(fogged)) { const f = L.fog[0], l = L.lights && L.lights[f.lamp]; if (l && !litSet.has(l)) objHint('fogpool', l.x, l.y + 1, 'light the lantern to find the pool'); }
   if (L.src.some(s => s.amount && (srcUsed.get(s) || 0) >= s.amount) && !done) pointAt($('wash'), 'dry', 'ran dry? hold this to start over');
   const dr = (L.cur || []).find(t => t.type === 'drain');
-  if (dr && dr.to === undefined) objHint('drain', dr.x, dr.y - .9, 'swallows ink');
+  if (L.tools.drain && L.tools.pump && tools.some(t => t.type === 'drain' && !t.fresh) && left('pump') > 0 && curTool !== 'pump' && !tools.some(t => t.type === 'pump')) {   // a drain is down: remind that a pump is still in the box, until they pick it
+    const b = document.querySelector('#tools .tool[data-k="pump"]'); if (b) pointAt(b, 'pumpleft', 'you can still place a pump: tap here'); }
   const cy = L.src.find(s => s.cyc); if (cy) objHint('cycle', cy.x, cy.y - 1, 'changes colour; the arc counts down');
   if (L.zones && L.zones.length && !strokes && !tools.length && !Object.keys(L.tools || {}).length) { const z = L.zones[0]; objHint('stir', z.x + z.w / 2, z.y + z.h / 2, 'stroke the water'); }
   { const b = $('wash').getBoundingClientRect(), bx = (b.left + b.width / 2) * dpr, by = (b.top - 18) * dpr;
     if (undoStack.length >= 2 && !L.tut) pointAt($('wash'), 'undo', 'tap to undo the last change');
     else if (seen.has('h:undo') && undoStack.length >= 4) pointAt($('wash'), 'restart', 'hold to start over'); }
-  if (LAB && CHAPTERS[L.ch].name === 'Drains' && L.k === 0 && levelTime > 6) pointAt($('next'), 'skip', 'stuck? › skips ahead, ‹ goes back');
+  if (LAB && !done && stuck()) pointAt($('next'), 'skip', 'stuck? › skips ahead, ‹ goes back');
   if (LAB && CHAPTERS[L.ch].name === 'Moving parts' && L.k === 0 && levelTime > 8) {   // halfway through: invite a look at the other style
     pointAt($('lookb'), 'look', 'try the other look'); }
-  if (LAB && $('easy') && levelTime > 25 && goals.some(g => g.req && !g.done)) pointAt($('easy'), 'easy', 'too fiddly? easy mix: wider bands, one star');
+  if (LAB && $('easy') && (levelTime > 60 || st0().edits - edits0 >= 12) && goals.some(g => g.req && !g.done)) pointAt($('easy'), 'easy', 'too fiddly? easy mix: wider bands, one star');
   if (tall()) { const m = mapRect(); screenHint('map', m.mx + m.mw / 2 - 40 * dpr, m.my + 14 * dpr, 'drag here to look around'); }
 }
 // ================================================================ onboarding: a short card the first time a mechanic appears,
@@ -3230,7 +3419,7 @@ const TEACH = {
   'Brush': [['Stirring', 'No tools here. <b>Stroke your finger</b> through the water to push it, and the ink rides along.<br>No par here: however you get it there, it counts.']],
   'Stir': [['Stirring', 'No tools here. <b>Stroke your finger</b> inside the dashed zone to push the water.']],
   'Tides': [['Changing colours', 'This source <b>switches colour</b>. The arc around it counts down to the next one, in the colour that comes next.']],
-  hold: [['Hold them all', 'In these tanks a full pool does <b>not</b> stay full on its own. It keeps leaking, and the level is done when <b>every pool is full at the same time</b>. Solid rings are full right now.']],
+  hold: [['Linked pools', 'Pools joined by a thread are <b>linked</b>. A linked pool does <b>not</b> stay full on its own: it keeps leaking until <b>all linked pools are full at the same time</b>. Solid rings are full right now. Pools without a link stay full as usual.']],
   'Relay': [['Chains', 'Pools drink whatever reaches them. A full pool lets the ink pass on to the next one.']],
   'Ascent': [['Big tanks', 'Pinch to zoom, drag with two fingers or use the bar on the right to scroll.']]
 };
@@ -3273,6 +3462,7 @@ const INTRO = [
   { el: 'noteb', text: 'Something confusing, fun or broken? Tap here to <b>leave a comment</b> on this level. It goes into the file you send me at the end.' },
   { el: 'burger', text: 'The <b>menu</b> has all levels, the full explanations, and <b>Feedback → Save as a file</b> for sending me your results.' }];
 const SPOT = {
+  'Your Look': [{ el: 'lookb', title: 'Your look', text: 'Pick the look you like: a colour for each ink, the glow and the style. Stroke the water to see them. You can change them anytime with this button.' }],
   'First Strokes': [
     { t: OBJ.S(0), text: 'Glowing ink flows out of this <b>source</b>.' },
     { t: OBJ.G(0), text: 'Get the ink into this <b>ring</b>. The pool fills while ink pours in, and slowly empties when none arrives.' },
@@ -3281,36 +3471,39 @@ const SPOT = {
     { t: OBJ.G(0), text: 'These pools are picky. The <b>coloured part of the rim</b> shows which colour a pool wants. Inside you see what is arriving right now.' }],
   'First Light': [
     { el: '.tool', text: 'Now you have a <b>pump</b>. This shows how many you can still place.' },
-    { t: OBJ.near(0, 1.2, 2.6, 1.3), text: '<b>Touch the water</b> to place a pump. Keep your finger down and drag to point it.' },
-    { t: OBJ.near(0, 1.2, 2.6, 1.3), text: 'The pump pushes water the way it points. Its <b>dot</b> sets the strength: farther out pushes harder.' },
-    { t: OBJ.G(0), text: 'Push the ink into the ring. Drag a pump to move it. <b>Hold it still</b> to pick it up again.' }],
-  'Far Apart': [{ el: '.tool', text: 'Two pools, and this time <b>two pumps</b>. A full pool stays full.' }],
+    { t: OBJ.near(0, 1.2, 2.6, 1.3), text: '<b>Touch the water</b> to place a pump. Keep your finger down and <b>drag</b> to point it. It pushes the water the way it points.', anim: 'place' },
+    { t: OBJ.G(0), text: 'Push the ink into the ring.' }],
+  'Reach': [{ t: OBJ.G(0), title: 'Strength', text: 'This pool is far away. Drag a pump\'s <b>dot farther out</b> to make it stronger. The number next to it shows the strength.', anim: 'strength' }],
+  'Fork': [{ t: OBJ.O(o => o.t === 'p'), text: 'One pump, two pools. A stream that hits the <b>wedge</b> is split in two. A full pool stays full.' }],
+  'Two Colours': [{ el: '.tool', text: 'Two streams with a wall between them, and <b>two pumps</b>. Each stream needs its own.' }],
+  'Gentle': [{ el: 'pw', title: 'Less power', text: 'Here the par is only <b>0.6</b>. The pool is close, so a gentle pump is enough: pull its <b>dot in close</b> and it gets weaker and cheaper.', anim: 'weaker' }],
+  'Detour': [{ t: OBJ.T(), text: 'This pump sits in a useless spot. <b>Drag the pump itself</b> to move it somewhere better.', anim: 'move' }],
+  'Stretch': [{ t: OBJ.C(c => c.type === 'drain'), text: 'This drain belongs to the level, and it steals your ink. Place yours by the pool and make it <b>stronger</b>: drag the dot on its <b>ring</b> farther out.', anim: 'ring' }],
   'Second Light': [
     { el: 'pw', title: 'Power', text: 'This meter shows your <b>power</b>: the strength of all your pumps added up.' },
-    { el: 'pw', text: 'Power only counts <b>while ink fills a pool</b>. Before that, you can try anything for free.' },
-    { el: 'pw', text: 'Stay at or below the mark, the <b>par</b>, for three stars. Less power, more stars.' }],
-  'Decoy': [{ t: OBJ.T(), text: 'This pump was already here, and it is in the way. <b>Hold it still</b> to pick it up.' }],
+    { el: 'pw', text: 'It only counts <b>while ink fills a pool</b>: your score is the <b>average</b> power during the filling. Before the ink arrives, everything is free.', anim: 'average' },
+    { el: 'pw', text: 'The gold mark is the <b>par</b>: stay at or below it for three stars. Here it is 2.0, and one pump can never use more, so three stars are yours.' }],
+  'Decoy': [{ t: OBJ.T(), text: 'This pump was already here, and it is in the way. <b>Hold it still</b> until the ring closes to pick it up.', anim: 'hold' }],
   'Pull': [
-    { t: OBJ.T(), text: 'A <b>drain</b> pulls water toward it and swallows ink. Drag it to move it.' },
-    { t: OBJ.T(), text: 'Its <b>ring</b> sets how hard it pulls: drag the dot on the ring farther out to pull harder.' }],
-  'Bait': [{ t: OBJ.C(c => c.type === 'drain'), text: 'Drains that belong to the level swallow ink too. Lead the ink around them.' }],
+    { t: OBJ.T(), text: 'A <b>drain</b> pulls water toward it and swallows ink. Drag it to move it.', anim: 'move' }],
+  'Bait': [{ t: OBJ.C(c => c.type === 'drain'), text: 'Lead the ink around this drain. While you place or turn a pump, the <b>orange dots</b> show where the water will flow.', anim: 'preview' }],
   'Half and Half': [
     { t: OBJ.G(0), text: 'This pool wants a <b>mix</b>. Inside it you see the mix that is arriving right now.' },
     { t: OBJ.G(0), text: 'The <b>rim</b> is the recipe: coloured parts must be that colour, <b>grey parts can be either</b>. Keep the dividing lines of your mix in the grey.' },
     { el: 'easy', text: 'Too fiddly? <b>Easy mix</b> makes the grey parts wider, for one star at most.' }],
   'Wedge': [{ t: OBJ.O(o => o.spin), text: 'Some shapes <b>move</b>. This one keeps turning.' }],
   'Pendulum': [{ t: OBJ.O(o => o.slide), text: 'This one <b>swings</b> back and forth.' }],
-  'Gust': [{ t: OBJ.C(c => c.pulse), text: '<b>Currents</b> push the water by themselves. This one comes and goes.' }],
+  'Gust': [{ t: OBJ.C(c => c.pulse), text: 'This current <b>comes and goes</b>. You can only stroke below it, so use its pauses.' }],
   'Lighthouse': [{ t: OBJ.C(c => c.sweep), text: 'This current <b>sweeps</b> from side to side.' }],
-  'River': [{ t: OBJ.C(() => true), text: 'A strong current runs through here. Tools cannot go inside pools, so place yours next to them.' }],
-  'Sediment': [{ t: OBJ.S(0), text: '<b>Gold</b> ink is heavy and sinks.' }],
-  'Bubbles': [{ t: OBJ.S(0), text: '<b>Silver</b> ink is light and rises.' }],
+  'River': [{ t: OBJ.C(() => true), text: '<b>Currents</b> push the water by themselves. This one runs all the time.' }, { t: OBJ.G(0), text: 'Tools cannot go inside pools, so place yours next to them.' }],
+  'Sediment': [{ t: OBJ.S(0), text: 'Ink with dark <b>grains</b> in it is heavy and sinks.' }],
+  'Bubbles': [{ t: OBJ.S(0), text: 'Ink with <b>bubbles</b> in it is light and rises.' }],
   'Doorway': [{ t: OBJ.O(o => o.gate !== undefined), text: 'A <b>gate</b>. Tap it to open or close it.' }],
   'Chain': [{ t: OBJ.O(o => o.gate !== undefined), text: 'This gate <b>opens by itself</b> once its pool is full.' }],
   'Sorter': [
     { t: OBJ.S(s => s.cyc), text: 'This source <b>changes colour</b>. The arc around it counts down to the next colour.' },
     { t: OBJ.near(0, 0, 3, 1.4), text: 'Tip: tap a placed pump to <b>lock its strength</b>. Then dragging its dot only turns it.' }],
-  'Sieve': [{ t: OBJ.F(f => f.t === 'filter'), text: 'This band lets water through but <b>keeps out green</b> ink.' }],
+  'Sieve': [{ t: OBJ.F(f => f.t === 'filter'), get text() { return `This band lets water through but <b>keeps out ${INKS[2].name}</b> ink.`; } }],
   'Paint': [{ t: OBJ.F(f => f.t === 'conv'), text: 'Ink that passes this box <b>changes colour</b>: blue turns pink.' }],
   'Wormhole': [
     { t: OBJ.C(c => c.to !== undefined), text: 'What this drain swallows…' },
@@ -3322,9 +3515,10 @@ const SPOT = {
     { t: OBJ.S(s => s.amount), text: 'This source <b>runs out</b>. Set up your pumps first, then let it flow.' },
     { el: 'wash', text: 'If it ran dry, <b>hold</b> this button to start the level over.' }],
   'Honey': [{ t: OBJ.F(f => f.t === 'thick'), text: 'The dotted water is <b>thick and slow</b>.' }],
-  'Seesaw': [{ t: OBJ.G(0), text: 'From here on a full pool <b>keeps leaking</b>. You are done when <b>all pools are full at the same time</b>.' }]
+  'Three Inks': [{ text: 'No goal here: the same ink three times, in three lanes. At the top it just floats, in the middle it has <b>bubbles</b> and rises, at the bottom it has <b>grains</b> and sinks. Stroke them and compare.' }],
+  'Seesaw': [{ t: OBJ.G(0), text: 'These pools are <b>linked</b> (see the thread between them). Linked pools <b>keep leaking</b> until <b>all of them are full at the same time</b>. Pools without a link still stay full.' }]
 };
-let spotOn = false, spotQ = [], spotI = 0, spotAnim = 0;
+let spotOn = false, spotQ = [], spotI = 0, spotAnim = 0, spotAfter = null;
 function spotTarget(st) {   // -> [cx, cy, R] in CSS px, or null for a card without a spotlight
   if (st.el) {
     const e = st.el[0] === '.' ? document.querySelector('#tools ' + st.el) : $(st.el);
@@ -3337,13 +3531,97 @@ function spotTarget(st) {   // -> [cx, cy, R] in CSS px, or null for a card with
   if (px < 0 || px > cw || py < topPad * .7 || py > ch - botPad * .5) return undefined;   // off screen in a big tank: skip rather than point at nothing
   return [px / dpr, py / dpr, Math.max(28, w[2] * cam.s / dpr + 8)];
 }
+
+// ================================================================ little looping animations on spotlight cards: one gesture and what it does, so it is not only words
+let animRun = 0;
+function playAnim(cv, kind) {
+  const id = ++animRun, dp = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth || 300, H = 120;
+  cv.width = W * dp; cv.height = H * dp; const c = cv.getContext('2d'); c.scale(dp, dp);
+  const ink = (a = 1) => `rgba(${INKS[1].rgb.map(v => Math.round(Math.min(1, v) * 255)).join(',')},${a})`, t0 = performance.now();
+  const T_ = x => typeof tr === 'function' ? tr(x) : x;
+  const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => ease((t - a) / (b - a));
+  const ring = (x, y, r, fill) => { c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.5; c.setLineDash([3, 4]); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.stroke(); c.setLineDash([]);
+    if (fill > 0) { c.strokeStyle = ink(.95); c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r + 4, -1.571, -1.571 + fill * 6.283); c.stroke(); } };
+  const jet = (x, y, a, len, wd, t) => {   // ink carried along the pump's push
+    const g = c.createLinearGradient(x, y, x + Math.cos(a) * len, y + Math.sin(a) * len); g.addColorStop(0, ink(.55)); g.addColorStop(1, ink(0));
+    c.strokeStyle = g; c.lineWidth = wd; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); c.stroke();
+    c.fillStyle = ink(.9); for (let k = 0; k < 7; k++) { const f = (t * .9 + k / 7) % 1, d = f * len; c.globalAlpha = 1 - f; c.beginPath(); c.arc(x + Math.cos(a) * d + Math.sin(k * 7) * wd * .25, y + Math.sin(a) * d, 1.6, 0, 6.283); c.fill(); } c.globalAlpha = 1; };
+  const pump = (x, y, a, p, dot = true) => {
+    const d = 16 + p * 20, hx = x + Math.cos(a) * d, hy = y + Math.sin(a) * d;
+    if (dot) { c.strokeStyle = 'rgba(225,242,255,.7)'; c.lineWidth = 1.2; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, y); c.lineTo(hx, hy); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#eaf4ff'; c.beginPath(); c.arc(hx, hy, 3.5 + p * 1.5, 0, 6.283); c.fill(); }
+    c.fillStyle = 'rgba(6,10,22,.9)'; c.strokeStyle = '#e1f2ff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 8, 0, 6.283); c.fill(); c.stroke();
+    c.strokeStyle = '#f0f8ff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - Math.cos(a) * 4, y - Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5);
+    c.moveTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); c.lineTo(x + Math.cos(a + 2.5) * 3, y + Math.sin(a + 2.5) * 3); c.moveTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); c.lineTo(x + Math.cos(a - 2.5) * 3, y + Math.sin(a - 2.5) * 3); c.stroke();
+    return [hx, hy]; };
+  const finger = (x, y, on = 1, press = 1) => { if (on <= 0) return; c.globalAlpha = on; c.fillStyle = `rgba(255,255,255,${.18 + .14 * press})`; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(x, y, 12, 0, 6.283); c.fill(); c.stroke(); c.globalAlpha = 1; };
+  const label = (txt, x, y, col = '#ffe9bd', size = 12) => { c.font = `600 ${size}px Outfit, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.fillText(txt, x, y); };
+  const meter = (x, y, w, v, par, stars) => { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, y, w, 6); c.fillStyle = v <= par + .05 ? 'rgba(140,230,170,.9)' : 'rgba(255,190,120,.9)'; c.fillRect(x, y, w * Math.min(1, v / 2.2), 6);
+    c.fillStyle = '#ffd678'; c.fillRect(x + w * par / 2.2 - 1, y - 4, 2, 14); label('⚡ ' + v.toFixed(1), x - 26, y + 3, '#fff'); if (stars) label(stars, x + w + 26, y + 3, '#ffd678', 13); };
+  const starsOf = (v, par) => v <= par + .05 ? '★★★' : v <= par * 1.5 + .05 ? '★★☆' : '★☆☆';
+  const frame = () => {
+    if (id !== animRun || !cv.isConnected) return;
+    const T = (performance.now() - t0) / 1000; c.clearRect(0, 0, W, H); c.fillStyle = 'rgba(3,5,14,.9)'; c.fillRect(0, 0, W, H);
+    const cx = W / 2;
+    if (kind === 'place') {   // touch, keep the finger down, drag: the pump appears and points
+      const t = T % 4.4, px = cx - 60, py = 80, ax = cx + 40, ay = 30, aim = Math.atan2(ay - py, ax - px), dr = seg(t, .9, 2.1);
+      ring(cx + 70, 28, 13, seg(t, 2.6, 4.2) * .8);
+      if (t > .6) { const a = -Math.PI / 2 + (aim + Math.PI / 2) * dr; if (t > 2.2) jet(px, py, aim, 150, 9, T); pump(px, py, a, .9); }
+      const fx = px + (ax - px) * .45 * dr, fy = py + (ay - py) * .45 * dr; finger(t < .6 ? px : fx, t < .6 ? py : fy, t < 2.3 ? 1 : Math.max(0, 1 - (t - 2.3) * 3), t > .3 && t < 2.3 ? 1 : 0);
+    } else if (kind === 'strength') {   // the dot slides out and back: the push reaches farther
+      const p = .5 + 1.5 * (.5 - .5 * Math.cos(T * 1.4)), px = 40, py = 80, a = -.32;
+      jet(px, py, a, 40 + p * 95, 4 + p * 4, T); ring(W - 40, 40, 12, p > 1.5 ? (p - 1.5) * 2 : 0);
+      const [hx, hy] = pump(px, py, a, p); finger(hx, hy, 1, 1); label(Math.round(p * 100) + '%', px, py + 22, '#fff');
+    } else if (kind === 'weaker') {   // dot in: weaker pump, the meter drops under par, three stars
+      const t = T % 5, p = 1.6 - 1.1 * seg(t, .8, 3), px = 40, py = 58, a = -.25;
+      jet(px, py, a, 25 + p * 45, 4 + p * 3, T); ring(150, 42, 12, .6);
+      const [hx, hy] = pump(px, py, a, p); finger(hx, hy, t < 3.4 ? 1 : 0, 1); meter(70, 100, W - 140, p, .6, starsOf(p, .6));
+    } else if (kind === 'average') {   // power only counts while the pool fills; the score is its average then
+      const t = T % 7, filling = t > 2.6 && t < 6.2, p = t < 1.6 ? 2 : 2 - 1.4 * seg(t, 1.6, 2.4);
+      const px = 40, py = 52; jet(px, py, -.2, Math.min(1, t / 2.6) * 120, 4 + p * 3, T); pump(px, py, -.2, p);
+      ring(170, 30, 12, filling ? (t - 2.6) / 3.6 : t >= 6.2 ? 1 : 0);
+      c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(30, 96, W - 60, 8); const x0 = 30 + (W - 60) * 2.6 / 7, xn = 30 + (W - 60) * Math.min(t, 6.2) / 7;
+      if (t > 2.6) { c.fillStyle = 'rgba(255,214,120,.75)'; c.fillRect(x0, 96, xn - x0, 8); }
+      c.fillStyle = '#fff'; c.fillRect(30 + (W - 60) * t / 7 - 1, 92, 2, 16);
+      label(filling || t >= 6.2 ? T_('counts') + ' · ' + (t < 2.6 ? p : .6).toFixed(1) : T_('free') + ' · ' + p.toFixed(1), cx, 82, filling || t >= 6.2 ? '#ffd678' : '#cfd8ea');
+    } else if (kind === 'move') {   // press on the tool itself and drag it somewhere else
+      const t = T % 4, m = seg(t, .8, 2.4), ax = cx - 70, ay = 80, bx = cx + 50, by = 50, x = ax + (bx - ax) * m, y = ay + (by - ay) * m;
+      c.globalAlpha = .25; pump(ax, ay, -1.2, 1, false); c.globalAlpha = 1; pump(x, y, -1.2, 1); finger(x, y, t < 2.9 ? 1 : 0, t > .4 ? 1 : 0);
+    } else if (kind === 'hold') {   // keep the finger still: a ring closes and the tool comes off
+      const t = T % 3.6, h = seg(t, .4, 1.8), gone = t > 1.9 ? Math.min(1, (t - 1.9) * 2) : 0;
+      c.globalAlpha = 1 - gone; pump(cx, 62 - gone * 20, -1.2, 1); c.globalAlpha = 1;
+      if (t < 1.9) { c.strokeStyle = '#ffd678'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx, 62, 20, -1.571, -1.571 + h * 6.283); c.stroke(); }
+      finger(cx, 62, t < 2.2 ? 1 : 0, 1);
+    } else if (kind === 'preview') {   // turning a pump: orange dots show where the water will go, here past a drain
+      const a = -.9 + .55 * Math.sin(T * .9), px = 46, py = 96, dx = 150, dy = 52;
+      c.fillStyle = 'rgba(0,0,0,.9)'; c.beginPath(); c.arc(dx, dy, 10, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(236,240,252,.85)'; c.lineWidth = 1.5; c.stroke();
+      let x = px, y = py, vx = Math.cos(a), vy = Math.sin(a);
+      for (let k = 0; k < 26; k++) {   // a path bent toward the drain, swallowed if it comes too close
+        const ddx = dx - x, ddy = dy - y, d = Math.hypot(ddx, ddy); if (d < 12) break;
+        vx += ddx / d / d * 9; vy += ddy / d / d * 9; const m = Math.hypot(vx, vy); vx /= m; vy /= m; x += vx * 8; y += vy * 8;
+        if (x > W - 6 || y < 6) break;
+        c.fillStyle = `rgba(255,224,140,${.9 - k * .03})`; c.beginPath(); c.arc(x, y, 2.2, 0, 6.283); c.fill(); }
+      ring(W - 40, 22, 12, 0); const [hx, hy] = pump(px, py, a, 1); finger(hx, hy, 1, 1);
+    } else if (kind === 'ring') {   // a drain's ring: farther out pulls harder
+      const p = .5 + 1.5 * (.5 - .5 * Math.cos(T * 1.3)), x = cx, y = 60, R = 14 + p * 14;
+      c.fillStyle = 'rgba(0,0,0,.9)'; c.beginPath(); c.arc(x, y, 9, 0, 6.283); c.fill(); c.strokeStyle = 'rgba(200,220,255,.85)'; c.lineWidth = 1.5; c.stroke();
+      c.strokeStyle = 'rgba(210,228,255,.55)'; c.setLineDash([2, 5]); c.beginPath(); c.arc(x, y, R, 0, 6.283); c.stroke(); c.setLineDash([]);
+      c.fillStyle = ink(.9); for (let k = 0; k < 14; k++) { const a = k * 2.399, f = (T * (.3 + .35 * p) + k / 14) % 1, d = 12 + (1 - f) * (18 + p * 26); c.globalAlpha = f; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.6, 0, 6.283); c.fill(); } c.globalAlpha = 1;
+      const hx = x + R * .7, hy = y - R * .7; c.fillStyle = '#d2e4ff'; c.beginPath(); c.arc(hx, hy, 3.5 + p, 0, 6.283); c.fill(); finger(hx, hy, 1, 1); label(Math.round(p * 100) + '%', x - R - 18, y, '#fff');
+    }
+    requestAnimationFrame(frame);
+  };
+  frame();
+}
 function showSpot() {
   const el = $('spot');
   while (spotI < spotQ.length && spotTarget(spotQ[spotI]) === undefined) spotI++;   // whatever is not on screen is skipped
-  if (spotI >= spotQ.length) { el.hidden = true; spotOn = false; demoT0 = performance.now(); return; }
+  if (spotI >= spotQ.length) { el.hidden = true; spotOn = false; demoT0 = performance.now(); if (spotAfter) { const f = spotAfter; spotAfter = null; f(); } return; }
   const st = spotQ[spotI], tg = spotTarget(st), W = innerWidth, Hh = innerHeight;
   el.querySelector('h3').textContent = st.title || '';
   el.querySelector('.tx').innerHTML = `<p>${st.text}</p>`;
+  animRun++; if (st.anim) { const cv = document.createElement('canvas'); cv.className = 'anim'; el.querySelector('.tx').appendChild(cv); requestAnimationFrame(() => playAnim(cv, st.anim)); }
   el.querySelector('.n').textContent = spotQ.length > 1 ? `${spotI + 1}/${spotQ.length}` : '';
   el.querySelector('.go').textContent = st.go || (spotI < spotQ.length - 1 ? 'Next' : 'Got it');
   el.querySelector('.skip').textContent = st.skip || 'Skip';
@@ -3367,7 +3645,8 @@ function showSpot() {
   };
   frame();
 }
-function startSpot(steps) { spotQ = steps; spotI = 0; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
+let lookAfter = false;
+function startSpot(steps) { spotQ = steps; spotI = 0; spotAfter = lookAfter ? () => { $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); } : null; lookAfter = false; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
 $('spot').querySelector('.go').onclick = e => { e.stopPropagation(); Snd.tick(4, .5); const st = spotQ[spotI]; if (st && st.onGo) { spotI = spotQ.length; showSpot(); st.onGo(); return; } spotI++; showSpot(); };
 $('spot').querySelector('.skip').onclick = e => { e.stopPropagation(); const st = spotQ[spotI]; spotI = spotQ.length; showSpot(); if (st && st.onSkip) st.onSkip(); };
 $('spot').querySelector('.dim').onclick = () => { const st = spotQ[spotI]; if (st && st.onGo) return; spotI++; showSpot(); };   /* a tap anywhere moves on, but a real choice needs a button */   // a tap anywhere moves on
@@ -3382,7 +3661,7 @@ $('noteb').onclick = () => {
   n.value = st0().note || ''; n.classList.toggle('show', on); $('noteb').classList.toggle('on', on);
   if (on) setTimeout(() => n.focus(), 50);
 };
-const ROUND = '2';
+const ROUND = '3';
 function startFresh() {   // keep round 1's results for the feedback file, then clear progress, answers and seen cards
   try { if (Object.keys(stats).length) LS.setItem('eddy-round1', buildExport({ querySelector: () => null })); } catch (e) {}
   doneSet = new Set(); bestStars = {}; bestPower = {}; stats = {}; survey = {}; ratings = {};
@@ -3395,7 +3674,7 @@ function roundNotice() {   // players from the first round get told about the ne
   if (r === ROUND) return null;
   try { LS.setItem('eddy-round', ROUND); } catch (e) {}
   if (!RETURNING) return null;   // new players just start
-  return { title: 'A new version', text: 'Thanks for playing the first round! This version explains things much better: cards like this one, a power meter, a new mix display in the pools, and pumps that show where they push.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.',
+  return { title: 'A new version', text: 'Thanks for playing! This version reworks the first chapters: new levels for pumps, stars and drains, short animations that show each new move, and a clearer explanation of stars.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.',
     go: 'Start fresh', skip: 'Keep my progress', onGo: () => { $('spot').hidden = true; spotOn = false; startFresh(); }, onSkip: () => { markSeen('welcome'); } };
 }
 function maybeTeach() {
@@ -3408,12 +3687,14 @@ function maybeTeach() {
   const rn = roundNotice(); if (rn) { teachTimer = setTimeout(() => startSpot([rn]), stepCount < 200 ? 2200 : 600); return; }
   if (window.EDDY_LAB && !seen.has('welcome')) q.push({ title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
   if (window.EDDY_LAB && !seen.has('intro2')) q.push(...INTRO);
-  if (SPOT[L.name] && !seen.has('spot:' + L.name)) q.push(...SPOT[L.name]);
+  const lp = window.EDDY_LAB && (!seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(SPOT['Your Look'][0]);
+  if (SPOT[L.name] && !seen.has('spot:' + L.name) && L.name !== 'Your Look') q.push(...SPOT[L.name]);
   if (L.hold && !seen.has('spot:hold') && !SPOT[L.name]) q.push(SPOT['Seesaw'][0]);
   if (!q.length) return;
   teachTimer = setTimeout(() => {
     if (!$('menu').hidden) return;
     markSeen('welcome'); if (window.EDDY_LAB) markSeen('intro2'); markSeen('spot:' + L.name); if (L.hold) markSeen('spot:hold');
+    if (lp) { markSeen('lookpick'); lookAfter = true; }
     startSpot(q);
   }, stepCount < 200 ? 2200 : 600);   // let the title fade first on launch
   return;
@@ -3751,20 +4032,20 @@ function loop(now) {
     nextFrameT = now - nextFrameT > step ? now + step : nextFrameT + step;
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
-  if (real < .1 && !document.hidden) lookTime[lookLines ? 'lines' : 'glow'] += real;
+  if (real < .1 && !document.hidden) { lookTime[lookLines ? 'lines' : 'glow'] += real; { const k = lookInk.join('+') + ' ' + (lookVivid ? 'vivid' : 'pastel'); lookTime[k] = (lookTime[k] || 0) + real; } lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
     perfT += real; perfN++;
     if (perfT > 2.5) {
-      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
+      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
       const behind = sps < stepHz * .92, slow = fps < target * .85;   // water in slow motion / frames below target
       perfBad = behind || slow ? perfBad + 1 : 0; if (fps < target * .95 || behind) perfGood = 0;
       if (perfBad >= (behind ? 2 : 3)) {
         perfBad = 0; steppedDown = true;
-        const gOk = qPref === 'auto' && tier < TIERS.length - 1, pOk = physPref === 'auto' && phys < PHYS.length - 1;
+        const gOk = qPref === 'auto' && tier < TIERS.length - 2, pOk = physPref === 'auto' && phys < PHYS.length - 1;   /* auto stops at Low: Lowest only by hand */
         if (gOk && !behind) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
         else if (pOk) { autoPhys = phys + 1; applyPhys(autoPhys); }
         else if (gOk) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
-      } else if (++perfGood >= 6 && !steppedDown && qPref === 'auto' && tier > 0 && pendingTier === null) { pendingTier = tier - 1; autoTier = tier - 1; perfGood = 0;
+      } else if (++perfGood >= (steppedDown ? 12 : 6) && qPref === 'auto' && tier > 0 && pendingTier === null) {   /* it recovers too: 30 s smooth after a step down, 15 s otherwise */ pendingTier = tier - 1; autoTier = tier - 1; perfGood = 0;
         try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} }   // smooth for 15 s: better looks from the next level
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
@@ -3855,9 +4136,25 @@ if (window.EDDY_LAB) {
     const b = $('tuneb').getBoundingClientRect(); lockTipUntil = performance.now() + 2500; lockTipAt = [(b.left + b.width / 2) * dpr, (b.top - 58) * dpr, (b.left + b.width / 2) * dpr, (b.top - 2) * dpr];
   };
 }
-if (window.EDDY_LAB) { $('lookb').hidden = false; $('lookb').classList.toggle('on', lookLines); }
-$('lookb').onclick = () => { lookLines = !lookLines; try { LS.setItem('eddy-look', lookLines ? 'lines' : 'glow'); } catch (e) {} markHint('look'); saveStats();
-  $('lookb').classList.toggle('on', lookLines); setHint(lookLines ? 'Look: lines, bright edges' : 'Look: glow', true); Snd.tick(4, .6); };
+if (window.EDDY_LAB) $('lookb').hidden = false;
+function renderLookPanel() {
+  const el = $('lookp'), row = (k, label, opts, cur) => `<div class="lrow"><span>${label}</span><div>${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
+  const sw = i => `<div class="lrow"><span>${['Ink 1', 'Ink 2', 'Ink 3'][i]}</span><div>${HUES.map(k => `<button class="sw ${lookInk[i] === k ? 'on' : ''}" data-k="ink${i}" data-v="${k}" aria-label="${k}" style="--c:rgb(${hsv(HUE_DEG[k], lookVivid ? SAT.vivid : SAT.pastel).map(x => Math.round(x * 255)).join(',')})"></button>`).join('')}</div></div>`;
+  el.innerHTML = sw(0) + sw(1) + sw(2) + row('sat', 'Colours', [['vivid', 'Vivid'], ['pastel', 'Pastel']], lookVivid ? 'vivid' : 'pastel') +
+    row('glow', 'Contrast', [['bright', 'High'], ['soft', 'Low']], lookSoft ? 'soft' : 'bright') +
+    row('style', 'Style', [['glow', 'Glow'], ['lines', 'Lines']], lookLines ? 'lines' : 'glow').replace(/<\/div><\/div>$/, '</div><button id="lookp-close">Done</button></div>');   // Done sits at the end of the last row
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, v = b.dataset.v;
+    if (k.startsWith('ink')) { const i = +k[3], j = lookInk.indexOf(v); if (j >= 0 && j !== i) lookInk[j] = lookInk[i]; lookInk[i] = v; }   // a hue another ink has: they swap
+    if (k === 'sat') lookVivid = v === 'vivid';
+    if (k.startsWith('ink') || k === 'sat') { try { LS.setItem('eddy-inks', JSON.stringify(lookInk)); LS.setItem('eddy-sat', lookVivid ? 'vivid' : 'pastel'); } catch (e) {} setInks(L); renderTools(); }
+    if (k === 'glow') { lookSoft = v === 'soft'; try { LS.setItem('eddy-glowsoft', lookSoft ? '1' : '0'); } catch (e) {} }
+    if (k === 'style') { lookLines = v === 'lines'; try { LS.setItem('eddy-look', v); } catch (e) {} lookT0 = performance.now(); }
+    markHint('look'); saveStats(); Snd.tick(4, .6); renderLookPanel();
+  });
+  el.querySelector('#lookp-close').onclick = () => { el.hidden = true; $('lookb').classList.remove('on'); };
+}
+$('lookb').onclick = () => { const el = $('lookp'), on = el.hidden; el.hidden = !on; $('lookb').classList.toggle('on', on); if (on) { if ($('tunep')) $('tunep').hidden = true; renderLookPanel(); } markHint('look'); };
 $('hint').addEventListener('click', () => openMenu('home'));
 let titleTaps = [];
 $('dots').addEventListener('click', () => {
