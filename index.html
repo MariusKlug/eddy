@@ -949,7 +949,7 @@ button:active{transform:scale(.96)}
 #menu .lv button em{font-style:normal;font-size:8.5px;font-weight:400;opacity:.8;margin-top:1px;white-space:nowrap}
 #menu .lv button{width:50px !important;height:50px}
 #menu .mx{position:sticky;top:0;display:block;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(190,225,255,.3);background:rgba(10,12,28,.9);color:#fff;font:400 22px Outfit,sans-serif;line-height:1;padding:0;margin:0 0 6px auto}
-.icon{padding:0;width:44px;display:grid;place-items:center}
+.icon{padding:0;width:44px;display:grid;place-items:center}.icon[hidden]{display:none}
 .icon svg{width:20px;height:20px}
 #done{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
   pointer-events:none;transition:opacity .9s,transform .9s;display:flex;align-items:center;gap:6px;white-space:nowrap;
@@ -1128,7 +1128,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 06:54 UTC bffb5a6';
+const BUILD = '2026-12-01 07:40 UTC 40b2828';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -4397,7 +4397,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(); let r = null; try { r = LS.getItem('eddy-build'); } catch (e) {}
-  if (r === cur || cur === '2026-12-01 06:54 UTC bffb5a6') return null;
+  if (r === cur || cur === '2026-12-01 07:40 UTC 40b2828') return null;
   try { LS.setItem('eddy-build', cur); } catch (e) {}
   if (!RETURNING) return null;   // new players just start
   return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
