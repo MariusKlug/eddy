@@ -825,7 +825,12 @@ Object.assign(DE, {
 "Long Way Down": "Weit hinunter",
 "Walls": "Wände",
 "Moving parts": "Bewegte Teile",
-"Turn on easy mix: the two circles, bottom right": "Schalte die leichte Mischung ein: die zwei Kreise unten rechts"
+"Turn on easy mix: the two circles, bottom right": "Schalte die leichte Mischung ein: die zwei Kreise unten rechts",
+"Zoom in with two fingers, then back out": "Zoom mit zwei Fingern hinein und wieder heraus",
+"Tap the eye to hide the buttons": "Tipp aufs Auge, um die Knöpfe auszublenden",
+"Zoom with two fingers to your liking and move around with them. Your zoom is kept for the next levels": "Zoom mit zwei Fingern, wie es dir gefällt, und verschieb die Ansicht mit ihnen. Dein Zoom bleibt für die nächsten Levels",
+"Use the slider under it: set the pull to full, then low, then half": "Nimm den Regler darunter: Stell den Sog erst auf voll, dann schwach, dann halb",
+"Use the slider under it: set the strength to full, then low, then half": "Nimm den Regler darunter: Stell die Stärke erst auf voll, dann schwach, dann halb"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. A tool at <b>full strength<\/b> costs 100\. Turn your tools <b>down<\/b> with their sliders for a cheaper run\. To try again, <b>hold ↺<\/b> to start the level over\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Ein Werkzeug auf <b>voller Stärke</b> kostet 100. Dreh deine Werkzeuge mit ihren Reglern <b>herunter</b>, dann wird es günstiger. Für einen neuen Versuch <b>halt ↺ gedrückt</b>.']);
@@ -848,7 +853,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #top{top:0;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 70%,transparent)}
 #bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.5) 35%,rgba(0,0,0,.7))}
 body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #side>:not(#zen){opacity:0;pointer-events:none}
-body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}
+body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}body.zen #bottom,body.zen #top:not(.texted){background:none}
 .hud button{pointer-events:auto}
 #titlebox{flex:1;text-align:center;pointer-events:auto;text-shadow:0 1px 10px #000,0 0 2px #000}
 #title{font-weight:500;font-size:18px;letter-spacing:.03em}
@@ -1111,7 +1116,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 06:09 UTC 11fbdc9';
+const BUILD = '2026-12-01 06:37 UTC f3dc8de';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1488,7 +1493,7 @@ function freeTargets() { for (const o of allTargets) { gl.deleteTexture(o.tex); 
 // pads: tools only fit there.  zones: swipe areas.
 const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the finale
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
-    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }, { k: "zen", text: "Tap the eye to hide the buttons, then tap it again to bring them back" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
+    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "zen", text: "Tap the eye to hide the buttons" }, { k: "zoom", text: "Zoom with two fingers to your liking and move around with them. Your zoom is kept for the next levels" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
     { name: "c-swipestars", title: "Stars for swipes", par: 6, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ el: "pw", title: "Stars for swipes", text: "From now on, levels give <b>stars</b>. They count your <b>swipes</b>: each swipe fills the bar a bit, and at or below the gold mark you get three stars." }, { el: "wash", title: "Start again", text: "To start a level over, <b>press and hold ↺</b> and confirm." }], tut: [{ k: "reset", text: "Swipe a little, then start the level again: hold ↺" }, { k: "three", after: "reset", text: "Fill the ring with 6 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. At or under the gold mark (par) you get three stars."]] }] },
   { name: "Swipe levels", blurb: "Three levels to play.", levels: [
@@ -1496,7 +1501,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "p-paddle", par: 4, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 8, y: 16, r: 1.2 }], obs: [{ t: "r", x: 5, y: 10, w: 7.4, h: 0.45, spin: 0.6 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Paddle", play: true },
     { name: "p-honey", par: 6, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2 }], fx: [{ t: "thick", x: 2.6, y: 6.5, w: 5.4, h: 7 }], obs: [], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Honey", play: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.min(f.w, f.h) / 2 + .4]; }, title: "Thick water", text: "The streaked water is <b>thick and slow</b>. Ink crawls through it." }] }] },
   { name: "Drains", blurb: "Holes that pull water in and swallow ink.", levels: [
-    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull low, then high" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "place2", after: "bin", text: "Place a drain again" }, { k: "undo", text: "Undo your last change: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
+    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "place2", after: "bin", text: "Place a drain again" }, { k: "undo", text: "Undo your last change: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
     { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 2, y: 13.5, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain beyond the ring" }, { k: "max", text: "Set it to full strength" }, { k: "desel", text: "Tap the water beside it: its controls go away, so you see the ring" }, { k: "full", text: "Fill the ring" }, { k: "reset", text: "Start the level again (hold ↺)" }, { k: "three", text: "Get three stars with a weaker pull" }], finishSpot: [{ el: "pw", title: "Stars for power", text: "With tools, the stars count <b>power</b>. The bar shows your power <b>right now</b>, the gold mark is <b>par</b>. Below it is your <b>score</b>: the power you used <b>while the ring filled</b> (one tool at full strength is 100), over par. At or below par you get <b>three stars</b>, up to the second, paler mark two." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]] },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] }] },
   { name: "Drain levels", blurb: "Three levels with drains.", levels: [
@@ -1504,7 +1509,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "p-sediment", par: 1.4, dens: [0, 0, 1], src: [{ x: 5, y: 17.5, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: "r", x: 4.2, y: 10, w: 6.4, h: 0.45 }], tools: { drain: 1 }, title: "Sediment", play: true, spot: [{ t: () => { const s = L.src[0]; return [s.x, s.y - 1, 1.6]; }, title: "Heavy ink", text: "Ink with dark <b>grains</b> in it is heavy and sinks." }] },
     { name: "p-paint", par: 1, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2, req: [null, [0.7, 1]] }], fx: [{ t: "conv", from: 0, to: 1, x: 0.8, y: 8, w: 3, h: 3.5 }], obs: [], tools: { drain: 1 }, title: "Paint", play: true, easy: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.max(f.w, f.h) / 2 + .3]; }, title: "Paint", text: "Ink that passes this box <b>changes colour</b>: blue turns pink." }] }] },
   { name: "Pumps", blurb: "Place a pump, switch it on, aim it, move it.", levels: [
-    { name: "c-pumps", title: "Pumps", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 1 }], tut: [{ k: "place", text: "Tap the water to place a pump" }, { k: "power", text: "Use the slider under it: set the strength low, then high" }, { k: "aim", text: "Turn it with the crosshair: once to the left, once to the right" }, { k: "move", text: "Drag the arrows handle to move it a good way" }], helpTitle: "Pumps", help: [["dplace", "A pump pushes water the way it points. It starts switched off."], ["dpower", "Slide the knob under it to make it push. The pale fan shows how far."], ["daim", "Drag the crosshair to turn it."], ["dmove", "Drag the arrows handle to move it."]] },
+    { name: "c-pumps", title: "Pumps", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 1 }], tut: [{ k: "place", text: "Tap the water to place a pump" }, { k: "power", text: "Use the slider under it: set the strength to full, then low, then half" }, { k: "aim", text: "Turn it with the crosshair: once to the left, once to the right" }, { k: "move", text: "Drag the arrows handle to move it a good way" }], helpTitle: "Pumps", help: [["dplace", "A pump pushes water the way it points. It starts switched off."], ["dpower", "Slide the knob under it to make it push. The pale fan shows how far."], ["daim", "Drag the crosshair to turn it."], ["dmove", "Drag the arrows handle to move it."]] },
     { name: "c-tools", title: "Your tools", nopar: true, obs: [], goals: [], tools: { pump: 2, drain: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0.3, ink: 0 }, { x: 8, y: 16, dx: -1, dy: -0.3, ink: 1 }], spot: [{ el: "tools", title: "Your tools", text: "Down here you see which tools you have and <b>how many are left</b>. Tap one to choose what you place next." }], tut: [{ k: "tool", n: 3, text: "Place all 3 tools: two pumps and a drain" }] }] },
   { name: "Pump levels", blurb: "Three levels with pumps.", levels: [
     { name: "p-sorter", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0, cyc: [0, 2], per: 8 }], goals: [{ x: 2, y: 16, r: 1.2, req: [[0.7, 1]] }, { x: 8, y: 16, r: 1.2, req: [null, null, [0.7, 1]] }], obs: [{ t: "r", x: 5, y: 15, w: 0.45, h: 10 }, { t: "r", x: 2.3, y: 12, w: 4.4, h: 0.45, gate: "tap" }, { t: "r", x: 7.7, y: 12, w: 4.4, h: 0.45, gate: "tap" }], cur: [{ type: "drain", x: 8.8, y: 4, p: 0.4 }], tools: { pump: 1 }, title: "Sorter", play: true, easy: true, spot: [{ t: () => { const o = L.obs[1]; return [o.x, o.y, 2.4]; }, title: "Gates", text: "<b>Tap</b> a gate to open or close it. The source changes colour now and then." }] },
@@ -1541,7 +1546,10 @@ let swipes = [];
 let dye, vel, div, curlT, press, bloomA, bloomB, maskTex, measureT, parts;
 let cw = 1, ch = 1, dpr = 1, kCells = 1, topPad = 0, botPad = 0, midY = 0;
 const cam = { x: 5, y: 10, s: 40, fit: 40, min: 20, max: 80 };
-let camUser = false;   // the player zoomed or panned this level: keep their view when the screen changes
+let camUser = false, zoomedIn = false, zoomPend = false, zoomWheelT = 0, zoomRel = 1;   // zoomRel: how far the player likes standard levels zoomed in, kept from level to level
+try { zoomRel = Math.max(1, Math.min(2.4, +LS.getItem('eddy-zoom') || 1)); } catch (e) {}
+const startZoom = () => L && L.whole ? 1 : zoomRel;   // big levels always open showing all of themselves
+function zoomStep() { if (L && !L.whole && cam.fit > 0) { zoomRel = Math.max(1, Math.min(2.4, cam.s / cam.fit)); if (zoomRel < 1.03) zoomRel = 1; try { LS.setItem('eddy-zoom', zoomRel.toFixed(3)); } catch (e) {} } if (Math.abs(cam.s / cam.fit - 1) > .2) zoomPend = true; }   // the lesson step: any real zoom counts, once the fingers are lifted; where they leave it is kept   // the player zoomed or panned this level: keep their view when the screen changes
 const maskCanvas = document.createElement('canvas');
 const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
 let maskData = null;
@@ -1570,7 +1578,8 @@ function resize() {
   lastDpr = dpr;
   cw = canvas.width = ui.width = Math.round(innerWidth * dpr);
   ch = canvas.height = ui.height = Math.round(innerHeight * dpr);
-  topPad = Math.max(92, $('top').offsetHeight + 2) * dpr; botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : Math.max(70, $('bottom').offsetHeight + 6)) * dpr;   // the tank sits between the bars, never under them
+  // a tip line under the title may grow the bar for a moment: the tank does not move for it
+  topPad = Math.max(92, $('top').offsetHeight - (($('hint') && $('hint').offsetHeight) || 0) + 2) * dpr; botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : Math.max(70, $('bottom').offsetHeight + 6)) * dpr;   // the tank sits between the bars, never under them
   const availH = ch - topPad - botPad;
   midY = topPad + availH / 2;
   document.documentElement.style.setProperty('--topbar', topPad / dpr + 'px'); document.documentElement.style.setProperty('--botbar', botPad / dpr + 'px');
@@ -2907,9 +2916,9 @@ let hintTimer;
 let doneHint = '', lastFillT = -9;
 const restHint = () => done ? doneHint || 'Filled. Stay as long as you like.' : '';
 function setHint(h, temp) {
-  $('hint').textContent = h;
+  $('hint').textContent = h; $('top').classList.toggle('texted', !!h);   // with the buttons hidden, the top stays dark only while a tip is showing
   clearTimeout(hintTimer);
-  if (temp) hintTimer = setTimeout(() => { $('hint').textContent = restHint(); }, 2600);
+  if (temp) hintTimer = setTimeout(() => { const r = restHint(); $('hint').textContent = r; $('top').classList.toggle('texted', !!r); }, 2600);
 }
 let lvFT = [], lvTouch = [], lvSteps0 = 0, lastPtrT = 0;
 function loadLevel(i) {
@@ -2941,7 +2950,7 @@ function loadLevel(i) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
-    cam.s = cam.fit;
+    cam.s = cam.fit * startZoom();
     cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2;
     clampCam();
   }
@@ -3126,7 +3135,8 @@ const ZEN_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ZEN_OFF = $('zen').innerHTML;
 function setZen(on) {   // hide the buttons, keep tasks, tips and cards; the eye stays to bring them back
   document.body.classList.toggle('zen', on); $('zen').innerHTML = on ? ZEN_ON : ZEN_OFF; $('zen').setAttribute('aria-pressed', on);
-  if (on) zenSeen = true; else if (zenSeen) tutMark('zen');
+  if (on) tutMark('zen');   // hiding them once is the step
+  renderTut();
 }
 $('zen').onclick = () => setZen(!document.body.classList.contains('zen'));
 // iPhone and iPad: only an app added from Safari's Share menu runs full screen
@@ -3205,9 +3215,10 @@ function ctlMove(q, p) {
   if (q.part === 'slider') {
     const g = panelGeo(t), np = Math.round(Math.max(0, Math.min(2, (q.sx - g.s0) / (g.s1 - g.s0) * 2)) * 20) / 20;
     if (np !== t.p) { t.p = np; if (Math.abs(np - (t.pTick || 0)) > .09) { t.pTick = np; Snd.tick(Math.round(np * 3), .45); } }
-    if (t.p <= .6) t.tsLo = true; if (t.p >= 1.4) t.tsHi = true; if (t.tsLo && t.tsHi) q.didPower = true;   // the step wants a low and a high setting, in any order and any number of drags
-  } else if (q.part === 'cross') { const a = Math.atan2(p.y - t.y, p.x - t.x); if (Math.abs(a - (t.aTick || 0)) > .4) { t.aTick = a; Snd.tick(3, .3); } const d = Math.atan2(Math.sin(a - t.a), Math.cos(a - t.a)); if (d > 0) t.tsL = (t.tsL || 0) + d; else t.tsR = (t.tsR || 0) - d; t.a = a; if (t.tsL > .5 && t.tsR > .5) q.didAim = true; }   // turned both ways
-  else if (q.part === 'move') { const x0 = t.x, y0 = t.y; moveTool(t, { x: p.x + q.dx, y: p.y + q.dy }); t.tsD = (t.tsD || 0) + Math.hypot(t.x - x0, t.y - y0); if (t.tsD > 3) q.didMove = true; }   // moved a good way, in one drag or several
+    const st = t.tsStage || 0;   // the step: full, then low, then half (the top, bottom and middle third of the slider), counted the moment it happens
+    if (st === 0 && t.p >= 4 / 3) t.tsStage = 1; else if (st === 1 && t.p <= 2 / 3) t.tsStage = 2; else if (st === 2 && t.p > 2 / 3 && t.p < 4 / 3) { t.tsStage = 3; q.didPower = true; tutMark('power'); }
+  } else if (q.part === 'cross') { const a = Math.atan2(p.y - t.y, p.x - t.x); if (Math.abs(a - (t.aTick || 0)) > .4) { t.aTick = a; Snd.tick(3, .3); } const d = Math.atan2(Math.sin(a - t.a), Math.cos(a - t.a)); if (d > 0) t.tsL = (t.tsL || 0) + d; else t.tsR = (t.tsR || 0) - d; t.a = a; if (t.tsL > .5 && t.tsR > .5) { q.didAim = true; tutMark('aim'); } }   // turned both ways
+  else if (q.part === 'move') { const x0 = t.x, y0 = t.y; moveTool(t, { x: p.x + q.dx, y: p.y + q.dy }); t.tsD = (t.tsD || 0) + Math.hypot(t.x - x0, t.y - y0); if (t.tsD > 3) { q.didMove = true; tutMark('move'); } }   // moved a good way, in one drag or several
 }
 function tutMark(k) {   // a tutorial step was done once more; some steps want doing twice or three times
   const st = L.tut && L.tut.find(s => s.k === k); if (!st || tutDone.has(k) || L.tut.find(s => !tutDone.has(s.k)) !== st) return;   // only the step that is the task right now counts
@@ -3267,7 +3278,7 @@ function renderTut() {
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
   const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
   const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
-  const zb = $('zen'); if (zb) zb.classList.toggle('qring', !!(open[0] && open[0].k === 'zen'));
+  const zb = $('zen'); if (zb) zb.classList.toggle('qring', !!(open[0] && (open[0].k === 'zen' || (open[0].k === 'fs' && document.body.classList.contains('zen')))));   // the full-screen button is hidden: the eye glows to bring it back
   if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
@@ -3545,7 +3556,7 @@ ui.addEventListener('pointermove', e => {
   if (gesture && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.sx - b.sx, a.sy - b.sy), cx = (a.sx + b.sx) / 2, cy = (a.sy + b.sy) / 2;
-    cam.s = gesture.s * d / Math.max(1, gesture.d); camUser = true;
+    cam.s = gesture.s * d / Math.max(1, gesture.d); camUser = true; zoomStep();
     clampCam();
     cam.x = gesture.x - (cx - gesture.cx) / cam.s; cam.y = gesture.y + (cy - gesture.cy) / cam.s;
     clampCam();
@@ -3587,7 +3598,7 @@ ui.addEventListener('pointermove', e => {
 });
 function up(e) {
   const q = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
-  if (ptrs.size < 2) gesture = null;
+  if (ptrs.size < 2) { if (gesture && zoomPend) { zoomPend = false; tutMark('zoom'); } gesture = null; }
   if (!q) return;
   if (q.tool && q.tool.fresh) delete q.tool.fresh;   // a plain tap leaves it pointing up at 100%
   if (q.mode === 'swipe' && (q.total || 0) > .6 && !done) { strokes++; markHint('stir'); }
@@ -3618,7 +3629,7 @@ ui.addEventListener('pointercancel', up);
 ui.addEventListener('wheel', e => {
   e.preventDefault();
   const sx = e.clientX * dpr, sy = e.clientY * dpr, before = fromPx(sx, sy);
-  cam.s *= Math.exp(-e.deltaY * .0015); camUser = true; clampCam();
+  cam.s *= Math.exp(-e.deltaY * .0015); camUser = true; clampCam(); zoomStep(); clearTimeout(zoomWheelT); zoomWheelT = setTimeout(() => { if (zoomPend) { zoomPend = false; tutMark('zoom'); } }, 700);
   const after = fromPx(sx, sy);
   cam.x += before.x - after.x; cam.y += before.y - after.y; clampCam();
 }, { passive: false });
@@ -4682,7 +4693,7 @@ function loop(now) {
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { lookTime[lookLines ? 'lines' : 'glow'] += real; { const k = lookInk.join('+') + ' ' + (lookVivid ? 'vivid' : 'pastel'); lookTime[k] = (lookTime[k] || 0) + real; } lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
-  if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !window.__eddyPause && levelTime > 2 && $('menu').hidden && !document.hidden) {
+  if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !window.__eddyPause && !spotOn && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
@@ -4826,7 +4837,7 @@ if (window.ResizeObserver) {   // the bars change height after a level is laid o
   let rh = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(rh); rh = requestAnimationFrame(() => {
     if (!simReady || cw < 2) return;
     resize();
-    if (!camUser) { cam.s = cam.fit; cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2; clampCam(); }
+    if (!camUser) { cam.s = cam.fit * startZoom(); cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2; clampCam(); }
   }); });
   ro.observe($('top')); ro.observe($('bottom'));
 }
