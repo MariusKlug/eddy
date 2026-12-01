@@ -1128,7 +1128,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 07:47 UTC 7c358b3';
+const BUILD = '2026-12-01 07:56 UTC e4f79e7';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2771,7 +2771,7 @@ function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || 
 function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
 function freshStart() {   // play as new, like on a new phone; the feedback so far is kept quietly as an earlier round
   archiveRound(); let keep = null; try { keep = LS.getItem('eddy-rounds'); } catch (e) {}
-  try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-build', BUILD.split(' ').pop()); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-build', BUILD.split(' ').pop()); LS.setItem('eddy-build-t', BUILD.slice(0, 16)); } catch (e) {}
   location.reload();
 }
 function clearFeedback() {   // erase every result and answer, this round and the earlier ones; progress and settings stay
@@ -3261,7 +3261,7 @@ $('snd').onclick = () => { sndPref = !sndPref; Snd.setOn(sndPref); renderSnd(); 
 
 // ================================================================ input
 // one finger: tap empty water = place, drag a tool's body = move, drag its dot = aim + strength,
-// drag inside a swipe zone = stir, drag empty water = pan (tall levels). Two fingers: pinch / pan.
+// drag inside a swipe zone = stir; one finger never pans (only in the editor). Two fingers: pinch / pan.
 const ptrs = new Map();
 let gesture = null;
 const evV = e => fromPx(e.clientX * dpr, e.clientY * dpr);
@@ -3625,7 +3625,7 @@ ui.addEventListener('pointerdown', e => {
   const t = tryPlace(p);
   if (t) { tutMark('tool'); if (t.type === 'pump') t.fresh = true; Object.assign(q, { mode: 'tool', tool: t, part: t.type === 'pump' ? 'aim' : 'body', dx: 0, dy: 0, fresh: true, t0: performance.now() }); return; }
   touches.push({ x: p.x, y: p.y, t: 1 }); if (L.zones) { zoneFlash = .6; tutMark('outside'); }
-  q.mode = 'pending';   // nothing placed: a drag pans the view instead
+  q.mode = 'pending';   // nothing placed: the touch does nothing more (a second finger makes it a pinch)
 });
 ui.addEventListener('pointermove', e => {
   lastPtrT = performance.now();
@@ -3670,7 +3670,7 @@ ui.addEventListener('pointermove', e => {
       if (q.dist > 1.6) { q.dist = 0; Snd.whoosh(.6); }
     } else zoneFlash = .4;
     q.last = p;
-  } else if (q.mode === 'pending' || q.mode === 'pan') {
+  } else if ((q.mode === 'pending' && ED) || q.mode === 'pan') {   // one finger never moves the view in play: only the two-finger pinch does (the editor still pans)
     if (q.mode === 'pending') { q.mode = 'pan'; q.cy0 = cam.y; q.cx0 = cam.x; q.sx0 = q.sx; q.sy0 = q.sy; camUser = true; }
     cam.y = q.cy0 + (q.sy - q.sy0) / cam.s; cam.x = q.cx0 - (q.sx - q.sx0) / cam.s; clampCam();
   }
@@ -4396,9 +4396,12 @@ $('noteb').onclick = () => {
 };
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
-  const cur = BUILD.split(' ').pop(); let r = null; try { r = LS.getItem('eddy-build'); } catch (e) {}
-  if (r === cur || cur === '2026-12-01 07:47 UTC 7c358b3') return null;
-  try { LS.setItem('eddy-build', cur); } catch (e) {}
+  const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
+  if (cur === '2026-12-01 07:56 UTC e4f79e7') return null;
+  const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
+  if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
+  if (r === cur || curT === rT) { mark(); return null; }
+  mark();
   if (!RETURNING) return null;   // new players just start
   return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: () => { $('spot').hidden = true; spotOn = false; freshStart(); }, onSkip: () => { markSeen('welcome'); maybeTeach(); } };
