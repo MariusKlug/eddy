@@ -1128,7 +1128,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 07:40 UTC 40b2828';
+const BUILD = '2026-12-01 07:47 UTC 7c358b3';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2184,8 +2184,8 @@ const Snd = (() => {
   };
   return api;
 })();
-let sndPref = false;
-try { sndPref = LS.getItem('eddy-sound') === '1'; } catch (e) {}
+let sndPref = true;   // on by default; audio only starts with the first tap
+try { sndPref = LS.getItem('eddy-sound') !== '0'; } catch (e) {}
 
 // ================================================================ overlay
 function arrow(x, y, a, len, col, alpha) {
@@ -4345,7 +4345,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(); let r = null; try { r = LS.getItem('eddy-build'); } catch (e) {}
-  if (r === cur || cur === '2026-12-01 07:40 UTC 40b2828') return null;
+  if (r === cur || cur === '2026-12-01 07:47 UTC 7c358b3') return null;
   try { LS.setItem('eddy-build', cur); } catch (e) {}
   if (!RETURNING) return null;   // new players just start
   return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
