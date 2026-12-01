@@ -1001,7 +1001,7 @@ body.menu-open #top > :not(#burger){visibility:hidden}
 #menu .set.choose button{height:auto;min-height:54px;padding:8px 16px;gap:10px}#menu .set.choose button b{font-weight:600}#menu .set.choose button span{flex:1;text-align:left}#menu .set.choose button i{font-style:normal;opacity:0;color:#f2c36b;font-size:18px}#menu .set.choose button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .set.choose button.on i{opacity:1}
 #menu .set button[aria-pressed=true] span{opacity:1;color:#bfe8c8}
 #menu textarea{width:100%;min-height:160px;margin-top:8px;background:rgba(255,255,255,.05);color:#dfe;border:1px solid rgba(255,255,255,.15);border-radius:10px;font:12px/1.4 ui-monospace,monospace;padding:10px;user-select:text;-webkit-user-select:text}
-#menu .reset,#menu .fbclear{display:block;margin:4px 0 0;padding:0 16px;font-size:14px;background:none;width:100%;border-radius:14px;text-align:left;opacity:.75}
+#menu .ver{margin:18px 0 6px;text-align:center;font-size:12px;opacity:.45;letter-spacing:.02em}#menu .reset,#menu .fbclear{display:block;margin:4px 0 0;padding:0 16px;font-size:14px;background:none;width:100%;border-radius:14px;text-align:left;opacity:.75}
 #menu .reset[data-armed],#menu .fbclear[data-armed]{opacity:1;border-color:rgba(255,150,170,.7);color:#ffc0cc}
 #title{cursor:pointer}
 #title::after{content:' ▾';font-size:12px;opacity:.5}
@@ -1128,7 +1128,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 07:56 UTC e4f79e7';
+const BUILD = '2026-12-01 08:10 UTC 4e809e6';
+const VERSION = '5.88';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2804,7 +2805,7 @@ function openMenu(page) {
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, copy for Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
       <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button>
-      <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div></section>`;
+      <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div><div class="ver">Version ${VERSION} · build ${BUILD}</div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
     const head = window.EDDY_LAB && !C.custom ? '' : ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: swipe the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
@@ -4345,14 +4346,14 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-01 07:56 UTC e4f79e7') return null;
+  if (cur === '2026-12-01 08:10 UTC 4e809e6') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
-  mark();
-  if (!RETURNING) return null;   // new players just start
+  if (!RETURNING) { mark(); return null; }   // new players just start
+  // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
-    go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: () => { $('spot').hidden = true; spotOn = false; freshStart(); }, onSkip: () => { markSeen('welcome'); maybeTeach(); } };
+    go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: () => { $('spot').hidden = true; spotOn = false; freshStart(); }, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
 }
 function maybeTeach() {
   clearTimeout(teachTimer); $('teach').hidden = true; teachQ = [];
