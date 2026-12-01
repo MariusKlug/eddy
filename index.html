@@ -842,11 +842,58 @@ Object.assign(DE, {
 "Tap again to start over: progress, stars and settings": "Nochmal tippen, um neu anzufangen: Fortschritt, Sterne und Einstellungen",
 "Tap again to erase all results and answers, also from earlier rounds": "Nochmal tippen, um alle Ergebnisse und Antworten zu löschen, auch aus früheren Runden",
 "Feedback cleared": "Feedback gelöscht",
-"your progress is kept": "dein Fortschritt bleibt"
+"your progress is kept": "dein Fortschritt bleibt",
+"swipes": "Wischer",
+"tap to start": "Tippen zum Starten",
+"Easy mix: one star at most.": "Leichte Mischung: höchstens ein Stern.",
+"While you play": "Beim Spielen",
+"The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.": "Derselbe Balken sitzt hier und füllt sich mit jedem Wischer. Die Zahl ist <b>deine Anzahl</b>, hinter dem Schrägstrich das Höchste für drei Sterne. Bleib im Grünen.",
+"The same bar sits here. The number is <b>your power</b> while ink fills the ring, and after the slash the most for three stars. Stay in the green.": "Derselbe Balken sitzt hier. Die Zahl ist <b>deine Kraft</b>, während Tinte den Ring füllt, hinter dem Schrägstrich das Höchste für drei Sterne. Bleib im Grünen.",
+"In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars.": "In Wisch-Levels zählen die Sterne deine Wischer. Bleib im grünen Teil des Balkens, dann gibt es drei Sterne.",
+"With tools, the stars count <b>power</b>: the average power of your tools <b>while the ring fills</b> (one tool at full strength is 100). Before the ink arrives, it shows your power right now. Stay in the green for three stars.": "Mit Werkzeugen zählen die Sterne die <b>Kraft</b>: die durchschnittliche Kraft deiner Werkzeuge, <b>während sich der Ring füllt</b> (ein Werkzeug auf voller Stärke ist 100). Bevor die Tinte ankommt, zeigt er deine Kraft gerade jetzt. Bleib im Grünen, dann gibt es drei Sterne.",
+"in the green: three stars": "im Grünen: drei Sterne",
+"gates open and close with a tap": "Tore gehen mit einem Tipp auf und zu",
+"touch it with ink: it lights up": "berühr sie mit Tinte: dann leuchtet sie",
+"light the lantern with ink to find the pool": "zünde die Laterne mit Tinte an, um das Becken zu finden",
+"at 0 it does nothing: tap it and use its slider": "auf 0 tut es nichts: tipp es an und nimm den Regler",
+"ran dry? hold this to start over": "leer gelaufen? halten, um neu zu starten",
+"hard to hit the mix? the easy mix has wider bands, one star at most": "Mischung schwer zu treffen? Die leichte Mischung hat breitere Bereiche, höchstens ein Stern",
+"stuck? › skips ahead, ‹ goes back": "festgefahren? › springt weiter, ‹ geht zurück",
+"Changed your mind? Bring it back: tap ↺ briefly (bottom right)": "Doch anders überlegt? Hol ihn zurück: tipp kurz auf ↺ (unten rechts)",
+"too many swipes? hold ↺ to start over": "zu viele Wischer? ↺ halten, um neu zu starten",
+"that made it worse? tap ↺ to undo the last change": "das war schlechter? tipp auf ↺, um die letzte Änderung zurückzunehmen",
+"Full strength filled the ring, but the bar shows the price: <b>one star</b>. Start again and use a weaker pull for three.": "Volle Stärke hat den Ring gefüllt, aber der Balken zeigt den Preis: <b>ein Stern</b>. Fang neu an und nimm einen schwächeren Sog für drei.",
+"When the water stops: tap the drain and turn it down to 20 or less": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20 oder weniger",
+"Fill the ring with three stars": "Füll den Ring mit drei Sternen",
+"The stars count the <b>average power while the ring fills</b>. A strong start and a weak pull after kept it low.": "Die Sterne zählen die <b>durchschnittliche Kraft, während sich der Ring füllt</b>. Ein starker Anfang und danach ein schwacher Sog halten sie niedrig.",
+"Now turn it down": "Jetzt runterdrehen",
+"Hold ↺ and try again: full strength first, then turn it down when the water stops.": "Halte ↺ und versuch es noch mal: erst volle Stärke, dann runterdrehen, wenn das Wasser anhält.",
+"Place the drain right next to the ring, on its right": "Setz den Abfluss direkt neben den Ring, rechts davon",
+"Tap the water beside it: its controls go away": "Tipp ins Wasser daneben: Seine Regler verschwinden",
+"Tap the drain again and set it to full strength": "Tipp den Abfluss wieder an und stell ihn auf volle Stärke",
+"How clear was this?": "Wie klar war das?",
+"lost": "verloren",
+"obvious": "völlig klar",
+"not at all": "gar nicht",
+"a lot": "sehr",
+"loved it": "geliebt",
+"very much": "sehr",
+"Did you like this mechanic?": "Mochtest du diese Mechanik?",
+"Clear what to do?": "War klar, was zu tun ist?",
+"How much did you like each of these?": "Wie sehr mochtest du jedes davon?",
+"Which hand do you play with? The controls are laid out for it. It looks like your <b>left</b> hand.": "Mit welcher Hand spielst du? Die Steuerung richtet sich danach. Es sieht nach deiner <b>linken</b> Hand aus.",
+"Which hand do you play with? The controls are laid out for it. It looks like your <b>right</b> hand.": "Mit welcher Hand spielst du? Die Steuerung richtet sich danach. Es sieht nach deiner <b>rechten</b> Hand aus.",
+"Left": "Links",
+"Right": "Rechts"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
-DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. A tool at <b>full strength<\/b> costs 100\. Turn your tools <b>down<\/b> with their sliders for a cheaper run\. To try again, <b>hold ↺<\/b> to start the level over\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Ein Werkzeug auf <b>voller Stärke</b> kostet 100. Dreh deine Werkzeuge mit ihren Reglern <b>herunter</b>, dann wird es günstiger. Für einen neuen Versuch <b>halt ↺ gedrückt</b>.']);
+DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. Only the power <b>while the ring fills<\/b> counts\. Full strength until the ink arrives costs nothing; turn your tools <b>down<\/b> once it starts to fill\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Nur die Kraft, <b>während sich der Ring füllt</b>, zählt. Volle Stärke, bis die Tinte ankommt, kostet nichts; dreh deine Werkzeuge <b>herunter</b>, sobald er sich füllt.']);
 DE_RX.push([/^Full screen did not start: (.*)$/, 'Vollbild ging nicht an: $1']);
+DE_RX.push([/^Stars show <b>how well<\/b> you solved a level: one star is solved, three is the best\. Each level shows its rule when it starts\. Here: <b>1–(\d+) swipes<\/b> give three\.$/, 'Sterne zeigen, <b>wie gut</b> du ein Level gelöst hast: Ein Stern heißt gelöst, drei sind das Beste. Jedes Level zeigt seine Regel, wenn es startet. Hier: <b>1–$1 Wischer</b> geben drei.']);
+DE_RX.push([/^Stars show <b>how well<\/b> you solved a level: one star is solved, three is the best\. Each level shows its rule when it starts\. Here: power <b>0–(\d+)<\/b> gives three\.$/, 'Sterne zeigen, <b>wie gut</b> du ein Level gelöst hast: Ein Stern heißt gelöst, drei sind das Beste. Jedes Level zeigt seine Regel, wenn es startet. Hier: Kraft <b>0–$1</b> gibt drei.']);
+DE_RX.push([/^With tools, the stars count <b>power<\/b>: the average strength of your tools <b>while ink fills the ring<\/b>\. One tool at full strength is 100\. Less power, more stars\. Here: <b>0–(\d+)<\/b> gives three\.$/, 'Mit Werkzeugen zählen die Sterne die <b>Kraft</b>: die durchschnittliche Stärke deiner Werkzeuge, <b>während Tinte den Ring füllt</b>. Ein Werkzeug auf voller Stärke ist 100. Weniger Kraft, mehr Sterne. Hier: <b>0–$1</b> gibt drei.']);
+DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. Tap the drain and turn it down to <b>(\d+) or less<\/b>: the water waits for you\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Tipp den Abfluss an und dreh ihn auf <b>$1 oder weniger</b>: Das Wasser wartet auf dich.']);
+DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. Use its slider and turn it down to <b>(\d+) or less<\/b>: the water waits for you\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Dreh ihn mit seinem Regler auf <b>$1 oder weniger</b>: Das Wasser wartet auf dich.']);
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -921,17 +968,42 @@ button:active{transform:scale(.96)}
 .tool b{font-weight:500}
 #side{display:flex;gap:6px;flex-shrink:0}#rcol{margin-left:auto;flex-shrink:0}
 @media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
-.pw{display:flex;flex-direction:column;justify-content:center;gap:5px;line-height:1.1;padding:0 4px;text-shadow:0 1px 6px #000;min-width:118px}
-.pw .top,.pw .sc{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pw b{font-weight:600;font-size:14px;color:#e8ecf6}.pw .top b{min-width:46px}
-.pw .st{font-size:13px;letter-spacing:1px;color:#ffd77a}
-.pw .bar{position:relative;display:block;flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
-.pw .bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .25s}
-.pw .bar .par{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#ffd77a;border-radius:1px;box-shadow:0 0 4px #000}
-.pw b.ok{color:#9fe6a8}.pw b.mid{color:#ffc070}.pw b.hi{color:#ff8a8a}.pw .fill.ok{background:#9fe6a8}.pw .fill.mid{background:#ffc070}.pw .fill.hi{background:#ff8a8a}
-.pw:not(.live) .sc b{color:rgba(225,232,245,.5)}.pw .bar .par.two{background:rgba(255,215,122,.45);top:-2px;bottom:-2px}
+
+
+
+
+
+
+
+.pw b.ok{color:#9fe6a8}.pw b.mid{color:#ffc070}.pw b.hi{color:#ff8a8a}
+
 .chip{height:34px;align-self:center;padding:0 12px;border-radius:17px;font-size:12px;background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.3);color:#dfe8ff}
-#rcol{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px}#play{display:flex;gap:4px;align-items:center}#easyslot{display:contents}#easy.on{color:#ffd77a;border-color:rgba(255,214,120,.85);box-shadow:0 0 14px rgba(255,214,120,.5)}
+#rcol{display:flex;align-items:flex-end;gap:6px}
+.pw{display:flex;align-items:center;gap:9px;padding:0 4px;text-shadow:0 1px 6px #000}
+.pw b{font-weight:600;font-size:15px;color:#e8ecf6;white-space:nowrap}.pw b i{font-style:normal;font-weight:500;opacity:.5}
+.strip{position:relative;display:block;flex-shrink:0;width:128px;height:28px;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.42);box-shadow:0 0 0 3px rgba(4,6,16,.35);background:linear-gradient(to right,rgba(159,230,168,.075) var(--b1),rgba(255,192,112,.075) var(--b1) var(--b2),rgba(255,138,138,.075) var(--b2)),radial-gradient(ellipse at 50% 50%,rgba(216,230,255,.03),rgba(216,230,255,.07) 70%,rgba(216,230,255,.14));text-shadow:none}
+.strip i{position:absolute;top:0;bottom:0;font-style:normal}
+.strip .fill{left:0;transition:width .25s}
+.strip .fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1.6px;background:var(--c);box-shadow:0 0 0 1.5px rgba(4,6,16,.35),0 0 10px var(--c)}
+.strip .fill.ok{--c:rgba(159,230,168,.9);background:linear-gradient(to right,rgba(159,230,168,.10),rgba(159,230,168,.38))}
+.strip .fill.mid{--c:rgba(255,192,112,.9);background:linear-gradient(to right,rgba(255,192,112,.10),rgba(255,192,112,.38))}
+.strip .fill.hi{--c:rgba(255,138,138,.9);background:linear-gradient(to right,rgba(255,138,138,.10),rgba(255,138,138,.38))}
+.strip .band{display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;line-height:1;padding-top:.14em;color:rgba(255,215,122,.38)}
+.strip .band+.band{border-left:1px solid rgba(255,255,255,.10)}
+.strip .band.on{color:#ffd77a;text-shadow:0 0 8px rgba(255,215,122,.6)}
+.strip.big{width:min(300px,78vw);height:46px;margin:0 auto}.strip.big .band{font-size:15px}
+#parcard{position:fixed;inset:0;z-index:15;background:linear-gradient(to bottom,rgba(2,3,10,.10) 0%,rgba(2,3,10,.88) 26%,rgba(2,3,10,.92) 50%,rgba(2,3,10,.88) 74%,rgba(2,3,10,.10) 100%);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s;touch-action:none}
+#parcard[hidden]{display:none}#parcard.on{opacity:1}
+#parcard .pc{text-align:center;padding:0 20px}
+#parcard .ch{font-size:15px;opacity:.6;letter-spacing:.04em}
+#parcard .tt{font-size:34px;font-weight:500;margin:2px 0 24px}
+#parcard .lb{position:relative;width:min(300px,78vw);height:22px;margin:9px auto 0;font-size:14px;opacity:.85}
+#parcard .lb span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+#parcard .ez{margin-top:14px;font-size:14px;color:#ffc070}
+#parcard .go{margin-top:34px;font-size:14px;opacity:0;transition:opacity .4s .8s}#parcard.on .go{opacity:.45}
+#side{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:calc(var(--botbar,80px) + 4px);flex-direction:column;z-index:5}
+body.editing #side{display:none}
+#play{display:flex;gap:4px;align-items:center}#easyslot{display:contents}#easy.on{color:#ffd77a;border-color:rgba(255,214,120,.85);box-shadow:0 0 14px rgba(255,214,120,.5)}
 #tunep,#inkp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(380px,94vw);z-index:12;
   background:rgba(6,8,18,.86);border:1px solid rgba(190,225,255,.22);border-radius:14px;padding:10px 14px 8px;font-size:13px;color:#dfe8ff;backdrop-filter:blur(6px)}
 #tunep .row,#inkp .row{display:grid;grid-template-columns:108px 1fr 92px;align-items:center;gap:8px;height:34px}
@@ -956,8 +1028,8 @@ button:active{transform:scale(.96)}
   font-weight:500;padding:0 22px;background:rgba(160,210,255,.16);border-color:rgba(190,225,255,.55)}
 #done{background:rgba(12,18,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #done.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#tutl{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(340px,88vw);background:rgba(8,10,24,.78);border:1px solid rgba(190,225,255,.25);border-radius:14px;padding:8px 14px;font:400 14px/1.35 Outfit,sans-serif;color:#dfe8ff;pointer-events:none}
-#tutl .dots{display:flex;align-items:center;gap:5px;margin:2px 0 4px}#tutl .dots b{width:7px;height:7px;border-radius:50%;background:rgba(190,225,255,.25)}#tutl .dots b.ok{background:#f2c36b}#tutl .dots span{margin-left:auto;font-size:12px;color:#8c96b8}#tutl p.later{opacity:.55;font-size:13px}
+#tutl{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(340px,88vw);background:rgba(8,10,24,.78);border:1px solid rgba(190,225,255,.25);border-radius:14px;padding:8px 14px;font:400 14px/1.35 Outfit,sans-serif;color:#dfe8ff;pointer-events:auto}
+#tutl .dots{display:flex;align-items:center;gap:5px;margin:2px 0 4px}#tutl .dots b{width:7px;height:7px;border-radius:50%;background:rgba(190,225,255,.25)}#tutl .dots b.ok{background:#f2c36b}#tutl .dots span{margin-left:auto;font-size:12px;color:#8c96b8}#tutl .dots u{text-decoration:none;font-size:11px;color:#8c96b8;margin-left:8px;padding:2px 2px 2px 6px}#tutl{cursor:pointer}#tutl.min{padding-top:6px;padding-bottom:6px}#tutl p.did{opacity:.45}#tutl p.did i{color:#9fe6a8}#tutl.min p i{display:none}#tutl.min .dots{margin-bottom:2px}#tutl p.later{opacity:.55;font-size:13px}
 #tutl p{margin:4px 0;display:flex;gap:8px}#tutl i{font-style:normal;width:14px;color:#8c96b8}#tutl p.ok{color:#8c96b8}#tutl p.ok i{color:#f2c36b}#tutl p em{font-style:normal;color:#f2c36b;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}#tutl p em.pips{display:flex;gap:4px;align-items:center;padding-top:2px}#tutl p em.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(242,195,107,.75);display:block}#tutl p em.pips b.on{background:#f2c36b;animation:pip .4s ease-out}@keyframes pip{0%{transform:scale(1.8)}100%{transform:scale(1)}}
 #helpb.qring,#fs.qring,#zen.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
 #tutl.nudge{animation:nudge .4s}@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
@@ -1048,6 +1120,22 @@ body.editing #bottom{display:none}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}#done{transition:none}#intro{display:none}}
 #spot .inst{margin-top:10px;background:rgba(255,214,120,.22);border:1px solid rgba(255,214,120,.7);color:#fff3d6;border-radius:10px;padding:7px 14px;font:600 14px Outfit,sans-serif}
 @media (max-width:440px){#play .icon,#side .icon{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important}#side .icon svg{width:19px;height:19px}#side{gap:2px}#bottom{padding:10px 6px}}
+.likw{margin:14px 0 6px}
+.lik{position:relative;display:flex;justify-content:space-between;align-items:center;height:42px}
+.lik::before{content:'';position:absolute;left:21px;right:21px;top:50%;height:1.5px;background:rgba(200,215,255,.25)}
+.lik button,#teach .lik button,#menu .lik button{position:relative;width:42px;height:42px;min-width:0;min-height:0;padding:0;margin:0;border:none!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;-webkit-tap-highlight-color:transparent;outline:none;border-radius:0;cursor:pointer;flex:0 0 auto}
+.lik button::before{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:1.6px solid rgba(220,230,255,.6);background:#0b0d1e;transition:all .15s}
+.lik button:active::before{transform:scale(.9)}
+.lik button.on::before{background:#ffd77a;border-color:#ffd77a;box-shadow:0 0 12px rgba(255,215,122,.65)}
+.likends{display:flex;justify-content:space-between;font-size:13px;color:rgba(220,228,250,.6);margin:2px 4px 0}
+.likw.sm{flex:0 0 172px;margin:0}.likw.sm .lik{height:34px}.likw.sm .lik::before{left:17px;right:17px}.likw.sm .lik button,#menu .likw.sm .lik button{width:34px;height:34px}.likw.sm .lik button::before{width:18px;height:18px;margin:-9px 0 0 -9px}
+.likends.sm{flex:0 0 172px;font-size:12px;margin:0}
+#menu .survey .lk.lkhead{margin-bottom:0}
+#spot .handpick{display:flex;gap:10px;margin:14px 0 4px}#spot .handpick button{backdrop-filter:none;-webkit-backdrop-filter:none;flex:1;margin:0;padding:11px 0;border-radius:12px;border:1px solid rgba(220,230,255,.3);background:rgba(255,255,255,.04);color:#e8eefc;font:500 16px Outfit,sans-serif}#spot .handpick button.on{background:rgba(255,214,120,.22);border-color:#ffd77a;color:#ffe2a8;box-shadow:0 0 10px rgba(255,215,122,.35)}
+#bottom{display:grid;grid-template-columns:auto 1fr auto;align-items:center}
+#tools{justify-self:start;min-width:0;flex-wrap:nowrap!important}#meter{justify-self:center}#rcol{justify-self:end}
+#meter .pw{gap:8px;padding:0}#meter .pw b{display:inline-block;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:400px){#meter .strip{width:104px}#meter .pw b{font-size:14px;min-width:3.1em}#meter .pw{gap:6px}}
 </style>
 </head>
 <body>
@@ -1061,14 +1149,16 @@ body.editing #bottom{display:none}
 </div>
 <div class="hud" id="bottom">
   <div id="tools"></div>
-  <div id="rcol"><div id="play"><span id="easyslot"></span><button class="icon" id="wash" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div><div id="side">
+  <div id="meter"></div>
+  <div id="rcol"><div id="play"><span id="easyslot"></span><button class="icon" id="wash" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div></div>
+</div>
+<div id="side">
     <button class="icon" id="tuneb" aria-label="Tuning" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 10a5.5 5.5 0 0 1-7.3 5.2L7.5 21.4a2 2 0 0 1-2.9-2.9l6.2-6.2A5.5 5.5 0 0 1 16 5l-1.3 1.3z"/></svg></button>
     <button class="icon" id="lookb" aria-label="Switch look" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#05060c"/><circle cx="15" cy="12" r="2" fill="#05060c"/><circle cx="8" cy="18" r="2" fill="#05060c"/></svg></button>
     <button class="icon" id="snd" aria-label="Sound"></button>
     <button class="icon" id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="icon" id="zen" aria-label="Hide the interface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
-  </div></div>
-</div>
+  </div>
 <div id="perf" hidden></div>
 <div id="menu" hidden></div>
 <div id="intro"><h1>Eddy</h1><p>steer the light</p></div>
@@ -1128,8 +1218,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 08:10 UTC 4e809e6';
-const VERSION = '5.88';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-01 23:14 UTC dfc2cb6';
+const VERSION = '5.89';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1506,9 +1596,9 @@ function freeTargets() { for (const o of allTargets) { gl.deleteTexture(o.tex); 
 // pads: tools only fit there.  zones: swipe areas.
 const CHAPTERS = [   // the full game: lessons, each followed by many levels
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
-    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "zen", text: "Tap the eye to hide the buttons" }, { k: "zoom", text: "Zoom with two fingers to your liking and move around with them. Your zoom is kept for the next levels" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
+    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "zen", text: "Tap the eye to hide the buttons" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
-    { name: "c-swipestars", title: "Stars for swipes", par: 6, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ el: "pw", title: "Stars for swipes", text: "From now on, levels give <b>stars</b>. They count your <b>swipes</b>: each swipe fills the bar a bit, and at or below the gold mark you get three stars." }, { el: "wash", title: "Start again", text: "To start a level over, <b>press and hold ↺</b> and confirm." }], tut: [{ k: "reset", text: "Swipe a little, then start the level again: hold ↺" }, { k: "three", after: "reset", text: "Fill the ring with 6 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. At or under the gold mark (par) you get three stars."]] }] },
+    { name: "c-swipestars", title: "Stars for swipes", par: 6, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "three", text: "Fill the ring with 6 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars."]] }] },
   { name: "Swipe levels", blurb: "Ten levels to play by hand.", levels: [
     { play: true, name: "w-s01", title: "Nudge", par: 6, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 8, y: 13, r: 1.25 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  } },
     { name: "p-around", src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 16.5, r: 1.4 }], obs: [{ t: "c", x: 5, y: 9.5, r: 2.2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, par: 6, title: "Around", play: true },
@@ -1521,8 +1611,8 @@ const CHAPTERS = [   // the full game: lessons, each followed by many levels
     { play: true, name: "w-s04", title: "Crosswind", par: 7, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 2, y: 16.5, r: 1.25 }], cur: [{ type: "pump", x: 3, y: 12.5, a: 0, p: 0.5, r: 1.4 }, { type: "pump", x: 7, y: 12.5, a: 0, p: 0.5, r: 1.4 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, spot: [{ t: () => { const c = L.cur[0]; return [c.x, c.y, (c.r || 1.2) + .4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
     { play: true, name: "w-s07", title: "Heavy Lifting", par: 7, dens: [1, 0, 0], src: [{ x: 1, y: 9, dx: 1, dy: 0, ink: 0 }], goals: [{ x: 8, y: 15.5, r: 1.25 }], obs: [{ t: "c", x: 5, y: 4, r: 1.4 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 12 }], tools: {  }, spot: [{ t: () => { const s = L.src[0]; return [s.x, s.y, 1.6]; }, title: "Heavy ink", text: "Ink with dark <b>grains</b> in it is heavy and sinks." }] }] },
   { name: "Drains", blurb: "Holes that pull water in and swallow ink.", levels: [
-    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "place2", after: "bin", text: "Place a drain again" }, { k: "undo", text: "Undo your last change: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
-    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 2, y: 13.5, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain beyond the ring" }, { k: "max", text: "Set it to full strength" }, { k: "desel", text: "Tap the water beside it: its controls go away, so you see the ring" }, { k: "full", text: "Fill the ring" }, { k: "reset", text: "Start the level again (hold ↺)" }, { k: "three", text: "Get three stars with a weaker pull" }], finishSpot: [{ el: "pw", title: "Stars for power", text: "With tools, the stars count <b>power</b>. The bar shows your power <b>right now</b>, the gold mark is <b>par</b>. Below it is your <b>score</b>: the power you used <b>while the ring filled</b> (one tool at full strength is 100), over par. At or below par you get <b>three stars</b>, up to the second, paler mark two." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]] },
+    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
+    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "max", text: "Tap the drain again and set it to full strength" }, { k: "lower", text: "When the water stops: tap the drain and turn it down to 20 or less" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pw", title: "Stars for power", text: "The stars count the <b>average power while the ring fills</b>. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.25, step: "lower", low: 0.4 } },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [null, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] }] },
   { name: "Drain levels", blurb: "Pull the ink where it should go.", levels: [
     { play: true, name: "w-d01", title: "First Pull", par: 1, src: [{ x: 2, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.3, y: 11, r: 1.25 }], tools: { drain: 1 } },
@@ -1613,8 +1703,27 @@ let cw = 1, ch = 1, dpr = 1, kCells = 1, topPad = 0, botPad = 0, midY = 0;
 const cam = { x: 5, y: 10, s: 40, fit: 40, min: 20, max: 80 };
 let camUser = false, zoomedIn = false, zoomPend = false, zoomWheelT = 0, zoomRel = 1;   // zoomRel: how far the player likes standard levels zoomed in, kept from level to level
 try { zoomRel = Math.max(1, Math.min(2.4, +LS.getItem('eddy-zoom') || 1)); } catch (e) {}
-const startZoom = () => L && L.whole ? 1 : zoomRel;   // big levels always open showing all of themselves
-function zoomStep() { if (L && !L.whole && cam.fit > 0) { zoomRel = Math.max(1, Math.min(2.4, cam.s / cam.fit)); if (zoomRel < 1.03) zoomRel = 1; try { LS.setItem('eddy-zoom', zoomRel.toFixed(3)); } catch (e) {} } if (Math.abs(cam.s / cam.fit - 1) > .2) zoomPend = true; }   // the lesson step: any real zoom counts, once the fingers are lifted; where they leave it is kept   // the player zoomed or panned this level: keep their view when the screen changes
+const startZoom = () => 1;   // levels open fitted unless the player has a kept view (below)
+const stdLevel = () => L && !L.whole && VW === 10 && H === 20 && L.camX === undefined && L.camY === undefined;   // the standard tank: every one the same size and place on screen
+let keptCam = null; try { keptCam = JSON.parse(LS.getItem('eddy-view1') || 'null'); } catch (e) {}   // the view the player set on a standard level: scale in screen pixels per cell and centre, so every standard level opens exactly the same
+// Views. Two defaults, both measured from the screen: cam.fit is the one for the bars as they are now (eye on: between the bars; eye off: nearly the whole screen).
+// The player's own view (camUser) starts with a pinch, scroll or two-finger pan and is kept exactly, also across standard levels and whatever the eye says.
+// Letting go at or below the default snaps back to it and forgets the own view. The zoom limits come from the eye-on view only, so they never move.
+function saveCam() { if (!stdLevel()) return; keptCam = camUser ? { s: cam.s / dpr, x: cam.x, y: cam.y } : null; try { LS.setItem('eddy-view1', JSON.stringify(keptCam)); } catch (e) {} }
+function applyKeptCam() { if (!stdLevel() || !keptCam) return false; cam.s = keptCam.s * dpr; cam.x = keptCam.x; cam.y = keptCam.y; clampCam(); camUser = true; return true; }
+function defaultView() { return { s: cam.fit, x: L.camX !== undefined ? L.camX : VW / 2, y: L.camY !== undefined ? L.camY : H / 2 }; }
+let glideId = 0;
+function glideTo(v) {   // a short, smooth move of the view; any touch of the player's stops it
+  const a = { s: cam.s, x: cam.x, y: cam.y }, t0 = performance.now(), id = ++glideId;
+  const step = () => { if (id !== glideId) return; const k = Math.min(1, (performance.now() - t0) / 360), e = k * k * (3 - 2 * k);
+    cam.s = a.s + (v.s - a.s) * e; cam.x = a.x + (v.x - a.x) * e; cam.y = a.y + (v.y - a.y) * e; clampCam(); if (k < 1) requestAnimationFrame(step); };
+  step();
+}
+function viewSettled() {   // fingers lifted or scrolling stopped: back at (or below) the default means back to the default
+  if (cam.s <= cam.fit * 1.03) { camUser = false; const v = defaultView(); cam.s = Math.max(cam.s, cam.min); glideTo(v); }
+  saveCam();
+}
+function zoomStep() {}   // (the lesson's zoom step is gone; kept as a no-op for the gesture code)   // the lesson step: any real zoom counts, once the fingers are lifted; where they leave it is kept   // the player zoomed or panned this level: keep their view when the screen changes
 const maskCanvas = document.createElement('canvas');
 const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
 let maskData = null;
@@ -1644,15 +1753,21 @@ function resize() {
   cw = canvas.width = ui.width = Math.round(innerWidth * dpr);
   ch = canvas.height = ui.height = Math.round(innerHeight * dpr);
   // a tip line under the title may grow the bar for a moment: the tank does not move for it
-  topPad = Math.max(92, $('top').offsetHeight - (($('hint') && $('hint').offsetHeight) || 0) + 2) * dpr; botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : Math.max(70, $('bottom').offsetHeight + 6)) * dpr;   // the tank sits between the bars, never under them
+  const tlb = $('tutl'), tutB = tlb && !ED && !(L && L.whole) ? (parseFloat(getComputedStyle(tlb).top) || 112) + 84 : 0;   // two lines of the current step   // room for the one-line checklist in every level alike (lesson or not), so the tank never moves between levels
+  const zen = document.body.classList.contains('zen') && !ED, tl = $('tutl');
+  const topN = Math.max(92, $('top').offsetHeight - (($('hint') && $('hint').offsetHeight) || 0) + 2, tutB) * dpr;   // eye on: below the top bar and the checklist's room
+  const topZ = Math.max((parseFloat(getComputedStyle($('top')).paddingTop) || 10) + 8, tl && !tl.hidden ? tutB : 0) * dpr;   // eye off: only a lesson's checklist keeps its room
+  botPad = (document.body.classList.contains('editing') ? ($('edbar').offsetHeight || 200) + 6 : Math.max(70, $('bottom').offsetHeight + 6)) * dpr;   // the bottom row stays with the eye off too
+  topPad = (Math.max((parseFloat(getComputedStyle($('top')).paddingTop) || 10) + 8, 0)) * dpr;   // one view for everyone: the tank uses the whole screen above the bottom row; the top bar and buttons lie over it
   const availH = ch - topPad - botPad;
   midY = topPad + availH / 2;
   document.documentElement.style.setProperty('--topbar', topPad / dpr + 'px'); document.documentElement.style.setProperty('--botbar', botPad / dpr + 'px');
-  const sideW = cw - (tall() && !wide() ? (MAP_W + 10) * dpr : 0);
-  cam.min = Math.min(sideW / (VW + .5), availH / (H + .5));          // whole tank visible
-  cam.fit = Math.min(sideW / (Math.min(VW, 10) + .5), availH / (Math.min(H, 20) + .5));
-  cam.max = cam.fit * 2.4;
-  if (L && L.whole) cam.fit = cam.min;   // starts showing all of itself; pinching in still works
+  const mapW = tall() && !wide() ? (MAP_W + 10) * dpr : 0, sideN = cw - mapW - 2 * (($('side') && $('side').offsetWidth + 4) || 0) * dpr, sideZ = cw - mapW - 16 * dpr;   // eye on: the button column keeps the tank clear (both sides, so it stays centred)
+  const availN = ch - topN - botPad;
+  const wholeN = Math.min(sideN / (VW + .5), availN / (H + .5)), fitN = Math.min(sideN / (Math.min(VW, 10) + .5), availN / (Math.min(H, 20) + .5));
+  const wholeZ = Math.min(sideZ / (VW + .5), availH / (H + .5)), fitZ = Math.min(sideZ / (Math.min(VW, 10) + .5), availH / (Math.min(H, 20) + .5));
+  cam.fit = L && L.whole ? wholeZ : fitZ;   // the default; big levels show all of themselves
+  cam.min = wholeZ; cam.max = fitZ * 2.4;   // the same limits with the eye on or off
   cam.s = Math.max(cam.min, Math.min(cam.max, cam.s || cam.fit));
   clampCam();
 }
@@ -1784,7 +1899,7 @@ function resetMechanics() {
 function openGatesFor(gi) {   // pool gi just filled: open its gates
   let ch = false;
   for (const o of L.obs || []) if (o.gate && o.gate.goal === gi && !gateOpen.has(o)) { gateOpen.add(o); ch = true; }
-  if (ch) { buildMask(maskCanvas.width, maskCanvas.height); Snd.whoosh && Snd.whoosh(.5); Snd.bell(1, .6); }
+  if (ch) { buildMask(maskCanvas.width, maskCanvas.height); freeTools(); Snd.whoosh && Snd.whoosh(.5); Snd.bell(1, .6); }
 }
 function gateAt(p) {
   for (const o of L.obs || []) if (o.gate === 'tap' || (o.gate && o.gate.tap)) {
@@ -2744,22 +2859,30 @@ let fillW = 0, fillN = 0, strokes = 0;
 const strokeLevel = () => L.zones && !Object.keys(L.tools).length;
 const scorePower = () => fillN > .02 ? fillW / fillN : power();
 let shownPower = '';
-function updatePower() {   // a meter: the bar is the power now against par (the gold tick), the only thing a player controls directly; under it the score so far over par, coloured while it counts
+const starCuts = () => { const sw = strokeLevel(), P = sw ? L.par : pc(L.par); return { sw, P, P2: Math.round(P * 1.5), max: P * 2 }; };   // in the numbers players see: three stars up to P, two up to P2
+const zoneOf = v => relaxedCap() ? 2 : v <= starCuts().P ? 0 : v <= starCuts().P2 ? 1 : 2;
+function stripHTML(v, big, id) {   // the star bar: three zones (three, two, one star) filled up to v in the colour of its zone, drawn like the goal rings
+  const { P, P2, max } = starCuts(), x = q => Math.min(100, q / max * 100), b1 = x(P), b2 = x(P2), zone = v === null ? -1 : zoneOf(v), Z = ['ok', 'mid', 'hi'];
+  let h = `<span class="strip${big ? ' big' : ''}"${id ? ` id="${id}"` : ''} style="--b1:${b1}%;--b2:${b2}%">`;
+  if (v !== null && v > 0) h += `<i class="fill ${Z[zone]}" style="width:${x(v)}%"></i>`;
+  [[0, b1, '★★★'], [b1, b2, '★★'], [b2, 100, '★']].forEach(([a, b, st], i) => h += `<i class="band${i === zone ? ' on' : ''}" style="left:${a}%;width:${b - a}%">${st}</i>`);
+  return h + '</span>';
+}
+function starRanges() {   // the start card's labels, one per zone
+  const { sw, P, P2 } = starCuts(), r = (a, b) => a >= b ? '' + b : a + '–' + b;
+  return [(sw ? r(1, P) + ' ' + tr0('swipes') : '⚡ ' + r(0, P)), r(P + 1, P2), (P2 + 1) + '+'];
+}
+function updatePower() {   // the meter: the rating so far over the most for three stars, and the star bar filled with it
   if (L.par === undefined) return;
   const el = $('pw'); if (!el) return;
-  const strokesMode = strokeLevel();
-  if (!strokesMode && !Object.keys(L.tools).length) return;
-  const scored = !strokesMode && fillN > .02, counting = strokesMode || (scored && levelTime - lastFillT < .6);
-  const sc = strokesMode ? strokes : scored ? scorePower() : null, nowV = strokesMode ? strokes : power();
-  const starsOf = v => strokesMode ? (relaxedCap() ? 1 : v <= L.par ? 3 : v <= L.par * 1.5 ? 2 : 1) : starsFor(v), cls = n => n === 3 ? 'ok' : n === 2 ? 'mid' : 'hi';
-  const show = v => strokesMode ? v : pc(v), stars = sc === null ? 0 : starsOf(sc);
-  const key = [sc === null ? '-' : show(sc), show(nowV), counting, stars, easyNow()].join();
+  const sw = strokeLevel();
+  if (!sw && !Object.keys(L.tools).length) return;
+  const v = sw ? strokes : pc(scorePower()), { P } = starCuts(), zone = zoneOf(v), counting = sw || (fillN > .02 && levelTime - lastFillT < .6);
+  const key = [v, P, zone, counting, relaxedCap()].join();
   if (key === shownPower) return;
   shownPower = key;
-  const max = L.par * 2.2, pctW = x => Math.min(100, x / max * 100);
   el.className = 'pw' + (counting ? ' live' : '');
-  el.innerHTML = `<span class="top"><b class="nw ${cls(starsOf(nowV))}">${strokesMode ? '〰' : '⚡'} ${show(nowV)}</b><span class="bar"><i class="fill ${cls(starsOf(nowV))}" style="width:${pctW(nowV)}%"></i><i class="par" style="left:${pctW(L.par)}%"></i><i class="par two" style="left:${pctW(L.par * 1.5)}%"></i></span></span>` +
-    `<span class="sc"><b class="${sc === null ? '' : cls(stars)}">${sc === null ? '–' : show(sc)}/${show(L.par)}</b><span class="st">${sc === null ? '☆☆☆' : starStr(stars)}</span></span>`;
+  el.innerHTML = `<b class="${['ok', 'mid', 'hi'][zone]}">${sw ? '〰' : '⚡'} ${v}<i>/${P}</i></b>` + stripHTML(v);
 }
 const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
@@ -2798,7 +2921,7 @@ function exportRound(m) {
       const g = survey.handGuess; lines.push('', `Hand: playing ${hand}${handSet ? ' (set by hand)' : ''}${g ? `, guessed ${g.hand} from ${g.n} strokes (bend ${g.bend}, side ${g.side})` : ', no guess'}`);
       lines.push(`Controls kept: ${survey.ctrl || ctrlPref}${survey.ctrlWhy ? ', why: ' + survey.ctrlWhy.trim() : ''}`);
       lines.push('Clear (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).clear).map(l => `${l.title || l.name} ${ratings[l.title || l.name].clear}`).join(', '));
-      lines.push('Levels liked: ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).like).map(l => `${l.title || l.name} ${ratings[l.title || l.name].like}`).join(', '));
+      lines.push('Levels liked (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).like).map(l => `${l.title || l.name} ${ratings[l.title || l.name].like}`).join(', '));
       if (CTRL_LAB && survey.likert && Object.keys(survey.likert).length) lines.push('Liking (1-5): ' + Object.entries(survey.likert).map(([k, v]) => `${k} ${v}`).join(', '));
       if (survey.else) lines.push('Anything else: ' + survey.else.trim());
       return lines.join('\n');
@@ -2829,8 +2952,8 @@ function renderTools() {
   if (!types.includes(curTool)) curTool = types[0] || 'pump';
   $('tools').innerHTML = types.map(k =>
     `<button class="tool ${k === curTool ? 'sel' : ''} ${left(k) ? '' : 'empty'}" data-k="${k}" aria-label="${NAMES[k]}s left">${ICON[k]}<b>${left(k)}</b></button>`).join('') +
-    (L.par !== undefined && !L.nopar && (types.length || strokeLevel()) ? '<span id="pw" class="pw"></span>' : '') +
     '';
+  $('meter').innerHTML = L.par !== undefined && !L.nopar && (types.length || strokeLevel()) ? '<span id="pw" class="pw"></span>' : '';   // centred, apart from the tools, so changing numbers move nothing
   $('easyslot').innerHTML = window.EDDY_LAB && (!CTRL_LAB || L.easy) && (L.goals || []).some(g => g.req) ? `<button id="easy" class="icon ${easyNow() ? 'on' : ''}" aria-label="Easy mix" aria-pressed="${easyNow()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg></button>` : '';   // next to undo: the two buttons that belong to playing
   if ($('easy')) $('easy').onclick = () => {
     if (easySet.has(L.name)) easySet.delete(L.name); else easySet.add(L.name);
@@ -3017,10 +3140,12 @@ function loadLevel(i) {
   if (L.goals) st0().plays++;
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null, own: relInks(g.req),
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
-  if (!(L === tutKeepL && L.tutAtEnd)) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps
+  if (!(L === tutKeepL && L.tutAtEnd) || labFresh) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps (not the Lab's full restart)
+  if (levelSeenOf !== L.name) { levelSeen = new Set(); levelSeenOf = L.name; }
+  labFresh = false;
   if (L.tut) easySet.delete(L.name);
   if ($('rimp') && !L.rimpick) $('rimp').hidden = true;
-  lastFillT = -9; edits0 = st0().edits; sel = null; tutAcc = {}; tutSpotDone = new Set(); tutNote = null; zonesOff = false; pz = null; strLinger = null; $('done').classList.remove('locked'); setTimeout(renderTut, 0);
+  lastFillT = -9; edits0 = st0().edits; sel = null; tutAcc = {}; editMark = null; midHold = midShown = false; tutSpotDone = new Set(); tutNote = null; zonesOff = false; pz = null; strLinger = null; $('done').classList.remove('locked'); setTimeout(renderTut, 0);
   if (window.EDDY_LAB && !L.tut && (!(L.goals || []).length || L.showcase)) setTimeout(() => { if (!(L.goals || []).length || L.showcase) { $('done').textContent = lastLab() ? 'finish ›' : 'next ›'; $('done').classList.add('show'); } }, 1500);   // sandboxes have nothing to fill: show the way on
   $('done').classList.remove('show'); $('lvnote').classList.remove('show'); $('noteb').classList.remove('on'); $('lvnote').blur && $('lvnote').blur();
   setHint('');
@@ -3032,7 +3157,7 @@ function loadLevel(i) {
     cam.s = 0; camUser = false; resize();
     cam.s = cam.fit * startZoom();
     cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2;
-    clampCam();
+    clampCam(); applyKeptCam();
   }
   renderTools();
   maybeTeach();
@@ -3078,14 +3203,17 @@ function complete() {
       : `${starStr(st)}  power ${pc(pw)}, par ${pc(L.par)}${st < 3 ? '. Less power earns more stars.' : '.'}`; setHint(doneHint);
     if (st < 3 && !strokeLevel() && !L.tut) {   // the first few times: point at the meter and say what to change (testers kept every pump at full strength)
       const k = ['starhint1', 'starhint2', 'starhint3'].find(x => !seen.has(x));
-      if (k) { markSeen(k); setTimeout(() => { if (done && !spotOn) startSpot([{ el: 'pw', title: 'More stars', text: (typeof tr === 'function' ? tr : x => x)(`More stars with less power: three stars need ${pc(L.par)} or less, you used ${pc(pw)}. ${CTRL_LAB ? 'A tool at <b>full strength</b> costs 100. Turn your tools <b>down</b> with their sliders for a cheaper run.' : 'A pump whose <b>dot is pulled out all the way</b> costs the most. Drag the dot <b>closer to the pump</b> for a weaker, cheaper one.'} To try again, <b>hold ↺</b> to start the level over.`) }]); }, 1400); }
+      if (k) { markSeen(k); setTimeout(() => { if (done && !spotOn) startSpot([{ el: 'pw', title: 'More stars', text: (typeof tr === 'function' ? tr : x => x)(`More stars with less power: three stars need ${pc(L.par)} or less, you used ${pc(pw)}. ${CTRL_LAB ? 'Only the power <b>while the ring fills</b> counts. Full strength until the ink arrives costs nothing; turn your tools <b>down</b> once it starts to fill.' : 'A pump whose <b>dot is pulled out all the way</b> costs the most. Drag the dot <b>closer to the pump</b> for a weaker, cheaper one.'}`) }]); }, 1400); }
     }
     $('done').textContent = `${starStr(st)} · next ›`;
     if (L.tutAtEnd) tutEnd(pw, st); else if (L.tut) $('done').classList.toggle('locked', !tutAll());
   } else if (L.tut) {   // a tutorial: done is done, no stars
     $('done').classList.remove('locked'); $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint);
     if (L.k === 0 && L.tut.some(s => s.k === 'long')) { const g = handGuess(); if (g) { survey.handGuess = g; saveSurvey(); if (!handSet) { hand = g.hand; try { LS.setItem('eddy-hand', hand); } catch (e) {} }
-      setTimeout(() => startSpot([{ title: 'Your hand', text: hand === 'left' ? 'Looks like you play <b>left-handed</b>, so the controls are laid out for your left hand. You can change this in Settings.' : 'Looks like you play <b>right-handed</b>, so the controls are laid out for your right hand. You can change this in Settings.' }]), 900); } }
+      setTimeout(() => { startSpot([{ title: 'Your hand', text: tr0('Which hand do you play with? The controls are laid out for it. It looks like your <b>' + (hand === 'left' ? 'left' : 'right') + '</b> hand.') + `<div class="handpick"><button data-h="left">${tr0('Left')}</button><button data-h="right">${tr0('Right')}</button></div>` }]);
+        const pick = () => { for (const b of document.querySelectorAll('#spot .handpick button')) b.classList.toggle('on', b.dataset.h === hand); };
+        for (const b of document.querySelectorAll('#spot .handpick button')) b.onclick = e => { e.stopPropagation(); hand = b.dataset.h; handSet = true; survey.handPicked = hand; saveSurvey(); try { LS.setItem('eddy-hand', hand); } catch (x) {} Snd.tick(5, .5); pick(); };
+        pick(); }, 900); } }
   } else if (L.flow || L.nopar) {   // flow levels and early levels: getting there is the whole point
     bestStars[L.name] = 3; try { LS.setItem('eddy5-stars', JSON.stringify(bestStars)); } catch (e) {}
     doneHint = '★★★  Filled. Stay as long as you like.'; setHint(doneHint); $('done').textContent = '★★★ · next ›';
@@ -3110,13 +3238,13 @@ function openSurvey() {
     const LIK = [['Controls', ['Swiping', 'Drains', 'Pumps', 'Quick controls']], ['Rings', ['Plain rings', 'Coloured rings', 'Mixed rings', 'Linked rings']],
       ['Things in the levels', ['Walls', 'Moving parts', 'Thick water', 'Currents', 'Heavy ink', 'Paint', 'Gates', 'Portals', 'Lanterns']]];
     survey.likert = survey.likert || {};
-    const lik = LIK.map(([h, items]) => `<p class="note"><b>${tr0(h)}</b></p>` + items.map(it => `<div class="lk"><span>${tr0(it)}</span><span class="rate" data-k="${it}">${[1, 2, 3, 4, 5].map(n => `<button data-v="${n}" class="${survey.likert[it] === n ? 'on' : ''}">${n}</button>`).join('')}</span></div>`).join('')).join('');
+    const lik = LIK.map(([h, items]) => `<p class="note"><b>${tr0(h)}</b></p>` + items.map(it => `<div class="lk"><span>${tr0(it)}</span>${likert(it, survey.likert[it], '', '', true)}</div>`).join('')).join('');
     m.innerHTML = `<div class="mwrap survey"><h3>Last questions</h3><p class="note">Your first name or a nickname</p><input id="sv-name" value="${survey.name || ''}">
-      <p class="note">${tr0('How much did you like each of these? 1 not at all, 5 very much.')}</p>${lik}
+      <p class="note">${tr0('How much did you like each of these?')}</p><div class="lk lkhead"><span></span><div class="likends sm"><span>${tr0('not at all')}</span><span>${tr0('very much')}</span></div></div>${lik}
       <p class="note">Anything else? What was confusing, what felt good?</p><textarea id="sv-else">${survey.else || ''}</textarea>
       <div class="set"><button id="sv-done">Save and copy my feedback<span>then send it to Marius</span></button></div><button class="close">Close</button></div>`;
     const save = () => { survey.name = m.querySelector('#sv-name').value; survey.else = m.querySelector('#sv-else').value; saveSurvey(); };
-    for (const g of m.querySelectorAll('.lk .rate')) for (const b of g.querySelectorAll('button')) b.onclick = () => { survey.likert[g.dataset.k] = +b.dataset.v; for (const x of g.children) x.classList.toggle('on', x === b); saveSurvey(); };
+    bindLikert(m, (k, n) => { survey.likert[k] = n; saveSurvey(); });
     m.querySelector('.close').onclick = () => { save(); m.hidden = true; if (L.fin && LEVELS[li + 1] && !LEVELS[li + 1].custom) loadLevel(li + 1); };   // after the test, the game goes on
     m.querySelector('#sv-done').onclick = () => { survey.done = new Date().toISOString(); save(); openMenu('feedback'); setTimeout(() => { const x = $('menu').querySelector('#set-export'); if (x) x.click(); }, 50); };
     return;
@@ -3161,15 +3289,11 @@ let ratings = {};
 try { ratings = JSON.parse(LS.getItem('eddy-ratings') || '{}'); } catch (e) {}
 function askRating(name, then) {
   const el = $('teach'), r = { fun: 0, clear: 0 };
-  const row = (k, lab) => `<p>${lab}</p><div class="rate" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
+  const row = (k, lab) => `<p>${lab}</p>` + (k === 'fun' ? likert(k, 0, 'not at all', 'loved it') : likert(k, 0, 'lost', 'obvious'));
   el.querySelector('h3').textContent = `${name}: how was it?`;
-  el.querySelector('.tx').innerHTML = row('fun', 'Did you like this mechanic? (1 not at all, 5 loved it)') + row('clear', 'Clear what to do? (1 lost, 5 obvious)');
-  const ok = el.querySelector('.card > button'); ok.textContent = 'Skip';
-  for (const b of el.querySelectorAll('.rate button')) b.onclick = () => {
-    const k = b.parentNode.dataset.k; r[k] = +b.dataset.n;
-    for (const x of b.parentNode.children) x.classList.toggle('on', +x.dataset.n <= r[k]);
-    ok.textContent = r.fun && r.clear ? 'Done' : 'Skip';
-  };
+  el.querySelector('.tx').innerHTML = row('fun', tr0('Did you like this mechanic?')) + row('clear', tr0('Clear what to do?'));
+  const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
+  bindLikert(el, (k, n) => { r[k] = n; ok.textContent = tr0(r.fun && r.clear ? 'Done' : 'Skip'); });
   ok.onclick = () => {
     if (r.fun || r.clear) { ratings[name] = r; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} }
     el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); };
@@ -3214,7 +3338,8 @@ let zenSeen = false;
 const ZEN_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>';
 const ZEN_OFF = $('zen').innerHTML;
 function setZen(on) {   // hide the buttons, keep tasks, tips and cards; the eye stays to bring them back
-  document.body.classList.toggle('zen', on); $('zen').innerHTML = on ? ZEN_ON : ZEN_OFF; $('zen').setAttribute('aria-pressed', on);
+  const mid0 = midY; document.body.classList.toggle('zen', on);
+ $('zen').innerHTML = on ? ZEN_ON : ZEN_OFF; $('zen').setAttribute('aria-pressed', on);
   if (on) tutMark('zen');   // hiding them once is the step
   renderTut();
 }
@@ -3294,7 +3419,7 @@ function ctlMove(q, p) {
   const t = q.tool; previewTool = t; previewUntil = performance.now() + 2500; t.showP = 2; q.moved = true;
   if (q.part === 'slider') {
     const g = panelGeo(t), np = Math.round(Math.max(0, Math.min(2, (q.sx - g.s0) / (g.s1 - g.s0) * 2)) * 20) / 20;
-    if (np !== t.p) { t.p = np; if (Math.abs(np - (t.pTick || 0)) > .09) { t.pTick = np; Snd.tick(Math.round(np * 3), .45); } }
+    if (np !== t.p) { t.p = np; if (np > 0) markHint('zero'); if (Math.abs(np - (t.pTick || 0)) > .09) { t.pTick = np; Snd.tick(Math.round(np * 3), .45); } }
     const st = t.tsStage || 0;   // the step: full, then low, then half (the top, bottom and middle third of the slider), counted the moment it happens
     if (st === 0 && t.p >= 4 / 3) t.tsStage = 1; else if (st === 1 && t.p <= 2 / 3) t.tsStage = 2; else if (st === 2 && t.p > 2 / 3 && t.p < 4 / 3) { t.tsStage = 3; q.didPower = true; tutMark('power'); }
   } else if (q.part === 'cross') { const a = Math.atan2(p.y - t.y, p.x - t.x); if (Math.abs(a - (t.aTick || 0)) > .4) { t.aTick = a; Snd.tick(3, .3); } const d = Math.atan2(Math.sin(a - t.a), Math.cos(a - t.a)); if (d > 0) t.tsL = (t.tsL || 0) + d; else t.tsR = (t.tsR || 0) - d; t.a = a; if (t.tsL > .5 && t.tsR > .5) { q.didAim = true; tutMark('aim'); } }   // turned both ways
@@ -3309,11 +3434,12 @@ function tutMark(k) {   // a tutorial step was done once more; some steps want d
 const tutAll = () => !L.tut || L.tut.every(s => tutDone.has(s.k));
 function tutEnd(pw, st) {   // a scored lesson: what the finished run showed
   if (pw >= 1.8) for (const k of ['place', 'max', 'desel', 'full']) tutMark(k);
-  if (st === 3 && (tutDone.has('reset') || !L.tut.some(s => s.k === 'reset'))) tutMark('three');
+  if (st === 3 && (tutDone.has('reset') || !L.tut.some(s => s.k === 'reset')) && (!L.midStop || tutDone.has(L.midStop.step))) tutMark('three');
   const open = L.tut.find(s => !tutDone.has(s.k));
   $('done').classList.toggle('locked', !tutAll()); if (tutAll()) { $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint); }
   else if (open && open.k === 'full') { doneHint = 'Set it to full strength first, then fill the ring. Hold ↺ to start again.'; setHint(doneHint); }
   else if (open && open.k === 'reset') { doneHint = 'Hold ↺ to start the level again.'; setHint(doneHint); }
+  else if (open && L.midStop && open.k === L.midStop.step) { doneHint = 'Hold ↺ and try again: full strength first, then turn it down when the water stops.'; setHint(doneHint); }
   else if (open && open.k === 'three') { doneHint = strokeLevel() ? 'Not yet: hold ↺ and try again with fewer swipes.' : 'Now three stars: hold ↺ to start again and turn it down.'; setHint(doneHint); }
   if (L.finishSpot && !seen.has('spot:fin:' + L.name)) { markSeen('spot:fin:' + L.name); setTimeout(() => { if (!spotOn) { const q = L.finishSpot.map(x => ({ ...x, text: tr0(x.text) })); q.helpAfter = !!L.help;
     if (L.afterHelpSpot) helpThen = () => { if (!spotOn) startSpot(L.afterHelpSpot.map(x => ({ ...x, text: tr0(x.text) }))); };
@@ -3349,12 +3475,16 @@ function tutStepSpot() {   // the next open step may point at something (the eas
   if (!L.tut || done) return; const st = L.tut.find(s => !tutDone.has(s.k)); if (!st || !st.spot || tutSpotDone.has(st.k)) return;
   tutSpotDone.add(st.k); setTimeout(() => { if (!spotOn && !done && L.tut && L.tut.find(s => !tutDone.has(s.k)) === st) startSpot([{ ...st.spot, text: tr0(st.spot.text) }]); else tutSpotDone.delete(st.k); }, 700);
 }
+let tutMin = true, tutPeek = 0; try { tutMin = LS.getItem('eddy-tutmin') !== '0'; } catch (e) {}   // the checklist: one line by default; a tap opens the whole lesson with what is done, and that choice is kept
 function renderTut() {
   const el = $('tutl'); if (!el) return;
-  if (!L.tut) { el.hidden = true; for (const id of ['helpb', 'fs', 'zen']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
-  const open = L.tut.filter(s => !tutDone.has(s.k)), n = L.tut.length - open.length;   // compact: how far, and the next two steps, so the field stays visible
-  el.hidden = false; el.innerHTML = `<div class="dots">${L.tut.map(s => `<b class="${tutDone.has(s.k) ? 'ok' : ''}"></b>`).join('')}<span>${n}/${L.tut.length}</span></div>` +
-    (open.length ? open.slice(0, 2).map((s, i) => `<p class="${i ? 'later' : ''}"><i>○</i>${tr0(s.text)}${s.n > 1 ? ` <em class="pips">${Array.from({ length: s.n }, (_, k) => `<b class="${k < (tutC[s.k] || 0) ? 'on' : ''}"></b>`).join('')}</em>` : ''}</p>`).join('') : `<p class="ok"><i>✓</i>${tr0('All steps done.')}</p>`);
+  if (!el.onclick) el.onclick = e => { e.stopPropagation(); tutMin = !tutMin; try { LS.setItem('eddy-tutmin', tutMin ? '1' : '0'); } catch (e) {} Snd.tick(tutMin ? 2 : 5, .4); renderTut(); };
+  if (!L.tut) { if (!el.hidden) { el.hidden = true; requestAnimationFrame(refitCam); } el.hidden = true; for (const id of ['helpb', 'fs', 'zen']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
+  const open = L.tut.filter(s => !tutDone.has(s.k)), n = L.tut.length - open.length, wasHidden = el.hidden;   // compact: how far, and the next two steps, so the field stays visible
+  const min = tutMin; el.classList.toggle('min', min);
+  el.hidden = false; if (wasHidden) requestAnimationFrame(refitCam); el.innerHTML = `<div class="dots">${L.tut.map(s => `<b class="${tutDone.has(s.k) ? 'ok' : ''}"></b>`).join('')}<span>${n}/${L.tut.length}</span><u>${min ? '▾' : '▴'}</u></div>` +
+    (min ? (open.length ? [open[0]] : []) : L.tut).map(s => { const ok = tutDone.has(s.k), cur = s === open[0];   // open: every step of the lesson, the done ones ticked
+      return `<p class="${ok ? 'did' : cur ? '' : 'later'}"><i>${ok ? '✓' : '○'}</i>${tr0(s.text)}${cur && s.n > 1 ? ` <em class="pips">${Array.from({ length: s.n }, (_, k) => `<b class="${k < (tutC[s.k] || 0) ? 'on' : ''}"></b>`).join('')}</em>` : ''}</p>`; }).join('') + (open.length ? '' : `<p class="ok"><i>✓</i>${tr0('All steps done.')}</p>`);
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
   const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
   const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
@@ -3479,12 +3609,17 @@ function openHelp(lv) {   // the ?: this lesson's moves as little animations, an
 }
 let helpThen = null;   // something to show once the help closes (a lesson's next pointer)
 const tr0 = x => typeof tr === 'function' ? tr(x) : x;
+function likert(k, v, lo, hi, sm) {   // five rings on a line: tap one; the ends say what 1 and 5 mean
+  return `<div class="likw${sm ? ' sm' : ''}"><div class="lik" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button data-v="${n}" class="${v === n ? 'on' : ''}" aria-label="${n}"></button>`).join('')}</div>` +
+    (lo ? `<div class="likends"><span>${tr0(lo)}</span><span>${tr0(hi)}</span></div>` : '') + '</div>';
+}
+function bindLikert(root, on) { for (const g of root.querySelectorAll('.lik')) for (const b of g.querySelectorAll('button')) b.onclick = () => { for (const x of g.children) x.classList.toggle('on', x === b); Snd.tick(3 + +b.dataset.v, .45); on(g.dataset.k, +b.dataset.v); }; }
 function askClear(name, then) {   // after a controls tutorial: just how clear it was
   const el = $('teach'); let v = 0;
   el.querySelector('h3').textContent = tr0(name);
-  el.querySelector('.tx').innerHTML = `<p>${tr0('How clear was this? (1 lost, 5 obvious)')}</p><div class="rate">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div>`;
+  el.querySelector('.tx').innerHTML = `<p>${tr0('How clear was this?')}</p>` + likert('clear', 0, 'lost', 'obvious');
   const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
-  for (const b of el.querySelectorAll('.rate button')) b.onclick = () => { v = +b.dataset.n; for (const x of b.parentNode.children) x.classList.toggle('on', +x.dataset.n <= v); ok.textContent = tr0('Done'); };
+  bindLikert(el, (k, n) => { v = n; ok.textContent = tr0('Done'); setTimeout(() => { if (!el.hidden && v === n) ok.onclick(); }, 450); });
   ok.onclick = () => { if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
   el.hidden = false;
 }
@@ -3493,16 +3628,20 @@ function askRestart() {   // holding ↺ asks once more, so a level is never wip
   el.querySelector('.tx').innerHTML = `<p>${tr0('This clears the level and starts it over.')}</p><div class="rate three"><button data-k="no">${tr0('Cancel')}</button><button data-k="yes">${tr0('Start again')}</button></div>`;
   const ok = el.querySelector('.card > button'); ok.style.display = 'none';
   const fin = yes => { el.hidden = true; ok.style.display = ''; ok.onclick = () => { Snd.tick(4, .5); showTeach(); };
+    if (yes && CTRL_LAB && !GAME) {   // the Lab: a restart replays the level as the first time, cards, help and lesson steps included
+      for (const k of levelSeen) seen.delete(k); levelSeen = new Set(); for (const k of [...seen]) if (k === 'spot:' + L.name || k.startsWith('spot:' + L.name + ':') || k.startsWith('spot:fin:' + L.name)) seen.delete(k);
+      try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} parShown = ''; labFresh = true;
+    }
     if (yes) { loadLevel(li); tutMark('reset'); setHint('Level restarted.', true); markHint('restart'); Snd.bell(1, .5); } };
   el.querySelector('[data-k=no]').onclick = () => fin(false); el.querySelector('[data-k=yes]').onclick = () => fin(true); el.hidden = false;
 }
 function askLevel(name, then) {   // after a play level: bad, okay or good, one tap
   const el = $('teach');
   el.querySelector('h3').textContent = tr0(name);
-  el.querySelector('.tx').innerHTML = `<p>${tr0('How did you like this level?')}</p><div class="rate three">${[['bad', 'Bad'], ['ok', 'Okay'], ['good', 'Good']].map(([k, n]) => `<button data-k="${k}">${tr0(n)}</button>`).join('')}</div>`;
+  el.querySelector('.tx').innerHTML = `<p>${tr0('How did you like this level?')}</p>` + likert('like', 0, 'not at all', 'a lot');
   const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
   const fin = () => { el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
-  for (const b of el.querySelectorAll('.rate button')) b.onclick = () => { ratings[name] = { like: b.dataset.k }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} b.classList.add('on'); Snd.tick(6, .5); setTimeout(fin, 250); };
+  let last = 0; bindLikert(el, (k, n) => { ratings[name] = { like: n }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} last = n; setTimeout(() => { if (!el.hidden && last === n) fin(); }, 450); });   // a second tap within the moment changes the answer
   ok.onclick = fin; el.hidden = false;
 }
 function chooseControls(then) {   // after both schemes are known: which one to keep
@@ -3525,8 +3664,18 @@ function toolAt(p) {   // finger-sized targets: the nearest dot or tool body wit
   return best;
 }
 const zoneAt = p => zonesOff ? null : (L.zones || []).find(z => p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h);
+function inGate(p, m) { return (L.obs || []).some(o => o.gate && (o.t === 'c' ? Math.hypot(p.x - o.x, p.y - o.y) < o.r + m : Math.abs(p.x - o.x) < o.w / 2 + m && Math.abs(p.y - o.y) < o.h / 2 + m)); }
+function freeTools() {   // a tool caught inside a wall (a gate closed on it, or anything else) moves to the nearest free spot
+  for (const t of tools) {
+    if (!solidAt(t.x, t.y) && !inGate(t, .2)) continue;
+    let best = null;
+    for (let r = .25; r < 4 && !best; r += .25) for (let k = 0; k < 24; k++) { const a = k / 24 * 2 * Math.PI, q = { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r }; if (validSpot(q, t)) { best = q; break; } }
+    if (best) { t.x = best.x; t.y = best.y; t.ghost = null; }
+  }
+}
 function validSpot(pos, self) {
   if (!inField(pos) || solidAt(pos.x, pos.y)) return false;
+  if (inGate(pos, .35)) return false;   // open or shut, a gate's place stays clear: it may close again
   if (goals.some(g => Math.hypot(pos.x - g.x, pos.y - g.y) < g.r + .3)) return false;
   if (L.src.some(q => Math.hypot(pos.x - q.x, pos.y - q.y) < .7)) return false;
   if ((L.cur || []).some(q => Math.hypot(pos.x - q.x, pos.y - q.y) < .8)) return false;
@@ -3613,7 +3762,7 @@ ui.addEventListener('pointerdown', e => {
   }
   { const gt = gateAt(p);   // tap gates open and close by tapping; a tool under the finger still wins
     if (gt) { if (gateOpen.has(gt)) gateOpen.delete(gt); else gateOpen.add(gt); buildMask(maskCanvas.width, maskCanvas.height);
-      Snd.tick(gateOpen.has(gt) ? 6 : 2, .7); markHint('gate-tap'); st0().edits++; q.mode = 'gate'; return; } }
+      Snd.tick(gateOpen.has(gt) ? 6 : 2, .7); markHint('gate-tap'); st0().edits++; q.mode = 'gate'; freeTools(); return; } }
   const z = zoneAt(p);
   if (z) { Object.assign(q, { mode: 'swipe', zone: z, last: p, dist: 0, pts: [[sx, sy]] }); return; }
   if (detailed()) {
@@ -3636,7 +3785,7 @@ ui.addEventListener('pointermove', e => {
   if (gesture && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.sx - b.sx, a.sy - b.sy), cx = (a.sx + b.sx) / 2, cy = (a.sy + b.sy) / 2;
-    cam.s = gesture.s * d / Math.max(1, gesture.d); camUser = true; zoomStep();
+    cam.s = gesture.s * d / Math.max(1, gesture.d); camUser = true; glideId++;
     clampCam();
     cam.x = gesture.x - (cx - gesture.cx) / cam.s; cam.y = gesture.y + (cy - gesture.cy) / cam.s;
     clampCam();
@@ -3678,7 +3827,7 @@ ui.addEventListener('pointermove', e => {
 });
 function up(e) {
   const q = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
-  if (ptrs.size < 2) { if (gesture && zoomPend) { zoomPend = false; tutMark('zoom'); } gesture = null; }
+  if (ptrs.size < 2) { if (gesture) viewSettled(); gesture = null; }
   if (!q) return;
   if (q.tool && q.tool.fresh) delete q.tool.fresh;   // a plain tap leaves it pointing up at 100%
   if (q.mode === 'swipe' && (q.total || 0) > .6 && !done) { strokes++; markHint('stir'); }
@@ -3687,6 +3836,7 @@ function up(e) {
     if (cur && cur.k === 'swipe' && lng) flashNote('Too long: make a short swipe'); else if (cur && cur.k === 'long' && !lng) flashNote('Too short: swipe farther across');
     tutMark(lng ? 'long' : 'swipe'); if (CTRL_LAB) handNote(q); }
   if ((q.mode === 'ctl' && q.part === 'slider' && q.moved) || (q.mode === 'tool' && q.part === 'aim' && q.aimed && q.tool && !q.tool.lock)) strLinger = { tool: q.tool, until: performance.now() + 1100 };   // a quick drag must not lose the number
+  if (q.mode === 'ctl' && q.moved && midHold && L.midStop && (q.tool.p ?? 1) <= L.midStop.low + 1e-6) { midHold = false; tutMark(L.midStop.step); Snd.bell(1, .5); }
   if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
@@ -3694,7 +3844,7 @@ function up(e) {
     if (q.part === 'body' && q.moved && !q.removed) tutMark('qmove'); if (q.removed) tutMark('qhold'); }
   if (q.mode === 'tool' && q.moved && !q.fresh) st0().edits++;
   if (q.aimed) { aimDrags++; if (aimDrags >= 3) markHint('aim'); if (q.turned) markHint('turn'); if (aimDrags > 6) markHint('strength'); }
-  if (q.snap && q.snap !== snapState()) { undoStack.push(q.snap); if (undoStack.length > 40) undoStack.shift(); markHint('undo-tip'); }
+  if (q.snap && q.snap !== snapState()) { editMark = { t: levelTime, f: goals.map(g => g.fill || 0) }; undoStack.push(q.snap); if (undoStack.length > 40) undoStack.shift(); markHint('undo-tip'); }
   clearTimeout(q.lp);
   if (q.mode === 'ed') { edUp(q); return; }
   if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'body' && !q.removed) {   // tap: lock or unlock the strength
@@ -3709,7 +3859,7 @@ ui.addEventListener('pointercancel', up);
 ui.addEventListener('wheel', e => {
   e.preventDefault();
   const sx = e.clientX * dpr, sy = e.clientY * dpr, before = fromPx(sx, sy);
-  cam.s *= Math.exp(-e.deltaY * .0015); camUser = true; clampCam(); zoomStep(); clearTimeout(zoomWheelT); zoomWheelT = setTimeout(() => { if (zoomPend) { zoomPend = false; tutMark('zoom'); } }, 700);
+  cam.s *= Math.exp(-e.deltaY * .0015); camUser = true; glideId++; clampCam(); clearTimeout(zoomWheelT); zoomWheelT = setTimeout(viewSettled, 500);
   const after = fromPx(sx, sy);
   cam.x += before.x - after.x; cam.y += before.y - after.y; clampCam();
 }, { passive: false });
@@ -3888,7 +4038,9 @@ function pointAt(el, key, text, push) {   // a hint about a button: bubble over 
   if (!el || done || ED || (!push && seen.has('h:' + key))) return null;
   const r = el.getBoundingClientRect(); if (!r.width) return null;
   const up = r.top * dpr > ch / 2;   // buttons low on screen get the bubble above them, high ones below
-  const c = { key, px: cw / 2, py: (up ? r.top - 58 : r.bottom + 58) * dpr, text, tgt: [(r.left + r.width / 2) * dpr, (up ? r.top - 2 : r.bottom + 2) * dpr] };
+  let py = (up ? r.top - 58 : r.bottom + 58) * dpr;
+  const dn = $('done'); if (up && dn && dn.classList.contains('show')) { const d = dn.getBoundingClientRect(); if (d.width && py > (d.top - 40) * dpr) py = (d.top - 40) * dpr; }   // keep clear of the next button
+  const c = { key, px: cw / 2, py, text, tgt: [(r.left + r.width / 2) * dpr, (up ? r.top - 2 : r.bottom + 2) * dpr] };
   if (push !== false) hintCands.push(c); return c;
 }
 function screenHint(key, px, py, text) {
@@ -3966,6 +4118,36 @@ function drawFog(t) {
     if (lamp && !clear && f === L.fog[0] && !goals.some(fogged)) objHint('fog', f.x + f.w / 2, f.y + f.h / 2, 'light the lantern to clear the mist');
   }
 }
+function nudge(key, x, y, text) {   // a tip with a thin line to the thing it is about
+  if (done || ED || seen.has('h:' + key)) return; const [px, py] = toPx(x, y), up = py > topPad + 110 * dpr;
+  hintCands.push({ key, px: cw / 2, py: py + (up ? -64 : 64) * dpr, text, tgt: [px, py + (up ? -10 : 10) * dpr] });
+}
+function waterHeld() { return !!(window.__eddyPause || spotOn || parOn || midHold); }   // anything that stops the water on purpose: never read as a slow phone
+let editMark = null, midHold = false, midShown = false;   // midStop: a lesson stops the water partway and waits for one change
+function midStopCheck() {
+  const m = L.midStop; if (!m || midShown || done || spotOn) return;
+  const open = L.tut && L.tut.find(s => !tutDone.has(s.k)); if (!open || open.k !== m.step || !goals[0] || goals[0].fill < m.fill) return;
+  midShown = midHold = true;   // a selected drain stays selected: its slider is right there
+  startSpot([{ el: 'pw', title: 'Now turn it down', text: `Full strength so far: the bar is red, that is <b>one star</b>. Only the time <b>while the ring fills</b> counts, as an average. ${sel ? 'Use its slider and turn it' : 'Tap the drain and turn it'} down to <b>${pc(m.low)} or less</b>: the water waits for you.` }]);
+}   // the rings' fill at the last change, to notice a change that made things worse
+function ctrlNudges() {   // a tip only when play shows something was missed: once each, and never during a lesson
+  if (done || spotOn || parOn) return;
+  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson: this is how restarting is learnt
+  if (editMark && undoStack.length && levelTime - editMark.t > 2 && levelTime - editMark.t < 8 && goals.some((g, i) => !g.full && editMark.f[i] > .15 && g.fill < editMark.f[i] - .08)) pointAt($('wash'), 'undo', 'that made it worse? tap ↺ to undo the last change');
+  if (!tutAll()) return;
+  const tried = st0().edits - edits0 >= 1 || strokes > 0;
+  const tapG = (L.obs || []).find(o => o.gate === 'tap' || (o.gate && o.gate.tap));
+  if (tapG && levelTime > (tried ? 20 : 40)) nudge('gate-tap', tapG.x, tapG.y, 'gates open and close with a tap');
+  const goalG = (L.obs || []).find(o => o.gate && o.gate.goal !== undefined && !gateIsOpen(o));
+  if (goalG && levelTime > 30) nudge('gate-goal', goalG.x, goalG.y, 'opens when its ring is full');
+  const lamp = (L.lights || []).find(o => !litSet.has(o));
+  if (lamp && !litSet.size && levelTime > 25) nudge(L.fog && goals.some(fogged) ? 'fogpool' : 'lantern', lamp.x, lamp.y, L.fog && goals.some(fogged) ? 'light the lantern with ink to find the pool' : 'touch it with ink: it lights up');
+  const zero = tools.find(t => !t.fresh && (t.p ?? 1) === 0 && t !== sel);
+  if (zero && levelTime > 10) nudge('zero', zero.x, zero.y, 'at 0 it does nothing: tap it and use its slider');
+  if (L.src.some(s => s.amount && (srcUsed.get(s) || 0) >= s.amount)) pointAt($('wash'), 'dry', 'ran dry? hold this to start over');
+  if ($('easy') && !easyNow() && goals.some(g => g.req && !g.done) && (levelTime > 90 || st0().edits - edits0 >= 15)) pointAt($('easy'), 'easy', 'hard to hit the mix? the easy mix has wider bands, one star at most');
+  if (stuck()) pointAt($('next'), 'skip', 'stuck? › skips ahead, ‹ goes back');
+}
 function liveHints() {
   const pump = tools.find(t => t.type === 'pump' && !t.fresh);
   if (pump && !CTRL_LAB) { const h = aimPos(pump); objHint('aim', h.x, h.y + .7, 'drag the dot to aim'); }
@@ -3974,7 +4156,7 @@ function liveHints() {
   if (L === fsTipL && !fsTipUntil && levelTime > 3 && $('teach').hidden) fsTipUntil = levelTime + 6;   // after the title and any welcome card
   if (!CTRL_LAB && L === fsTipL && levelTime < fsTipUntil && !tools.length && !strokes && !$('fs').hidden) {   // a few seconds after opening: offer full screen before anything else
     const c = pointAt($('fs'), 'fs', 'tip: full screen', false); if (c) hintCands.unshift(c); }
-  if (CTRL_LAB) return;   // the lessons' checklist does the explaining
+  if (CTRL_LAB) { midStopCheck(); ctrlNudges(); return; }   // the lessons' checklist does the explaining; after the lessons, tips come only from what the player has not found yet
   if (pump && seen.has('h:aim') && !LAB) objHint('strength', aimPos(pump).x, aimPos(pump).y + .7, 'dot farther out: stronger pump');
   if (pump && seen.has('h:strength') && tools.length && !LAB) objHint('move', pump.x, pump.y - .8, 'drag a pump to move it');
   if (pump && seen.has('h:move') && !LAB) objHint('remove', pump.x, pump.y - .8, 'long-press a pump to remove it');
@@ -4028,7 +4210,8 @@ const DEMO = {
 };
 let seen = new Set();
 try { seen = new Set(JSON.parse(LS.getItem('eddy-seen') || '[]')); } catch (e) {}
-const markSeen = k => { seen.add(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} };
+let levelSeen = new Set(), levelSeenOf = '', labFresh = false;   // what this level showed for the first time (cards, help, firsts), so the Lab's restart can show it all again
+const markSeen = k => { seen.add(k); if (L && levelSeenOf === L.name) levelSeen.add(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} };
 let teachQ = [], teachTimer = 0, demoT0 = 0, demoOff = false;
 const WELCOME = [['Thanks for testing!', 'This is an early test of <b>Eddy</b>. It shows the game idea and its mechanics, a short chapter for each, so expect rough edges. Your feedback is what this is for.<br>Your progress is saved in this browser: you can stop anytime and pick up where you left off.<br>When you are done, or anytime in between, open <b>Menu → Feedback → Save as a file</b> and send it to me. Thank you! Marius']];
 function showTeach() {
@@ -4119,7 +4302,7 @@ function spotTarget(st) {   // -> [cx, cy, R] in CSS px, or null for a card with
   if (st.el) {
     const e = st.el[0] === '.' ? document.querySelector('#tools ' + st.el) : $(st.el);
     if (!e) return undefined; const r = e.getBoundingClientRect(); if (!r.width) return undefined;
-    return [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) / 2 + 10];
+    return r.width > r.height * 2.5 ? [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) / 2 + 10, r.width / 2 + 12, r.height / 2 + 12] : [r.left + r.width / 2, r.top + r.height / 2, Math.max(r.width, r.height) / 2 + 10];
   }
   if (!st.t) return null;
   const w = st.t(); if (!w) return undefined;
@@ -4165,13 +4348,20 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     drawGoalAt(g, x, y, g.r * u, u, T);
     return null;
   }
-  const meterM = (x, y, w, sc, nowP, par, live) => {   // the score meter as it looks in play (bottom left there)
-    const colOf = v => { const n = starsFor(v); return n === 3 ? '#9fe6a8' : n === 2 ? '#ffc070' : '#ff8a8a'; }, max = par * 2;
-    ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.font = '600 14px Outfit, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = colOf(nowP); ctx.fillText('⚡ ' + pc(nowP), x, y);
-    const bx = x + 46, bw = w - 46; ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(bx, y - 8, bw, 6); ctx.fillStyle = colOf(nowP); ctx.fillRect(bx, y - 8, bw * Math.min(1, nowP / max), 6);
-    ctx.fillStyle = '#ffd77a'; ctx.fillRect(bx + bw * par / max - 1, y - 12, 2, 14);
-    ctx.font = '600 13px Outfit, sans-serif'; ctx.fillStyle = sc === null || !live ? 'rgba(225,232,245,.5)' : colOf(sc); ctx.fillText((sc === null ? '–' : pc(sc)) + '/' + pc(par), x, y + 19);
-    ctx.textAlign = 'right'; ctx.font = '13px Outfit, sans-serif'; ctx.fillStyle = '#ffd77a'; ctx.fillText(sc === null ? '☆☆☆' : starStr(starsFor(sc)), x + w, y + 19); ctx.restore(); };
+  const stripC = (x, y, w, h, P, v, icon) => {   // the star bar as it looks in play (bottom left there): rating/most for three, then the zones
+    const P2 = Math.round(P * 1.5), max = P * 2, zone = v <= P ? 0 : v <= P2 ? 1 : 2, C = ['159,230,168', '255,192,112', '255,138,138'];
+    ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '600 13px Outfit, sans-serif'; ctx.fillStyle = `rgb(${C[zone]})`;
+    const a = icon + ' ' + v; ctx.fillText(a, x, y + h / 2); const aw = ctx.measureText(a).width; ctx.globalAlpha = .5; ctx.fillText('/' + P, x + aw, y + h / 2); ctx.globalAlpha = 1;
+    const sx = x + 62, sw = w - 62, r = h / 2, X = q => sx + sw * Math.min(1, q / max), pill = () => { ctx.beginPath(); ctx.arc(sx + r, y + r, r, Math.PI / 2, Math.PI * 1.5); ctx.arc(sx + sw - r, y + r, r, -Math.PI / 2, Math.PI / 2); ctx.closePath(); };
+    ctx.save(); pill(); ctx.clip();
+    [[sx, X(P), 0], [X(P), X(P2), 1], [X(P2), sx + sw, 2]].forEach(([a, b, i]) => { ctx.fillStyle = `rgba(${C[i]},.075)`; ctx.fillRect(a, y, b - a, h); });
+    if (v > 0) { const fx = X(v), g = ctx.createLinearGradient(sx, 0, fx, 0); g.addColorStop(0, `rgba(${C[zone]},.10)`); g.addColorStop(1, `rgba(${C[zone]},.38)`); ctx.fillStyle = g; ctx.fillRect(sx, y, fx - sx, h); ctx.fillStyle = `rgba(${C[zone]},.9)`; ctx.fillRect(fx - 1.6, y, 1.6, h); }
+    ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(X(P), y, 1, h); ctx.fillRect(X(P2), y, 1, h);
+    ctx.restore(); pill(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.font = '9px Outfit, sans-serif';
+    [[sx, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), sx + sw, '★']].forEach(([a, b, st], i) => { ctx.fillStyle = i === zone ? '#ffd77a' : 'rgba(255,215,122,.38)'; ctx.fillText(st, (a + b) / 2, y + h / 2 + 1); });
+    ctx.restore(); };
+  const meterM = (x, y, w, sc, nowP, par) => stripC(x, y - 12, w + 12, 22, pc(par), pc(sc === null ? nowP : sc), '⚡');
   const parL = 1, seg = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   if (kind === 'sswipe') {   // swipe levels: every swipe counts; at or under par, three stars
     const P = 3, zx = 14, zy = 22, zw = W - 28, zh = 58, rx = W - 44, ry = 46, sx = 30, sy = 46, at = [.5, 2.1, 3.7], n = at.filter(a => t > a + .9).length;
@@ -4183,13 +4373,8 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     ctx.fillStyle = inkCss(0, .45); ctx.beginPath(); ctx.ellipse(bx, sy, 16, 9, 0, 0, 6.283); ctx.fill(); ctx.restore();
     const filling = n === 3 && g.fill < 1; if (filling) g.fill = Math.min(1, g.fill + .5 * dt); g.tot = filling ? .3 : 0; g.glow += ((filling ? .7 : 0) - g.glow) * .2;
     drawGoalAt(g, rx, ry, 18, 20, T);
-    const mx = 10, my = 100, mw = 120, max = P * 2.2, col = n <= P ? '#9fe6a8' : '#ffc070';
-    ctx.save(); ctx.textBaseline = 'alphabetic'; ctx.font = '600 14px Outfit, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.fillText('〰 ' + n, mx, my);
-    const bx0 = mx + 46, bw = mw - 46; ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(bx0, my - 8, bw, 6); ctx.fillStyle = col; ctx.fillRect(bx0, my - 8, bw * Math.min(1, n / max), 6);
-    ctx.fillStyle = '#ffd77a'; ctx.fillRect(bx0 + bw * P / max - 1, my - 12, 2, 14);
-    ctx.font = '600 13px Outfit, sans-serif'; ctx.fillStyle = n ? col : 'rgba(225,232,245,.5)'; ctx.fillText(n + '/' + P, mx, my + 19);
-    ctx.textAlign = 'right'; ctx.font = '13px Outfit, sans-serif'; ctx.fillStyle = '#ffd77a'; ctx.fillText('★★★', mx + mw, my + 19); ctx.restore();
-    say(n < 3 ? 'every swipe counts' : 'at or under the gold mark: three stars', W / 2, 11);
+    stripC(10, 88, 150, 22, P, n, '〰');
+    say(n < 3 ? 'every swipe counts' : 'in the green: three stars', W / 2, 11);
     const k = at.findIndex(a => t > a && t < a + .9);
     if (k < 0) return null;
     const m = seg(t, at[k], at[k] + .8), fx0 = sx + (rx - 20 - sx) * k / 3 - 14;
@@ -4208,7 +4393,7 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     ctx.save(); ctx.fillStyle = inkCss(0, .9); ctx.beginPath(); ctx.arc(sx, sy, 5, 0, 6.283); ctx.fill(); ctx.restore();
     stream(sx + 6, sy, rx - 16, ry, 0, g.fill < 1 ? 1 : 0, g.ph, g.front); stream(rx + 16, ry, dx - 14, dy, 0, filling ? .35 : 0, g.ph);
     drawGoalAt(g, rx, ry, 18, 20, T); drawDrainAt(dx, dy, p, 24, T, false); const pg = panelGeoAt(dx, dy, 24, W, H); drawPanelShape(pg, p);
-    const sc = g.n > .02 ? g.w / g.n : null; meterM(10, 92, 120, sc, p, parL, filling);
+    const sc = g.n > .02 ? g.w / g.n : null; meterM(10, 92, 120, sc, p, parL);
     const knob = pg.s0 + (pg.s1 - pg.s0) * p / 2, moving = kind === 'sweak' ? run === 1 && tt > .5 && tt < 1.9 : kind === 'savg' ? g.front > .65 && g.front < 1 : g.fill > .38 && g.fill < .66;
     return moving ? [knob, pg.cy, 1, 1] : null;
   }
@@ -4368,12 +4553,19 @@ function showSpot() {
   if (cy < Hh * .5) card.style.top = Math.min(cy + R + 18, Hh - card.offsetHeight - 12) + 'px';
   else card.style.bottom = Math.min(Hh - (cy - R - 18), Hh - card.offsetHeight - 12) + 'px';
   ring.style.display = '';
+  if (st.bare) { ring.style.display = 'none'; dim.style.background = 'none'; return; }   // placed by its target, nothing drawn around it
   const R0 = Math.hypot(W, Hh), t0 = performance.now(), id = ++spotAnim;
   const frame = () => {
     if (id !== spotAnim) return;
     const k = Math.min(1, (performance.now() - t0) / 500), e = 1 - Math.pow(1 - k, 3), r = R0 + (R - R0) * e;
+    if (tg[3]) {   // a wide target gets a pill, not a circle
+      const hw = tg[3] + (R0 - tg[3]) * (1 - e), hh = tg[4] + (R0 - tg[4]) * (1 - e);
+      dim.style.background = `radial-gradient(ellipse ${hw * 1.25}px ${hh * 1.6}px at ${cx}px ${cy}px, rgba(0,0,0,0) 98%, rgba(0,0,0,.74) 100%)`;
+      Object.assign(ring.style, { left: cx - hw + 'px', top: cy - hh + 'px', width: 2 * hw + 'px', height: 2 * hh + 'px', opacity: e, borderRadius: hh + 'px' });
+    } else {
     dim.style.background = `radial-gradient(circle at ${cx}px ${cy}px, rgba(0,0,0,0) ${r}px, rgba(0,0,0,.74) ${r + 2}px)`;
-    Object.assign(ring.style, { left: cx - r + 'px', top: cy - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: e });
+    Object.assign(ring.style, { left: cx - r + 'px', top: cy - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', opacity: e, borderRadius: '50%' });
+    }
     if (k < 1) requestAnimationFrame(frame);
   };
   frame();
@@ -4398,7 +4590,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-01 08:10 UTC 4e809e6') return null;
+  if (cur === '2026-12-01 23:14 UTC dfc2cb6') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -4406,6 +4598,33 @@ function roundNotice() {   // after an update, returning players choose once: st
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: () => { $('spot').hidden = true; spotOn = false; freshStart(); }, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
+}
+let parOn = false, parThen = null, parFirst = false, parShown = '', parAt = 0;
+function parCardWanted() { return L.par !== undefined && !L.nopar && !ED && !!$('pw'); }
+function showPar() {   // the level announces its stars: a dark card with the star bar and the numbers for each zone; a tap starts the level
+  let el = $('parcard');
+  if (!el) { el = document.createElement('div'); el.id = 'parcard'; document.body.appendChild(el); el.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!parFirst && performance.now() - parAt > 500) hidePar(); }; }   // a tap still meant for the screen before (a rating, next) does not close it unseen
+  const C = CHAPTERS[L.ch], lab = starRanges(), { P, P2, max } = starCuts(), c = [P / 2, (P + P2) / 2, (P2 + max) / 2].map(q => Math.min(100, q / max * 100));
+  el.innerHTML = `<div class="pc"><div class="ch">${tr0(C.name)} ${L.k + 1}</div><div class="tt">${tr0(L.title || L.name)}</div>` + stripHTML(null, true, 'parS') +
+    `<div class="lb">${lab.map((t, i) => `<span style="left:${c[i]}%">${t}</span>`).join('')}</div>` + (relaxedCap() ? `<div class="ez">${tr0('Easy mix: one star at most.')}</div>` : '') + `<div class="go">${tr0('tap to start')}</div></div>`;
+  el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); parOn = true; parShown = L.name; parAt = performance.now();
+}
+function hidePar(keepThen) {
+  const el = $('parcard'); if (el) { el.classList.remove('on'); el.hidden = true; }
+  if (!parOn) return; parOn = false; Snd.tick(4, .5);
+  if (!keepThen) { const f = parThen; parThen = null; if (f) f(); }
+}
+const afterPar = f => { if (parOn || parFirst) parThen = f; else f(); };
+function parFirstSteps() {   // the first time a level gives stars: what they mean on the start card, then the same bar down in the corner; the first power level explains power
+  const sw = strokeLevel(), { P } = starCuts(), again = seen.has('stars');
+  parFirst = true; markSeen('stars'); if (!sw) markSeen('stars-power');
+  if (again && !sw) { startSpot([{ el: 'parS', bare: true, title: 'Stars for power', text: `With tools, the stars count <b>power</b>: the average strength of your tools <b>while ink fills the ring</b>. One tool at full strength is 100. Less power, more stars. Here: <b>0–${P}</b> gives three.` }]);
+    spotAfter = () => { parFirst = false; hidePar(true); const f = parThen; parThen = null; if (f) f(); }; return; }
+  startSpot([{ el: 'parS', bare: true, title: 'Stars', text: sw ? `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: <b>1–${P} swipes</b> give three.` : `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: power <b>0–${P}</b> gives three.` }]);
+  spotAfter = () => { hidePar(true); setTimeout(() => {
+    startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your power</b> while ink fills the ring, and after the slash the most for three stars. Stay in the green.' }]);
+    spotAfter = () => { parFirst = false; const f = parThen; parThen = null; if (f) f(); };
+  }, 300); };
 }
 function maybeTeach() {
   clearTimeout(teachTimer); $('teach').hidden = true; teachQ = [];
@@ -4415,21 +4634,24 @@ function maybeTeach() {
   $('spot').hidden = true; spotOn = false; spotAnim++;
   const q = [];
   const rn = roundNotice(); if (rn) { teachTimer = setTimeout(() => startSpot([rn]), stepCount < 200 ? 2200 : 600); return; }
+  hidePar(true); parThen = null; parFirst = false;
+  const ann = parCardWanted() && parShown !== L.name, annFirst = ann && (!seen.has('stars') || (!strokeLevel() && !seen.has('stars-power')));
+  if (ann) { showPar(); if (annFirst) { parFirst = true; teachTimer = setTimeout(parFirstSteps, stepCount < 200 ? 1400 : 700); } }
   if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Thank you for testing!', text: 'This is a test of the new Eddy: short lessons, each followed by a few levels to play, about half an hour. At the end, please send me your feedback (menu › Feedback).' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
   if (L.spot && !seen.has('spot:' + L.name)) q.push(...L.spot);
-  if (CTRL_LAB && L.help && !L.helpLater && !seen.has('spot:' + L.name) && !(L.tut || []).some(s => s.k === 'help')) { q.helpAfter = true; if (!q.length) { markSeen('spot:' + L.name); setTimeout(() => { if (!spotOn) openHelp(); }, 900); return; } }
+  if (CTRL_LAB && L.help && !L.helpLater && !seen.has('spot:' + L.name) && !(L.tut || []).some(s => s.k === 'help')) { q.helpAfter = true; if (!q.length) { markSeen('spot:' + L.name); afterPar(() => setTimeout(() => { if (!spotOn) openHelp(); }, ann ? 400 : 900)); return; } }
   else if (L.help && !L.helpLater && !(L.tut || []).some(s => s.k === 'help') && !seen.has('spot:' + L.name)) { q.push({ el: 'helpb', title: L.helpTitle || 'How it works', text: 'This shows how it works. It opens now, and the <b>?</b> shows it again anytime.' }); q.helpAfter = true; }
   if (SPOT[L.name] && !seen.has('spot:' + L.name) && L.name !== 'Your Look') q.push(...SPOT[L.name]);
   if (L.hold && !CTRL_LAB && !seen.has('spot:hold') && !SPOT[L.name] && !L.spot) q.push(SPOT['Seesaw'][0]);
   if (!q.length) return;
-  teachTimer = setTimeout(() => {
+  afterPar(() => teachTimer = setTimeout(() => {
     if (!$('menu').hidden) return;
     markSeen('welcome'); if (window.EDDY_LAB) markSeen('intro2'); markSeen('spot:' + L.name); if (L.hold) markSeen('spot:hold');
     if (lp) { markSeen('lookpick'); lookAfter = true; }
     startSpot(q);
-  }, stepCount < 200 ? 2200 : 600);   // let the title fade first on launch
+  }, ann ? 350 : stepCount < 200 ? 2200 : 600));   // let the title fade first on launch
   return;
   let T = null;
   teachTimer = setTimeout(() => {   // only counts as seen once it is actually on screen
@@ -4770,7 +4992,7 @@ function loop(now) {
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { lookTime[lookLines ? 'lines' : 'glow'] += real; { const k = lookInk.join('+') + ' ' + (lookVivid ? 'vivid' : 'pastel'); lookTime[k] = (lookTime[k] || 0) + real; } lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
-  if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !window.__eddyPause && !spotOn && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
+  if ((qPref === 'auto' || physPref === 'auto') && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
@@ -4787,11 +5009,13 @@ function loop(now) {
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
-  if (!window.__eddyPause && !spotOn) {
+  if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
+    if (!waterHeld()) {
     acc += real;
     let n = Math.min(4, Math.max(0, Math.round(acc / CFG.DT)));   // round, not floor: a refresh that comes a hair early still gets its step
     for (let i = 0; i < n; i++) simStep();
     acc -= n * CFG.DT; if (Math.abs(acc) > CFG.DT) acc = 0;
+    } else acc = 0;
     if (previewWanted()) velSample();
     render(simTime);
     zoneFlash = Math.max(0, zoneFlash - real * 1.5);
@@ -4910,11 +5134,10 @@ $('dots').addEventListener('click', () => {
 });
 
 let rz;
+function refitCam() { if (!simReady || cw < 2) return; resize(); if (!camUser) { cam.s = cam.fit * startZoom(); cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2; clampCam(); } }
 if (window.ResizeObserver) {   // the bars change height after a level is laid out (tool chips, a two-line title): fit the tank again, unless the player zoomed
   let rh = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(rh); rh = requestAnimationFrame(() => {
-    if (!simReady || cw < 2) return;
-    resize();
-    if (!camUser) { cam.s = cam.fit * startZoom(); cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2; clampCam(); }
+    refitCam();
   }); });
   ro.observe($('top')); ro.observe($('bottom'));
 }
@@ -4938,7 +5161,7 @@ loadLevel(li);
 requestAnimationFrame(loop);
 
 for (const l of LEVELS) if (l.zones && !Object.keys(l.tools).length && bestPower[l.name] === 0) { delete bestPower[l.name]; delete bestStars[l.name]; }
-window.__eddy = { tutMark: k => tutMark(k), exportText: () => buildExport({ querySelector: () => null }), lv0: () => LEVELS[0].name, menu: p => openMenu(p), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
+window.__eddy = { tutMark: k => tutMark(k), get midHold() { return midHold; }, exportText: () => buildExport({ querySelector: () => null }), lv0: () => LEVELS[0].name, menu: p => openMenu(p), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
   loadLevel, place(type, x, y, a, p) { const t = { type, x, y, a: a === undefined ? Math.PI / 2 : a, p: p || 1, pad: (L.pads || []).find(q => q.x === x && q.y === y) || null }; tools.push(t); renderTools(); return t; },
   clearTools() { tools = []; renderTools(); },
   toScreen(x, y) { const [a, b] = toPx(x, y); return [a / dpr, b / dpr]; },
