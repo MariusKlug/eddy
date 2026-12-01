@@ -825,6 +825,7 @@ Object.assign(DE, {
 "Long Way Down": "Weit hinunter",
 "Walls": "Wände",
 "Moving parts": "Bewegte Teile",
+"Turn on easy mix: the two circles, bottom right": "Schalte die leichte Mischung ein: die zwei Kreise unten rechts"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. A tool at <b>full strength<\/b> costs 100\. Turn your tools <b>down<\/b> with their sliders for a cheaper run\. To try again, <b>hold ↺<\/b> to start the level over\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Ein Werkzeug auf <b>voller Stärke</b> kostet 100. Dreh deine Werkzeuge mit ihren Reglern <b>herunter</b>, dann wird es günstiger. Für einen neuen Versuch <b>halt ↺ gedrückt</b>.']);
@@ -846,7 +847,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;left:0;right:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 12px;transition:opacity .8s}
 #top{top:0;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 70%,transparent)}
 #bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.5) 35%,rgba(0,0,0,.7))}
-body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #tools,body.zen #side>:not(#zen){opacity:0;pointer-events:none}
+body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #side>:not(#zen){opacity:0;pointer-events:none}
 body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}
 .hud button{pointer-events:auto}
 #titlebox{flex:1;text-align:center;pointer-events:auto;text-shadow:0 1px 10px #000,0 0 2px #000}
@@ -900,7 +901,7 @@ button:active{transform:scale(.96)}
 .tool.sel{background:rgba(140,200,255,.2);border-color:rgba(160,215,255,.65)}
 .tool.empty{opacity:.4}
 .tool b{font-weight:500}
-#side{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
+#side{display:flex;gap:6px;flex-shrink:0}#rcol{margin-left:auto;flex-shrink:0}
 @media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
 .pw{display:flex;flex-direction:column;justify-content:center;gap:5px;line-height:1.1;padding:0 4px;text-shadow:0 1px 6px #000;min-width:118px}
 .pw .top,.pw .sc{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -912,7 +913,7 @@ button:active{transform:scale(.96)}
 .pw b.ok{color:#9fe6a8}.pw b.mid{color:#ffc070}.pw b.hi{color:#ff8a8a}.pw .fill.ok{background:#9fe6a8}.pw .fill.mid{background:#ffc070}.pw .fill.hi{background:#ff8a8a}
 .pw:not(.live) .sc b{color:rgba(225,232,245,.5)}.pw .bar .par.two{background:rgba(255,215,122,.45);top:-2px;bottom:-2px}
 .chip{height:34px;align-self:center;padding:0 12px;border-radius:17px;font-size:12px;background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.3);color:#dfe8ff}
-#easy{position:fixed;right:12px;top:calc(var(--topbar,96px) + 8px);z-index:6}
+#rcol{display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px}#play{display:flex;gap:4px;align-items:center}#easyslot{display:contents}#easy.on{color:#ffd77a;border-color:rgba(255,214,120,.85);box-shadow:0 0 14px rgba(255,214,120,.5)}
 #tunep,#inkp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(380px,94vw);z-index:12;
   background:rgba(6,8,18,.86);border:1px solid rgba(190,225,255,.22);border-radius:14px;padding:10px 14px 8px;font-size:13px;color:#dfe8ff;backdrop-filter:blur(6px)}
 #tunep .row,#inkp .row{display:grid;grid-template-columns:108px 1fr 92px;align-items:center;gap:8px;height:34px}
@@ -1028,7 +1029,7 @@ body.editing #bottom{display:none}
 #menu textarea{width:100%;min-height:110px;margin:8px 0;background:rgba(255,255,255,.06);color:#dfe8ff;border:1px solid rgba(170,190,255,.25);border-radius:10px;padding:8px;font:12px ui-monospace,monospace;word-break:break-all}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}#done{transition:none}#intro{display:none}}
 #spot .inst{margin-top:10px;background:rgba(255,214,120,.22);border:1px solid rgba(255,214,120,.7);color:#fff3d6;border-radius:10px;padding:7px 14px;font:600 14px Outfit,sans-serif}
-@media (max-width:400px){#side .icon{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important}#side .icon svg{width:19px;height:19px}#side{gap:2px}#bottom{padding:10px 6px}}
+@media (max-width:440px){#play .icon,#side .icon{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important}#side .icon svg{width:19px;height:19px}#side{gap:2px}#bottom{padding:10px 6px}}
 </style>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </head>
@@ -1043,14 +1044,13 @@ body.editing #bottom{display:none}
 </div>
 <div class="hud" id="bottom">
   <div id="tools"></div>
-  <div id="side">
+  <div id="rcol"><div id="play"><span id="easyslot"></span><button class="icon" id="wash" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div><div id="side">
     <button class="icon" id="tuneb" aria-label="Tuning" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 10a5.5 5.5 0 0 1-7.3 5.2L7.5 21.4a2 2 0 0 1-2.9-2.9l6.2-6.2A5.5 5.5 0 0 1 16 5l-1.3 1.3z"/></svg></button>
     <button class="icon" id="lookb" aria-label="Switch look" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#05060c"/><circle cx="15" cy="12" r="2" fill="#05060c"/><circle cx="8" cy="18" r="2" fill="#05060c"/></svg></button>
     <button class="icon" id="snd" aria-label="Sound"></button>
-    <button class="icon" id="wash" aria-label="Restart level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
     <button class="icon" id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="icon" id="zen" aria-label="Hide the interface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
-  </div>
+  </div></div>
 </div>
 <div id="perf" hidden></div>
 <div id="menu" hidden></div>
@@ -1111,7 +1111,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 05:51 UTC 8f16a5f';
+const BUILD = '2026-12-01 06:09 UTC 11fbdc9';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1513,7 +1513,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
   { name: "Quick controls", blurb: "The same tools, with fewer steps.", levels: [
     { name: "c-quick", title: "Quick controls", ctrl: "quick", nopar: true, choose: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 0 }], tut: [{ k: "qplace", text: "Touch the water and drag: place and aim a pump in one go" }, { k: "qhold", text: "Long-press the pump until the ring at the top closes: it is picked up" }, { k: "qplace2", after: "qhold", text: "Place it again" }, { k: "qdot", text: "Drag its dot: around to aim it, farther out or in to change the strength" }, { k: "qlock", after: "qdot", text: "Tap the pump to lock its strength" }, { k: "qturnL", after: "qlock", text: "Drag the dot around: now it only turns, the strength stays" }, { k: "qunlock", after: "qturnL", text: "Tap the pump again to unlock it" }, { k: "qturnU", after: "qunlock", text: "Drag the dot: now it changes the strength again, as before" }, { k: "qmove", text: "Drag the pump itself to move it" }], helpTitle: "Quick controls", help: [["place", "Touch the water and keep your finger down, then drag: the pump appears and points where you drag. How far you drag sets its strength."], ["hold", "Long-press a pump to pick it up. A ring fills at the top of the screen, where your finger does not cover it; when it closes, the pump is gone."], ["strength", "The dot sets the strength: drag it farther out to push harder."], ["qlock", "Tap a pump to lock its strength (gold ring round the pump). Then dragging the dot only turns it. Tap again to unlock."], ["move", "Drag the pump itself to move it."]] }] },
   { name: "Mixing", blurb: "Rings that want a recipe.", levels: [
-    { name: "c-mix", title: "Mixed rings", par: 12, easy: true, tools: {  }, obs: [], goals: [{ x: 5, y: 14, r: 1.4, req: [[0.35, 0.65], , [0.35, 0.65]] }], src: [{ x: 1.5, y: 2.5, dx: 1, dy: 0.1, ink: 0 }, { x: 8.5, y: 2.5, dx: -1, dy: 0.1, ink: 2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tut: [{ k: "one", text: "Swipe in only one colour: the ring stops filling" }, { k: "band", text: "Bring in both colours, enough of each, so the ring fills" }, { k: "easyon", text: "Turn on easy mix", spot: { el: "easy", title: "Easy mix", text: "With <b>easy mix</b> the ring accepts a much wider range of mixes, so mixing is easier. But you get <b>one star at most</b>. Try it." } }, { k: "easyoff", after: "easyon", text: "Turn easy mix off again" }, { k: "fill", text: "Fill the ring with the exact mix" }], helpTitle: "Mixed rings", help: [["gpie", { target: "This ring wants a mix. Its rim is the recipe: each coloured part shows how much of that colour the ring needs at least, and the grey part can be any colour. The pie shows the mix arriving now. When it has enough of every colour, the ring fills.", bars: "This ring wants a mix. Under it is one bar per colour: the coloured band is the share the ring accepts, the white mark is the share arriving now. When every mark sits inside its band, the ring fills." }]] },
+    { name: "c-mix", title: "Mixed rings", par: 12, easy: true, tools: {  }, obs: [], goals: [{ x: 5, y: 14, r: 1.4, req: [[0.35, 0.65], , [0.35, 0.65]] }], src: [{ x: 1.5, y: 2.5, dx: 1, dy: 0.1, ink: 0 }, { x: 8.5, y: 2.5, dx: -1, dy: 0.1, ink: 2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tut: [{ k: "one", text: "Swipe in only one colour: the ring stops filling" }, { k: "band", text: "Bring in both colours, enough of each, so the ring fills" }, { k: "easyon", text: "Turn on easy mix: the two circles, bottom right", spot: { el: "easy", title: "Easy mix", text: "With <b>easy mix</b> the ring accepts a much wider range of mixes, so mixing is easier. But you get <b>one star at most</b>. Try it." } }, { k: "easyoff", after: "easyon", text: "Turn easy mix off again" }, { k: "fill", text: "Fill the ring with the exact mix" }], helpTitle: "Mixed rings", help: [["gpie", { target: "This ring wants a mix. Its rim is the recipe: each coloured part shows how much of that colour the ring needs at least, and the grey part can be any colour. The pie shows the mix arriving now. When it has enough of every colour, the ring fills.", bars: "This ring wants a mix. Under it is one bar per colour: the coloured band is the share the ring accepts, the white mark is the share arriving now. When every mark sits inside its band, the ring fills." }]] },
     { name: "p-longway", title: "Long Way Down", par: 2.3, play: true, easy: true, src: [{ x: 1.2, y: 18.6, dx: 1, dy: 0, ink: 0 }, { x: 1.2, y: 17.2, dx: 1, dy: 0, ink: 1 }], goals: [{ x: 8.6, y: 1.9, r: 1.25, req: [[0.5, 0.68], [0.3, 0.5]] }], cur: [{ type: "drain", x: 5.2, y: 4.2 }], obs: [{ t: "r", x: 3.5, y: 15.5, w: 7, h: 0.5 }, { t: "r", x: 6.5, y: 11.5, w: 7, h: 0.5 }, { t: "r", x: 3.5, y: 7.5, w: 7, h: 0.5 }], tools: { pump: 3 } },
     { name: "p-some", par: 1.7, src: [{ x: 1.5, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 8.5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 16, r: 1.3, req: [[0.3, 1], [0.3, 1]] }], obs: [{ t: "c", x: 5, y: 9.5, r: 1.4 }], tools: { pump: 2 }, title: "Some of Each", play: true, easy: true },
     { name: "c-rings", title: "Ring style", rimpick: true, showcase: true, flow: true, nopar: true, tools: {  }, src: [{ x: 1.6, y: 18.8, dx: 0, dy: -1, ink: 0 }, { x: 5, y: 18.8, dx: 0, dy: -1, ink: 1 }, { x: 8.4, y: 18.8, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 2.6, y: 14.2, r: 1.1, req: [[0.3, 1], [0.3, 1]] }, { x: 7.4, y: 14.2, r: 1.1, req: [null, [0.3, 0.5], [0.5, 0.68]] }, { x: 5, y: 10.6, r: 1.2, req: [[0.25, 1], [0.25, 1], [0.25, 1]] }, { x: 2.6, y: 7, r: 1.1, req: [[0.3, 1], [0, 0.05], [0.3, 1]] }, { x: 7.4, y: 7, r: 1.1, req: [null, [0.7, 1]] }], obs: [{ t: "c", x: 5, y: 17, r: 0.6 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ title: "Ring style", text: "Rings can show their recipe in different ways. Swipe the ink around, try each style below, and keep the one you read best. It is saved and sent with your feedback; you can change it later with the look button." }] }] },
@@ -1541,6 +1541,7 @@ let swipes = [];
 let dye, vel, div, curlT, press, bloomA, bloomB, maskTex, measureT, parts;
 let cw = 1, ch = 1, dpr = 1, kCells = 1, topPad = 0, botPad = 0, midY = 0;
 const cam = { x: 5, y: 10, s: 40, fit: 40, min: 20, max: 80 };
+let camUser = false;   // the player zoomed or panned this level: keep their view when the screen changes
 const maskCanvas = document.createElement('canvas');
 const mctx = maskCanvas.getContext('2d', { willReadFrequently: true });
 let maskData = null;
@@ -2740,7 +2741,8 @@ function renderTools() {
   $('tools').innerHTML = types.map(k =>
     `<button class="tool ${k === curTool ? 'sel' : ''} ${left(k) ? '' : 'empty'}" data-k="${k}" aria-label="${NAMES[k]}s left">${ICON[k]}<b>${left(k)}</b></button>`).join('') +
     (L.par !== undefined && !L.nopar && (types.length || strokeLevel()) ? '<span id="pw" class="pw"></span>' : '') +
-    (window.EDDY_LAB && (!CTRL_LAB || L.easy) && (L.goals || []).some(g => g.req) ? `<button id="easy" class="chip ${easyNow() ? 'on' : ''}">${easyNow() ? 'easy mix ✓' : 'easy mix'}</button>` : '');
+    '';
+  $('easyslot').innerHTML = window.EDDY_LAB && (!CTRL_LAB || L.easy) && (L.goals || []).some(g => g.req) ? `<button id="easy" class="icon ${easyNow() ? 'on' : ''}" aria-label="Easy mix" aria-pressed="${easyNow()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg></button>` : '';   // next to undo: the two buttons that belong to playing
   if ($('easy')) $('easy').onclick = () => {
     if (easySet.has(L.name)) easySet.delete(L.name); else easySet.add(L.name);
     try { LS.setItem('eddy-easy', JSON.stringify([...easySet])); } catch (e) {}
@@ -2938,7 +2940,7 @@ function loadLevel(i) {
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
     buildSim(); simReady = true;
-    cam.s = 0; resize();
+    cam.s = 0; camUser = false; resize();
     cam.s = cam.fit;
     cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2;
     clampCam();
@@ -3269,7 +3271,7 @@ function renderTut() {
   if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
-function placeEasy() { const e = $('easy'), tl = $('tutl'); if (e) e.style.top = tl && !tl.hidden ? Math.round(tl.getBoundingClientRect().bottom + 8) + 'px' : ''; }   // the easy mix chip sits under a lesson's checklist
+function placeEasy() {}   // the easy mix button now sits with undo in the bottom bar   // the easy mix chip sits under a lesson's checklist
 function handNote(q) {   // where a thumb sits shows in how its strokes bend: a right thumb pivots bottom right, so its strokes bulge to the upper left
   const pts = q.pts; if (!pts || pts.length < 6) return;
   const a = pts[0], b = pts[pts.length - 1], m = pts[pts.length >> 1], ch0 = Math.hypot(b[0] - a[0], b[1] - a[1]); if (ch0 < 60 * dpr) return;
@@ -3543,7 +3545,7 @@ ui.addEventListener('pointermove', e => {
   if (gesture && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()];
     const d = Math.hypot(a.sx - b.sx, a.sy - b.sy), cx = (a.sx + b.sx) / 2, cy = (a.sy + b.sy) / 2;
-    cam.s = gesture.s * d / Math.max(1, gesture.d);
+    cam.s = gesture.s * d / Math.max(1, gesture.d); camUser = true;
     clampCam();
     cam.x = gesture.x - (cx - gesture.cx) / cam.s; cam.y = gesture.y + (cy - gesture.cy) / cam.s;
     clampCam();
@@ -3579,7 +3581,7 @@ ui.addEventListener('pointermove', e => {
     } else zoneFlash = .4;
     q.last = p;
   } else if (q.mode === 'pending' || q.mode === 'pan') {
-    if (q.mode === 'pending') { q.mode = 'pan'; q.cy0 = cam.y; q.cx0 = cam.x; q.sx0 = q.sx; q.sy0 = q.sy; }
+    if (q.mode === 'pending') { q.mode = 'pan'; q.cy0 = cam.y; q.cx0 = cam.x; q.sx0 = q.sx; q.sy0 = q.sy; camUser = true; }
     cam.y = q.cy0 + (q.sy - q.sy0) / cam.s; cam.x = q.cx0 - (q.sx - q.sx0) / cam.s; clampCam();
   }
 });
@@ -3616,7 +3618,7 @@ ui.addEventListener('pointercancel', up);
 ui.addEventListener('wheel', e => {
   e.preventDefault();
   const sx = e.clientX * dpr, sy = e.clientY * dpr, before = fromPx(sx, sy);
-  cam.s *= Math.exp(-e.deltaY * .0015); clampCam();
+  cam.s *= Math.exp(-e.deltaY * .0015); camUser = true; clampCam();
   const after = fromPx(sx, sy);
   cam.x += before.x - after.x; cam.y += before.y - after.y; clampCam();
 }, { passive: false });
@@ -4820,6 +4822,14 @@ $('dots').addEventListener('click', () => {
 });
 
 let rz;
+if (window.ResizeObserver) {   // the bars change height after a level is laid out (tool chips, a two-line title): fit the tank again, unless the player zoomed
+  let rh = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(rh); rh = requestAnimationFrame(() => {
+    if (!simReady || cw < 2) return;
+    resize();
+    if (!camUser) { cam.s = cam.fit; cam.x = L.camX !== undefined ? L.camX : VW / 2; cam.y = L.camY !== undefined ? L.camY : H / 2; clampCam(); }
+  }); });
+  ro.observe($('top')); ro.observe($('bottom'));
+}
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resize(); if (!simReady && cw > 1) loadLevel(li); }, 120); });   // started before the window had a size (cold app start)
 // the phone can take the GPU away while the app sits in the background: come back with a fresh start (progress is saved)
 canvas.addEventListener('webglcontextlost', e => e.preventDefault());
@@ -4860,7 +4870,7 @@ window.__eddy = { tutMark: k => tutMark(k), get sel() { return sel; }, get tutDo
     return Array.from(out, v => v / 16);
   },
   manualStep(k, draw = true) { for (let i = 0; i < k; i++) simStep(); if (draw) { render(simTime); drawUI(simTime); } } };
-window.__eddyDraw = { drawGoalAt, judge, relInks, INKS, get ctx() { return ctx; }, set ctx(c) { ctx = c; }, get dpr() { return dpr; }, set dpr(d) { dpr = d; }, set rim(m) { rimMode = m; } };
+window.__eddyDraw = { drawGoalAt, judge, relInks, INKS, get cam() { return cam; }, get pads() { return [topPad, botPad, dpr, ch, cw, VW, H]; }, get ctx() { return ctx; }, set ctx(c) { ctx = c; }, get dpr() { return dpr; }, set dpr(d) { dpr = d; }, set rim(m) { rimMode = m; } };
 
 }
 </script>
