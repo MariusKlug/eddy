@@ -830,7 +830,19 @@ Object.assign(DE, {
 "Tap the eye to hide the buttons": "Tipp aufs Auge, um die Knöpfe auszublenden",
 "Zoom with two fingers to your liking and move around with them. Your zoom is kept for the next levels": "Zoom mit zwei Fingern, wie es dir gefällt, und verschieb die Ansicht mit ihnen. Dein Zoom bleibt für die nächsten Levels",
 "Use the slider under it: set the pull to full, then low, then half": "Nimm den Regler darunter: Stell den Sog erst auf voll, dann schwach, dann halb",
-"Use the slider under it: set the strength to full, then low, then half": "Nimm den Regler darunter: Stell die Stärke erst auf voll, dann schwach, dann halb"
+"Use the slider under it: set the strength to full, then low, then half": "Nimm den Regler darunter: Stell die Stärke erst auf voll, dann schwach, dann halb",
+"Eddy was updated": "Eddy wurde aktualisiert",
+"There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.": "Es gibt eine neue Version. Fang von vorn an, um alles ab der ersten Lektion zu sehen, oder behalte deinen Fortschritt und spiel weiter.",
+" If you reset, your results so far are still kept in your feedback file.": " Auch wenn du zurücksetzt, bleiben deine bisherigen Ergebnisse in deiner Feedback-Datei.",
+"There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on. If you reset, your results so far are still kept in your feedback file.": "Es gibt eine neue Version. Fang von vorn an, um alles ab der ersten Lektion zu sehen, oder behalte deinen Fortschritt und spiel weiter. Auch wenn du zurücksetzt, bleiben deine bisherigen Ergebnisse in deiner Feedback-Datei.",
+"Yes, reset, I want to see the full new version": "Ja, zurücksetzen, ich will die ganze neue Version sehen",
+"No, I want to keep my progress and continue": "Nein, ich will meinen Fortschritt behalten und weiterspielen",
+"Clear feedback": "Feedback löschen",
+"erase all results and answers, keep progress": "alle Ergebnisse und Antworten löschen, Fortschritt bleibt",
+"Tap again to start over: progress, stars and settings": "Nochmal tippen, um neu anzufangen: Fortschritt, Sterne und Einstellungen",
+"Tap again to erase all results and answers, also from earlier rounds": "Nochmal tippen, um alle Ergebnisse und Antworten zu löschen, auch aus früheren Runden",
+"Feedback cleared": "Feedback gelöscht",
+"your progress is kept": "dein Fortschritt bleibt"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. A tool at <b>full strength<\/b> costs 100\. Turn your tools <b>down<\/b> with their sliders for a cheaper run\. To try again, <b>hold ↺<\/b> to start the level over\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Ein Werkzeug auf <b>voller Stärke</b> kostet 100. Dreh deine Werkzeuge mit ihren Reglern <b>herunter</b>, dann wird es günstiger. Für einen neuen Versuch <b>halt ↺ gedrückt</b>.']);
@@ -891,7 +903,7 @@ body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);bac
 #spot .row .n{flex:1;text-align:center;font-size:13px;opacity:.55}
 #spot .row button{border:0;border-radius:12px;font:500 16px Outfit,sans-serif;color:#fff;padding:11px 16px}
 #spot .row .go{background:rgba(255,214,120,.28);min-width:110px}
-#spot .row .skip{background:none;opacity:.6;padding-left:2px}
+#spot .row .skip{background:none;opacity:.6;padding-left:2px}#spot .card.stack .row{flex-direction:column-reverse;align-items:stretch;gap:8px}#spot .card.stack .row .n{display:none}#spot .card.stack .row button{text-align:center;line-height:1.3}#spot .card.stack .row .skip{background:rgba(255,255,255,.08);opacity:1;padding-left:16px}
 #dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.2)}
 #dots i.done{background:rgba(190,225,255,.85)}
 #dots i.cur{outline:1px solid rgba(255,255,255,.8);outline-offset:2px}
@@ -990,8 +1002,8 @@ body.menu-open #top > :not(#burger){visibility:hidden}
 #menu .set.choose button{height:auto;min-height:54px;padding:8px 16px;gap:10px}#menu .set.choose button b{font-weight:600}#menu .set.choose button span{flex:1;text-align:left}#menu .set.choose button i{font-style:normal;opacity:0;color:#f2c36b;font-size:18px}#menu .set.choose button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .set.choose button.on i{opacity:1}
 #menu .set button[aria-pressed=true] span{opacity:1;color:#bfe8c8}
 #menu textarea{width:100%;min-height:160px;margin-top:8px;background:rgba(255,255,255,.05);color:#dfe;border:1px solid rgba(255,255,255,.15);border-radius:10px;font:12px/1.4 ui-monospace,monospace;padding:10px;user-select:text;-webkit-user-select:text}
-#menu .reset{display:block;margin:4px 0 0;padding:0 16px;font-size:14px;background:none;width:100%;border-radius:14px;text-align:left;opacity:.75}
-#menu .reset[data-armed]{opacity:1;border-color:rgba(255,150,170,.7);color:#ffc0cc}
+#menu .reset,#menu .fbclear{display:block;margin:4px 0 0;padding:0 16px;font-size:14px;background:none;width:100%;border-radius:14px;text-align:left;opacity:.75}
+#menu .reset[data-armed],#menu .fbclear[data-armed]{opacity:1;border-color:rgba(255,150,170,.7);color:#ffc0cc}
 #title{cursor:pointer}
 #title::after{content:' ▾';font-size:12px;opacity:.5}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:#000}
@@ -1116,7 +1128,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 06:37 UTC f3dc8de';
+const BUILD = '2026-12-01 06:54 UTC bffb5a6';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -2750,7 +2762,23 @@ function updatePower() {   // a meter: the bar is the power now against par (the
 }
 const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
-function buildExport(m) {   // the feedback file: this round, then round 1 if the player started fresh after the update
+function oldRounds() { let a = []; try { a = JSON.parse(LS.getItem('eddy-rounds') || '[]'); const r1 = LS.getItem('eddy-round1'); if (r1) { a.unshift(r1); LS.setItem('eddy-rounds', JSON.stringify(a)); LS.removeItem('eddy-round1'); } } catch (e) {} return Array.isArray(a) ? a : []; }
+function buildExport(m) {   // the feedback file: this round, then every earlier round, newest first
+  const rs = oldRounds(), own = exportRound(m);
+  return rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own;
+}
+function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || S.time)) || Object.keys(survey).length || Object.keys(ratings).length; }
+function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
+function freshStart() {   // play as new, like on a new phone; the feedback so far is kept quietly as an earlier round
+  archiveRound(); let keep = null; try { keep = LS.getItem('eddy-rounds'); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-build', BUILD.split(' ').pop()); } catch (e) {}
+  location.reload();
+}
+function clearFeedback() {   // erase every result and answer, this round and the earlier ones; progress and settings stay
+  stats = {}; survey = {}; ratings = {};
+  try { ['eddy-rounds', 'eddy-round1', 'eddy5-stats', 'eddy-survey', 'eddy-ratings'].forEach(k => LS.removeItem(k)); } catch (e) {}
+}
+function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
     const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, look time glow ${Math.round(lookTime.glow / 60)}m / lines ${Math.round(lookTime.lines / 60)}m, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
@@ -2793,7 +2821,6 @@ function buildExport(m) {   // the feedback file: this round, then round 1 if th
       }
       const note = (m.querySelector('#lab-note') || {}).value; if (note) lines.push('', 'Note: ' + note.trim());
     }
-    try { const r1 = LS.getItem('eddy-round1'); if (r1) lines.push('', '=== Earlier rounds ===', r1); } catch (e) {}
     return lines.join('\n');
 }
 function renderTools() {
@@ -2829,7 +2856,7 @@ function openMenu(page) {
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, copy for Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
       <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button>
-      <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button>' : ''}</div></section>`;
+      <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
     const head = window.EDDY_LAB && !C.custom ? '' : ci === 0 ? '<h2 class="area">Tinker<small>pumps, drains and recipes: think, try, refine</small></h2>' : C.area === 'flow' && CHAPTERS[ci - 1].area !== 'flow' ? '<h2 class="area">Flow<small>no tools, no par: swipe the water and play</small></h2>' : C.custom ? '<h2 class="area">Yours</h2>' : '';
@@ -2950,14 +2977,14 @@ function openMenu(page) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     lab.textContent = 'saved to your downloads: ' + name;
   };
-  const rb = m.querySelector('.reset');
-  rb.onclick = () => {   // two taps, so it can't happen by accident
-    if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.textContent = CTRL_LAB ? 'Tap again to erase everything: progress, settings and notes' : 'Tap again to erase all progress and stars'; return; }
-    if (CTRL_LAB) { try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); localStorage.removeItem('eddy-lang'); } catch (e) {} location.reload(); return; }   // a full fresh start, like a new phone
-    doneSet = new Set(); bestStars = {}; bestPower = {};
-    stats = {};
-    try { ['eddy5-done', 'eddy5-stars', 'eddy5-power', 'eddy5-level', 'eddy5-stats', 'eddy-seen'].forEach(k => LS.removeItem(k)); } catch (e) {}
-    seen.clear(); m.hidden = true; loadLevel(0); setHint('Progress erased. Fresh start.', true);
+  const rb = m.querySelector('.reset'), fb = m.querySelector('.fbclear');
+  if (rb) rb.onclick = () => {   // two taps, so it can't happen by accident
+    if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.textContent = tr0('Tap again to start over: progress, stars and settings'); return; }
+    freshStart();
+  };
+  if (fb) fb.onclick = () => {
+    if (!fb.dataset.armed) { fb.dataset.armed = 1; fb.textContent = tr0('Tap again to erase all results and answers, also from earlier rounds'); return; }
+    clearFeedback(); delete fb.dataset.armed; fb.innerHTML = tr0('Feedback cleared') + '<span>' + tr0('your progress is kept') + '</span>';
   };
   for (const b of m.querySelectorAll('.lv button')) b.onclick = () => { m.hidden = true; loadLevel(+b.dataset.i); };
   m.querySelector('.close').onclick = () => { m.hidden = true; };
@@ -4328,6 +4355,7 @@ function showSpot() {
   animRun++; if (st.anim) { const cv = document.createElement('canvas'); cv.className = 'anim'; el.querySelector('.tx').appendChild(cv); requestAnimationFrame(() => playAnim(cv, st.anim)); }
   el.querySelector('.n').textContent = spotQ.length > 1 ? `${spotI + 1}/${spotQ.length}` : '';
   el.querySelector('.go').textContent = st.go || (spotI < spotQ.length - 1 ? 'Next' : 'Got it');
+  el.querySelector('.card').classList.toggle('stack', !!st.stack);
   el.querySelector('.skip').textContent = st.skip || 'Skip';
   el.querySelector('.skip').style.visibility = st.skip || spotQ.length - spotI > 1 ? '' : 'hidden';
   el.hidden = false; spotOn = true;
@@ -4366,21 +4394,14 @@ $('noteb').onclick = () => {
   n.value = st0().note || ''; n.classList.toggle('show', on); $('noteb').classList.toggle('on', on);
   if (on) setTimeout(() => n.focus(), 50);
 };
-const ROUND = '3';
-function startFresh() {   // keep round 1's results for the feedback file, then clear progress, answers and seen cards
-  try { if (Object.keys(stats).length) LS.setItem('eddy-round1', buildExport({ querySelector: () => null })); } catch (e) {}
-  doneSet = new Set(); bestStars = {}; bestPower = {}; stats = {}; survey = {}; ratings = {};
-  try { ['eddy5-done', 'eddy5-stars', 'eddy5-power', 'eddy5-level', 'eddy5-level-name', 'eddy5-stats', 'eddy-seen', 'eddy-survey', 'eddy-ratings', 'eddy-easy', 'eddy-level-name'].forEach(k => LS.removeItem(k)); } catch (e) {}
-  easySet = new Set(); seen.clear(); refreshTuneLock(); loadLevel(0);
-}
-function roundNotice() {   // players from the first round get told about the new version, once
+function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
-  let r = null; try { r = LS.getItem('eddy-round'); } catch (e) {}
-  if (r === ROUND) return null;
-  try { LS.setItem('eddy-round', ROUND); } catch (e) {}
+  const cur = BUILD.split(' ').pop(); let r = null; try { r = LS.getItem('eddy-build'); } catch (e) {}
+  if (r === cur || cur === '2026-12-01 06:54 UTC bffb5a6') return null;
+  try { LS.setItem('eddy-build', cur); } catch (e) {}
   if (!RETURNING) return null;   // new players just start
-  return { title: 'A new version', text: 'Thanks for playing! This version reworks the first chapters: new levels for pumps, stars and drains, short animations that show each new move, and a clearer explanation of stars.<br>I would suggest you <b>start fresh</b>, so you see it all from the beginning. Your old results are kept and added to the end of your feedback file.',
-    go: 'Start fresh', skip: 'Keep my progress', onGo: () => { $('spot').hidden = true; spotOn = false; startFresh(); }, onSkip: () => { markSeen('welcome'); } };
+  return { title: 'Eddy was updated', text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.', stack: true,
+    go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: () => { $('spot').hidden = true; spotOn = false; freshStart(); }, onSkip: () => { markSeen('welcome'); maybeTeach(); } };
 }
 function maybeTeach() {
   clearTimeout(teachTimer); $('teach').hidden = true; teachQ = [];
@@ -4913,7 +4934,7 @@ loadLevel(li);
 requestAnimationFrame(loop);
 
 for (const l of LEVELS) if (l.zones && !Object.keys(l.tools).length && bestPower[l.name] === 0) { delete bestPower[l.name]; delete bestStars[l.name]; }
-window.__eddy = { tutMark: k => tutMark(k), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
+window.__eddy = { tutMark: k => tutMark(k), exportText: () => buildExport({ querySelector: () => null }), lv0: () => LEVELS[0].name, menu: p => openMenu(p), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
   loadLevel, place(type, x, y, a, p) { const t = { type, x, y, a: a === undefined ? Math.PI / 2 : a, p: p || 1, pad: (L.pads || []).find(q => q.x === x && q.y === y) || null }; tools.push(t); renderTools(); return t; },
   clearTools() { tools = []; renderTools(); },
   toScreen(x, y) { const [a, b] = toPx(x, y); return [a / dpr, b / dpr]; },
