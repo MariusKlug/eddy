@@ -583,7 +583,12 @@ Object.assign(DE, {
 "start over, like on a new phone": "neu anfangen, wie auf einem neuen Handy",
 "Tap ? to open the help menu": "Tipp auf ?, um das Hilfemenü zu öffnen",
 "Your help menu": "Dein Hilfemenü",
-"This menu <b>grows</b> as you learn new things. Whenever you are unsure how something works, open it with <b>?</b>.": "Dieses Menü <b>wächst</b>, während du Neues lernst. Wenn du nicht sicher bist, wie etwas funktioniert, öffne es mit <b>?</b>."
+"This menu <b>grows</b> as you learn new things. Whenever you are unsure how something works, open it with <b>?</b>.": "Dieses Menü <b>wächst</b>, während du Neues lernst. Wenn du nicht sicher bist, wie etwas funktioniert, öffne es mit <b>?</b>.",
+"Optional: tap the full-screen button, bottom right": "Optional: Tipp unten rechts auf den Vollbild-Knopf",
+"Eddy as an app": "Eddy als App",
+"Install Eddy as an app: it then always opens <b>full screen</b>, right from your home screen.<br><button class=\"inst\">Install</button>": "Installier Eddy als App: Dann öffnet es sich immer im <b>Vollbild</b>, direkt vom Startbildschirm.<br><button class=\"inst\">Installieren</button>",
+"Chrome can install Eddy as an app: menu <b>⋮</b> › <b>Install app</b> (or <b>Add to Home screen</b>). It then always opens <b>full screen</b>.": "Chrome kann Eddy als App installieren: Menü <b>⋮</b> › <b>App installieren</b> (oder <b>Zum Startbildschirm hinzufügen</b>). Dann öffnet es sich immer im <b>Vollbild</b>.",
+"Open Eddy in <b>Chrome</b> to install it as an app: menu <b>⋮</b> › <b>Install app</b>. It then always opens <b>full screen</b>.": "Öffne Eddy in <b>Chrome</b>, um es als App zu installieren: Menü <b>⋮</b> › <b>App installieren</b>. Dann öffnet es sich immer im <b>Vollbild</b>."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -933,7 +938,7 @@ body.zen #done{opacity:0;pointer-events:none}
 #tutl{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(340px,88vw);background:rgba(8,10,24,.78);border:1px solid rgba(190,225,255,.25);border-radius:14px;padding:8px 14px;font:400 14px/1.35 Outfit,sans-serif;color:#dfe8ff;pointer-events:none}
 #tutl .dots{display:flex;align-items:center;gap:5px;margin:2px 0 4px}#tutl .dots b{width:7px;height:7px;border-radius:50%;background:rgba(190,225,255,.25)}#tutl .dots b.ok{background:#f2c36b}#tutl .dots span{margin-left:auto;font-size:12px;color:#8c96b8}#tutl p.later{opacity:.55;font-size:13px}
 #tutl p{margin:4px 0;display:flex;gap:8px}#tutl i{font-style:normal;width:14px;color:#8c96b8}#tutl p.ok{color:#8c96b8}#tutl p.ok i{color:#f2c36b}#tutl p em{font-style:normal;color:#f2c36b;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}#tutl p em.pips{display:flex;gap:4px;align-items:center;padding-top:2px}#tutl p em.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(242,195,107,.75);display:block}#tutl p em.pips b.on{background:#f2c36b;animation:pip .4s ease-out}@keyframes pip{0%{transform:scale(1.8)}100%{transform:scale(1)}}
-#helpb.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
+#helpb.qring,#fs.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
 #tutl.nudge{animation:nudge .4s}@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
 #done.locked{opacity:.45 !important;filter:grayscale(1)}
 #menu .help .topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#menu .help .topic{flex:1 1 40%;height:42px;padding:0 10px}
@@ -1020,6 +1025,7 @@ body.editing #bottom{display:none}
 #menu .note{font-weight:300;opacity:.8}
 #menu textarea{width:100%;min-height:110px;margin:8px 0;background:rgba(255,255,255,.06);color:#dfe8ff;border:1px solid rgba(170,190,255,.25);border-radius:10px;padding:8px;font:12px ui-monospace,monospace;word-break:break-all}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}#done{transition:none}#intro{display:none}}
+#spot .inst{margin-top:10px;background:rgba(255,214,120,.22);border:1px solid rgba(255,214,120,.7);color:#fff3d6;border-radius:10px;padding:7px 14px;font:600 14px Outfit,sans-serif}
 </style>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </head>
@@ -1102,7 +1108,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 05:23 UTC b512f30';
+const BUILD = '2026-12-01 05:34 UTC 7a8c211';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1479,7 +1485,7 @@ function freeTargets() { for (const o of allTargets) { gl.deleteTexture(o.tex); 
 // pads: tools only fit there.  zones: swipe areas.
 const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the finale
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
-    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
+    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
     { name: "c-swipestars", title: "Stars for swipes", par: 6, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ el: "pw", title: "Stars for swipes", text: "From now on, levels give <b>stars</b>. They count your <b>swipes</b>: each swipe fills the bar a bit, and at or below the gold mark you get three stars." }, { el: "wash", title: "Start again", text: "To start a level over, <b>press and hold ↺</b> and confirm." }], tut: [{ k: "reset", text: "Swipe a little, then start the level again: hold ↺" }, { k: "three", after: "reset", text: "Fill the ring with 6 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. At or under the gold mark (par) you get three stars."]] }] },
   { name: "Swipe levels", blurb: "Three levels to play.", levels: [
@@ -3118,16 +3124,31 @@ const IOS_SAFARI = IOS && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|L
 const iosCard = () => IOS_SAFARI
   ? { title: 'Full screen on iPhone', text: 'Tap the <b>Share</b> button (the square with the arrow), then <b>Add to Home Screen</b>. Open Eddy from your Home Screen: it fills the whole screen like an app. Best do it now: the app keeps its own progress.' }
   : { title: 'Open this in Safari', text: 'On iPhone, only <b>Safari</b> can add Eddy to your Home Screen, and only then does it run full screen. Copy this page\'s address, open it in Safari, then tap <b>Share</b> › <b>Add to Home Screen</b>.' };
+// Android: Chrome can install the page as an app, which then always opens full screen
+const ANDROID = /Android/.test(navigator.userAgent);
+const ANDROID_CHROME = ANDROID && /Chrome\//.test(navigator.userAgent) && !/SamsungBrowser|Firefox|EdgA|OPR|YaBrowser|wv\)/.test(navigator.userAgent);
+const IS_APP = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });   // keep Chrome's offer for our own button
+addEventListener('appinstalled', () => { installEvt = null; });
+const installCard = () => installEvt
+  ? { title: 'Eddy as an app', text: 'Install Eddy as an app: it then always opens <b>full screen</b>, right from your home screen.<br><button class="inst">Install</button>' }
+  : ANDROID_CHROME
+  ? { title: 'Eddy as an app', text: 'Chrome can install Eddy as an app: menu <b>⋮</b> › <b>Install app</b> (or <b>Add to Home screen</b>). It then always opens <b>full screen</b>.' }
+  : { title: 'Eddy as an app', text: 'Open Eddy in <b>Chrome</b> to install it as an app: menu <b>⋮</b> › <b>Install app</b>. It then always opens <b>full screen</b>.' };
+function bindInstall() { setTimeout(() => { const b = document.querySelector('#spot .inst'); if (b && installEvt) b.onclick = async () => { const e = installEvt; installEvt = null; try { await e.prompt(); } catch (x) {} }; }, 60); }
 // full screen where the browser allows it (not inside a sandboxed frame); hidden when already running as an installed app
 {
   const fsOk = document.fullscreenEnabled && !matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   $('fs').hidden = !fsOk && !(IOS && !IOS_APP);
   $('fs').onclick = async () => {
-    if (IOS) { startSpot([iosCard()]); return; }   // the button works on iPhone too: it explains how
+    const done = () => tutMark('fs');   // the optional last step of the first lesson: whatever happens next, it counts
+    if (IOS) { startSpot([iosCard()]); spotAfter = done; return; }   // the button works on iPhone too: it explains how
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); try { await screen.orientation.lock('portrait'); } catch (e) {} }
     } catch (e) { setHint('Full screen is not available here.', true); }
+    if (ANDROID && !seen.has('install')) { markSeen('install'); startSpot([installCard()]); spotAfter = done; bindInstall(); } else done();
   };
 }
 const SND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.3 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
@@ -3226,12 +3247,14 @@ function tutStepSpot() {   // the next open step may point at something (the eas
 }
 function renderTut() {
   const el = $('tutl'); if (!el) return;
-  if (!L.tut) { el.hidden = true; const hb = $('helpb'); if (hb) hb.classList.remove('qring'); return; }
+  if (!L.tut) { el.hidden = true; for (const id of ['helpb', 'fs']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
   const open = L.tut.filter(s => !tutDone.has(s.k)), n = L.tut.length - open.length;   // compact: how far, and the next two steps, so the field stays visible
   el.hidden = false; el.innerHTML = `<div class="dots">${L.tut.map(s => `<b class="${tutDone.has(s.k) ? 'ok' : ''}"></b>`).join('')}<span>${n}/${L.tut.length}</span></div>` +
     (open.length ? open.slice(0, 2).map((s, i) => `<p class="${i ? 'later' : ''}"><i>○</i>${tr0(s.text)}${s.n > 1 ? ` <em class="pips">${Array.from({ length: s.n }, (_, k) => `<b class="${k < (tutC[s.k] || 0) ? 'on' : ''}"></b>`).join('')}</em>` : ''}</p>`).join('') : `<p class="ok"><i>✓</i>${tr0('All steps done.')}</p>`);
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
-  const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));   // tap it yourself: it only glows, nothing zooms
+  const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
+  const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
+  if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
 function placeEasy() { const e = $('easy'), tl = $('tutl'); if (e) e.style.top = tl && !tl.hidden ? Math.round(tl.getBoundingClientRect().bottom + 8) + 'px' : ''; }   // the easy mix chip sits under a lesson's checklist
@@ -3845,7 +3868,7 @@ function liveHints() {
   const LAB = !!window.EDDY_LAB;
   if (!fsTipL) { fsTipL = L; seen.delete('h:fs'); }   // every time the game is opened
   if (L === fsTipL && !fsTipUntil && levelTime > 3 && $('teach').hidden) fsTipUntil = levelTime + 6;   // after the title and any welcome card
-  if (L === fsTipL && levelTime < fsTipUntil && !tools.length && !strokes && !$('fs').hidden) {   // a few seconds after opening: offer full screen before anything else
+  if (!CTRL_LAB && L === fsTipL && levelTime < fsTipUntil && !tools.length && !strokes && !$('fs').hidden) {   // a few seconds after opening: offer full screen before anything else
     const c = pointAt($('fs'), 'fs', 'tip: full screen', false); if (c) hintCands.unshift(c); }
   if (CTRL_LAB) return;   // the lessons' checklist does the explaining
   if (pump && seen.has('h:aim') && !LAB) objHint('strength', aimPos(pump).x, aimPos(pump).y + .7, 'dot farther out: stronger pump');
@@ -4293,7 +4316,6 @@ function maybeTeach() {
   const rn = roundNotice(); if (rn) { teachTimer = setTimeout(() => startSpot([rn]), stepCount < 200 ? 2200 : 600); return; }
   if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Thank you for testing!', text: 'This is a test of the new Eddy: short lessons, each followed by a few levels to play, about half an hour. At the end, please send me your feedback (menu › Feedback).' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
-  if (IOS && !IOS_APP && !seen.has('ios') && window.top === window) { q.push(iosCard()); markSeen('ios'); }   // once, at the start
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
   if (L.spot && !seen.has('spot:' + L.name)) q.push(...L.spot);
   if (CTRL_LAB && L.help && !L.helpLater && !seen.has('spot:' + L.name) && !(L.tut || []).some(s => s.k === 'help')) { q.helpAfter = true; if (!q.length) { markSeen('spot:' + L.name); setTimeout(() => { if (!spotOn) openHelp(); }, 900); return; } }
