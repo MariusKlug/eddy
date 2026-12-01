@@ -588,7 +588,9 @@ Object.assign(DE, {
 "Eddy as an app": "Eddy als App",
 "Install Eddy as an app: it then always opens <b>full screen</b>, right from your home screen.<br><button class=\"inst\">Install</button>": "Installier Eddy als App: Dann öffnet es sich immer im <b>Vollbild</b>, direkt vom Startbildschirm.<br><button class=\"inst\">Installieren</button>",
 "Chrome can install Eddy as an app: menu <b>⋮</b> › <b>Install app</b> (or <b>Add to Home screen</b>). It then always opens <b>full screen</b>.": "Chrome kann Eddy als App installieren: Menü <b>⋮</b> › <b>App installieren</b> (oder <b>Zum Startbildschirm hinzufügen</b>). Dann öffnet es sich immer im <b>Vollbild</b>.",
-"Open Eddy in <b>Chrome</b> to install it as an app: menu <b>⋮</b> › <b>Install app</b>. It then always opens <b>full screen</b>.": "Öffne Eddy in <b>Chrome</b>, um es als App zu installieren: Menü <b>⋮</b> › <b>App installieren</b>. Dann öffnet es sich immer im <b>Vollbild</b>."
+"Open Eddy in <b>Chrome</b> to install it as an app: menu <b>⋮</b> › <b>Install app</b>. It then always opens <b>full screen</b>.": "Öffne Eddy in <b>Chrome</b>, um es als App zu installieren: Menü <b>⋮</b> › <b>App installieren</b>. Dann öffnet es sich immer im <b>Vollbild</b>.",
+"Tap the eye to hide the buttons, then tap it again to bring them back": "Tipp aufs Auge, um die Knöpfe auszublenden, und dann nochmal, um sie zurückzuholen",
+"tap the eye to bring it back": "mit dem Auge holst du sie zurück"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -826,6 +828,7 @@ Object.assign(DE, {
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. A tool at <b>full strength<\/b> costs 100\. Turn your tools <b>down<\/b> with their sliders for a cheaper run\. To try again, <b>hold ↺<\/b> to start the level over\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Ein Werkzeug auf <b>voller Stärke</b> kostet 100. Dreh deine Werkzeuge mit ihren Reglern <b>herunter</b>, dann wird es günstiger. Für einen neuen Versuch <b>halt ↺ gedrückt</b>.']);
+DE_RX.push([/^Full screen did not start: (.*)$/, 'Vollbild ging nicht an: $1']);
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -844,8 +847,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;left:0;right:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 12px;transition:opacity .8s}
 #top{top:0;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 70%,transparent)}
 #bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.5) 35%,rgba(0,0,0,.7))}
-body.zen .hud{opacity:0}
-body.zen .hud button{pointer-events:none}
+body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #tools,body.zen #side>:not(#zen){opacity:0;pointer-events:none}
+body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}
 .hud button{pointer-events:auto}
 #titlebox{flex:1;text-align:center;pointer-events:auto;text-shadow:0 1px 10px #000,0 0 2px #000}
 #title{font-weight:500;font-size:18px;letter-spacing:.03em}
@@ -899,7 +902,7 @@ button:active{transform:scale(.96)}
 .tool.empty{opacity:.4}
 .tool b{font-weight:500}
 #side{display:flex;gap:6px;margin-left:auto;flex-shrink:0}
-@media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}#zen{display:none}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
+@media (max-width:440px){#side{gap:3px}#side .icon{width:36px;height:36px}#bottom{gap:6px;padding:10px 8px}}   /* narrow phones: look and hide-interface live in the menu, so tools, meter and buttons fit one row */
 .pw{display:flex;flex-direction:column;justify-content:center;gap:5px;line-height:1.1;padding:0 4px;text-shadow:0 1px 6px #000;min-width:118px}
 .pw .top,.pw .sc{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pw b{font-weight:600;font-size:14px;color:#e8ecf6}.pw .top b{min-width:46px}
@@ -935,11 +938,10 @@ button:active{transform:scale(.96)}
   font-weight:500;padding:0 22px;background:rgba(160,210,255,.16);border-color:rgba(190,225,255,.55)}
 #done{background:rgba(12,18,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #done.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-body.zen #done{opacity:0;pointer-events:none}
 #tutl{position:fixed;left:50%;transform:translateX(-50%);top:calc(112px + env(safe-area-inset-top));z-index:6;width:min(340px,88vw);background:rgba(8,10,24,.78);border:1px solid rgba(190,225,255,.25);border-radius:14px;padding:8px 14px;font:400 14px/1.35 Outfit,sans-serif;color:#dfe8ff;pointer-events:none}
 #tutl .dots{display:flex;align-items:center;gap:5px;margin:2px 0 4px}#tutl .dots b{width:7px;height:7px;border-radius:50%;background:rgba(190,225,255,.25)}#tutl .dots b.ok{background:#f2c36b}#tutl .dots span{margin-left:auto;font-size:12px;color:#8c96b8}#tutl p.later{opacity:.55;font-size:13px}
 #tutl p{margin:4px 0;display:flex;gap:8px}#tutl i{font-style:normal;width:14px;color:#8c96b8}#tutl p.ok{color:#8c96b8}#tutl p.ok i{color:#f2c36b}#tutl p em{font-style:normal;color:#f2c36b;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}#tutl p em.pips{display:flex;gap:4px;align-items:center;padding-top:2px}#tutl p em.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(242,195,107,.75);display:block}#tutl p em.pips b.on{background:#f2c36b;animation:pip .4s ease-out}@keyframes pip{0%{transform:scale(1.8)}100%{transform:scale(1)}}
-#helpb.qring,#fs.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
+#helpb.qring,#fs.qring,#zen.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
 #tutl.nudge{animation:nudge .4s}@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
 #done.locked{opacity:.45 !important;filter:grayscale(1)}
 #menu .help .topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#menu .help .topic{flex:1 1 40%;height:42px;padding:0 10px}
@@ -1027,6 +1029,7 @@ body.editing #bottom{display:none}
 #menu textarea{width:100%;min-height:110px;margin:8px 0;background:rgba(255,255,255,.06);color:#dfe8ff;border:1px solid rgba(170,190,255,.25);border-radius:10px;padding:8px;font:12px ui-monospace,monospace;word-break:break-all}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}#done{transition:none}#intro{display:none}}
 #spot .inst{margin-top:10px;background:rgba(255,214,120,.22);border:1px solid rgba(255,214,120,.7);color:#fff3d6;border-radius:10px;padding:7px 14px;font:600 14px Outfit,sans-serif}
+@media (max-width:400px){#side .icon{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important}#side .icon svg{width:19px;height:19px}#side{gap:2px}#bottom{padding:10px 6px}}
 </style>
 </head>
 <body>
@@ -1108,7 +1111,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 05:34 UTC 7a8c211';
+const BUILD = '2026-12-01 05:51 UTC 8f16a5f';
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1485,7 +1488,7 @@ function freeTargets() { for (const o of allTargets) { gl.deleteTexture(o.tex); 
 // pads: tools only fit there.  zones: swipe areas.
 const CHAPTERS = [   // the full game: lessons, each followed by many levels
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
-    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
+    { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }, { k: "zen", text: "Tap the eye to hide the buttons, then tap it again to bring them back" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
     { name: "c-swipestars", title: "Stars for swipes", par: 6, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ el: "pw", title: "Stars for swipes", text: "From now on, levels give <b>stars</b>. They count your <b>swipes</b>: each swipe fills the bar a bit, and at or below the gold mark you get three stars." }, { el: "wash", title: "Start again", text: "To start a level over, <b>press and hold ↺</b> and confirm." }], tut: [{ k: "reset", text: "Swipe a little, then start the level again: hold ↺" }, { k: "three", after: "reset", text: "Fill the ring with 6 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. At or under the gold mark (par) you get three stars."]] }] },
   { name: "Swipe levels", blurb: "Ten levels to play by hand.", levels: [
@@ -2834,7 +2837,7 @@ function openMenu(page) {
       <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
-      <button id="set-zen">Hide the interface<span>tap the water to bring it back</span></button>
+      <button id="set-zen">Hide the interface<span>tap the eye to bring it back</span></button>
       ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
       <button id="set-move">Move my progress<span>to another phone</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
@@ -3168,7 +3171,14 @@ $('wash').onpointerdown = e => { e.preventDefault(); clearTimeout(washT); washT 
 $('wash').onpointerup = () => { if (washT) { clearTimeout(washT); washT = null; undo(); } };
 $('wash').onpointerleave = () => { clearTimeout(washT); washT = null; };
 $('wash').setAttribute('aria-label', 'Undo, hold to restart');
-$('zen').onclick = () => document.body.classList.add('zen');
+let zenSeen = false;
+const ZEN_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg>';
+const ZEN_OFF = $('zen').innerHTML;
+function setZen(on) {   // hide the buttons, keep tasks, tips and cards; the eye stays to bring them back
+  document.body.classList.toggle('zen', on); $('zen').innerHTML = on ? ZEN_ON : ZEN_OFF; $('zen').setAttribute('aria-pressed', on);
+  if (on) zenSeen = true; else if (zenSeen) tutMark('zen');
+}
+$('zen').onclick = () => setZen(!document.body.classList.contains('zen'));
 // iPhone and iPad: only an app added from Safari's Share menu runs full screen
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IOS_APP = IOS && (navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
@@ -3196,10 +3206,11 @@ function bindInstall() { setTimeout(() => { const b = document.querySelector('#s
   $('fs').onclick = async () => {
     const done = () => tutMark('fs');   // the optional last step of the first lesson: whatever happens next, it counts
     if (IOS) { startSpot([iosCard()]); spotAfter = done; return; }   // the button works on iPhone too: it explains how
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); try { await screen.orientation.lock('portrait'); } catch (e) {} }
-    } catch (e) { setHint('Full screen is not available here.', true); }
+    const el = document.documentElement, on = document.fullscreenElement || document.webkitFullscreenElement;
+    try {   // asked for right away, inside the tap, as browsers require
+      const p = on ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
+      if (p && p.then) p.then(() => { if (!on) try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {} }, err => setHint('Full screen did not start: ' + ((err && (err.message || err.name)) || 'refused'), true));
+    } catch (e) { setHint('Full screen did not start: ' + (e.message || e.name), true); }
     if (ANDROID && !seen.has('install')) { markSeen('install'); startSpot([installCard()]); spotAfter = done; bindInstall(); } else done();
   };
 }
@@ -3299,13 +3310,14 @@ function tutStepSpot() {   // the next open step may point at something (the eas
 }
 function renderTut() {
   const el = $('tutl'); if (!el) return;
-  if (!L.tut) { el.hidden = true; for (const id of ['helpb', 'fs']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
+  if (!L.tut) { el.hidden = true; for (const id of ['helpb', 'fs', 'zen']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
   const open = L.tut.filter(s => !tutDone.has(s.k)), n = L.tut.length - open.length;   // compact: how far, and the next two steps, so the field stays visible
   el.hidden = false; el.innerHTML = `<div class="dots">${L.tut.map(s => `<b class="${tutDone.has(s.k) ? 'ok' : ''}"></b>`).join('')}<span>${n}/${L.tut.length}</span></div>` +
     (open.length ? open.slice(0, 2).map((s, i) => `<p class="${i ? 'later' : ''}"><i>○</i>${tr0(s.text)}${s.n > 1 ? ` <em class="pips">${Array.from({ length: s.n }, (_, k) => `<b class="${k < (tutC[s.k] || 0) ? 'on' : ''}"></b>`).join('')}</em>` : ''}</p>`).join('') : `<p class="ok"><i>✓</i>${tr0('All steps done.')}</p>`);
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
   const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
   const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
+  const zb = $('zen'); if (zb) zb.classList.toggle('qring', !!(open[0] && open[0].k === 'zen'));
   if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
@@ -3522,7 +3534,6 @@ function startGesture() {
 ui.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (sndPref && !Snd.on) Snd.setOn(true);
-  if (document.body.classList.contains('zen')) { document.body.classList.remove('zen'); return; }
   try { ui.setPointerCapture(e.pointerId); } catch (_) {}
   const sx = e.clientX * dpr, sy = e.clientY * dpr, p = fromPx(sx, sy);
   const q = { sx, sy, start: p, moved: false };
@@ -3665,7 +3676,7 @@ addEventListener('keydown', e => {
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   // typing a comment must not switch levels
   if (e.key === 'ArrowLeft') $('prev').click();
   if (e.key === 'ArrowRight') $('next').click();
-  if (e.key === 'z') document.body.classList.toggle('zen');
+  if (e.key === 'z') setZen(!document.body.classList.contains('zen'));
 });
 
 
