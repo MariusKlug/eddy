@@ -884,7 +884,10 @@ Object.assign(DE, {
 "Which hand do you play with? The controls are laid out for it. It looks like your <b>left</b> hand.": "Mit welcher Hand spielst du? Die Steuerung richtet sich danach. Es sieht nach deiner <b>linken</b> Hand aus.",
 "Which hand do you play with? The controls are laid out for it. It looks like your <b>right</b> hand.": "Mit welcher Hand spielst du? Die Steuerung richtet sich danach. Es sieht nach deiner <b>rechten</b> Hand aus.",
 "Left": "Links",
-"Right": "Rechts"
+"Right": "Rechts",
+"Anything about this level? What was fun, confusing or broken?": "Noch etwas zu diesem Level? Was war schön, verwirrend oder kaputt?",
+"a few words help a lot": "ein paar Worte helfen sehr",
+"When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. Only the power <b>while the ring fills<\/b> counts\. Full strength until the ink arrives costs nothing; turn your tools <b>down<\/b> once it starts to fill\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Nur die Kraft, <b>während sich der Ring füllt</b>, zählt. Volle Stärke, bis die Tinte ankommt, kostet nichts; dreh deine Werkzeuge <b>herunter</b>, sobald er sich füllt.']);
@@ -894,6 +897,8 @@ DE_RX.push([/^Stars show <b>how well<\/b> you solved a level: one star is solved
 DE_RX.push([/^With tools, the stars count <b>power<\/b>: the average strength of your tools <b>while ink fills the ring<\/b>\. One tool at full strength is 100\. Less power, more stars\. Here: <b>0–(\d+)<\/b> gives three\.$/, 'Mit Werkzeugen zählen die Sterne die <b>Kraft</b>: die durchschnittliche Stärke deiner Werkzeuge, <b>während Tinte den Ring füllt</b>. Ein Werkzeug auf voller Stärke ist 100. Weniger Kraft, mehr Sterne. Hier: <b>0–$1</b> gibt drei.']);
 DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. Tap the drain and turn it down to <b>(\d+) or less<\/b>: the water waits for you\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Tipp den Abfluss an und dreh ihn auf <b>$1 oder weniger</b>: Das Wasser wartet auf dich.']);
 DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. Use its slider and turn it down to <b>(\d+) or less<\/b>: the water waits for you\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Dreh ihn mit seinem Regler auf <b>$1 oder weniger</b>: Das Wasser wartet auf dich.']);
+DE_RX.push([/^A bit more: between (\d+) and (\d+), or it can't pull the ink in\.$/, 'Etwas mehr: zwischen $1 und $2, sonst zieht er die Tinte nicht herein.']);
+DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. (Tap the drain and turn it|Use its slider and turn it) down to <b>(\d+)–(\d+)<\/b>: the water waits for you\. The number at the bottom left is your power right now; the bar shows the average that counts\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Stell den Abfluss auf <b>$2–$3</b>: Das Wasser wartet auf dich. Die Zahl unten links ist deine Kraft gerade jetzt; der Balken zeigt den Durchschnitt, der zählt.']);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
@@ -1135,6 +1140,7 @@ body.editing #bottom{display:none}
 #tools{justify-self:start;min-width:0;flex-wrap:nowrap!important}#meter{justify-self:center}#rcol{justify-self:end}
 #meter .pw{gap:8px;padding:0}#meter .pw b{display:inline-block;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:400px){#meter .strip{width:104px}#meter .pw b{font-size:14px;min-width:3.1em}#meter .pw{gap:6px}}
+#teach .lnote{margin:14px 0 6px;font-size:14px;color:rgba(220,228,250,.75)}#teach .lnotebox{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid rgba(220,230,255,.22);background:rgba(255,255,255,.04);color:#e8eefc;font:15px/1.4 Outfit,sans-serif;resize:vertical}
 </style>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </head>
@@ -1218,8 +1224,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-01 23:14 UTC dfc2cb6';
-const VERSION = '5.89';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-02 06:30 UTC 50fa66f';
+const VERSION = '5.90';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1605,7 +1611,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "p-honey", par: 6, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2 }], fx: [{ t: "thick", x: 2.6, y: 6.5, w: 5.4, h: 7 }], obs: [], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Honey", play: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.min(f.w, f.h) / 2 + .4]; }, title: "Thick water", text: "The streaked water is <b>thick and slow</b>. Ink crawls through it." }] }] },
   { name: "Drains", blurb: "Holes that pull water in and swallow ink.", levels: [
     { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
-    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "max", text: "Tap the drain again and set it to full strength" }, { k: "lower", text: "When the water stops: tap the drain and turn it down to 20 or less" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pw", title: "Stars for power", text: "The stars count the <b>average power while the ring fills</b>. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.25, step: "lower", low: 0.4 } },
+    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "max", text: "Tap the drain again and set it to full strength" }, { k: "lower", text: "When the water stops: tap the drain and turn it down to 20–30" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pw", title: "Stars for power", text: "The stars count the <b>average power while the ring fills</b>. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.25, step: "lower", low: 0.6, lowMin: 0.4 } },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] }] },
   { name: "Drain levels", blurb: "Three levels with drains.", levels: [
     { name: "p-river", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
@@ -2825,12 +2831,12 @@ function updatePower() {   // the meter: the rating so far over the most for thr
   const el = $('pw'); if (!el) return;
   const sw = strokeLevel();
   if (!sw && !Object.keys(L.tools).length) return;
-  const v = sw ? strokes : pc(scorePower()), { P } = starCuts(), zone = zoneOf(v), counting = sw || (fillN > .02 && levelTime - lastFillT < .6);
-  const key = [v, P, zone, counting, relaxedCap()].join();
+  const counted = sw || fillN > .02, now = sw ? strokes : pc(power()), v = sw ? strokes : counted ? pc(scorePower()) : null, { P } = starCuts(), zone = v === null ? zoneOf(now) : zoneOf(v), counting = sw || (fillN > .02 && levelTime - lastFillT < .6);
+  const key = [now, v, P, zone, counting, relaxedCap()].join();
   if (key === shownPower) return;
   shownPower = key;
   el.className = 'pw' + (counting ? ' live' : '');
-  el.innerHTML = `<b class="${['ok', 'mid', 'hi'][zone]}">${sw ? '〰' : '⚡'} ${v}<i>/${P}</i></b>` + stripHTML(v);
+  el.innerHTML = `<b class="${['ok', 'mid', 'hi'][sw ? zone : zoneOf(now)]}">${sw ? '〰' : '⚡'} ${now}<i>/${P}</i></b>` + stripHTML(v);   // tools: the number is the power right now, the bar the average while the ring fills (empty until ink arrives)
 }
 const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
@@ -3565,10 +3571,11 @@ function bindLikert(root, on) { for (const g of root.querySelectorAll('.lik')) f
 function askClear(name, then) {   // after a controls tutorial: just how clear it was
   const el = $('teach'); let v = 0;
   el.querySelector('h3').textContent = tr0(name);
-  el.querySelector('.tx').innerHTML = `<p>${tr0('How clear was this?')}</p>` + likert('clear', 0, 'lost', 'obvious');
+  el.querySelector('.tx').innerHTML = `<p>${tr0('How clear was this?')}</p>` + likert('clear', 0, 'lost', 'obvious') + `<p class="lnote">${tr0('Anything about this level? What was fun, confusing or broken?')}</p><textarea class="lnotebox" placeholder="${tr0('a few words help a lot')}">${(st0().note || '').replace(/</g, '&lt;')}</textarea>`;
   const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
-  bindLikert(el, (k, n) => { v = n; ok.textContent = tr0('Done'); setTimeout(() => { if (!el.hidden && v === n) ok.onclick(); }, 450); });
-  ok.onclick = () => { if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
+  const box = el.querySelector('.lnotebox'); box.oninput = () => { st0().note = box.value.trim(); saveStats(); if ($('lvnote')) $('lvnote').value = st0().note; if (st0().note) ok.textContent = tr0('Done'); };
+  bindLikert(el, (k, n) => { v = n; ok.textContent = tr0('Done'); });
+  ok.onclick = () => { st0().note = box.value.trim(); saveStats(); if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
   el.hidden = false;
 }
 function askRestart() {   // holding ↺ asks once more, so a level is never wiped by accident
@@ -3586,10 +3593,12 @@ function askRestart() {   // holding ↺ asks once more, so a level is never wip
 function askLevel(name, then) {   // after a play level: bad, okay or good, one tap
   const el = $('teach');
   el.querySelector('h3').textContent = tr0(name);
-  el.querySelector('.tx').innerHTML = `<p>${tr0('How did you like this level?')}</p>` + likert('like', 0, 'not at all', 'a lot');
+  el.querySelector('.tx').innerHTML = `<p>${tr0('How did you like this level?')}</p>` + likert('like', 0, 'not at all', 'a lot') + `<p class="lnote">${tr0('Anything about this level? What was fun, confusing or broken?')}</p><textarea class="lnotebox" placeholder="${tr0('a few words help a lot')}">${(st0().note || '').replace(/</g, '&lt;')}</textarea>`;
   const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
-  const fin = () => { el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
-  let last = 0; bindLikert(el, (k, n) => { ratings[name] = { like: n }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} last = n; setTimeout(() => { if (!el.hidden && last === n) fin(); }, 450); });   // a second tap within the moment changes the answer
+  const box = el.querySelector('.lnotebox'), keep = () => { const v = box.value.trim(); st0().note = v; saveStats(); if ($('lvnote')) $('lvnote').value = v; if (v) ok.textContent = tr0('Done'); };
+  box.oninput = keep;
+  const fin = () => { keep(); el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
+  bindLikert(el, (k, n) => { ratings[name] = { like: n }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} ok.textContent = tr0('Done'); });
   ok.onclick = fin; el.hidden = false;
 }
 function chooseControls(then) {   // after both schemes are known: which one to keep
@@ -3784,7 +3793,8 @@ function up(e) {
     if (cur && cur.k === 'swipe' && lng) flashNote('Too long: make a short swipe'); else if (cur && cur.k === 'long' && !lng) flashNote('Too short: swipe farther across');
     tutMark(lng ? 'long' : 'swipe'); if (CTRL_LAB) handNote(q); }
   if ((q.mode === 'ctl' && q.part === 'slider' && q.moved) || (q.mode === 'tool' && q.part === 'aim' && q.aimed && q.tool && !q.tool.lock)) strLinger = { tool: q.tool, until: performance.now() + 1100 };   // a quick drag must not lose the number
-  if (q.mode === 'ctl' && q.moved && midHold && L.midStop && (q.tool.p ?? 1) <= L.midStop.low + 1e-6) { midHold = false; tutMark(L.midStop.step); Snd.bell(1, .5); }
+  if (q.mode === 'ctl' && q.moved && midHold && L.midStop) { const p = q.tool.p ?? 1, lo = L.midStop.lowMin || 0;   // the water goes on once the pull sits in the asked range
+    if (p <= L.midStop.low + 1e-6 && p >= lo - 1e-6) { midHold = false; tutMark(L.midStop.step); Snd.bell(1, .5); } else if (p < lo) setHint(tr0(`A bit more: between ${pc(lo)} and ${pc(L.midStop.low)}, or it can't pull the ink in.`)); }
   if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
@@ -4076,7 +4086,7 @@ function midStopCheck() {
   const m = L.midStop; if (!m || midShown || done || spotOn) return;
   const open = L.tut && L.tut.find(s => !tutDone.has(s.k)); if (!open || open.k !== m.step || !goals[0] || goals[0].fill < m.fill) return;
   midShown = midHold = true;   // a selected drain stays selected: its slider is right there
-  startSpot([{ el: 'pw', title: 'Now turn it down', text: `Full strength so far: the bar is red, that is <b>one star</b>. Only the time <b>while the ring fills</b> counts, as an average. ${sel ? 'Use its slider and turn it' : 'Tap the drain and turn it'} down to <b>${pc(m.low)} or less</b>: the water waits for you.` }]);
+  startSpot([{ el: 'pw', title: 'Now turn it down', text: `Full strength so far: the bar is red, that is <b>one star</b>. Only the time <b>while the ring fills</b> counts, as an average. ${sel ? 'Use its slider and turn it' : 'Tap the drain and turn it'} down to <b>${m.lowMin ? pc(m.lowMin) + '–' + pc(m.low) : pc(m.low) + ' or less'}</b>: the water waits for you. The number at the bottom left is your power right now; the bar shows the average that counts.` }]);
 }   // the rings' fill at the last change, to notice a change that made things worse
 function ctrlNudges() {   // a tip only when play shows something was missed: once each, and never during a lesson
   if (done || spotOn || parOn) return;
@@ -4538,7 +4548,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-01 23:14 UTC dfc2cb6') return null;
+  if (cur === '2026-12-02 06:30 UTC 50fa66f') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -4567,11 +4577,11 @@ function parFirstSteps() {   // the first time a level gives stars: what they me
   const sw = strokeLevel(), { P } = starCuts(), again = seen.has('stars');
   parFirst = true; markSeen('stars'); if (!sw) markSeen('stars-power');
   if (again && !sw) { startSpot([{ el: 'parS', bare: true, title: 'Stars for power', text: `With tools, the stars count <b>power</b>: the average strength of your tools <b>while ink fills the ring</b>. One tool at full strength is 100. Less power, more stars. Here: <b>0–${P}</b> gives three.` }]);
-    spotAfter = () => { parFirst = false; hidePar(true); const f = parThen; parThen = null; if (f) f(); }; return; }
+    spotAfter = () => { parFirst = false; }; return; }   // the start card stays; a tap starts the level as always
   startSpot([{ el: 'parS', bare: true, title: 'Stars', text: sw ? `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: <b>1–${P} swipes</b> give three.` : `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: power <b>0–${P}</b> gives three.` }]);
-  spotAfter = () => { hidePar(true); setTimeout(() => {
+  spotAfter = () => { setTimeout(() => {
     startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your power</b> while ink fills the ring, and after the slash the most for three stars. Stay in the green.' }]);
-    spotAfter = () => { parFirst = false; const f = parThen; parThen = null; if (f) f(); };
+    spotAfter = () => { parFirst = false; };   // the start card stays; a tap starts the level as always
   }, 300); };
 }
 function maybeTeach() {
