@@ -917,7 +917,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hud{position:fixed;left:0;right:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:10px 12px;transition:opacity .8s}
 #top{top:0;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 70%,transparent)}
 #bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));justify-content:space-between;background:linear-gradient(transparent,rgba(0,0,0,.5) 35%,rgba(0,0,0,.7))}
-body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #side>:not(#zen){opacity:0;pointer-events:none}
+body.zen #burger,body.zen #prev,body.zen #next,body.zen #title,body.zen #dotsrow,body.zen #side>:not(#zen):not(#noteb){opacity:0;pointer-events:none}
 body.zen #zen{color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}body.zen #bottom,body.zen #top:not(.texted){background:none}
 .hud button{pointer-events:auto}
 #titlebox{flex:1;text-align:center;pointer-events:auto;text-shadow:0 1px 10px #000,0 0 2px #000}
@@ -1019,7 +1019,8 @@ body.editing #side{display:none}
 #tunep button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
 #tuneb.locked{opacity:.28}
 #tuneb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
-#inkb.on,#lookb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
+#inkb.on,#noteb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
+#lookb.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.6)}
 .chip.on{background:rgba(255,214,120,.28);border-color:rgba(255,214,120,.7)}
 #menu .lv button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #menu .lv button i{font-style:normal;font-size:8px;letter-spacing:-.5px;margin-top:2px;color:#ffe2a8}
@@ -1041,12 +1042,12 @@ body.editing #side{display:none}
 #done.locked{opacity:.45 !important;filter:grayscale(1)}
 #menu .help .topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#menu .help .topic{flex:1 1 40%;height:42px;padding:0 10px}
 #menu .help .hlp{margin:0 0 14px}#menu .help canvas.anim{position:static;display:block;width:100%;height:120px;border-radius:12px;border:1px solid rgba(255,214,120,.18)}#menu .help .hlp p{margin:6px 2px 0;font-size:14px;color:#dfe8ff}#menu .help .hlp.thing{display:flex;gap:12px;align-items:flex-start}#menu .help .hlp.thing p{margin:0}#menu .help canvas.ticon{position:static;display:block;flex:none;border-radius:10px;border:1px solid rgba(255,214,120,.18)}
-#lvnote{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,88vw);
+#lvnote{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100vw - 116px));
   display:none;resize:none;font:inherit;font-size:16px;color:#e8eeff;background:rgba(12,16,30,.92);border:1px solid rgba(190,225,255,.35);
   border-radius:12px;padding:9px 12px;outline:none}
 #lvnote.show{display:block}
 #lvnote:focus{border-color:rgba(190,225,255,.8)}
-body.zen #lvnote{display:none}
+body.zen #noteb:not(.on){color:rgba(200,210,230,.38);border-color:rgba(200,210,230,.14);background:transparent}
 #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
   animation:introFade 4.2s ease forwards;text-shadow:0 0 40px rgba(150,200,255,.6)}
 #intro h1{margin:0;font-weight:300;font-size:64px;letter-spacing:.18em;padding-left:.18em}
@@ -1150,7 +1151,7 @@ body.editing #bottom{display:none}
 <div class="hud" id="top">
   <button class="nav" id="burger" aria-label="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <button class="nav" id="prev" aria-label="Previous level">‹</button>
-  <div id="titlebox"><div id="title"></div><div id="hint"></div><div id="dotsrow"><button class="mini" id="helpb" aria-label="How this level works">?</button><div id="dots"></div><button class="mini" id="noteb" aria-label="Comment on this level" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div></div>
+  <div id="titlebox"><div id="title"></div><div id="hint"></div><div id="dotsrow"><button class="mini" id="helpb" aria-label="How this level works">?</button><div id="dots"></div></div></div>
   <button class="nav" id="next" aria-label="Next level">›</button>
 </div>
 <div class="hud" id="bottom">
@@ -1163,6 +1164,7 @@ body.editing #bottom{display:none}
     <button class="icon" id="lookb" aria-label="Switch look" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#05060c"/><circle cx="15" cy="12" r="2" fill="#05060c"/><circle cx="8" cy="18" r="2" fill="#05060c"/></svg></button>
     <button class="icon" id="snd" aria-label="Sound"></button>
     <button class="icon" id="fs" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="icon" id="noteb" aria-label="Comment on this level" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
     <button class="icon" id="zen" aria-label="Hide the interface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
   </div>
 <div id="perf" hidden></div>
@@ -1224,8 +1226,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-02 06:30 UTC 50fa66f';
-const VERSION = '5.90';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-02 06:42 UTC 635f8f4';
+const VERSION = '5.91';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -4600,7 +4602,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-02 06:30 UTC 50fa66f') return null;
+  if (cur === '2026-12-02 06:42 UTC 635f8f4') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
