@@ -887,7 +887,8 @@ Object.assign(DE, {
 "Right": "Rechts",
 "Anything about this level? What was fun, confusing or broken?": "Noch etwas zu diesem Level? Was war schön, verwirrend oder kaputt?",
 "a few words help a lot": "ein paar Worte helfen sehr",
-"When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30"
+"When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30",
+"How did you like these options?": "Wie haben dir diese Optionen gefallen?"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. Only the power <b>while the ring fills<\/b> counts\. Full strength until the ink arrives costs nothing; turn your tools <b>down<\/b> once it starts to fill\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Nur die Kraft, <b>während sich der Ring füllt</b>, zählt. Volle Stärke, bis die Tinte ankommt, kostet nichts; dreh deine Werkzeuge <b>herunter</b>, sobald er sich füllt.']);
@@ -1029,7 +1030,7 @@ body.editing #side{display:none}
 #menu .mx{position:sticky;top:0;display:block;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(190,225,255,.3);background:rgba(10,12,28,.9);color:#fff;font:400 22px Outfit,sans-serif;line-height:1;padding:0;margin:0 0 6px auto}
 .icon{padding:0;width:44px;display:grid;place-items:center}.icon[hidden]{display:none}
 .icon svg{width:20px;height:20px}
-#done{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+#done{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
   pointer-events:none;transition:opacity .9s,transform .9s;display:flex;align-items:center;gap:6px;white-space:nowrap;
   font-weight:500;padding:0 22px;background:rgba(160,210,255,.16);border-color:rgba(190,225,255,.55)}
 #done{background:rgba(12,18,38,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -1039,10 +1040,10 @@ body.editing #side{display:none}
 #tutl p{margin:4px 0;display:flex;gap:8px}#tutl i{font-style:normal;width:14px;color:#8c96b8}#tutl p.ok{color:#8c96b8}#tutl p.ok i{color:#f2c36b}#tutl p em{font-style:normal;color:#f2c36b;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}#tutl p em.pips{display:flex;gap:4px;align-items:center;padding-top:2px}#tutl p em.pips b{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(242,195,107,.75);display:block}#tutl p em.pips b.on{background:#f2c36b;animation:pip .4s ease-out}@keyframes pip{0%{transform:scale(1.8)}100%{transform:scale(1)}}
 #helpb.qring,#fs.qring,#zen.qring{outline:2px solid rgba(255,214,120,.85);outline-offset:3px;animation:qbreathe 2.4s ease-in-out infinite}@keyframes qbreathe{0%,100%{outline-offset:3px}50%{outline-offset:9px}}
 #tutl.nudge{animation:nudge .4s}@keyframes nudge{25%{transform:translateX(calc(-50% - 6px))}75%{transform:translateX(calc(-50% + 6px))}}
-#done.locked{opacity:.45 !important;filter:grayscale(1)}
+#done.locked{opacity:0 !important;pointer-events:none}
 #menu .help .topics{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#menu .help .topic{flex:1 1 40%;height:42px;padding:0 10px}
 #menu .help .hlp{margin:0 0 14px}#menu .help canvas.anim{position:static;display:block;width:100%;height:120px;border-radius:12px;border:1px solid rgba(255,214,120,.18)}#menu .help .hlp p{margin:6px 2px 0;font-size:14px;color:#dfe8ff}#menu .help .hlp.thing{display:flex;gap:12px;align-items:flex-start}#menu .help .hlp.thing p{margin:0}#menu .help canvas.ticon{position:static;display:block;flex:none;border-radius:10px;border:1px solid rgba(255,214,120,.18)}
-#lvnote{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100vw - 116px));
+#lvnote{position:fixed;left:50%;bottom:calc(200px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(340px,calc(100vw - 116px));
   display:none;resize:none;font:inherit;font-size:16px;color:#e8eeff;background:rgba(12,16,30,.92);border:1px solid rgba(190,225,255,.35);
   border-radius:12px;padding:9px 12px;outline:none}
 #lvnote.show{display:block}
@@ -1226,8 +1227,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-02 06:42 UTC 635f8f4';
-const VERSION = '5.91';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-02 07:29 UTC 0862044';
+const VERSION = '5.92';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -3227,8 +3228,7 @@ function complete() {
     doneHint = '★★★  Filled. Stay as long as you like.'; setHint(doneHint); $('done').textContent = '★★★ · next ›';
   } else { setHint('Filled. Stay as long as you like.'); $('done').textContent = 'All filled · next ›'; }
   [0, 2, 4, 5, 7, 8].forEach((n, k) => Snd.pluck(n, .9 - k * .08, .4 + k * .16));
-  setTimeout(() => { if (!done) return; $('done').classList.add('show');
-    if (window.EDDY_LAB) { const n = $('lvnote'); n.value = st0().note || ''; n.classList.add('show'); } }, 1600);
+  setTimeout(() => { if (!done) return; $('done').classList.add('show'); }, 1600);   // the comment box lives in the rating card after the level
   if (lastLab()) $('done').textContent = $('done').textContent.replace('next ›', 'finish ›');
 }
 const lastLab = () => !!window.EDDY_LAB && !GAME && (CHAPTERS.some(C => C.levels.some(l => l.fin)) ? !!L.fin : L.ch === CHAPTERS.length - 2 && L.k === CHAPTERS[L.ch].levels.length - 1);   // the test ends at the level marked fin; the game goes on after it
@@ -3318,13 +3318,13 @@ function noteLeave(dir) {
 $('prev').onclick = () => { noteLeave('back'); loadLevel(li - 1); };
 $('next').onclick = () => {
   noteLeave('skip');
-  if (lastLab()) { const C = CHAPTERS[L.ch]; if (!ratings[C.name]) askRating(C.name, openSurvey); else openSurvey(); return; }
+  if (lastLab()) { const C = CHAPTERS[L.ch]; if (!CTRL_LAB && !ratings[C.name]) askRating(C.name, openSurvey); else openSurvey(); return; }
   loadLevel(li + 1);
 };
 $('done').onclick = () => {   // the Lab asks about a chapter when you leave it, and ends with the closing questions instead of wrapping around
   if ($('done').classList.contains('locked')) { const el = $('tutl'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); setHint('Do each step in the list once, then go on.', true); return; }
   if (CTRL_LAB) { const fin = lastLab(), go = () => fin ? openSurvey() : loadLevel(li + 1), name = L.title || L.name;
-    const after = () => L.choose ? chooseControls(go) : go(); if (GAME) after(); else if (L.tut && !ratings[name]) askClear(name, after); else if (L.play && !ratings[name]) askLevel(name, after); else after(); return; }
+    const after = () => L.choose ? chooseControls(go) : go(); if (GAME) after(); else if (L.tut && !ratings[name]) askClear(name, after); else if (!ratings[name]) askLevel(name, after, !L.play); else after(); return; }   // every level gets its card: rating plus comment
   const C = CHAPTERS[L.ch], fin = lastLab(), go = () => fin ? openSurvey() : loadLevel(li + 1);
   if (window.EDDY_LAB && !C.custom && L.k === C.levels.length - 1 && !ratings[C.name]) askRating(C.name, go); else go();
 };
@@ -3407,7 +3407,10 @@ let ctrlPref = 'quick', hand = 'right', handSet = false, sel = null, tutDone = n
 try { if (CTRL_LAB) { ctrlPref = LS.getItem('eddy-ctrl') || 'detailed'; hand = LS.getItem('eddy-hand') || 'right'; handSet = !!LS.getItem('eddy-hand'); } } catch (e) {}
 const detailed = () => CTRL_LAB && (L.ctrl || ctrlPref) === 'detailed';
 const CROSS_D = 3.45;   // the aiming crosshair sits this far in front of a pump
-function panelGeo(t) { const [x, y] = toPx(t.x, t.y); return panelGeoAt(x, y, cam.s, cw, ch - botPad); }
+function panelGeo(t) { const [x, y] = toPx(t.x, t.y), g = panelGeoAt(x, y, cam.s, cw, ch - botPad);
+  const sb = $('side').getBoundingClientRect();   // keep the control row clear of the button column on the right, or its end sits under a button
+  if (sb.height && g.cy + g.h / 2 > sb.top * dpr && g.cy - g.h / 2 < sb.bottom * dpr) { const over = g.cx + g.w / 2 - (sb.left * dpr - 4 * dpr); if (over > 0) { g.cx -= over; for (const k of ['bin', 'move']) g[k] = [g[k][0] - over, g[k][1]]; g.s0 -= over; g.s1 -= over; } }
+  return g; }
 function panelGeoAt(x, y, u, W, lim) {   // the selected tool's control row in screen pixels: bin, slider, move handle (mirrored for the left hand)
   const w = 184 * dpr, h = 38 * dpr;
   let cy = y + .55 * u + 34 * dpr; if (cy + h / 2 + 14 * dpr > lim - 4 * dpr) cy = y - .55 * u - 34 * dpr;
@@ -3644,10 +3647,10 @@ function askRestart() {   // holding ↺ asks once more, so a level is never wip
     if (yes) { loadLevel(li); tutMark('reset'); setHint('Level restarted.', true); markHint('restart'); Snd.bell(1, .5); } };
   el.querySelector('[data-k=no]').onclick = () => fin(false); el.querySelector('[data-k=yes]').onclick = () => fin(true); el.hidden = false;
 }
-function askLevel(name, then) {   // after a play level: bad, okay or good, one tap
+function askLevel(name, then, opts) {   // opts: a level where you pick a style, so ask about the options   // after a play level: bad, okay or good, one tap
   const el = $('teach');
   el.querySelector('h3').textContent = tr0(name);
-  el.querySelector('.tx').innerHTML = `<p>${tr0('How did you like this level?')}</p>` + likert('like', 0, 'not at all', 'a lot') + `<p class="lnote">${tr0('Anything about this level? What was fun, confusing or broken?')}</p><textarea class="lnotebox" placeholder="${tr0('a few words help a lot')}">${(st0().note || '').replace(/</g, '&lt;')}</textarea>`;
+  el.querySelector('.tx').innerHTML = `<p>${tr0(opts ? 'How did you like these options?' : 'How did you like this level?')}</p>` + likert('like', 0, 'not at all', 'a lot') + `<p class="lnote">${tr0('Anything about this level? What was fun, confusing or broken?')}</p><textarea class="lnotebox" placeholder="${tr0('a few words help a lot')}">${(st0().note || '').replace(/</g, '&lt;')}</textarea>`;
   const ok = el.querySelector('.card > button'); ok.textContent = tr0('Skip');
   const box = el.querySelector('.lnotebox'), keep = () => { const v = box.value.trim(); st0().note = v; saveStats(); if ($('lvnote')) $('lvnote').value = v; if (v) ok.textContent = tr0('Done'); };
   box.oninput = keep;
@@ -4602,7 +4605,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-02 06:42 UTC 635f8f4') return null;
+  if (cur === '2026-12-02 07:29 UTC 0862044') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -4645,7 +4648,8 @@ function maybeTeach() {
   if (!key && L.tools && L.tools.pump && !seen.has('lock')) key = 'lock';   // players from before the lock existed
   $('spot').hidden = true; spotOn = false; spotAnim++;
   const q = [];
-  const rn = roundNotice(); if (rn) { teachTimer = setTimeout(() => startSpot([rn]), stepCount < 200 ? 2200 : 600); return; }
+  const launch = () => { const i = $('intro'); if (i) i.remove(); return 400; };   // a card on launch replaces the title splash instead of waiting for it
+  const rn = roundNotice(); if (rn) { teachTimer = setTimeout(() => startSpot([rn]), stepCount < 200 ? launch() : 600); return; }
   hidePar(true); parThen = null; parFirst = false;
   const ann = parCardWanted() && parShown !== L.name, annFirst = ann && (!seen.has('stars') || (!strokeLevel() && !seen.has('stars-power')));
   if (ann) { showPar(); if (annFirst) { parFirst = true; teachTimer = setTimeout(parFirstSteps, stepCount < 200 ? 1400 : 700); } }
@@ -4663,7 +4667,7 @@ function maybeTeach() {
     markSeen('welcome'); if (window.EDDY_LAB) markSeen('intro2'); markSeen('spot:' + L.name); if (L.hold) markSeen('spot:hold');
     if (lp) { markSeen('lookpick'); lookAfter = true; }
     startSpot(q);
-  }, ann ? 350 : stepCount < 200 ? 2200 : 600));   // let the title fade first on launch
+  }, ann ? 350 : stepCount < 200 ? launch() : 600));
   return;
   let T = null;
   teachTimer = setTimeout(() => {   // only counts as seen once it is actually on screen
