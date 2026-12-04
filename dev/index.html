@@ -1326,7 +1326,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-04 22:34 UTC 1a4f5b2';
+const BUILD = '2026-12-04 23:14 UTC 1441ae9';
 const VERSION = '5.92';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1338,12 +1338,12 @@ const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardw
   try { navigator.userAgentData && navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(v => { if (v.model) DEVICE.model = v.model; if (v.platformVersion && /Android/.test(DEVICE.os)) DEVICE.os = 'Android ' + v.platformVersion.split('.')[0]; }).catch(() => {}); } catch (e) {}
 })();
 const devLine = () => [DEVICE.model || 'unknown phone', DEVICE.os, DEVICE.browser, DEVICE.gpu, DEVICE.cores ? DEVICE.cores + ' cores' : '', DEVICE.mem ? DEVICE.mem + ' GB' : ''].filter(Boolean).join(', ');
-let tune = { fps: null, steps: null, grid: null, passes: null, solver: null, pullK: null, ink: null, fade: null, spread: null, swipe: null, give: null, sharp: null, drainR: null, layers: null };
-const pushOn = () => (tune.solver ?? 'push') === 'push', inkDef = () => pushOn() ? 1.25 : 1, fadeDef = () => pushOn() ? .05 : .1, spanDef = () => pushOn() ? 3.5 : 3, mixDef = () => pushOn() ? 1 : 0;   /* each water solver has its own look defaults: pushed ink 1.25x ink, 5%/s fading, curve stretch 3.5, swirl mixing on; classic 1x, 10%/s, 3, off (Marius, 4 Dec). Switching the solver sets them; they can still be changed by hand */   // the Controls Lab look: every source and level alike (Marius, 30 Nov)
+let tune = { fps: null, steps: null, grid: null, passes: null, ink: null, fade: null, spread: null, swipe: null };
+const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults once the ink stopped vanishing: 1x ink, 7%/s fading, curve stretch 3, swirl mixing on (Marius, 4 Dec)
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
-if (!['jacobi', 'push', null, undefined].includes(tune.solver)) tune.solver = null; delete tune.push; tune.give = tune.sharp = null; if (typeof tune.layers === 'boolean') tune.layers = null;   // options that were tried and dropped
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], solver: ['jacobi', null], pullK: [.2, .25, .3, .35, null, .5, .7, 1], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], vsm: [null, 1, 2], wgrid: [null, true], vcs: [null, true], macn: [0, 2, 4, null, 16, 32], curl: [0, 2, 4, 7, 10, null, 20, 28, 40], vdiss: [0, .05, .1, null, .5, 1, 2], wind: [null, .5, 1, 2, 3, 5, 8, 12], wsize: [.08, .15, .25, null, .7, 1.2], woct: [1, null, 3, 4], wchg: [.03, .07, null, .3, .6, 1.2], wtrav: [null, .05, .1, .2, .4], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3], give: [null, .5, 1, 1.5, 2, 3, 5], sharp: [null, true], layers: [null, 1, 2, 3, 4, 6, 8, 10], inkfix: [null, true], depth: [.5, 1, null, 2.5, 4], keep: [null, true], resurf: [null, 1, 4, 16, 1e9], drainR: [0, 1.5, 2.5, null, 6] };   // sliders: further right = more
+for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain']) delete tune[k];   // solvers that were tried and dropped (docs/water.md)
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], vsm: [null, 1, 2], wgrid: [null, true], vcs: [null, true], macn: [0, 2, 4, null, 16, 32], curl: [0, 2, 4, 7, 10, null, 20, 28, 40], vdiss: [0, .05, .1, null, .5, 1, 2], wind: [null, .5, 1, 2, 3, 5, 8, 12], wsize: [.08, .15, .25, null, .7, 1.2], woct: [1, null, 3, 4], wchg: [.03, .07, null, .3, .6, 1.2], wtrav: [null, .05, .1, .2, .4], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -1460,13 +1460,7 @@ if (supportRT(gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT)) {
   FMT.rg = supportRT(gl.RG16F, gl.RG, gl.HALF_FLOAT) ? [gl.RG16F, gl.RG] : FMT.rgba;
   FMT.r = supportRT(gl.R16F, gl.RED, gl.HALF_FLOAT) ? [gl.R16F, gl.RED] : FMT.rg;
 } else { fail(); throw new Error('no half float RT'); }
-const R32 = supportRT(gl.R32F, gl.RED, gl.FLOAT);   // pressure in full precision where the phone can: the multigrid's small corrections get lost in half floats
-let HALF_ROUND = -.5;   // how this phone rounds when it stores half-precision numbers: -.5 to nearest, 0 towards zero (found out once at start)
-function probeRounding() {
-  try { const pr = program(`uniform float v; void main(){ fragColor=vec4(v); }`), t = fbo(1, 1, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), b = new Float32Array(4);
-    pr.bind(); gl.uniform1f(pr.u.v, 1.000732421875); blit(t); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, b);
-    HALF_ROUND = b[0] > 1.0005 ? -.5 : 0; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); allTargets.splice(allTargets.indexOf(t), 1); } catch (e) {}
-}
+const R32 = supportRT(gl.R32F, gl.RED, gl.FLOAT);   // pressure in full precision where the phone can
 const DYEF = () => window.EDDY_DYE32 ? [[gl.RGBA32F, gl.RGBA], gl.FLOAT, gl.LINEAR] : [FMT.rgba, gl.HALF_FLOAT, gl.LINEAR];   // test: full-precision ink
 const FLT_LIN = !!gl.getExtension('OES_texture_float_linear');   // whether this chip can blend full-precision textures (many phones cannot)
 const PF = R32 ? [[gl.R32F, gl.RED], gl.FLOAT] : [FMT.r, gl.HALF_FLOAT];
@@ -1545,8 +1539,7 @@ function blendRounding() {
     PUSH_RND = r[0] < 1 + .5 / 1024 ? 1 : 0; gl.deleteTexture(f.tex); gl.deleteFramebuffer(f.fbo); allTargets = allTargets.filter(o => o !== f);
   } catch (e) {}
   return PUSH_RND; }
-const PUSH = () => SOLVER() === 'push';
-const MAC_N = () => inkTest.macN ?? tune.macn ?? 8;   // balancing passes for the pushed ink's edge flow (0: the ink reads the water's cells directly)   // classic water with the ink pushed instead of copied (Marius, 4 Dec); 'jacobi' stays the untouched original
+const MAC_N = () => inkTest.macN ?? tune.macn ?? 8;   // balancing passes for the pushed ink's edge flow (0: the ink reads the water's cells directly)
 
 // moving obstacles are not in the mask texture: they are evaluated analytically (rounded rects and circles),
 // so they can move every frame for free; inside them the water takes the obstacle's own velocity
@@ -1562,10 +1555,6 @@ float dynSd(vec2 uv, out vec2 ov){ ov=vec2(0.); float best=1e3; if(nDyn==0) retu
       vec2 a=abs(q)-(vec2(dA[i].z,dA[i].w)-rr); sd=length(max(a,0.))+min(max(a.x,a.y),0.)-rr; }
     if(sd<best){ best=sd; ov=(vec2(-dB[i].y*d.y,dB[i].y*d.x)+dB[i].zw)*kC; } }
   return best; }
-`;
-/* staggered water (test): each cell keeps its left-edge sideways speed in .x and its bottom-edge upward speed in .y, so what flows out of one cell is exactly what flows into the next */
-const STAGV = `uniform float stag; uniform vec2 vTex;
-vec2 vAt(sampler2D V, vec2 p){ return stag<.5 ? texture(V,p).xy : vec2(texture(V,p+vec2(.5*vTex.x,0.)).x, texture(V,p+vec2(0.,.5*vTex.y)).y); }
 `;
 const SOLID = DYN + `float S(vec2 uv){ vec2 o; return max(step(.5, texture(uMask, uv).r), step(dynSd(uv,o),0.)); }\n`;
 // region effects (filters, converters, thick water): rects (w>=0) or circles (w<0), in world units
@@ -1633,91 +1622,28 @@ const P = {
       for(int i=0;i<4;i++){ vec2 q=vUv+(i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1))*texel*R; if(sol(q)) continue;
         acc+=min(.2,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb); }
       fragColor=vec4(c.rgb+acc,c.a); }`),   /* swirling water mixes the ink: where the water spins fast, ink trades with its neighbours (one water cell away) in both directions alike, so the amount stays exact while eddies fill in and colours blend */
-  rsum: program(`uniform sampler2D uT;
-    void main(){ ivec2 c=ivec2(gl_FragCoord.xy)*4, n=textureSize(uT,0); vec3 s=vec3(0.);
-      for(int j=0;j<4;j++) for(int i=0;i<4;i++){ ivec2 q=c+ivec2(i,j); if(q.x<n.x && q.y<n.y) s+=texelFetch(uT,q,0).rgb; }
-      fragColor=vec4(s/16.,1.); }`),   // ink keeper: 4x4 blocks summed (as a mean, so nothing overflows), down to one pixel
-  kscale: program(HASH + `uniform sampler2D uT; uniform sampler2D uA; uniform sampler2D uB; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float dith; uniform float seed; uniform float kOn; uniform float diss; uniform vec4 drn[12]; uniform int nDrn;
-    void main(){ vec3 k=vec3(1.); if(kOn>.5){ vec3 a=texelFetch(uA,ivec2(0),0).rgb, b=texelFetch(uB,ivec2(0),0).rgb;
-      for(int i=0;i<3;i++) if(b[i]>1e-9) k[i]=clamp(a[i]/b[i],.8,1.25); }
-      vec4 r=texture(uT,vUv); r.rgb*=k; r/=1.+diss*dt;
+  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn;
+    void main(){ vec4 r=texture(uT,vUv); r/=1.+diss*dt;
       float q=0.; for(int i=0;i<12;i++){ if(i>=nDrn) break; vec2 p=vUv-drn[i].xy; p.x*=aspectRatio; q+=max(-drn[i].w*exp(-dot(p,p)/drn[i].z),0.); } r/=1.+q*dt;   // a drain or a ring's pull takes the ink in the water it swallows
       for(int i=0;i<12;i++){ if(i>=nSinks) break; vec2 p=vUv-sinks[i].xy; p.x*=aspectRatio;
         float inG=1.-smoothstep(sinks[i].z*.7,sinks[i].z,length(p)); r*=1.-clamp(inG*sinks[i].w*dt,0.,1.); }
-      if(dith<1.5){ float u=hash(vUv*977.+seed)+dith; vec3 q=abs(r.rgb), e=exp2(max(floor(log2(max(q,vec3(1e-30)))),vec3(-14.))-10.)*step(vec3(1e-30),q); r.rgb=sign(r.rgb)*max(q+u*e,0.); }   // stored in half precision: round at random so the small corrections are kept on average
-      fragColor=r; }`),   /* ink keeper: each colour's total is put back to what it was before the water moved (moving water must not make or lose ink), then drains and rings eat */
-  mix2: program(`uniform sampler2D uA; uniform sampler2D uB; uniform float ka; uniform float kb;
-    void main(){ fragColor=ka*texture(uA,vUv)+kb*texture(uB,vUv); }`),   // two layers: blend, average or add two textures
-  level: program(`uniform sampler2D uP; uniform sampler2D uH; uniform float kk; uniform float invDt; uniform float mode;
-    void main(){ float h=kk*texture(uP,vUv).x; fragColor=vec4(mode>.5 ? -(h-texture(uH,vUv).x)*invDt : h,0.,0.,1.); }`),   /* the level follows the pressure; mode 1: how fast it changed, for the ink */
+      fragColor=r; }`),   /* after the ink is pushed: fading, and drains and rings eat the ink in the water they swallow */
   clear: program(`uniform sampler2D uTexture; uniform float value;
     void main(){ fragColor = value*texture(uTexture,vUv); }`),
-  splat: program(STAGV + `uniform sampler2D uTarget; uniform float aspectRatio; uniform vec3 color; uniform vec2 point; uniform float radius;
-    float W(vec2 q){ vec2 p=q-point; p.x*=aspectRatio; return exp(-dot(p,p)/radius); }
-    void main(){ float gx=W(vUv), gy=gx; if(stag>.5){ gx=W(vUv-vec2(.5*vTex.x,0.)); gy=W(vUv-vec2(0.,.5*vTex.y)); } vec3 s=vec3(gx*color.x,gy*color.y,gx*color.z);
-      fragColor=vec4(texture(uTarget,vUv).xyz+s,1.); }`),
-  force: program(STAGV + `uniform sampler2D uTarget; uniform float aspectRatio; uniform vec2 point; uniform float radius;
+  splat: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform vec3 color; uniform vec2 point; uniform float radius;
+    void main(){ vec2 p=vUv-point; p.x*=aspectRatio;
+      fragColor=vec4(texture(uTarget,vUv).xyz+exp(-dot(p,p)/radius)*color,1.); }`),
+  force: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform vec2 point; uniform float radius;
     uniform vec2 target; uniform float amount;
-    float G(vec2 q){ vec2 p=q-point; p.x*=aspectRatio; return clamp(exp(-dot(p,p)/radius)*amount,0.,1.); }
-    void main(){ vec2 v=texture(uTarget,vUv).xy; vec2 g=stag>.5?vec2(G(vUv-vec2(.5*vTex.x,0.)),G(vUv-vec2(0.,.5*vTex.y))):vec2(G(vUv));
-      fragColor=vec4(mix(v,target,g),0.,1.); }`),
-  advect: program(DYN + STAGV + HASH + `uniform sampler2D uVelocity; uniform sampler2D uSource; uniform sampler2D uMask;
-    uniform sampler2D uDivR; uniform float compOn; uniform float exOn; uniform float exSign; uniform sampler2D uOther; uniform sampler2D uDivL; uniform sampler2D uB; uniform sampler2D uFb; uniform float hasA; uniform float hasB;
-    uniform vec2 simTexel; uniform float dt; uniform float dissipation; uniform float aspectRatio; uniform float selfV; uniform float keepWall; uniform float dith; uniform float seed;
-    uniform vec4 sinks[12]; uniform int nSinks; uniform vec4 dil[12]; uniform int nDil;
-    uniform float ord;
-    uniform float dfi;
-    vec2 vDF(vec2 p){   /* staggered, for the ink: inside each cell the sideways speed blends only left to right and the upward speed only bottom to top, so no cell squeezes or stretches its ink */
-      vec2 q=p/vTex; ivec2 c=ivec2(floor(q)), m=textureSize(uVelocity,0)-1; vec2 f=q-vec2(c); c=clamp(c,ivec2(0),m);
-      float u0=texelFetch(uVelocity,c,0).x, u1=texelFetch(uVelocity,min(c+ivec2(1,0),m),0).x, v0=texelFetch(uVelocity,c,0).y, v1=texelFetch(uVelocity,min(c+ivec2(0,1),m),0).y;
-      return vec2(mix(u0,u1,f.x),mix(v0,v1,f.y)); }
-    vec2 vBox(vec2 p){ vec2 h=.5*vTex; return .25*(vAt(uVelocity,p+h)+vAt(uVelocity,p-h)+vAt(uVelocity,p+vec2(h.x,-h.y))+vAt(uVelocity,p+vec2(-h.x,h.y))); }
-    vec2 vIn(vec2 p){ return (stag>.5 && selfV<.5 && dfi>.5) ? (dfi>1.5 ? vBox(p) : vDF(p)) : vAt(uVelocity,p); }
-    vec2 tr(vec2 p){   /* where this water was one step ago; the higher orders follow curved paths, so swirls neither swell nor shrink the ink */
-      vec2 k1=vIn(p)*simTexel; if(ord<1.5) return p-dt*k1;
-      vec2 k2=vIn(p-.5*dt*k1)*simTexel; if(ord<2.5) return p-dt*k2;
-      vec2 k3=vIn(p-.5*dt*k2)*simTexel, k4=vIn(p-dt*k3)*simTexel; return p-dt*(k1+2.*k2+2.*k3+k4)/6.; }
-    void main(){ vec4 r;
-      if(stag>.5 && selfV>.5){   /* staggered: each edge speed is traced back from its own edge */
-        vec2 hx=vec2(.5*vTex.x,0.), hy=vec2(0.,.5*vTex.y);
-        r=vec4(texture(uSource,tr(vUv-hx)+hx).x, texture(uSource,tr(vUv-hy)+hy).y, 0., 1.);
-      } else r=texture(uSource, tr(vUv));
-      float q=0.; for(int i=0;i<12;i++){ if(i>=nDil) break; vec2 p=vUv-dil[i].xy; p.x*=aspectRatio; q+=max(dil[i].w*exp(-dot(p,p)/dil[i].z),0.); }
-      r/=1.+q*dt;   /* where water wells up (a portal exit, a spring) the new water thins the ink around it, instead of the ink being copied outwards */
-      if(exOn>1.5 && selfV<.5){ float ia=hasA>.5?max(texture(uDivL,vUv).x,0.):0., ib=hasB>.5?max(-texture(uFb,vUv).x,0.):0., it=ia+ib;   /* many layers: water coming in from above and below brings their ink */
-        if(it>0.) r.rgb=mix(r.rgb,(ia*texture(uOther,vUv).rgb+ib*texture(uB,vUv).rgb)/it,1.-exp(-dt*it)); }
-      else if(exOn>.5 && selfV<.5){ float dv=exSign*texture(uDivL,vUv).x; if(dv>0.) r.rgb=mix(r.rgb,texture(uOther,vUv).rgb,1.-exp(-dt*dv)); }   /* two layers: where this layer spreads, water (and its ink) rises or sinks into it from the other layer; where it piles up, the excess leaves with its own ink */
-      if(compOn>.5) r/=max(1.+dt*texture(uDivR,vUv).x,.25);   /* the water level rose or sank here: the same ink in a deeper or shallower column */
-      r/=1.+dissipation*dt; float m=texture(uMask,vUv).r; if(keepWall<.5) r*=1.-smoothstep(.35,.65,m);   /* ink under a moving shape is kept: it rides along and reappears behind it, instead of being wiped out */
-      for(int i=0;i<12;i++){ if(i>=nSinks) break; vec2 p=vUv-sinks[i].xy; p.x*=aspectRatio;
-        float inG=1.-smoothstep(sinks[i].z*.7,sinks[i].z,length(p)); r*=1.-clamp(inG*sinks[i].w*dt,0.,1.); }
-      if(dith<1.5 && selfV<.5){   /* ink is stored in half precision: round up or down at random, in proportion, so the rounding never nibbles ink away on average */
-        float u=hash(vUv*977.+seed)+dith; vec3 a=abs(r.rgb), e=exp2(max(floor(log2(max(a,vec3(1e-30)))),vec3(-14.))-10.)*step(vec3(1e-30),a);
-        r.rgb=sign(r.rgb)*max(a+u*e,0.); }
-      fragColor=r; }`),
-  /* sharper water transport (MacCormack): carry forward, carry back, and correct by half the round trip's error, kept within the values it came from.
-     The plain step smears a little every time; in a narrow gap the in and out streams smear into each other and cancel, and the gap acts like a plug */
-  macc: program(STAGV + `uniform sampler2D uVelocity; uniform sampler2D uF; uniform sampler2D uB; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt;
-    vec2 tr(vec2 p){ vec2 k1=vAt(uVelocity,p)*simTexel; vec2 k2=vAt(uVelocity,p-.5*dt*k1)*simTexel; return p-dt*k2; }
-    vec2 mm(vec2 uv, int c){ vec2 sz=vec2(textureSize(uVelocity,0)); ivec2 i=ivec2(floor(uv*sz-.5)), m=ivec2(sz)-1;
-      float a=texelFetch(uVelocity,clamp(i,ivec2(0),m),0)[c], b=texelFetch(uVelocity,clamp(i+ivec2(1,0),ivec2(0),m),0)[c], d=texelFetch(uVelocity,clamp(i+ivec2(0,1),ivec2(0),m),0)[c], e=texelFetch(uVelocity,clamp(i+ivec2(1,1),ivec2(0),m),0)[c];
-      return vec2(min(min(a,b),min(d,e)),max(max(a,b),max(d,e))); }
-    void main(){ vec2 hx=stag>.5?vec2(.5*vTex.x,0.):vec2(0.), hy=stag>.5?vec2(0.,.5*vTex.y):vec2(0.);
-      vec2 o=texture(uVelocity,vUv).xy, f=texture(uF,vUv).xy, b=texture(uB,vUv).xy, v=f+.5*(o-b);
-      vec2 lx=mm(tr(vUv-hx)+hx,0), ly=mm(tr(vUv-hy)+hy,1); v=vec2(clamp(v.x,lx.x,lx.y),clamp(v.y,ly.x,ly.y));
-      v*=1.-smoothstep(.35,.65,texture(uMask,vUv).r); fragColor=vec4(v,0.,1.); }`),
-  divergence: program(STAGV + `uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float aspectRatio;
-    uniform vec4 dsrc[12]; uniform int nD; uniform sampler2D uH; uniform float levOn;` + SOLID + `
-    float srcAt(){ float src=levOn>0. ? texture(uH,vUv).x*levOn : 0.;   /* the water's level: raised water wants to flow away, lowered water draws water in */ for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }
+    void main(){ vec2 v=texture(uTarget,vUv).xy, p=vUv-point; p.x*=aspectRatio;
+      fragColor=vec4(mix(v,target,clamp(exp(-dot(p,p)/radius)*amount,0.,1.)),0.,1.); }`),
+  advect: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform float dissipation;
+    void main(){ vec2 v=texture(uVelocity, vUv-dt*texture(uVelocity,vUv).xy*simTexel).xy/(1.+dissipation*dt);   // the water carries its own speed (the ink is pushed, see pushP)
+      fragColor=vec4(v*(1.-smoothstep(.35,.65,texture(uMask,vUv).r)),0.,1.); }`),
+  divergence: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float aspectRatio;
+    uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
+    float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }
     void main(){ vec2 o;
-      if(stag>.5){   /* staggered: the four edges of this cell; an edge on a wall moves with the wall */
-        if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; }
-        float L=texture(uVelocity,vUv).x, R=texture(uVelocity,vR).x, B=texture(uVelocity,vUv).y, T=texture(uVelocity,vT).y;
-        if(vL.x<0.||S(vL)>.5) L=dynSd(vL,o)<0.?o.x:0.;
-        if(vR.x>1.||S(vR)>.5) R=dynSd(vR,o)<0.?o.x:0.;
-        if(vB.y<0.||S(vB)>.5) B=dynSd(vB,o)<0.?o.y:0.;
-        if(vT.y>1.||S(vT)>.5) T=dynSd(vT,o)<0.?o.y:0.;
-        fragColor=vec4(R-L+T-B-srcAt(),0.,0.,1.); return; }
       vec2 C=texture(uVelocity,vUv).xy;
       float L=texture(uVelocity,vL).x; float R=texture(uVelocity,vR).x; float T=texture(uVelocity,vT).y; float B=texture(uVelocity,vB).y;
       /* a solid neighbour reflects the flow; a moving shape adds its own speed, so it pushes the water instead of acting like a still wall */
@@ -1726,56 +1652,26 @@ const P = {
       if(vT.y>1.) T=-C.y; else if(S(vT)>.5) T=(dynSd(vT,o)<0.?2.*o.y:0.)-C.y;
       if(vB.y<0.) B=-C.y; else if(S(vB)>.5) B=(dynSd(vB,o)<0.?2.*o.y:0.)-C.y;
       fragColor=vec4(.5*(R-L+T-B)-srcAt(),0.,0.,1.); }`),
-  curl: program(STAGV + `uniform sampler2D uVelocity;
-    void main(){ float L=vAt(uVelocity,vL).y; float R=vAt(uVelocity,vR).y; float T=vAt(uVelocity,vT).x; float B=vAt(uVelocity,vB).x;
+  curl: program(`uniform sampler2D uVelocity;
+    void main(){ float L=texture(uVelocity,vL).y; float R=texture(uVelocity,vR).y; float T=texture(uVelocity,vT).x; float B=texture(uVelocity,vB).x;
       fragColor=vec4(.5*(R-L-T+B),0.,0.,1.); }`),
-  vorticity: program(STAGV + `uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform float curl; uniform float dt; uniform float cs;
+  vorticity: program(`uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform float curl; uniform float dt; uniform float cs;
     float S(vec2 q){ if(cs<.5) return texture(uCurl,q).x; vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y);
       return (4.*texture(uCurl,q).x+2.*(texture(uCurl,q-ex).x+texture(uCurl,q+ex).x+texture(uCurl,q-ey).x+texture(uCurl,q+ey).x)
         +texture(uCurl,q-ex-ey).x+texture(uCurl,q+ex-ey).x+texture(uCurl,q-ex+ey).x+texture(uCurl,q+ex+ey).x)/16.; }   /* the swirl boost can follow only swirls bigger than one cell: a spin that flips from cell to cell is noise, and boosting it is what draws the grid of worms */
     vec2 F(vec2 q){ vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
       vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L)); f/=length(f)+1e-4; f*=curl*C; f.y*=-1.; return f; }
-    void main(){ vec2 f=stag>.5?vec2(F(vUv-vec2(.5*vTex.x,0.)).x,F(vUv-vec2(0.,.5*vTex.y)).y):F(vUv);
-      vec2 v=texture(uVelocity,vUv).xy+f*dt; fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
+    void main(){ vec2 v=texture(uVelocity,vUv).xy+F(vUv)*dt; fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
   pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform sampler2D uMask;` + SOLID + `
     void main(){ float C=texture(uPressure,vUv).x;
       float L=texture(uPressure,vL).x; float R=texture(uPressure,vR).x; float T=texture(uPressure,vT).x; float B=texture(uPressure,vB).x;
       if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
       fragColor=vec4((L+R+B+T-texture(uDivergence,vUv).x)*.25,0.,0.,1.); }`),
-  /* multigrid pressure solve: the same balancing on halved grids, so a push is felt across the board in a few rounds instead of hundreds.
-     s2 = cell size squared at this level (1, 4, 16 ...); fK = -1 on the full grid (its right side is the divergence), 1 below (the leftover error) */
-  mgSmooth: program(`uniform sampler2D uP; uniform sampler2D uF; uniform sampler2D uMask; uniform float s2; uniform float fK; uniform float om; uniform float k2;` + SOLID + `
-    void main(){ float C=texture(uP,vUv).x; float L=texture(uP,vL).x; float R=texture(uP,vR).x; float T=texture(uP,vT).x; float B=texture(uP,vB).x;
-      float sl=S(vL), sr=S(vR), st=S(vT), sb=S(vB);
-      if(S(vUv)>.5){ float n=4.-sl-sr-st-sb; fragColor=vec4(n>.5?(L*(1.-sl)+R*(1.-sr)+T*(1.-st)+B*(1.-sb))/n:C,0.,0.,1.); return; }   /* inside a wall: the mean of its open neighbours, so the coarse fix blends smoothly into the walls */
-      if(sl>.5) L=C; if(sr>.5) R=C; if(st>.5) T=C; if(sb>.5) B=C;
-      fragColor=vec4(mix(C,(L+R+T+B+s2*fK*texture(uF,vUv).x)/(4.+k2*s2),om),0.,0.,1.); }`),   /* k2: the reach; pressure fades over about 1/sqrt(k2) cells, so a drain or pump acts mostly nearby */
-  mgResid: program(`uniform sampler2D uP; uniform sampler2D uF; uniform sampler2D uMask; uniform float s2; uniform float fK; uniform float k2;` + SOLID + `
-    void main(){ if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; } float C=texture(uP,vUv).x;
-      float L=texture(uP,vL).x; float R=texture(uP,vR).x; float T=texture(uP,vT).x; float B=texture(uP,vB).x;
-      if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
-      fragColor=vec4(fK*texture(uF,vUv).x-(4.*C-L-R-T-B)/s2-k2*C,0.,0.,1.); }`),
-  /* coarse <-> fine by reading cells directly: many phone chips cannot blend full-precision textures, and would silently read zeros */
-  mgRestrict: program(`uniform sampler2D uR;
-    void main(){ ivec2 c=ivec2(gl_FragCoord.xy)*2, m=textureSize(uR,0)-1;
-      float s=texelFetch(uR,min(c,m),0).x+texelFetch(uR,min(c+ivec2(1,0),m),0).x+texelFetch(uR,min(c+ivec2(0,1),m),0).x+texelFetch(uR,min(c+ivec2(1,1),m),0).x;
-      fragColor=vec4(.25*s,0.,0.,1.); }`),
-  mgProlong: program(`uniform sampler2D uP; uniform sampler2D uE;
-    void main(){ ivec2 f=ivec2(gl_FragCoord.xy), m=textureSize(uE,0)-1; vec2 q=(vec2(f)+.5)*.5-.5; ivec2 i=ivec2(floor(q)); vec2 a=q-vec2(i);
-      float e00=texelFetch(uE,clamp(i,ivec2(0),m),0).x, e10=texelFetch(uE,clamp(i+ivec2(1,0),ivec2(0),m),0).x, e01=texelFetch(uE,clamp(i+ivec2(0,1),ivec2(0),m),0).x, e11=texelFetch(uE,clamp(i+ivec2(1,1),ivec2(0),m),0).x;
-      fragColor=vec4(texelFetch(uP,f,0).x+mix(mix(e00,e10,a.x),mix(e01,e11,a.x),a.y),0.,0.,1.); }`),
-  gradient: program(STAGV + `uniform sampler2D uPressure; uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float gK;` + SOLID + `
+  gradient: program(`uniform sampler2D uPressure; uniform sampler2D uVelocity; uniform sampler2D uMask;` + SOLID + `
     void main(){ float C=texture(uPressure,vUv).x;
-      if(stag>.5){   /* staggered: each edge feels the pressure difference across it; an edge on a wall takes the wall's speed */
-        vec2 v=texture(uVelocity,vUv).xy, pu=vUv-vec2(.5*vTex.x,0.), pv=vUv-vec2(0.,.5*vTex.y), o; float sC=S(vUv);
-        if(sC>.5||S(vL)>.5) v.x=(dynSd(vUv,o)<0.||dynSd(vL,o)<0.)?o.x:0.; else v.x-=C-texture(uPressure,vL).x;
-        if(sC>.5||S(vB)>.5) v.y=(dynSd(vUv,o)<0.||dynSd(vB,o)<0.)?o.y:0.; else v.y-=C-texture(uPressure,vB).x;
-        v.x*=1.-smoothstep(.35,.65,texture(uMask,pu).r); v.y*=1.-smoothstep(.35,.65,texture(uMask,pv).r);
-        if(dynSd(pu,o)<0.) v.x=o.x; if(dynSd(pv,o)<0.) v.y=o.y;
-        fragColor=vec4(clamp(v,-800.,800.),0.,1.); return; }
       float L=texture(uPressure,vL).x; float R=texture(uPressure,vR).x; float T=texture(uPressure,vT).x; float B=texture(uPressure,vB).x;
       if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
-      vec2 v=texture(uVelocity,vUv).xy-gK*vec2(R-L,T-B); v*=1.-smoothstep(.35,.65,texture(uMask,vUv).r); vec2 ov; if(dynSd(vUv,ov)<0.) v=ov;
+      vec2 v=texture(uVelocity,vUv).xy-vec2(R-L,T-B); v*=1.-smoothstep(.35,.65,texture(uMask,vUv).r); vec2 ov; if(dynSd(vUv,ov)<0.) v=ov;
       fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
   prefilter: program(INK + `uniform sampler2D uTexture; uniform vec3 curve; uniform float threshold;
     void main(){ vec3 c=ink(texture(uTexture,vUv).rgb); float br=max(c.r,max(c.g,c.b));
@@ -1826,10 +1722,10 @@ const P = {
         if(t==1){ int ch=int(fB[i].y+.5); r[ch]*=1.-k; }
         else if(t==2){ int a=int(fB[i].y+.5), b=int(fB[i].z+.5); float m=r[a]*k; r[a]-=m; r[b]+=m; } }
       fragColor=r; }`),
-  fxVel: program(DYN + FX + STAGV + `uniform sampler2D uVelocity; uniform sampler2D uDye; uniform vec3 dens; uniform float grav;
-    void main(){ vec2 v=texture(uVelocity,vUv).xy, pu=vUv, pv=vUv; if(stag>.5){ pu-=vec2(.5*vTex.x,0.); pv-=vec2(0.,.5*vTex.y); } vec2 wu=toW(pu), wv=toW(pv);
-      for(int i=0;i<8;i++){ if(i>=nF) break; if(int(fB[i].x+.5)!=3) continue; float k=clamp(fB[i].w*dt,0.,1.); v.x*=1.-inR(wu,i)*k; v.y*=1.-inR(wv,i)*k; }
-      v.y-=dot(texture(uDye,pv).rgb,dens)*grav*dt*kC;
+  fxVel: program(DYN + FX + `uniform sampler2D uVelocity; uniform sampler2D uDye; uniform vec3 dens; uniform float grav;
+    void main(){ vec2 v=texture(uVelocity,vUv).xy, w=toW(vUv);
+      for(int i=0;i<8;i++){ if(i>=nF) break; if(int(fB[i].x+.5)!=3) continue; v*=1.-inR(w,i)*clamp(fB[i].w*dt,0.,1.); }
+      v.y-=dot(texture(uDye,vUv).rgb,dens)*grav*dt*kC;
       fragColor=vec4(v,0.,1.); }`),
   measure: program(`uniform sampler2D uTexture; uniform vec2 point; uniform float radius; uniform float aspectRatio;
     void main(){ vec3 sum=vec3(0.);
@@ -1837,9 +1733,9 @@ const P = {
         for(int j=0;j<12;j++){ float a=6.2831853*(float(j)+.5*float(i))/12.;
           sum+=texture(uTexture,point+vec2(cos(a)/aspectRatio,sin(a))*rr).rgb; } }
       fragColor=vec4(clamp(sum/96./2.,0.,1.),1.); }`),
-  pUpdate: program(DYN + STAGV + `uniform sampler2D uPos; uniform sampler2D uVelocity; uniform sampler2D uMask; uniform sampler2D uDye; uniform vec3 dens; uniform float wDrift; uniform vec2 simTexel; uniform float dt; uniform float time;` + HASH + `
+  pUpdate: program(DYN + `uniform sampler2D uPos; uniform sampler2D uVelocity; uniform sampler2D uMask; uniform sampler2D uDye; uniform vec3 dens; uniform float wDrift; uniform vec2 simTexel; uniform float dt; uniform float time;` + HASH + `
     void main(){ vec4 p=texture(uPos,vUv);
-      vec2 v=vAt(uVelocity,p.xy);
+      vec2 v=texture(uVelocity,p.xy).xy;
       p.xy+=v*simTexel*dt*1.06; p.z-=dt;
       { vec3 dr=texture(uDye,p.xy).rgb; float sm=dr.r+dr.g+dr.b; float w=sm>.02?dot(dr,dens)/sm:0.;   // heavy ink: its specks drift down through it, light ink: bubbles drift up and wobble
         p.y-=w*wDrift*dt; if(w<-.25) p.x+=sin(time*3.+p.w*60.)*wDrift*.35*dt; }
@@ -1885,8 +1781,8 @@ const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stret
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef(), glow: GLOWS[lookGlow] ?? 1.1, mode: 0 };
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v6) d.span = 3; if (!o.v7) d.y = null; if (!o.v8) d.span = spanDef(); } catch (e) {}   // v6: stretch 3 became the default; v7: the new mid contrast became the default curve
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, mode: 0 };
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
@@ -1933,16 +1829,14 @@ function dfbo(w, h, fmt, type, filter, data) {
   let a = fbo(w, h, fmt, type, filter, data), b = fbo(w, h, fmt, type, filter, data);
   return { w, h, tx: 1 / w, ty: 1 / h, get read() { return a; }, get write() { return b; }, swap() { [a, b] = [b, a]; } };
 }
-function freeTargets() { mg = null; macT = null; lay = null; velTmp = null; kb = null; for (const o of allTargets) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = []; }
+function freeTargets() { macT = null; for (const o of allTargets) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = []; }
 
 // ================================================================ levels
 // World units: tank is 10 wide, L.h tall (default 20), y up.
 // obs: r = rect (centre,size), c = circle.  src: ink source (ink, or cyc=[inks] with per seconds; rate).
 // goals: req = [[min,max] per ink] share of the incoming ink.  cur: fixed pumps/drains/springs.
 // pads: tools only fit there.  zones: swipe areas.
-const CHAPTERS = (c => !window.EDDY_LAYERTEST ? c : (() => {   // the two-layer test: Sorter three ways
-  const so = c.flatMap(x => x.levels).find(l => l.name === 'p-sorter'), mk = (n, t, x) => Object.assign(JSON.parse(JSON.stringify(so)), { name: n, title: t, spot: so.spot, play: true }, x);
-  return [{ name: 'Two layers', blurb: 'Test: the water as a thin sheet in two layers.', levels: [mk('t-pump', 'Sorter: pump', {}), mk('t-swipe', 'Sorter: swiping', { tools: {}, zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 11.3 }], par: 8 }), mk('t-drain', 'Sorter: drain', { tools: { drain: 1 } })] }]; })())([   // the Lab: the lessons with their play levels, up to the finale
+const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the finale
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
     { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
@@ -1981,7 +1875,7 @@ const CHAPTERS = (c => !window.EDDY_LAYERTEST ? c : (() => {   // the two-layer 
     { name: "p-everything", par: 6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 3, drain: 1 }, title: "Everything", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, f.w / 2 + .3]; }, title: "Filters", text: "One last new thing: this band <b>lets no gold through</b>. Everything else you know already." }, { t: () => { const s = L.src[2]; return [s.x, s.y + .8, 1.7]; }, title: "Light ink", text: "Ink with <b>bubbles</b> in it is light and rises." }], whole: true },
     { name: "p-everything2", par: 2, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 1, drain: 1 }, title: "Hands and Tools", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2, Math.max(z.w, z.h) / 2 + .3]; }, title: "By hand", text: "Once more, with <b>one pump and one drain</b>, and your hands: swiping works in the <b>framed areas</b>." }], zones: [{ x: 11.6, y: 16.2, w: 7.2, h: 3.3 }, { x: 1.2, y: 18.5, w: 4.6, h: 5.5 }, { x: 2, y: 10.4, w: 5, h: 3.2 }, { x: 7.2, y: 4, w: 6.8, h: 3.4 }], whole: true, fin: true }] }
 ]
-);
+;
 const YOURS = { name: 'Your levels', blurb: 'Levels you made or got from friends.', levels: [], custom: true };
 try { YOURS.levels = JSON.parse(LS.getItem('eddy-custom') || '[]').map(l => Object.assign(l, { custom: true })); } catch (e) {}
 CHAPTERS.push(YOURS);
@@ -1994,7 +1888,7 @@ let curTool = 'pump';
 let goals = [], done = false, simTime = 0, levelTime = 0, stepCount = 0, measureAcc = 0;
 const inkTest = { on: !!window.EDDY_INK_TEST, raw: false, cons: false, fb: null, buf: new Uint8Array(16 * 32 * 4), n: 0 };   // TEST: see how much ink there is
 function inkTotal() {   // the whole board's ink, as amount x area in world units, plus the thickest pixel (test only): exact float readback
-  const t = inkTex(), n = t.w * t.h * 4; if (!inkTest.f || inkTest.f.length !== n) inkTest.f = new Float32Array(n);
+  const t = dye.read, n = t.w * t.h * 4; if (!inkTest.f || inkTest.f.length !== n) inkTest.f = new Float32Array(n);
   gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, inkTest.f);
   let s = 0, mx = 0; const f = inkTest.f; for (let i = 0; i < n; i += 4) { const v = f[i] + f[i + 1] + f[i + 2]; s += v; if (f[i] > mx) mx = f[i]; if (f[i + 1] > mx) mx = f[i + 1]; if (f[i + 2] > mx) mx = f[i + 2]; }
   inkTest.max = mx; return s * DW * DH / (t.w * t.h);
@@ -2013,7 +1907,7 @@ if (curveT) addEventListener('load', () => {
     <label style="display:flex;gap:6px;align-items:center;height:18px">glow <input id="cv-g" type="range" min="0" max="2.5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gv" style="min-width:4ch;text-align:right"></span></label>
     <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><button id="cv-x" style="${st}">close</button><button id="cv-rs" style="${st}">reset</button></div></div>`;
   document.body.appendChild(box); box.style.display = 'none'; curveT.box = box;   // display, not the hidden attribute: the box's own display:flex would override hidden
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, v6: 1, v7: 1, v8: 1 })); } catch (e) {} }; const save = C.save;
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i); }, at = a => shape(a / C.span);
   curveNow = () => c => c.map(x => at(x * C.span));   // thick patch = the curve's ceiling (stretch)
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
@@ -2048,7 +1942,7 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef(); inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
@@ -2065,7 +1959,7 @@ if (inkTest.on) addEventListener('load', () => {
 const inkSpreadN = () => tune.spread ?? 4;   // colour blends with the ink up to this many ink pixels around, every step: fine stripes of two colours turn into their mix, the amount of ink stays put, so swirls stay sharp
 let zoneFlash = 0, zoneFlashZ = null, touches = [];   // zoneFlashZ: the one swipe area to light, or null for all
 let swipes = [];
-let lay = null, velTmp = null, hT = null, dye, vel, div, curlT, press, bloomA, bloomB, maskTex, measureT, parts;
+let dye, vel, div, curlT, press, bloomA, bloomB, maskTex, measureT, parts;
 let cw = 1, ch = 1, dpr = 1, kCells = 1, topPad = 0, botPad = 0, midY = 0, vTop = 0, vBot = 1;
 const EDGE = 16;   // CSS px between the basin and the screen's sides and bottom: the edge runs under the side buttons, about three quarters across
 const cam = { x: 5, y: 10, s: 40, fit: 40, min: 20, max: 80 };
@@ -2190,13 +2084,11 @@ function resizeVelKeep() {
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);
   if (simW === vel.w && simH === vel.h) return;
   const HF = gl.HALF_FLOAT, oldK = kCells, newK = simH / DH;
-  const old = [vel.read, vel.write, press.read, press.write, div, curlT, hT.read, hT.write], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
+  const old = [vel.read, vel.write, press.read, press.write, div, curlT], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
   P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, vel.read.attach(0)); gl.uniform1f(P.clear.u.value, newK / oldK); blit(nv.read);   // speeds are in cells, so rescale
   for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
   allTargets = allTargets.filter(o => !old.includes(o));
-  vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);
-  hT = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); for (const d of [hT.read, hT.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK;
 }
 function applyPhys(p) { physSettings(p); if (vel) resizeVelKeep(); try { LS.setItem('eddy-phys-auto', autoPhys); } catch (e) {} }
@@ -2206,12 +2098,11 @@ function buildSim() {
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);   // same cell size on every tank
   const { dyeW, dyeH, bW, bH } = dyeDims();
   const HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
-  if (!probeRounding.done) { probeRounding.done = true; probeRounding(); }
   dye = dfbo(dyeW, dyeH, ...DYEF());
   vel = dfbo(simW, simH, FMT.rg, HF, LIN);
   div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST);
   curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);
-  press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); hT = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST);
+  press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST);
   bloomA = fbo(bW, bH, FMT.rgba, HF, LIN);
   bloomB = fbo(bW, bH, FMT.rgba, HF, LIN);
   measureT = fbo(16, 1, [gl.RGBA8, gl.RGBA], gl.UNSIGNED_BYTE, gl.NEAREST);
@@ -2348,7 +2239,7 @@ function bindMask(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TE
 function splatTo(target, x, y, r, c0, c1, c2) {
   const [u, v] = toUV(x, y);
   P.splat.bind();
-  gl.uniform1i(P.splat.u.uTarget, target.read.attach(0)); setStag(P.splat, target === vel && STAG());
+  gl.uniform1i(P.splat.u.uTarget, target.read.attach(0));
   gl.uniform1f(P.splat.u.aspectRatio, aspect);
   gl.uniform2f(P.splat.u.point, u, v);
   gl.uniform3f(P.splat.u.color, c0, c1, c2);
@@ -2360,7 +2251,7 @@ const splatVel = (x, y, r, vx, vy) => splatTo(vel, x, y, r, vx * kCells, vy * kC
 function force(x, y, r, tx, ty, amt) {
   const [u, v] = toUV(x, y);
   P.force.bind();
-  gl.uniform1i(P.force.u.uTarget, vel.read.attach(0)); setStag(P.force);
+  gl.uniform1i(P.force.u.uTarget, vel.read.attach(0));
   gl.uniform1f(P.force.u.aspectRatio, aspect);
   gl.uniform2f(P.force.u.point, u, v);
   gl.uniform1f(P.force.u.radius, rUV(r) ** 2);
@@ -2378,24 +2269,19 @@ function applyForces() {
   const dt = CFG.DT;
   if (inkTest.on) {   // test only: scripted experiments
     inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); };
-    inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || inkTex(), n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
+    inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || dye.read, n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
       for (let j = 0; j < t.h; j++) { const y = (j + .5) / t.h * DH - M; if (y < y0 || y > y1) continue; for (let i = 0; i < t.w; i++) { const x = (i + .5) / t.w * DW - M; if (x < x0 || x > x1) continue; const k = (j * t.w + i) * 4; s += f[k] + f[k + 1] + f[k + 2]; } }
       return s * DW * DH / (t.w * t.h); }; inkTest.levels = LEVELS; inkTest.L = L; inkTest.waterReset = () => waterReset(); inkTest.ntools = () => tools.length; inkTest.cfg = CFG; inkTest.readTex = k => { const t = k === 'vel' ? vel.read : k === 'F' ? macT.F.read : k === 'D' ? macT.D : k === 'mask' ? null : null; const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); return { w: t.w, h: t.h, d: Array.from(f) }; }; window.inkTest = inkTest;
-    inkTest.tot = () => [inkTest.region(-9, 99, -9, 99, dye.read), lay ? inkTest.region(-9, 99, -9, 99, lay.dye.read) : 0].map(v => v.toFixed(2)).join('+'); inkTest.clear = () => { for (const t of [dye.read, dye.write, vel.read, vel.write, press.read, press.write, hT.read, hT.write].concat(lay ? [lay.vel.read, lay.vel.write, lay.dye.read, lay.dye.write, lay.view] : [])) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } };
+    inkTest.tot = () => inkTest.region(-9, 99, -9, 99, dye.read).toFixed(2); inkTest.clear = () => { for (const t of [dye.read, dye.write, vel.read, vel.write, press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } };
     inkTest.velStats = () => { const t = vel.read, W = t.w, Hh = t.h, f = new Float32Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.FLOAT, f);
       const u = (i, j) => f[(j * W + i) * 4], v = (i, j) => f[(j * W + i) * 4 + 1], wx = i => (i + .5) / W * DW - M, wy = j => (j + .5) / Hh * DH - M;
-      const dcS = (i, j) => u(i + 1, j) - u(i, j) + v(i, j + 1) - v(i, j); let sc = 0, sq = 0, sw = 0, n = 0, top = [];
+      let sc = 0, sq = 0, sw = 0, n = 0, top = [];
       for (let j = 4; j < Hh - 5; j++) for (let i = 4; i < W - 5; i++) { const x = wx(i), y = wy(j); if (Math.hypot(x - 5, y - 9.5) < 2.9) continue;
-        const dc = STAG() ? u(i + 1, j) - u(i, j) + v(i, j + 1) - v(i, j) : (u(i + 1, j) - u(i - 1, j)) / 2 + (v(i, j + 1) - v(i, j - 1)) / 2, dq = STAG() ? dcS(i, j) : (u(i + 1, j) + u(i + 1, j + 1) - u(i, j) - u(i, j + 1)) / 2 + (v(i, j + 1) + v(i + 1, j + 1) - v(i, j) - v(i + 1, j)) / 2, w = (v(i + 1, j) - v(i - 1, j)) / 2 - (u(i, j + 1) - u(i, j - 1)) / 2;
+        const dc = (u(i + 1, j) - u(i - 1, j)) / 2 + (v(i, j + 1) - v(i, j - 1)) / 2, dq = (u(i + 1, j) + u(i + 1, j + 1) - u(i, j) - u(i, j + 1)) / 2 + (v(i, j + 1) + v(i + 1, j + 1) - v(i, j) - v(i + 1, j)) / 2, w = (v(i + 1, j) - v(i - 1, j)) / 2 - (u(i, j + 1) - u(i, j - 1)) / 2;
         sc += dc * dc; sq += dq * dq; sw += w * w; n++; top.push([Math.abs(dq), +x.toFixed(1), +y.toFixed(1)]); }
       top.sort((a, b) => b[0] - a[0]); return { W, Hh, central: Math.sqrt(sc / n), compact: Math.sqrt(sq / n), curl: Math.sqrt(sw / n), top: top.slice(0, 4) }; };
-    inkTest.mgTest = (n, jac, nLv, cIt) => { mgLevels(); mg.nLv = nLv; mg.cIt = cIt; const l = mg.lv[0], out = [], buf = new Float32Array(l.w * l.h * 4);
-      const res = () => { const R = P.mgResid; R.bind(); gl.uniform2f(R.u.texelSize, 1 / l.w, 1 / l.h); gl.uniform1i(R.u.uMask, bindMask(2)); setDyn(R); gl.uniform1i(R.u.uP, press.read.attach(0)); gl.uniform1i(R.u.uF, div.attach(1)); gl.uniform1f(R.u.s2, 1); gl.uniform1f(R.u.fK, -1); blit(l.r);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, l.r.fbo); gl.readPixels(0, 0, l.w, l.h, gl.RGBA, gl.FLOAT, buf); let q = 0, m = 0; for (let i = 0; i < buf.length; i += 4) { q += buf[i] * buf[i]; m = Math.max(m, Math.abs(buf[i])); } return [Math.sqrt(q / (l.w * l.h)).toFixed(3), m.toFixed(2)]; };
-      const fwd = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, div.fbo); gl.readPixels(0, 0, l.w, l.h, gl.RGBA, gl.FLOAT, buf); let q = 0; for (let i = 0; i < buf.length; i += 4) q += buf[i] * buf[i]; return Math.sqrt(q / (l.w * l.h)).toFixed(3); };
-      out.push('div ' + fwd(), res()); for (let c = 0; c < n; c++) { if (jac) mgSmooth(0, jac); else mgCycle(0); out.push(res()); } return JSON.stringify(out); };
-    inkTest.radial = (cx, cy, rr) => { const t = DEEP() && DEEP_DRAIN() && lay ? lay.tot : vel.read, W = t.w, Hh = t.h, f = new Float32Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.FLOAT, f);
-      const st = STAG(), smp = (x, y, c) => { const fx = (x + M) / DW * W - .5 + (st && c === 0 ? .5 : 0), fy = (y + M) / DH * Hh - .5 + (st && c === 1 ? .5 : 0), i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, g = (ii, jj) => f[(jj * W + ii) * 4 + c];
+    inkTest.radial = (cx, cy, rr) => { const t = vel.read, W = t.w, Hh = t.h, f = new Float32Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.FLOAT, f);
+      const smp = (x, y, c) => { const fx = (x + M) / DW * W - .5, fy = (y + M) / DH * Hh - .5, i = Math.floor(fx), j = Math.floor(fy), a = fx - i, b = fy - j, g = (ii, jj) => f[(jj * W + ii) * 4 + c];
         return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
       let s = 0; for (let k = 0; k < 64; k++) { const an = k / 64 * 6.2832, x = cx + rr * Math.cos(an), y = cy + rr * Math.sin(an); s += -(smp(x, y, 0) * Math.cos(an) + smp(x, y, 1) * Math.sin(an)); } return s / 64 / kCells; };
     if (inkTest.ext) inkTest.ext({ force, splatVel, splatDye, CFG, step: stepCount });
@@ -2403,13 +2289,13 @@ function applyForces() {
   for (const src of L.src) {
     const m = Math.hypot(src.dx, src.dy) || 1;
     if (src.amount) { const u = srcUsed.get(src) || 0; if (u >= src.amount) continue; srcUsed.set(src, u + dt); }   // finite source
-    const c = [0, 0, 0], e = CFG.SRC_EMIT * dt * (inkOv ?? tune.ink ?? (CTRL_LAB ? inkDef() : src.rate ?? 1));
+    const c = [0, 0, 0], e = CFG.SRC_EMIT * dt * (inkOv ?? tune.ink ?? (CTRL_LAB ? inkDef : src.rate ?? 1));
     if (src.portal) {   // a portal exit is the drain's exhaust: out comes all the ink the drain took in, blown out along its arrow
       const d = (L.cur || []).find(t => t.type === 'drain' && L.src[t.to] === src), on = d && d.on !== false ? (d.p ?? 1) : 0; if (!on) continue;
       const j = Math.min(1, 2 * on); force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * CFG.SRC_SPEED * j, src.dy / m * CFG.SRC_SPEED * j, .3);   // an exhaust: blows out along its arrow like a source while its drain pulls
       const a = portalMix.get(src) || [0, 0, 0], tot = a[0] + a[1] + a[2]; if (tot < .01) continue;
       // everything the drain takes comes out here: the ink it eats (DRAIN_EAT over ~0.40 of area) and the ink in the water it swallows (DRAIN_S over ~1.13), spread over this splat (0.45)
-      const k = on * dt * (CFG.DRAIN_EAT * .403 + CFG.DRAIN_S * pullK() * 1.131) / (Math.PI * CFG.SRC_R * CFG.SRC_R); c[0] = a[0] * k; c[1] = a[1] * k; c[2] = a[2] * k;
+      const k = on * dt * (CFG.DRAIN_EAT * .403 + CFG.DRAIN_S * 1.131) / (Math.PI * CFG.SRC_R * CFG.SRC_R); c[0] = a[0] * k; c[1] = a[1] * k; c[2] = a[2] * k;
       splatDye(src.x, src.y, CFG.SRC_R, c); continue;
     } else c[srcInk(src)] = e;
     force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * CFG.SRC_SPEED, src.dy / m * CFG.SRC_SPEED, .3);
@@ -2438,130 +2324,22 @@ function sinkList() {
   for (const t of allFeatures()) if (t.type === 'drain' && t.on !== false) { const [u, v] = toUV(t.x, t.y); out.push(u, v, rUV(.42), CFG.DRAIN_EAT * (t.p ?? 1)); }
   return out.slice(0, 48);
 }
-function divList() {
+function divList() {   // where water vanishes (drains, ring pulls) or appears (springs)
   const out = [];
-  const comp = []; divList.top = []; divList.comp = comp;
-  const R = DRAIN_R(), local = (u, v, r2, w) => { out.push(u, v, r2, w); divList.top.push(u, v, r2, w); if (R && w < 0) { const R2 = rUV(R) ** 2; out.push(u, v, R2, -w * r2 / R2); comp.push(u, v, R2, -w * r2 / R2); } };   // the same water flows back in, spread over the reach, so the pull stays local
-  for (const g of goals) if (g.pull && !g.done) { const [u, v] = toUV(g.x, g.y); local(u, v, rUV(g.r * .8) ** 2, -CFG.PULL * pullK() * g.pull); }
+  for (const g of goals) if (g.pull && !g.done) { const [u, v] = toUV(g.x, g.y); out.push(u, v, rUV(g.r * .8) ** 2, -CFG.PULL * g.pull); }
   for (const t of allFeatures()) if ((t.type === 'drain' || t.type === 'spring') && t.on !== false) {
     const [u, v] = toUV(t.x, t.y);
-    local(u, v, rUV(CFG.DRAIN_R) ** 2, (t.type === 'drain' ? -1 : 1) * CFG.DRAIN_S * pullK() * (t.p ?? 1));
+    out.push(u, v, rUV(CFG.DRAIN_R) ** 2, (t.type === 'drain' ? -1 : 1) * CFG.DRAIN_S * (t.p ?? 1));
   }
   return out.slice(0, 48);
 }
-
-let mg = null;
-function mgLevels() {   // halved grids down to a few cells, each with its error (two copies), right side and leftover
-  if (mg && mg.w === vel.read.w && mg.h === vel.read.h) return mg;
-  const w = vel.read.w, h = vel.read.h, [F, T] = PF, N = gl.NEAREST, lv = [{ w, h, r: fbo(w, h, F, T, N) }];
-  for (let k = 1; ; k++) { const a = lv[k - 1], cw = Math.ceil(a.w / 2), ch = Math.ceil(a.h / 2); if (Math.min(cw, ch) < 4) break;
-    lv.push({ w: cw, h: ch, e: dfbo(cw, ch, F, T, N), f: fbo(cw, ch, F, T, N), r: fbo(cw, ch, F, T, N) }); }
-  return mg = { w, h, lv };
-}
-/* reach: how far a push or a drain is felt. Real water in a closed basin feels a drain everywhere at once, and a closed pocket will not take water in;
-   here the water is a shallow layer that can rise and sink a little, so pressure fades over a few units (Marius, 3 Dec evening: the full reach felt like magnets) */
-/* give: the water is a sheet that can rise and sink a little, as if it had depth. Pushed into a closed pocket it bulges there and springs back out;
-   every drop and every bit of ink stays counted (Marius, 3 Dec evening: full stiffness felt like magnets, the old solver made ink up). The number is how far
-   a push is felt at once, in world units: smaller is softer. 0 = stiff (the full multigrid as before) */
-const GIVE = () => tune.give ?? 0;   // tested 3 Dec: it does not help pockets (whether ink slips through a narrow gap is chance), so off
-const SHARP = () => tune.sharp ?? false;
-/* two layers (test): a thin sheet of water in two layers. Pumps and swipes push the top; pressure only balances the two together, so water pushed
-   into a pocket can sink under itself and flow back out below, carrying its ink, and comes up again where the top spreads. Drawn as one: you see all the ink */
-const NLAY = () => { const v = tune.layers; if (D3()) return typeof v === 'number' && v > 1 ? v : 3; return v === true ? 2 : v === false ? 1 : typeof v === 'number' ? v : window.EDDY_LAYERS ? 2 : 1; };
-const LAYERS = () => NLAY() > 1;
-const INKFIX = () => !!tune.inkfix;   // classic passes: where the water is still squeezed or spread, the ink is made denser or thinner to match, so none appears or vanishes
-function layN(n) {   // the extra layers below the second (three or more)
-  const w = vel.read.w, h = vel.read.h, HF = gl.HALF_FLOAT;
-  if (lay.N && lay.N.n === n && lay.N.w === w && lay.N.dw === dye.read.w && lay.N.d3 === D3()) return lay.N;
-  if (lay.N) { const g = lay.N.all; for (const o of g) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !g.includes(o)); }
-  const N = { n, w, dw: dye.read.w, V: [], D: [], F: [], P: [], DV: [], dk: fbo(w, h, PF[0], PF[1], gl.NEAREST), r2: fbo(w, h, PF[0], PF[1], gl.NEAREST), avg2: fbo(w, h, FMT.rg, HF, gl.LINEAR), view2: fbo(dye.read.w, dye.read.h, ...DYEF()) };
-  for (let k = 2; k < n; k++) { N.V.push(dfbo(w, h, FMT.rg, HF, gl.LINEAR)); N.D.push(dfbo(dye.read.w, dye.read.h, ...DYEF())); }
-  for (let k = 0; k < n - 1; k++) N.F.push(fbo(w, h, PF[0], PF[1], gl.NEAREST));
-  if (D3()) for (let k = 0; k < n; k++) { N.DV.push(fbo(w, h, PF[0], PF[1], gl.NEAREST)); if (k) N.P.push(dfbo(w, h, PF[0], PF[1], gl.NEAREST)); }
-  N.all = [N.dk, N.r2, N.avg2, N.view2, ...N.F, ...N.DV, ...N.P.flatMap(d => [d.read, d.write]), ...N.V.flatMap(d => [d.read, d.write]), ...N.D.flatMap(d => [d.read, d.write])];
-  for (const t of N.all) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  N.d3 = D3(); return lay.N = N; }
-function ensureLay() { if (lay && lay.v === vel && lay.d === dye) return lay;
-  const HF = gl.HALF_FLOAT, old = lay;
-  const keepV = old && old.vel.read.w === vel.read.w && old.vel.read.h === vel.read.h, keepD = old && old.dye.read.w === dye.read.w && old.dye.read.h === dye.read.h;
-  lay = { v: vel, d: dye, vel: keepV ? old.vel : dfbo(vel.read.w, vel.read.h, FMT.rg, HF, gl.LINEAR), avg: keepV ? old.avg : fbo(vel.read.w, vel.read.h, FMT.rg, HF, gl.LINEAR), pB: keepV ? old.pB : dfbo(vel.read.w, vel.read.h, PF[0], PF[1], gl.NEAREST), pS: keepV ? old.pS : dfbo(vel.read.w, vel.read.h, PF[0], PF[1], gl.NEAREST), tot: keepV ? old.tot : fbo(vel.read.w, vel.read.h, FMT.rg, HF, gl.LINEAR),
-    dye: keepD ? old.dye : dfbo(dye.read.w, dye.read.h, ...DYEF()), view: keepD ? old.view : fbo(dye.read.w, dye.read.h, ...DYEF()), ink: old ? old.ink : false };
-  const fresh = [];
-  if (!keepV) fresh.push(lay.vel.read, lay.vel.write, lay.pB.read, lay.pB.write, lay.pS.read, lay.pS.write);
-  if (!keepD) fresh.push(lay.dye.read, lay.dye.write, lay.view);
-  for (const t of fresh) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  if (old && !keepD) { P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, old.dye.read.attach(0)); gl.uniform1f(P.clear.u.value, 1); blit(lay.dye.read); }   // the ink below keeps its place when the picture changes size
-  const gone = old ? [].concat(keepV ? [] : [old.vel.read, old.vel.write, old.avg, old.pB.read, old.pB.write, old.pS.read, old.pS.write, old.tot], keepD ? [] : [old.dye.read, old.dye.write, old.view]) : [];
-  for (const o of gone) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } if (gone.length) allTargets = allTargets.filter(o => !gone.includes(o));
-  return lay; }
-function layMerge() {   // leaving the two-layer water: the ink below comes up, so none disappears
-  if (!lay || !lay.ink) return; ensureLay(); mix2(dye.read, lay.dye.read, 1, 1, dye.write); dye.swap();
-  if (lay.N) { for (const d of lay.N.D) { mix2(dye.read, d.read, 1, 1, dye.write); dye.swap(); } const g = lay.N.all; for (const o of g) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !g.includes(o)); lay.N = null; }
-  for (const t of [lay.dye.read, lay.dye.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  lay.ink = false; }
-const layOn = () => (LAYERS() && STAG() || DEEP()) && lay && (!LAYERS() || DEEP() || NLAY() < 3 && !D3() || lay.N && lay.N.n === NLAY()) && lay.v === vel && lay.d === dye;
-const inkTex = () => layOn() ? (lay.viewT || lay.view) : dye.read;
-const KEEP = () => tune.keep === true && !!KF;   // ink keeper on (default) where the phone can sum in full precision
-const KF = supportRT(gl.RGBA32F, gl.RGBA, gl.FLOAT) ? [[gl.RGBA32F, gl.RGBA], gl.FLOAT] : null;
-let kb = null;
-function keepBufs() {   // the halving chain for the ink sums, sized to the ink picture
-  const w = dye.read.w, h = dye.read.h;
-  if (kb && kb.w === w && kb.h === h) return kb;
-  if (kb) { for (const o of kb.all) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !kb.all.includes(o)); }
-  const ch = []; let a = w, b = h; while (a > 1 || b > 1) { a = Math.ceil(a / 4); b = Math.ceil(b / 4); ch.push(fbo(a, b, KF[0], KF[1], gl.NEAREST)); }
-  const one = () => fbo(1, 1, KF[0], KF[1], gl.NEAREST);
-  kb = { w, h, ch, A: one(), B: one(), C: one(), D: one(), E: one(), t: one(), s1: one(), s2: one() }; kb.all = [...ch, kb.A, kb.B, kb.C, kb.D, kb.E, kb.t, kb.s1, kb.s2]; return kb; }
-inkTest.keepCh = () => { if (!kb) return 'none'; const r = []; for (const t of kb.ch) { const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let m = 0; for (let i = 0; i < f.length; i += 4) m += f[i]; r.push(t.w + 'x' + t.h + ':' + m.toFixed(3) + ' e' + gl.getError()); } return r.join(' ') + ' KF' + JSON.stringify(KF); };
-inkTest.keepDbg = () => { if (!kb) return 'none'; const f = new Float32Array(4), g = []; for (const t of [kb.D, kb.E, kb.A, kb.B, kb.C]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, f); g.push([...f].slice(0, 3).map(v => v.toFixed(5)).join(',')); } return g.join(' | '); };
-function inkSum(list, out) {   // all the ink in these layers, per colour, into one pixel
-  const K = keepBufs(); let acc = null;
-  for (const d of list) {
-    let t = d.read; for (let i = 0; i < K.ch.length; i++) { const o = i === K.ch.length - 1 ? (acc ? K.t : (list.length === 1 ? out : K.s1)) : K.ch[i]; P.rsum.bind(); gl.uniform1i(P.rsum.u.uT, t.attach(0)); blit(o); t = o; }
-    if (!acc) acc = list.length === 1 ? out : K.s1; else { const o = d === list[list.length - 1] ? out : acc === K.s1 ? K.s2 : K.s1; mix2(acc, K.t, 1, 1, o); acc = o; }
-  } }
-function mix2(a, b, ka, kb, out) { const Q = P.mix2; Q.bind(); gl.uniform1i(Q.u.uA, a.attach(0)); gl.uniform1i(Q.u.uB, b.attach(1)); gl.uniform1f(Q.u.ka, ka); gl.uniform1f(Q.u.kb, kb); blit(out); }
-const CLASSIC = () => SOLVER() === 'jacobi' || SOLVER() === 'push';   // the original water (with copied or pushed ink): drains, portals and swipes exactly as before the new solvers
-const DRAIN_R = () => CLASSIC() ? 0 : tune.drainR ?? 4;   /* 3D-like drains: a drain (and a ring's pull) takes its water from within this many units, as if from below, instead of from the whole basin */
-const levelOn = () => solverMG() && GIVE() > 0;
-let k2Ov = null; const reachK2 = () => { if (k2Ov !== null) return k2Ov; if (!levelOn()) return 0; const cpu = vel.read.w / DW; return 1 / (GIVE() * cpu) ** 2; };
-function mgSmooth(k, n) {
-  const l = mg.lv[k], P0 = P.mgSmooth, t = k ? l.e : press; P0.bind();
-  gl.uniform2f(P0.u.texelSize, 1 / l.w, 1 / l.h); gl.uniform1i(P0.u.uMask, bindMask(2)); setDyn(P0);
-  gl.uniform1i(P0.u.uF, (k ? l.f : div).attach(1)); gl.uniform1f(P0.u.s2, 4 ** k); gl.uniform1f(P0.u.fK, k ? 1 : -1); gl.uniform1f(P0.u.om, .8); gl.uniform1f(P0.u.k2, reachK2());
-  for (let i = 0; i < n; i++) { gl.uniform1i(P0.u.uP, t.read.attach(0)); blit(t.write); t.swap(); }
-}
-function mgCycle(k) {
-  const l = mg.lv[k], last = k === Math.min(mg.lv.length, mg.nLv || 99) - 1;
-  if (k) { gl.bindFramebuffer(gl.FRAMEBUFFER, l.e.read.fbo); gl.viewport(0, 0, l.w, l.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  if (last) { mgSmooth(k, mg.cIt || 24); return; }
-  if (inkTest.noCoarse && k === 0) { mgSmooth(0, 4); return; }   // test: what a chip that reads zeros from the coarse grids got
-  mgSmooth(k, 2);
-  const R = P.mgResid, t = k ? l.e : press, nx = mg.lv[k + 1]; R.bind();
-  gl.uniform2f(R.u.texelSize, 1 / l.w, 1 / l.h); gl.uniform1i(R.u.uMask, bindMask(2)); setDyn(R);
-  gl.uniform1i(R.u.uP, t.read.attach(0)); gl.uniform1i(R.u.uF, (k ? l.f : div).attach(1)); gl.uniform1f(R.u.s2, 4 ** k); gl.uniform1f(R.u.fK, k ? 1 : -1); gl.uniform1f(R.u.k2, reachK2()); blit(l.r);
-  P.mgRestrict.bind(); gl.uniform1i(P.mgRestrict.u.uR, l.r.attach(0)); blit(nx.f);   // the coarser grid's right side: the leftover, averaged over 2x2 cells
-  mgCycle(k + 1);
-  const G = P.mgProlong; G.bind(); gl.uniform1i(G.u.uP, t.read.attach(0)); gl.uniform1i(G.u.uE, nx.e.read.attach(1)); blit(t.write); t.swap();
-  mgSmooth(k, 2);
-}
-const SOLVER = () => tune.solver ?? 'push';   // the original solver is the default again (Marius, 4 Dec): the others changed how the water feels   // staggered + multigrid, with give (below); classic passes stay in Tuning
-const solverMG = () => SOLVER() !== 'jacobi' && SOLVER() !== 'push' && SOLVER() !== 'stagj' && SOLVER() !== 'deep';   // ('3d' counts: it balances each layer fully)
-const solverName = v => ({ jacobi: 'classic (original)', push: 'classic, ink pushed', stag: 'staggered + multigrid', '3d': '3D water', deep: 'deep water' })[v] || (v ? v : 'classic, ink pushed · default');
-const DEEP = () => SOLVER() === 'deep';
-const D3 = () => SOLVER() === '3d';   /* real 3D water: a few layers stacked, each with its own pressure, joined to the ones above and below like neighbouring cells are joined sideways. Pumps, swipes, drains and rings act on the top layer; the push or pull spreads sideways and down */
-const DEPTH = () => tune.depth ?? 1.5;
-const RESURF = () => tune.resurf ?? 0;   // deep water: how fast ink that sank comes back up to the top (per second); instant by default, so the deep only buffers water and the ink always rides the top   // how deep the water is, in board units
-const DEEP_DRAIN = () => tune.deepDrain ?? true;   /* deep water: the top answers a push locally, like the classic solver (water can be squeezed); what is squeezed sinks into a deep layer below and comes back up where the top spreads, with its ink, so no ink is made or lost */
-const STAG = () => SOLVER() === 'stag' || SOLVER() === 'stagj' || SOLVER() === 'deep' || SOLVER() === '3d';   /* stagj: staggered with the classic few passes: a push travels a limited way per step and water can be squeezed a little, like before; the ink is corrected for the squeeze so none is made or lost */
-const pullK = () => solverMG() || DEEP() && DEEP_DRAIN() ? (tune.pullK ?? .4) : 1;   // the new solvers carry a drain's pull across the whole board, so the same setting pulls much harder; .3 matches the classic feel (Marius, 3 Dec: 30% felt right, 25% too weak)
-function setStag(pr, on = STAG()) { if (pr.u.stag) gl.uniform1f(pr.u.stag, on ? 1 : 0); if (pr.u.vTex) gl.uniform2f(pr.u.vTex, vel.read.tx, vel.read.ty); }
 function step(dt) {
   gl.disable(gl.BLEND);
   updateDyn();
   const sr = vel;
   P.curl.bind();
   gl.uniform2f(P.curl.u.texelSize, sr.tx, sr.ty);
-  gl.uniform1i(P.curl.u.uVelocity, vel.read.attach(0)); setStag(P.curl);
+  gl.uniform1i(P.curl.u.uVelocity, vel.read.attach(0));
   blit(curlT);
 
   P.vorticity.bind();
@@ -2569,13 +2347,13 @@ function step(dt) {
   gl.uniform1i(P.vorticity.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.vorticity.u.uCurl, curlT.attach(1));
   gl.uniform1f(P.vorticity.u.curl, tune.curl ?? CFG.CURL); gl.uniform1f(P.vorticity.u.cs, tune.vcs ? 1 : 0);
-  gl.uniform1f(P.vorticity.u.dt, dt); setStag(P.vorticity);
+  gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
   blit(vel.write); vel.swap();
 
   if (fxVelOn) {   // thick water and density
-    P.fxVel.bind(); setDyn(P.fxVel); setFx(P.fxVel, dt); setStag(P.fxVel);
+    P.fxVel.bind(); setDyn(P.fxVel); setFx(P.fxVel, dt);
     gl.uniform1i(P.fxVel.u.uVelocity, vel.read.attach(0));
-    gl.uniform1i(P.fxVel.u.uDye, inkTex().attach(1));   // all the ink in the sheet weighs, the deep part too
+    gl.uniform1i(P.fxVel.u.uDye, dye.read.attach(1));
     const d = L.dens || [0, 0, 0]; gl.uniform3f(P.fxVel.u.dens, d[0], d[1], d[2]); gl.uniform1f(P.fxVel.u.grav, CFG.GRAV);
     blit(vel.write); vel.swap();
   }
@@ -2590,57 +2368,22 @@ function step(dt) {
     gl.uniform1f(P.wind.u.t0, t0); gl.uniform1f(P.wind.u.t1, t1); gl.uniform2f(P.wind.u.o0, o0[0], o0[1]); gl.uniform2f(P.wind.u.o1, o1[0], o1[1]);
     blit(vel.write); vel.swap();
   }
-  let velAdv = null; const keepNow = KEEP(); const DP = DEEP(), Z3 = D3(), L2 = LAYERS() && STAG() && !DP && !Z3; if (L2 || DP || Z3) { ensureLay(); lay.ink = true; } else layMerge();
-  const NL = L2 || Z3 ? NLAY() : 1, LN = NL > 2 || Z3 ? layN(NL) : null; if (L2 && !LN && lay.N) layMerge();
-  const Vs = L2 || Z3 ? [vel, lay.vel].concat(LN ? LN.V : []) : [vel], Ds = L2 || Z3 ? [dye, lay.dye].concat(LN ? LN.D : []) : [dye];
-  let avgT = null;
-  if (Z3) { const c = Math.min(.5, 2 * dt); for (let k = 0; k < NL - 1; k++) { const a = Vs[k], b = Vs[k + 1]; mix2(a.read, b.read, 1 - c, c, a.write); mix2(a.read, b.read, c, 1 - c, b.write); a.swap(); b.swap(); } }   // neighbouring layers rub on each other a little
-  if (L2) {   // neighbouring layers rub on each other a little, then the pressure balances their average
-    const c = Math.min(.5, 2 * dt);
-    for (let k = 0; k < NL - 1; k++) { const a = Vs[k], b = Vs[k + 1]; mix2(a.read, b.read, 1 - c, c, a.write); mix2(a.read, b.read, c, 1 - c, b.write); a.swap(); b.swap(); }
-    mix2(Vs[0].read, Vs[1].read, 1 / NL, 1 / NL, avgT = lay.avg);
-    for (let k = 2; k < NL; k++) { const o = avgT === lay.avg ? LN.avg2 : lay.avg; mix2(avgT, Vs[k].read, 1, 1 / NL, o); avgT = o; }
-  }
-  const dl0 = divList(), dl = L2 ? dl0.map((v, i) => i % 4 === 3 ? v / NL : v) : dl0;   // layers: each carries its share of what a drain or spring moves
+  const dl = divList();
   P.divergence.bind();
   gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty);
-  gl.uniform1i(P.divergence.u.uVelocity, (L2 ? avgT : vel.read).attach(0));
+  gl.uniform1i(P.divergence.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-  gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence);
-  const dlT = Z3 ? divList.top : DP && DEEP_DRAIN() ? [] : dl;   // deep water: drains and ring pulls are balanced separately below, over their whole reach
-  gl.uniform1i(P.divergence.u.nD, dlT.length / 4);
-  if (dlT.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dlT));
-  const lev = levelOn(); gl.uniform1f(P.divergence.u.levOn, lev ? 1 / dt : 0); if (lev) gl.uniform1i(P.divergence.u.uH, hT.read.attach(2));
+  gl.uniform1f(P.divergence.u.aspectRatio, aspect);
+  gl.uniform1i(P.divergence.u.nD, dl.length / 4);
+  if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl));
   blit(div);
   perfMark('s0');
 
-  if (Z3) {   /* 3D: each layer's pressure is balanced against its own spreading and the pressures above and below (they pass water up and down); a few rounds top to bottom */
-    const cpu = vel.read.w / DW, dz = Math.max(1, DEPTH() * cpu / NL), iz = 1 / (dz * dz), Ps = [press].concat(LN.P), dv0 = div;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, LN.DV[0].fbo); P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, div.attach(0)); gl.uniform1f(P.clear.u.value, 1); blit(LN.DV[0]);
-    for (let k = 1; k < NL; k++) {
-      const lst = k === NL - 1 ? divList.comp : [];   // what the drains take at the top wells up at the bottom, nearby
-      P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, Vs[k].read.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-      gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, lst.length / 4); if (lst.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(lst)); blit(LN.DV[k]);
-    }
-    for (const pk of Ps) { P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, pk.read.attach(0)); gl.uniform1f(P.clear.u.value, .9); blit(pk.write); pk.swap(); }
-    mgLevels();
-    for (let sw = 0; sw < (inkTest.sw3 || 2); sw++) for (let k = 0; k < NL; k++) {
-      let r = LN.DV[k];
-      if (k > 0) { mix2(r, Ps[k - 1].read, 1, -iz, LN.dk); r = LN.dk; }
-      if (k < NL - 1) { const o = r === LN.dk ? LN.r2 : LN.dk; mix2(r, Ps[k + 1].read, 1, -iz, o); r = o; }
-      const p0 = press; press = Ps[k]; div = r; k2Ov = ((k > 0) + (k < NL - 1)) * iz; mgCycle(0); press = p0; div = dv0; k2Ov = null;
-    }
-    P.gradient.bind(); gl.uniform2f(P.gradient.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient); gl.uniform1f(P.gradient.u.gK, .5); setStag(P.gradient);
-    for (let k = 0; k < NL; k++) { gl.uniform1i(P.gradient.u.uPressure, Ps[k].read.attach(0)); gl.uniform1i(P.gradient.u.uVelocity, Vs[k].read.attach(1)); blit(Vs[k].write); Vs[k].swap(); }
-    for (let j = 0; j < NL - 1; j++) mix2(Ps[j].read, Ps[j + 1].read, iz, -iz, LN.F[j]);   // water crossing each boundary between layers (positive downwards), as a share of a layer per second
-  } else {
   P.clear.bind();
   gl.uniform1i(P.clear.u.uTexture, press.read.attach(0));
   gl.uniform1f(P.clear.u.value, .8);
   blit(press.write); press.swap();
 
-  if (solverMG()) { mgLevels(); for (let c = inkTest.cyc || (tune.solver === 'mg2' ? 2 : 1); c > 0; c--) mgCycle(0); }
-  else {
   P.pressure.bind();
   gl.uniform2f(P.pressure.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.pressure.u.uDivergence, div.attach(0));
@@ -2649,100 +2392,26 @@ function step(dt) {
     gl.uniform1i(P.pressure.u.uPressure, press.read.attach(1));
     blit(press.write); press.swap();
   }
-  }
 
   P.gradient.bind();
   gl.uniform2f(P.gradient.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.gradient.u.uPressure, press.read.attach(0));
   gl.uniform1i(P.gradient.u.uVelocity, vel.read.attach(1));
   gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient);
-  gl.uniform1f(P.gradient.u.gK, inkTest.gK ?? (solverMG() ? .5 : 1)); setStag(P.gradient);   /* .5 matches the divergence's own half-step slope; the classic solver's 1 only worked because its few passes never finish the job */
   blit(vel.write); vel.swap();
-  }
-  if (L2) {   // the same pressure acts on every layer; then how much the top spreads or piles up (div is free again)
-    for (let k = 1; k < NL; k++) { gl.uniform1i(P.gradient.u.uVelocity, Vs[k].read.attach(1)); blit(Vs[k].write); Vs[k].swap(); }
-    if (LN) {   // three or more: how much water crosses each boundary between layers (F, positive downwards), from each layer's own spreading
-      for (let k = 0; k < NL - 1; k++) {
-        P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, Vs[k].read.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-        gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl)); blit(LN.dk);
-        if (k === 0) mix2(LN.dk, LN.dk, -1, 0, LN.F[0]); else mix2(LN.F[k - 1], LN.dk, 1, -1, LN.F[k]);
-      }
-      P.gradient.bind();
-    }
-    P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-    gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl)); blit(div);
-  }
-  if (DP && DEEP_DRAIN() && dl.length) {   /* deep water: a drain or a ring's pull draws on all the water around it at once (out to its reach, where the same water wells up from below), like before; only pushes stay local */
-    for (const t of [lay.avg]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-    P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, lay.avg.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence); if (P.divergence.u.nDyn !== undefined) gl.uniform1i(P.divergence.u.nDyn, 0);
-    gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, dl.length / 4); gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl)); blit(div);
-    const p0 = press; press = lay.pS; mgLevels(); mgCycle(0); press = p0;
-    P.gradient.bind(); gl.uniform2f(P.gradient.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.gradient.u.uPressure, lay.pS.read.attach(0)); gl.uniform1i(P.gradient.u.uVelocity, vel.read.attach(1));
-    gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient); gl.uniform1f(P.gradient.u.gK, .5); setStag(P.gradient); blit(lay.tot); velAdv = lay.tot;   /* the drains' flow is never stored in the water itself (it would pile up or fade): it is made fresh each step and only carries the ink and the water along */
-  }
-  if (DP) {   // deep water: what the top still squeezes or spreads (div), and the deep flow that carries it back (its divergence is exactly the opposite)
-    P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, (velAdv || vel.read).attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-    gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl)); blit(div);
-    const p0 = press; press = lay.pB; mgLevels(); for (let c = inkTest.dcyc || 1; c > 0; c--) mgCycle(0); press = p0;
-    for (const t of [lay.vel.read]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-    P.gradient.bind(); gl.uniform2f(P.gradient.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.gradient.u.uPressure, lay.pB.read.attach(0)); gl.uniform1i(P.gradient.u.uVelocity, lay.vel.read.attach(1));
-    gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient); if (P.gradient.u.nDyn !== undefined) gl.uniform1i(P.gradient.u.nDyn, 0); gl.uniform1f(P.gradient.u.gK, .5); setStag(P.gradient); blit(lay.vel.write); lay.vel.swap();   // the deep water does not feel moving shapes: they only stir the top
-    if (inkTest.deepChk) { inkTest.deepChk = false; P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, lay.vel.read.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence); gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, 0); blit(lay.avg);
-      const rd = t => { const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); return f; }, A = rd(div), B = rd(lay.avg); let se = 0, sb = 0, sm = 0, sp = 0; for (let i = 0; i < A.length; i += 4) { se += Math.abs(A[i]); sb += Math.abs(A[i] + B[i]); sm += A[i]; sp += B[i]; } inkTest.deepOut = [se, sb, sm, sp].map(v => v.toFixed(2)).join(' '); }
-  }
-  if (lev) {   // the new level, and how fast it changed (into div, free again) for the ink
-    const kk = reachK2() * dt; P.level.bind(); gl.uniform1i(P.level.u.uP, press.read.attach(0)); gl.uniform1i(P.level.u.uH, hT.read.attach(1)); gl.uniform1f(P.level.u.kk, kk); gl.uniform1f(P.level.u.invDt, 1 / dt);
-    gl.uniform1f(P.level.u.mode, 1); blit(div); gl.uniform1f(P.level.u.mode, 0); blit(hT.write); hT.swap();
-  }
-  const comp = lev || (!solverMG() && !DP && !L2 && (INKFIX() && SOLVER() === 'jacobi' || STAG() && !!inkTest.comp));   // test only: it blows up where the few passes leave a steady squeeze (water pushed against a wall), so it stays off
-  if (comp && !lev) {   // what the few passes left over: how much the water is still squeezed or spread, measured on the finished water (the div texture is free again)
-    P.divergence.bind(); gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.divergence.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
-    gl.uniform1f(P.divergence.u.aspectRatio, aspect); setStag(P.divergence); gl.uniform1f(P.divergence.u.levOn, 0); gl.uniform1i(P.divergence.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl)); blit(div);
-  }
   perfMark('s1');
   if (inkTest.cap) { inkTest.capOut = inkTest.velStats(); inkTest.cap = false; }
 
-  P.advect.bind(); setDyn(P.advect); setStag(P.advect); gl.uniform1f(P.advect.u.ord, inkTest.ord ?? (STAG() ? 2 : 1)); gl.uniform1f(P.advect.u.dfi, inkTest.dfi ?? 2);
-  gl.uniform2f(P.advect.u.simTexel, sr.tx, sr.ty); gl.uniform1i(P.advect.u.uMask, bindMask(1)); gl.uniform1f(P.advect.u.dt, dt); gl.uniform1f(P.advect.u.aspectRatio, aspect);
-  const advIdle = () => { for (const k of ['uOther', 'uDivL', 'uB', 'uFb', 'uDivR']) if (P.advect.u[k] !== undefined) gl.uniform1i(P.advect.u[k], 0); };   /* inputs this pass does not use look at unit 0 (the speeds being read), never at a leftover unit that may hold the very picture being written: some phones then refuse the whole pass and the ink stops */
-  const advVel = () => {
-  P.advect.bind(); advIdle(); setDyn(P.advect); setStag(P.advect); gl.uniform1f(P.advect.u.ord, inkTest.ord ?? (STAG() ? 2 : 1));   // the water carries itself, then the ink
+  P.advect.bind(); setDyn(P.advect);   // the water carries itself, then the ink
   gl.uniform2f(P.advect.u.texelSize, sr.tx, sr.ty);
   gl.uniform2f(P.advect.u.simTexel, sr.tx, sr.ty);
-  const sh = SHARP(); gl.uniform1i(P.advect.u.uVelocity, (sh ? vel.read : velAdv || vel.read).attach(0));
-  gl.uniform1i(P.advect.u.uSource, vel.read.attach(sh || !velAdv ? 0 : 3));
+  gl.uniform1i(P.advect.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.advect.u.uMask, bindMask(1));
   gl.uniform1f(P.advect.u.dt, dt);
   gl.uniform1f(P.advect.u.dissipation, tune.vdiss ?? CFG.VEL_DISS);
-  gl.uniform1f(P.advect.u.aspectRatio, aspect);
-  gl.uniform1i(P.advect.u.nSinks, 0); gl.uniform1i(P.advect.u.nDil, 0); gl.uniform1f(P.advect.u.selfV, 1); gl.uniform1f(P.advect.u.compOn, 0); gl.uniform1f(P.advect.u.exOn, 0);
-  if (SHARP()) {   // forward into A, back from A into B (same water, reversed time), then the corrected mix
-    const w = vel.read.w, h = vel.read.h; if (!velTmp || velTmp.w !== w || velTmp.h !== h) velTmp = { w, h, a: fbo(w, h, FMT.rg, gl.HALF_FLOAT, gl.LINEAR), b: fbo(w, h, FMT.rg, gl.HALF_FLOAT, gl.LINEAR) };
-    gl.uniform1f(P.advect.u.ord, 2); blit(velTmp.a);
-    gl.uniform1i(P.advect.u.uSource, velTmp.a.attach(2)); gl.uniform1f(P.advect.u.dt, -dt); gl.uniform1f(P.advect.u.dissipation, 0); blit(velTmp.b);
-    const Q = P.macc; Q.bind(); setStag(Q); gl.uniform2f(Q.u.texelSize, sr.tx, sr.ty); gl.uniform2f(Q.u.simTexel, sr.tx, sr.ty); gl.uniform1f(Q.u.dt, dt);
-    gl.uniform1i(Q.u.uVelocity, vel.read.attach(0)); gl.uniform1i(Q.u.uF, velTmp.a.attach(1)); gl.uniform1i(Q.u.uB, velTmp.b.attach(2)); gl.uniform1i(Q.u.uMask, bindMask(3));
-    blit(vel.write); vel.swap(); P.advect.bind();
-  } else { blit(vel.write); vel.swap(); }
+  blit(vel.write); vel.swap();
 
-  };
-  const advDye = (ex = 0, other = null, nx = null) => {
-  advIdle();
-  const sl = nx && nx.noSink || keepNow ? [] : sinkList();
-  gl.uniform1f(P.advect.u.exOn, nx ? 2 : ex ? 1 : 0);
-  if (nx) { const z = nx.A || nx.B, zf = nx.Fa || nx.Fb; gl.uniform1f(P.advect.u.hasA, nx.A ? 1 : 0); gl.uniform1f(P.advect.u.hasB, nx.B ? 1 : 0); gl.uniform1i(P.advect.u.uOther, (nx.A || z).attach(4)); gl.uniform1i(P.advect.u.uDivL, (nx.Fa || zf).attach(5)); gl.uniform1i(P.advect.u.uB, (nx.B || z).attach(6)); gl.uniform1i(P.advect.u.uFb, (nx.Fb || zf).attach(7)); }
-  if (ex) { gl.uniform1f(P.advect.u.exSign, ex); gl.uniform1i(P.advect.u.uOther, other.attach(4)); gl.uniform1i(P.advect.u.uDivL, div.attach(5)); }
-  gl.uniform2f(P.advect.u.texelSize, dye.tx, dye.ty);
-  gl.uniform1i(P.advect.u.uVelocity, (vel === lay?.vel ? vel.read : velAdv || vel.read).attach(0));
-  gl.uniform1i(P.advect.u.uSource, dye.read.attach(2)); gl.uniform1f(P.advect.u.compOn, comp ? 1 : 0); if (comp) gl.uniform1i(P.advect.u.uDivR, div.attach(3));
-  gl.uniform1f(P.advect.u.dissipation, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef() : L.diss ?? CFG.DYE_DISS));
-  gl.uniform1i(P.advect.u.nSinks, sl.length / 4);
-  if (sl.length) gl.uniform4fv(P.advect.u.sinks, new Float32Array(sl));
-  const wl = [], dq = nx && nx.dl ? nx.dl : dl; for (let i = 0; i < dq.length; i += 4) if (dq[i + 3] > 0) wl.push(dq[i], dq[i + 1], dq[i + 2], dq[i + 3]);
-  gl.uniform1i(P.advect.u.nDil, wl.length / 4); if (wl.length) gl.uniform4fv(P.advect.u.dil, new Float32Array(wl)); gl.uniform1f(P.advect.u.selfV, 0); gl.uniform1f(P.advect.u.keepWall, inkTest.keepWall ? 1 : 0); gl.uniform1f(P.advect.u.dith, inkTest.dith ?? (window.EDDY_DYE32 || !STAG() ? 2 : HALF_ROUND)); gl.uniform1f(P.advect.u.seed, (stepCount * .6180339) % 1 * 50.);
-  blit(dye.write); dye.swap();
-  };
-  const pushDye = () => {   // classic, ink pushed: scatter every pixel's ink forward, then drains, rings and fading
+  {   // the ink is pushed: every pixel's ink is scattered forward, then drains, rings and fading
     const t = dye.write, rnd = blendRounding(), mN = MAC_N();
     if (mN) {   // the ink's balanced edge flow from this step's water
       const m = ensureMac();
@@ -2760,50 +2429,17 @@ function step(dt) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, t.w * t.h); gl.bindVertexArray(quadVao); gl.disable(gl.BLEND); dye.swap();
     if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));
-    const sl = keepNow ? [] : sinkList(); P.kscale.bind(); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1f(P.kscale.u.kOn, 0); gl.uniform1i(P.kscale.u.uA, 0); gl.uniform1i(P.kscale.u.uB, 0); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef() : L.diss ?? CFG.DYE_DISS));
-    gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1f(P.kscale.u.dith, 2); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
+    const sl = sinkList(); P.kscale.bind(); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
     if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }
-  };
-  const inkL = DP ? [dye, lay.dye] : Z3 || L2 ? Ds.slice() : [dye];
-  if (keepNow) inkSum(inkL, keepBufs().A);   // all the ink before the water moves it
-  if (DP) {   // top ink (taking from the deep where the top spreads), then deep ink (from the old top), then the top water; the deep flow is made fresh each step
-    const V = vel, D = dye; advDye(1, lay.dye.read); const oldTop = dye.write;
-    if (inkTest.noBot) { for (const t of [lay.vel.read]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } P.advect.bind(); }
-    vel = lay.vel; dye = lay.dye; advDye(-1, oldTop); vel = V; dye = D;
-    const rs = RESURF(); if (rs > 0) { const a = rs >= 1e9 ? 1 : 1 - Math.exp(-rs * dt); mix2(dye.read, lay.dye.read, 1, a, dye.write); dye.swap(); mix2(lay.dye.read, lay.dye.read, 1 - a, 0, lay.dye.write); lay.dye.swap(); }   // the ink that sank comes back up where it is
-    advVel();
-  } else if (Z3) {   // 3D: each layer's ink, top down; only the top meets drains and rings, clean water wells up at the bottom near drains
-    const V = vel, D = dye;
-    for (let k = 0; k < NL; k++) { vel = Vs[k]; dye = Ds[k]; advDye(0, null, { A: k > 0 ? Ds[k - 1].write : null, Fa: k > 0 ? LN.F[k - 1] : null, B: k < NL - 1 ? Ds[k + 1].read : null, Fb: k < NL - 1 ? LN.F[k] : null, noSink: k > 0, dl: k === 0 ? divList.top : k === NL - 1 ? divList.comp : [] }); }
-    vel = V; dye = D; const vd = CFG.VEL_DISS;
-    for (let k = 0; k < NL; k++) { vel = Vs[k]; if (k === NL - 1) CFG.VEL_DISS = vd + .6; advVel(); CFG.VEL_DISS = vd; } vel = V;
-  } else if (LN) {   // each layer's ink, top down: water crossing in from above or below brings that layer's ink (the one above has already moved: its old ink is in write)
-    const V = vel, D = dye;
-    for (let k = 0; k < NL; k++) { vel = Vs[k]; dye = Ds[k]; advDye(0, null, { A: k > 0 ? Ds[k - 1].write : null, Fa: k > 0 ? LN.F[k - 1] : null, B: k < NL - 1 ? Ds[k + 1].read : null, Fb: k < NL - 1 ? LN.F[k] : null }); }
-    vel = V; dye = D; const vd = CFG.VEL_DISS;
-    for (let k = 0; k < NL; k++) { vel = Vs[k]; if (k === NL - 1) CFG.VEL_DISS = vd + .6; advVel(); CFG.VEL_DISS = vd; } vel = V;   // the bottom also drags on the floor
-  } else if (L2) {   // top ink (taking from the bottom where the top spreads), then bottom ink (from the old top), then both waters
-    const V = vel, D = dye; advDye(1, lay.dye.read); const oldTop = dye.write;
-    vel = lay.vel; dye = lay.dye; advDye(-1, oldTop); vel = V; dye = D;
-    advVel(); vel = lay.vel; const vd = CFG.VEL_DISS; CFG.VEL_DISS = vd + .6; advVel(); CFG.VEL_DISS = vd; vel = V;   // the bottom also drags on the floor
-  } else if (STAG() || inkTest.dyeFirst) { advDye(); advVel(); } else if (PUSH()) { advVel(); pushDye(); } else { advVel(); advDye(); }   /* staggered: the ink rides the freshly balanced water, before the water moves itself on */
-  const tm = tune.tmix ?? mixDef(); for (let r = 0; r < tm; r++) { P.tmix.bind(); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
+  }
+  const tm = tune.tmix ?? mixDef; for (let r = 0; r < tm; r++) { P.tmix.bind(); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
     gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); blit(dye.write); dye.swap(); }
   const inkSpread = inkSpreadN(); if (inkSpread > 0) { P.spread.bind(); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread); blit(dye.write); dye.swap(); }
-  if (keepNow) {   // ...and after: moving water keeps every colour's total; then drains and rings eat (only the top in 3D water)
-    const K = keepBufs(), cur = DP ? [dye, lay.dye] : Z3 || L2 ? [dye, lay.dye].concat(LN ? LN.D : []) : [dye]; inkSum(cur, K.B); const sl = sinkList();
-    cur.forEach((d, k) => { const s2 = Z3 && k > 0 ? [] : sl; P.kscale.bind(); gl.uniform1i(P.kscale.u.uT, d.read.attach(0)); gl.uniform1i(P.kscale.u.uA, K.A.attach(1)); gl.uniform1i(P.kscale.u.uB, K.B.attach(2));
-      gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1f(P.kscale.u.kOn, 1); gl.uniform1f(P.kscale.u.diss, 0); gl.uniform1i(P.kscale.u.nDrn, 0); gl.uniform1f(P.kscale.u.dith, window.EDDY_DYE32 ? 2 : HALF_ROUND); gl.uniform1f(P.kscale.u.seed, (stepCount * .7548776) % 1 * 50.); gl.uniform1i(P.kscale.u.nSinks, s2.length / 4); if (s2.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(s2)); blit(d.write); d.swap(); });
-    if (inkTest.on) inkSum(cur, K.C);
-  }
   if (fxDyeOn) {   // colour filters and converters
     P.fxDye.bind(); setDyn(P.fxDye); setFx(P.fxDye, dt);
     gl.uniform1i(P.fxDye.u.uTexture, dye.read.attach(0));
     blit(dye.write); dye.swap();
-  }
-  if (L2 || DP || Z3) {   // what you see and what the rings measure: all the ink in the sheet
-    lay.viewT = null; mix2(dye.read, lay.dye.read, 1, 1, lay.view);
-    if (LN) { let t = lay.view; for (let k = 2; k < NL; k++) { const o = t === lay.view ? LN.view2 : lay.view; mix2(t, Ds[k].read, 1, 1, o); t = o; } lay.viewT = t; }
   }
 
   if (!partsOn()) return;
@@ -2811,9 +2447,9 @@ function step(dt) {
   P.pUpdate.bind();
   gl.uniform2f(P.pUpdate.u.texelSize, parts.tx, parts.ty);
   gl.uniform1i(P.pUpdate.u.uPos, parts.read.attach(0));
-  gl.uniform1i(P.pUpdate.u.uVelocity, (velAdv || vel.read).attach(1));
-  gl.uniform1i(P.pUpdate.u.uMask, bindMask(2)); setDyn(P.pUpdate); setStag(P.pUpdate);
-  gl.uniform1i(P.pUpdate.u.uDye, inkTex().attach(3)); gl.uniform3fv(P.pUpdate.u.dens, L.dens || [0, 0, 0]); gl.uniform1f(P.pUpdate.u.wDrift, .45 / DH);
+  gl.uniform1i(P.pUpdate.u.uVelocity, vel.read.attach(1));
+  gl.uniform1i(P.pUpdate.u.uMask, bindMask(2)); setDyn(P.pUpdate);
+  gl.uniform1i(P.pUpdate.u.uDye, dye.read.attach(3)); gl.uniform3fv(P.pUpdate.u.dens, L.dens || [0, 0, 0]); gl.uniform1f(P.pUpdate.u.wDrift, .45 / DH);
   gl.uniform2f(P.pUpdate.u.simTexel, sr.tx, sr.ty);
   gl.uniform1f(P.pUpdate.u.dt, dt);
   gl.uniform1f(P.pUpdate.u.time, simTime);
@@ -2844,7 +2480,7 @@ function measureAll() {
   }
   P.measure.bind();
   gl.uniform2f(P.measure.u.texelSize, 1, 1);
-  gl.uniform1i(P.measure.u.uTexture, inkTex().attach(0));
+  gl.uniform1i(P.measure.u.uTexture, dye.read.attach(0));
   gl.uniform1f(P.measure.u.aspectRatio, aspect);
   gl.bindFramebuffer(gl.FRAMEBUFFER, measureT.fbo);
   measurePts().forEach((g, i) => {
@@ -2888,7 +2524,7 @@ function bloom() {
   gl.uniform2f(P.prefilter.u.texelSize, dye.tx, dye.ty);
   gl.uniform3f(P.prefilter.u.curve, thr - knee, knee * 2, .25 / knee);
   gl.uniform1f(P.prefilter.u.threshold, thr);
-  gl.uniform1i(P.prefilter.u.uTexture, inkTex().attach(0));
+  gl.uniform1i(P.prefilter.u.uTexture, dye.read.attach(0));
   blit(bloomA);
   P.blur.bind();
   gl.uniform2f(P.blur.u.texelSize, bloomA.tx, bloomA.ty);
@@ -2913,7 +2549,7 @@ function render(t) {
   gl.uniform2f(P.display.u.texelSize, 1 / cw, 1 / ch);
   gl.uniform2f(P.display.u.dyeTexel, dye.tx, dye.ty); gl.uniform1f(P.display.u.look, lookLines ? 1 : 0);
   gl.uniform2f(P.display.u.maskTexel, 1 / maskCanvas.width, 1 / maskCanvas.height);
-  gl.uniform1i(P.display.u.uTexture, inkTex().attach(0));
+  gl.uniform1i(P.display.u.uTexture, dye.read.attach(0));
   gl.uniform1i(P.display.u.uBloom, bloomA.attach(1));
   gl.uniform1i(P.display.u.uMask, bindMask(2)); setDyn(P.display);
   gl.uniform1f(P.display.u.time, t);
@@ -2923,7 +2559,7 @@ function render(t) {
   P.pDraw.bind(); setPal(P.pDraw); setCam(P.pDraw);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.uniform1i(P.pDraw.u.uPos, parts.read.attach(0));
-  gl.uniform1i(P.pDraw.u.uDye, inkTex().attach(1));
+  gl.uniform1i(P.pDraw.u.uDye, dye.read.attach(1));
   gl.uniform1i(P.pDraw.u.pw, CFG.PARTICLES); gl.uniform3fv(P.pDraw.u.dens, L.dens || [0, 0, 0]); gl.uniform1f(P.pDraw.u.onlyW, CFG.PARTS ? 0 : 1);
   gl.uniform1f(P.pDraw.u.time, t);
   gl.uniform1f(P.pDraw.u.psize, dpr * Math.sqrt(cam.s / cam.fit));
@@ -2938,21 +2574,16 @@ function render(t) {
   gl.disable(gl.BLEND);
 }
 function stillWater() {   // stop the water where it is, ink stays (a lesson pause)
-  if (lay && lay.N) for (const d of lay.N.V) for (const t of [d.read, d.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  for (const d of [vel.read, vel.write, press.read, press.write].concat(lay ? [lay.vel.read, lay.vel.write] : [])) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  for (const d of [vel.read, vel.write, press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
 }
-function solverLook() {   // the look settings follow the solver (and stay changeable by hand)
-  tune.ink = tune.fade = tune.tmix = null; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
-  if (curveT) { curveT.span = spanDef(); curveT.save && curveT.save(); curveT.draw && curveT.draw(); setInks(L); } }
-function waterReset() {   // a new water solver starts clean: water, ink, dots, ring progress and the level clock; every placed tool, gate and setting stays
-  clearSim(); lay = null; kb = null;
+function waterReset() {   // clean water: water, ink, dots, ring progress and the level clock; every placed tool, gate and setting stays
+  clearSim();
   if (parts) { const g = [parts.read, parts.write]; for (const o of g) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !g.includes(o)); parts = null; }
   srcUsed.clear(); portalMix.clear(); levelTime = 0; done = false; fillW = 0; fillN = 0; lastFillT = -9;
   for (const g of goals) Object.assign(g, { avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false, outMix: undefined });
   $('done').classList.remove('show'); }
 function clearSim() {
-  if (lay && lay.N) for (const t of lay.N.all) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  for (const d of [dye.read, dye.write, vel.read, vel.write, press.read, press.write].concat(lay ? [lay.vel.read, lay.vel.write, lay.dye.read, lay.dye.write, lay.view] : [])) {
+  for (const d of [dye.read, dye.write, vel.read, vel.write, press.read, press.write]) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo);
     gl.viewport(0, 0, d.w, d.h);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -3212,11 +2843,11 @@ function velSample() {   // a small copy of the velocity field, read back withou
   } catch (e) { vsmFail = true; }
 }
 function velAt(x, y) {
-  const st = STAG(), hx = st ? .5 * vsmW / vel.read.w : 0, hy = st ? .5 * vsmH / vel.read.h : 0, at = (i, j, c) => vsmBuf[(j * vsmW + i) * 4 + c];   // staggered: each speed sits half a cell back
-  const v = (c, ox, oy) => { const fx = (x + M) / DW * vsmW - .5 + ox, fy = (y + M) / DH * vsmH - .5 + oy, i0 = Math.max(0, Math.min(vsmW - 2, Math.floor(fx))), j0 = Math.max(0, Math.min(vsmH - 2, Math.floor(fy)));
+  const at = (i, j, c) => vsmBuf[(j * vsmW + i) * 4 + c];
+  const v = c => { const fx = (x + M) / DW * vsmW - .5, fy = (y + M) / DH * vsmH - .5, i0 = Math.max(0, Math.min(vsmW - 2, Math.floor(fx))), j0 = Math.max(0, Math.min(vsmH - 2, Math.floor(fy)));
     const tx = Math.max(0, Math.min(1, fx - i0)), ty = Math.max(0, Math.min(1, fy - j0));
     return (at(i0, j0, c) * (1 - tx) + at(i0 + 1, j0, c) * tx) * (1 - ty) + (at(i0, j0 + 1, c) * (1 - tx) + at(i0 + 1, j0 + 1, c) * tx) * ty; };
-  return [v(0, hx, 0), v(1, 0, hy)];
+  return [v(0), v(1)];
 }
 function drawPreview(u, t) {
   if (!previewWanted() || !vsmOk) return;
@@ -3711,7 +3342,6 @@ function openMenu(page) {
       <button data-t="fps">Frames per second<span>${tune.fps === null ? 'auto' : tune.fps === 0 ? 'every refresh' : tune.fps + ' fps'}</span></button>
       <button data-t="steps">Water steps per second<span>${tune.steps ? tune.steps + ' steps' : 'auto · ' + stepHz}</span></button>
       <button data-t="grid">Water cell size<span>${tune.grid ? cellLabel(tune.grid) : 'auto · ' + cellLabel(CFG.SIM)}</span></button>
-      <button data-t="solver">Water solver<span>${solverName(tune.solver ?? null)}</span></button>
       <button data-t="passes">Solver passes per step<span>${tune.passes || 'auto · ' + CFG.PRESSURE_IT}</span></button>
       <button id="set-q2">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
       <button id="tune-reset">Back to automatic</button></div>
@@ -3775,7 +3405,7 @@ function openMenu(page) {
   if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const k = b.dataset.t, L2 = TUNE[k], i = L2.indexOf(tune[k] ?? null); tune[k] = L2[(i + 1) % L2.length];
-    try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); if (k === 'solver') { solverLook(); waterReset(); } perfT = perfN = 0; openMenu(); });
+    try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
   m.querySelector('#tune-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); } catch (e) {} qPref = 'auto'; try { LS.setItem('eddy-q', 'auto'); } catch (e) {} applyTier(autoTier, true); applyTune(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Auto
@@ -5366,7 +4996,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-04 22:34 UTC 1a4f5b2') return null;
+  if (cur === '2026-12-04 23:14 UTC 1441ae9') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5707,7 +5337,7 @@ function perfSync() {   // wait until the graphics chip has finished everything 
 function perfMark(k) { if (probe) { perfSync(); probe[k] = performance.now(); } }
 function simStep() {
   if (probeNext) { probeNext = false; probe = {}; perfMark('a'); }   // once a second, with the readout open: time one whole water step and its solver
-  if (inkTest.on && kb) inkSum([dye], kb.D); applyForces(); if (inkTest.on && kb) inkSum([dye], kb.E);
+  applyForces();
   step(CFG.DT);
   if (probe) { perfMark('b'); pStep.push(probe.b - probe.a); if (probe.s1) pSolve.push(probe.s1 - probe.s0); if (pStep.length > 5) pStep.shift(); if (pSolve.length > 5) pSolve.shift(); probe = null; }
   simTime += CFG.DT; levelTime += CFG.DT; stepCount++;
@@ -5719,7 +5349,7 @@ function simStep() {
     lastInk.set(s, ink);
   }
   if (curveT && curveT.mode && stepCount % 30 === 0) {   // only while the numbers or the panel are open (each readback makes the processor wait for the graphics chip); the per-pixel histogram only with the full panel
-    const t = inkTex(), bw = Math.ceil(t.w / 16), bh = Math.ceil(t.h / 16);
+    const t = dye.read, bw = Math.ceil(t.w / 16), bh = Math.ceil(t.h / 16);
     if (!curveT.fb || curveT.fb.w !== bw || curveT.fb.h !== bh) { curveT.fb = fbo(bw, bh, [gl.RGBA32F, gl.RGBA], gl.FLOAT, gl.NEAREST); curveT.rb = new Float32Array(bw * bh * 4); allTargets.splice(allTargets.indexOf(curveT.fb), 1); }
     P.sumCurve.bind(); setPal(P.sumCurve); gl.uniform1i(P.sumCurve.u.uTexture, t.attach(0)); gl.uniform2i(P.sumCurve.u.dsz, t.w, t.h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, curveT.fb.fbo); gl.viewport(0, 0, bw, bh); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0); gl.readPixels(0, 0, bw, bh, gl.RGBA, gl.FLOAT, curveT.rb);
@@ -5733,7 +5363,7 @@ function simStep() {
     }
     curveT.draw && curveT.draw();
   }
-  if (inkTest.on && stepCount % 20 === 0) { inkTest.steps = stepCount; inkTest.res = dye.read.w + "x" + CFG.SIM + "/" + CFG.PRESSURE_IT + " round " + HALF_ROUND; inkTest.L = L; inkTest.cfg = CFG; window.inkTest = inkTest; const v = inkTotal(), e = $('it-num'); if (e) e.textContent = 'ink on board: ' + v.toFixed(2) + ' max ' + inkTest.max.toFixed(2); }
+  if (inkTest.on && stepCount % 20 === 0) { inkTest.steps = stepCount; inkTest.res = dye.read.w + "x" + CFG.SIM + "/" + CFG.PRESSURE_IT; inkTest.L = L; inkTest.cfg = CFG; window.inkTest = inkTest; const v = inkTotal(), e = $('it-num'); if (e) e.textContent = 'ink on board: ' + v.toFixed(2) + ' max ' + inkTest.max.toFixed(2); }
   const mres = stepCount % 8 === 0 && measurePts().length && !ED ? measureAll() : null;
   if (mres) {
     let anyFill = false;   // the score: average power over the seconds in which some ring is filling
@@ -5846,9 +5476,9 @@ function perfTick(now, real) {
   if (pT >= 1) {
     const el = $('perf');
     el.hidden = false;
-    const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '–', sv = solverName(SOLVER());
+    const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '–';
     el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
-      `water step ${avg(pStep)} ms, of it solver ${avg(pSolve)} ms (${sv})\n` +
+      `water step ${avg(pStep)} ms, of it solver ${avg(pSolve)} ms\n` +
       `full-precision blending: ${FLT_LIN ? 'yes' : 'no'}${R32 ? '' : ', no full-precision targets'}\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
@@ -5867,10 +5497,9 @@ const TUNE_ROWS = [
   ['fps', 'Frames/s', TUNE.fps, v => v === null ? 'auto · ' + (+fpsCap.toFixed(1) || 'all') : v === 0 ? 'every refresh' : v + ' fps'],
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
-  ['solver', 'Water solver', TUNE.solver, v => solverName(v)],
-  ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef() + '× · default' : v + '×'],
-  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef()) * 100) + '%/s' + (v === null ? ' · default' : '')],
-  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef(); return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
+  ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
+  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
+  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['swipe', 'Fastest swipe push', TUNE.swipe, v => (v ?? 2) + '×' + (v === null ? ' · default' : '')],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 4) + ' px' + (v === null ? ' · default' : '')],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'auto · ' + CFG.PRESSURE_IT : v + ' passes'],
@@ -5928,7 +5557,7 @@ function renderTune() {
     const set = () => {
       const v = list[+inp.value];
       if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); }
-      else { const was = tune[k]; tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); if (k === 'solver' && was !== v) { solverLook(); waterReset(); } }
+      else { tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); }
       perfT = perfN = 0; p.querySelectorAll('.v').forEach(e => { const r = TUNE_ROWS.find(x => x[0] === e.dataset.v); e.textContent = r[3](tuneVal(r[0])); });
     };
     inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
@@ -6048,7 +5677,7 @@ loadLevel(li);
 requestAnimationFrame(loop);
 
 for (const l of LEVELS) if (l.zones && !Object.keys(l.tools).length && bestPower[l.name] === 0) { delete bestPower[l.name]; delete bestStars[l.name]; }
-window.__eddy = { layOn: () => layOn(), dbg: () => [SOLVER(), STAG(), LAYERS(), !!lay, lay && lay.v === vel, lay && lay.d === dye, JSON.stringify(tune)], get steps() { return stepCount; }, tutMark: k => tutMark(k), get midHold() { return midHold; }, exportText: () => buildExport({ querySelector: () => null }), lv0: () => LEVELS[0].name, menu: p => openMenu(p), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
+window.__eddy = { get steps() { return stepCount; }, tutMark: k => tutMark(k), get midHold() { return midHold; }, exportText: () => buildExport({ querySelector: () => null }), lv0: () => LEVELS[0].name, menu: p => openMenu(p), get sel() { return sel; }, get tutDone() { return [...tutDone]; }, panel: () => { if (!sel) return null; const g = panelGeo(sel), c = sel.type === "pump" ? crossPos(sel) : null; const k = 1 / dpr; return { bin: g.bin.map(v => v * k), move: g.move.map(v => v * k), s0: g.s0 * k, s1: g.s1 * k, cy: g.cy * k, cross: c && c.map(v => v * k) }; }, set strokes(v) { strokes = v; }, set aimDrags(v) { aimDrags = v; }, get levelTime() { return levelTime; }, get dt() { return CFG.DT; }, setGate(i, o) { const ob = (L.obs || []).filter(x => x.gate)[i]; if (!ob) return; if (o) gateOpen.add(ob); else gateOpen.delete(ob); buildMask(maskCanvas.width, maskCanvas.height); }, get lit() { return litSet.size; }, CFG, LEVELS, get score() { return scoreNow(); }, get strokes() { return strokes; }, get goals() { return goals; }, get done() { return done; }, get tools() { return tools; }, cam,
   loadLevel, place(type, x, y, a, p) { const t = { type, x, y, a: a === undefined ? Math.PI / 2 : a, p: p || 1, pad: (L.pads || []).find(q => q.x === x && q.y === y) || null }; tools.push(t); renderTools(); return t; },
   clearTools() { tools = []; renderTools(); },
   toScreen(x, y) { const [a, b] = toPx(x, y); return [a / dpr, b / dpr]; },
