@@ -40,6 +40,10 @@ os.makedirs(ROOT + '/site/ctrl', exist_ok=True)
 open(ROOT + '/site/ctrl/index.html', 'w').write(ctrl)
 ctrl_deploy = ctrl.replace('<title>Eddy Controls</title>', '<title>Eddy Lab</title>', 1).replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1)
 open(ROOT + '/ctrl/deploy.html', 'w').write(ctrl_deploy)   # the Controls Lab as /lab/ on the site: manifest and offline cache
+# /dev/ on the site (tools/pubdev.sh): own saves so trying a dev build never touches the live Lab's progress or tuning
+ctrl_dev = ctrl_deploy.replace('<title>Eddy Lab</title>', '<title>Eddy Lab dev</title>', 1).replace('<link rel="manifest" href="manifest.webmanifest">\n', '', 1).replace('window.EDDY_NS = "ctrl:"', 'window.EDDY_NS = "dev:"', 1)
+assert 'window.EDDY_NS = "dev:"' in ctrl_dev, 'dev build would share the live Lab saves'
+open(ROOT + '/ctrl/dev.html', 'w').write(ctrl_dev)
 print('ctrl built')
 # the full game: the Lab's lessons and all the chapters after them, at the site's root, with its own saves
 game_head = head0.replace('<!--MANIFEST-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.EDDY_NS = "game:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_GAME = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>')

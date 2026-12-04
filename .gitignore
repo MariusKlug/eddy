@@ -5,6 +5,7 @@ src/game/
 src/lab/index.html
 src/ctrl/index.html
 src/ctrl/deploy.html
+src/ctrl/dev.html
 src/ctrl/levels_game.js
 src/ctrl/levels_lab.js
 src/ink_test.html

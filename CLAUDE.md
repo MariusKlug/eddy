@@ -9,7 +9,8 @@ Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Ri
 - `src/ctrl/de.js` and `src/lab/de.js`: German UI strings. `src/lab/i18n.js` does the translating.
 - `src/build4.py`: builds everything. `src/VERSION` is the version shown in the game.
 - `tools/`: build and headless-test helpers (see Testing).
-- Root `lab/index.html`, `index.html`, `sw.js`, manifest, icons: what GitHub Pages serves. `lab/index.html` is a copy of `src/ctrl/deploy.html`.
+- Root `lab/index.html`, `index.html`, `sw.js`, manifest, icons: what GitHub Pages serves (from `main`). `lab/index.html` is a copy of `src/ctrl/deploy.html`.
+- `dev/index.html` exists only on `main`: the dev build at https://mariusklug.github.io/eddy/dev/, published by `tools/pubdev.sh`.
 
 ## Build
 
@@ -19,6 +20,11 @@ Outputs:
 - `src/ctrl/index.html`: the Lab, for local testing.
 - `src/ctrl/deploy.html`: the Lab as deployed.
 - `src/game/index.html`: the full game.
+- `src/ctrl/dev.html`: the deployed Lab with title "Eddy Lab dev", no manifest, and saves under `dev:` instead of `ctrl:`, so trying a dev build never touches the live Lab's progress or tuning.
+
+## Dev page
+
+`tools/pubdev.sh` builds the working tree, copies `src/ctrl/dev.html` to `dev/index.html` in a worktree of `main` at `../eddy-main`, commits and pushes `main`. It is a push: run it only when Marius asks for a dev build. It never touches `lab/`, `index.html` or `sw.js`.
 
 ## Rules (from Marius)
 
@@ -90,6 +96,15 @@ Changing the solver resets the water but keeps the tools.
   - `inkTest.readTex('vel'|'F'|'D')`
   - region sums for measuring ink
   - `window.__eddyPause = true` pauses the sim.
+
+## Local setup (Windows, Marius's PC)
+
+- Python for the tools: `d:\projects\eddy\.venv\Scripts\python.exe` (Playwright, numpy, Chromium). `.venv/` is excluded in `.git/info/exclude`.
+- The build needs `node` (`C:\Program Files\nodejs`) and runs under Git Bash: `bash tools/mk.sh`. `python3` resolves to the Microsoft Store Python 3.10.
+- The test tools were written on Linux:
+  - They load `'file://'+path`, so pass `/D:/projects/eddy/src/ink_test.html`, not `D:\...`.
+  - `diag.py` and `panel2.py` write to `/tmp/`, which is `D:\tmp\` here.
+  - Headless with `--use-angle=d3d11 --enable-gpu` fails at a shader link (`program()` → `link()`) on the committed live build too. SwiftShader works. It's still unknown whether normal Chrome on this PC shows the same failure.
 
 ## Open items
 
