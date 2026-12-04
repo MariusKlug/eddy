@@ -1,0 +1,11 @@
+# build outputs inside src/ (tools/mk.sh makes them; the deployable copies live at the repo root)
+src/index.html
+src/site/
+src/game/
+src/lab/index.html
+src/ctrl/index.html
+src/ctrl/deploy.html
+src/ctrl/levels_game.js
+src/ctrl/levels_lab.js
+src/ink_test.html
+__pycache__/

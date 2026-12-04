@@ -1,0 +1,49 @@
+import re, os
+ROOT = os.path.dirname(os.path.abspath(__file__))   # build from wherever the sources are
+os.makedirs(ROOT + '/site', exist_ok=True)
+head0 = open(ROOT + '/head.html').read().replace('<button id="done">Filled · next ›</button>', '<button id="done">All filled · next ›</button>')
+v4 = open(ROOT + '/v4.js').read()
+import hashlib, datetime, glob
+_h = hashlib.sha1(''.join(open(f).read() for f in [ROOT + '/v4.js', ROOT + '/head.html', ROOT + '/levels5.js'] + sorted(glob.glob(ROOT + '/lab/*.js') + glob.glob(ROOT + '/ctrl/*.js'))).encode()).hexdigest()[:7]
+BUILD = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC') + ' ' + _h
+v4 = v4.replace('__BUILD__', BUILD)
+v4 = v4.replace('__VERSION__', open(ROOT + '/VERSION').read().strip())
+levels = open(ROOT + '/levels5.js').read().strip()
+tail = '\n}\n</script>\n</body>\n</html>\n'
+def page(head, lv): return head + '\n' + v4.replace('__LEVELS__', lv) + tail
+main = page(head0, levels)
+open(ROOT + '/index.html', 'w').write(main)
+print('built')
+pwa = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n'
+  '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>')
+open(ROOT + '/site/index.html', 'w').write(main.replace('<!--MANIFEST-->', pwa))
+print('site built')
+# the sampler: same game, a short chapter per mechanic, its own saves, ratings after each chapter
+new = open(ROOT + '/lab/new_levels.js').read().replace('// new-mechanic levels', '  // new-mechanic levels')
+lab_lv = open(ROOT + '/lab/chapters.js').read().replace('__MAIN__', levels).replace('__NEW__', new)
+lab_head = head0.replace('<title>Eddy</title>', '<title>Eddy Lab</title>').replace('<!--MANIFEST-->',
+  '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">\n<link rel="apple-touch-icon" href="../icon-192.png">\n<script>window.EDDY_NS = "lab:"; window.EDDY_LAB = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + '</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>')
+lab = page(lab_head, lab_lv)
+open(ROOT + '/lab/index.html', 'w').write(lab)
+import os; os.makedirs(ROOT + '/site/lab', exist_ok=True)
+open(ROOT + '/site/lab/index.html', 'w').write(lab)
+print('lab built')
+# the controls lab: four lessons for the new controls, its own saves
+import subprocess; subprocess.run(['node', ROOT + '/ctrl/split.js'], check=True); subprocess.run(['node', ROOT + '/ctrl/compose.js'], check=True, capture_output=True)
+game_lv = open(ROOT + '/ctrl/levels_game.js').read()   # the full game: the lessons, each followed by many levels
+ctrl_lv = open(ROOT + '/ctrl/levels_lab.js').read()   # the Lab: the lessons up to the finale
+ctrl_head = head0.replace('<title>Eddy</title>', '<title>Eddy Lab</title>').replace('<!--MANIFEST-->',
+  '<link rel="icon" href="../icon-192.png">\n<link rel="apple-touch-icon" href="../icon-192.png">\n<script>window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>')
+ctrl = page(ctrl_head, ctrl_lv)
+open(ROOT + '/ctrl/index.html', 'w').write(ctrl)
+os.makedirs(ROOT + '/site/ctrl', exist_ok=True)
+open(ROOT + '/site/ctrl/index.html', 'w').write(ctrl)
+ctrl_deploy = ctrl.replace('<title>Eddy Controls</title>', '<title>Eddy Lab</title>', 1).replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1)
+open(ROOT + '/ctrl/deploy.html', 'w').write(ctrl_deploy)   # the Controls Lab as /lab/ on the site: manifest and offline cache
+print('ctrl built')
+# the full game: the Lab's lessons and all the chapters after them, at the site's root, with its own saves
+game_head = head0.replace('<!--MANIFEST-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.EDDY_NS = "game:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_GAME = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>')
+game = page(game_head, game_lv)
+os.makedirs(ROOT + '/game', exist_ok=True)
+open(ROOT + '/game/index.html', 'w').write(game)
+print('game built')
