@@ -104,7 +104,11 @@ Changing the solver resets the water but keeps the tools.
 - The test tools were written on Linux:
   - They load `'file://'+path`, so pass `/D:/projects/eddy/src/ink_test.html`, not `D:\...`.
   - `diag.py` and `panel2.py` write to `/tmp/`, which is `D:\tmp\` here.
-  - Headless with `--use-angle=d3d11 --enable-gpu` fails at a shader link (`program()` → `link()`) on the committed live build too. SwiftShader works. Firefox 161 on this PC (ANGLE D3D11, GTX 980) runs the Lab fine at 72 fps. Chrome itself hasn't been tried.
+  - They force SwiftShader, which hides D3D11-only failures. Before publishing, load the page once headless with `--use-angle=d3d11 --enable-gpu`, which is the path Chrome and Firefox take on Windows.
+
+## Windows D3D11 trap
+
+On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D3D shader compiler. The sign is a link failure with an empty info log and a GPU process crash (`exit_code=-1073741819`). Phones (native GLES) and SwiftShader are unaffected. The advect shader hit this in Dec 2026: `vAt()`'s ternary inside `vBox()` crashed it, and the dev Lab stayed black in Chrome and Firefox. Fix: `vSt()`, a branch-free staggered fetch. To bisect such a crash, capture the failing shader pair and relink edited copies, each in a fresh browser, because the crash takes the context down.
 
 ## Open items
 

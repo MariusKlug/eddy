@@ -390,7 +390,8 @@ const P = {
       vec2 q=p/vTex; ivec2 c=ivec2(floor(q)), m=textureSize(uVelocity,0)-1; vec2 f=q-vec2(c); c=clamp(c,ivec2(0),m);
       float u0=texelFetch(uVelocity,c,0).x, u1=texelFetch(uVelocity,min(c+ivec2(1,0),m),0).x, v0=texelFetch(uVelocity,c,0).y, v1=texelFetch(uVelocity,min(c+ivec2(0,1),m),0).y;
       return vec2(mix(u0,u1,f.x),mix(v0,v1,f.y)); }
-    vec2 vBox(vec2 p){ vec2 h=.5*vTex; return .25*(vAt(uVelocity,p+h)+vAt(uVelocity,p-h)+vAt(uVelocity,p+vec2(h.x,-h.y))+vAt(uVelocity,p+vec2(-h.x,h.y))); }
+    vec2 vSt(vec2 p){ return vec2(texture(uVelocity,p+vec2(.5*vTex.x,0.)).x, texture(uVelocity,p+vec2(0.,.5*vTex.y)).y); }   /* vAt's staggered branch: vBox only runs when stag is on, and vAt's ternary here crashes the D3D11 shader compiler (Windows: Chrome and Firefox) */
+    vec2 vBox(vec2 p){ vec2 h=.5*vTex; return .25*(vSt(p+h)+vSt(p-h)+vSt(p+vec2(h.x,-h.y))+vSt(p+vec2(-h.x,h.y))); }
     vec2 vIn(vec2 p){ return (stag>.5 && selfV<.5 && dfi>.5) ? (dfi>1.5 ? vBox(p) : vDF(p)) : vAt(uVelocity,p); }
     vec2 tr(vec2 p){   /* where this water was one step ago; the higher orders follow curved paths, so swirls neither swell nor shrink the ink */
       vec2 k1=vIn(p)*simTexel; if(ord<1.5) return p-dt*k1;
