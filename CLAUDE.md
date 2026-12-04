@@ -48,15 +48,11 @@ Outputs:
 
 ### Water
 
-Two solvers remain, chosen in Tuning → solver:
-- **"classic (original)"** (`jacobi`): ink is copied (semi-Lagrangian).
-- **"classic, ink pushed"** (`push`): the default.
-
-Both use the original collocated grid with 24 Jacobi pressure passes. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
+One solver (5 Dec): the original collocated grid with 24 Jacobi pressure passes, with the ink pushed. Everything else that was tried (multigrid, staggered, layers, deep, 3D, ink keeper, inkfix, copied ink) is gone; `docs/water.md` records what was tried and why it went, and commit `0c9d134` is the last one with all of it. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
 
 Drains and ring pulls behave like the original: no local compensation, and they swallow ink along with the water.
 
-### Pushed ink (`pushDye`, `pushP`)
+### Pushed ink (`pushP`, the ink block in `step()`)
 
 - Every ink pixel is scattered forward to its RK2 destination with `gl.POINTS`: point size 2, shared bilinearly over 4 pixels, additive blending. This conserves ink exactly. Ink stops at the last open spot before a wall (binary search).
 - Half-float blending rounds differently on different GPUs. `blendRounding()` measures it once at startup and a matching dither is applied.
@@ -68,15 +64,11 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 
 ### Look defaults
 
-The look defaults follow the solver and switch with it (see `pushOn`, `inkDef`, `fadeDef`, `spanDef`, `mixDef`). They can still be adjusted by hand:
-- Pushed ink: 1.25× ink, 5% fade, curve stretch 3.5, swirl mixing on.
-- Classic: 1×, 10%, 3, swirl mixing off.
-
-Changing the solver resets the water but keeps the tools.
+Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/s fade, curve stretch 3, swirl mixing on. Adjustable by hand. The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
 
 ### Tuning UI
 
-- **Tuning panel (wrench):** fps, steps, grid, solver, ink, fade, swirl mixing (`tmix`), passes, gfx.
+- **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), swipe, colour mixing, passes, gfx.
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - slows down (`vdiss`)
@@ -112,12 +104,11 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 
 ## Open items
 
-- **Remove dead code** that's no longer reachable from the UI: the deep, 3D, layered and staggered solvers (`ensureLay`, `layN`, `DEEP`, `D3`, `mg`, `stag` paths), the whole-board ink keeper (`KEEP`, `inkSum`, `keepBufs`) and `inkfix`/comp. Then check that every level still plays.
 - **Strip before a release push:**
-  - `inkTest` hooks (`waterReset`, `ntools`, `keepDbg`, `keepCh`, `dbgPush`, `deepChk`, `lastTool`, `turbo`, `radial`, `readTex`)
+  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `turbo`, `radial`, `readTex`)
   - the `EDDY_GLCHK` wrapper near the top of `v4.js`
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
-- **Untested:** unsqueeze with drains and in every Lab level.
+- **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
 - **Decision pending:** whether "Ink: smooth speeds" (`vsm`) and the wind stay once Marius has tried unsqueeze.
 - **Changelog:** Marius keeps one as a claude.ai doc. Note changes for it.
