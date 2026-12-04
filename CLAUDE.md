@@ -104,7 +104,7 @@ Changing the solver resets the water but keeps the tools.
 - The test tools were written on Linux:
   - They load `'file://'+path`, so pass `/D:/projects/eddy/src/ink_test.html`, not `D:\...`.
   - `diag.py` and `panel2.py` write to `/tmp/`, which is `D:\tmp\` here.
-  - Headless with `--use-angle=d3d11 --enable-gpu` fails at a shader link (`program()` → `link()`) on the committed live build too. SwiftShader works. It's still unknown whether normal Chrome on this PC shows the same failure.
+  - Headless with `--use-angle=d3d11 --enable-gpu` fails at a shader link (`program()` → `link()`) on the committed live build too. SwiftShader works. Firefox 161 on this PC (ANGLE D3D11, GTX 980) runs the Lab fine at 72 fps. Chrome itself hasn't been tried.
 
 ## Open items
 
