@@ -209,6 +209,7 @@ Object.assign(DE, {
 "none": "keine",
 "close": "schließen",
 "Ink: unsqueeze": "Tinte: entstauchen",
+"Ink: substeps": "Tinte: Teilschritte",
 "passes": "Durchgänge",
 "yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben",
 "Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
