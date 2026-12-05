@@ -214,7 +214,11 @@ Object.assign(DE, {
 "Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
 "Set it to full strength": "Stell ihn auf volle Stärke",
 "Ink: keep even": "Tinte: gleichmäßig halten", "off (old)": "aus (alt)",
-"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei"
+"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei",
+"paddle": "Paddel", "stick": "Stab", "line": "Linie", "no limit": "keine Grenze", "Grip": "Griff",
+"Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
+"Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
+"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

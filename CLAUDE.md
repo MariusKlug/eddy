@@ -79,9 +79,12 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 
 Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/s fade, curve stretch 3, swirl mixing on. Adjustable by hand. In the Lab, `setPal` multiplies the stretch by the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec). The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
 
+Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, both default 1 = off, uniform `wcap`): the strongest channel stays on the curve, the others may rise toward white only by that fraction. Display picks between the two by how much of the pixel is glow. `curveNow` follows it, so the ink balance and the swatches see the capped colour. Pure saturated blue has ~7% of white's luminance, so a low cap is dimmer overall.
+
 ### Tuning UI
 
-- **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), swipe, colour mixing, passes, gfx.
+- **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), colour mixing, passes, gfx. Buttons "water" and "swipe" open the small windows (`SMALL`, `renderSmall`; rows with a 5th element show only when it returns true).
+- **"swipe" button:** `SWIPE_ROWS`. Classic (`swm` null): fastest push `swipe`, strength `swf`, radius `swr`, full push from `swfull`, slow drag `swmin`. Paddle (`swm` 'paddle', `paddle(q)` every sim step while the finger is down): a stick (`prad`) or a line across the motion (`pshape` 'line', `pwid`, `pthk`), swept from the last step's position; water relaxes toward the finger velocity with `pgrip` per 1/60 s, toward 0 after 60 ms without a pointer event (a held paddle brakes), capped at `pmax`. Measured 5 Dec, swipe at ~16 u/s: water under the stick reaches ~9 u/s (classic 18), holding still brakes it to 0.6 within .5 s (classic 6.6).
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
