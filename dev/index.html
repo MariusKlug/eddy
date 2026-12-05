@@ -1326,7 +1326,7 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-04 23:14 UTC 1441ae9';
+const BUILD = '2026-12-05 07:36 UTC 849be8c';
 const VERSION = '5.92';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1517,7 +1517,7 @@ void main(){ ivec2 c=ivec2(gl_VertexID % uN.x, gl_VertexID / uN.x); vec4 s=texel
   gl_Position=vec4(vP/vec2(uN)*2.-1.,0.,1.); }`), compile(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float; in vec4 vC; in vec2 vP; out vec4 fragColor; uniform float seed; uniform float dith;
 void main(){ vec2 d=abs(gl_FragCoord.xy-vP); vec4 c=vC*max(0.,1.-d.x)*max(0.,1.-d.y);
-  if(dith>.5){ float u=fract(sin(dot(gl_FragCoord.xy+vP*.37,vec2(12.9898,78.233))+seed)*43758.5453)-(dith>1.5?0.:.5);   /* rounding to nearest: wobble around zero; rounding down: wobble upwards by up to one step, which cancels the shave on average */ vec3 a=abs(vC.rgb), e=exp2(max(floor(log2(max(a,vec3(1e-30)))),vec3(-14.))-10.)*step(vec3(1e-30),a); c.rgb+=u*e; }   /* the shares are added up in the phone's reduced precision: a tiny zero-mean wobble (one rounding step of the ink here) makes it round up as often as down, so the errors cannot line up into bands where the ink sits still */
+  if(dith>.5){ float u=fract(sin(dot(gl_FragCoord.xy+vP*.37,vec2(12.9898,78.233))+seed)*43758.5453)-(dith>1.5?0.:.5);   /* rounding to nearest: wobble around zero; rounding down: wobble upwards by up to one step, which cancels the shave on average */ vec3 a=abs(vC.rgb), e=exp2(max(floor(log2(max(a,vec3(1e-30)))),vec3(-14.))-10.)*step(vec3(1e-30),a); c.rgb+=u*min(e,2.*abs(c.rgb)); }   /* never more than the share itself: ink must not turn negative (empty pixels got wobble, and the colour mixing divides by the ink around, which blew up near zero) */   /* the shares are added up in the phone's reduced precision: a tiny zero-mean wobble (one rounding step of the ink here) makes it round up as often as down, so the errors cannot line up into bands where the ink sits still */
   fragColor=c; }   // shared over the four nearest pixels (weights add up to exactly one): no more blur than the old copying`));
 const emptyVao = gl.createVertexArray();
 let windT = 0;   // the wind's clock
@@ -1849,7 +1849,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
     { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "max", text: "Tap the drain again and set it to full strength" }, { k: "wait", text: "Leave it at full strength and wait: the water will stop" }, { k: "lower", text: "Now turn it down to 30–40" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pwnum", title: "Power right now", text: "The <b>number</b> is the power your tools use <b>at this moment</b>. It changes as soon as you move a slider." }, { el: "pwbar", title: "The stars", text: "The <b>bar</b> is the <b>average power while the ring filled</b>, and that is what the stars count. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.25, wait: "wait", step: "lower", low: 0.8, lowMin: 0.6 } }] },
   { name: "Drain levels", blurb: "Three levels with drains, and coloured rings before the last.", levels: [
-    { name: "p-river", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
+    { name: "p-river", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
     { name: "p-sediment", par: 1.4, dens: [0, 0, 1], src: [{ x: 5, y: 17.5, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: "r", x: 4.2, y: 10, w: 6.4, h: 0.45 }], tools: { drain: 1 }, title: "Sediment", play: true, spot: [{ t: () => { const s = L.src[0]; return [s.x, s.y - 1, 1.6]; }, title: "Heavy ink", text: "Ink with dark <b>grains</b> in it is heavy and sinks." }] },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] },
     { name: "p-paint", par: 1, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2, req: [null, [0.7, 1]] }], fx: [{ t: "conv", from: 0, to: 1, x: 0.8, y: 8, w: 3, h: 3.5 }], obs: [], tools: { drain: 1 }, title: "Paint", play: true, easy: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.max(f.w, f.h) / 2 + .3]; }, title: "Paint", text: "Ink that passes this box <b>changes colour</b>: blue turns pink." }] }] },
@@ -2268,7 +2268,8 @@ function srcInk(src) {
 function applyForces() {
   const dt = CFG.DT;
   if (inkTest.on) {   // test only: scripted experiments
-    inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); };
+    inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); }; inkTest.tools = () => tools;
+    inkTest.toCss = (x, y) => toPx(x, y).map(v => v / dpr); inkTest.valid = (x, y) => validSpot({ x, y });   // the playtest bot: where to swipe, where a tool may go
     inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || dye.read, n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
       for (let j = 0; j < t.h; j++) { const y = (j + .5) / t.h * DH - M; if (y < y0 || y > y1) continue; for (let i = 0; i < t.w; i++) { const x = (i + .5) / t.w * DW - M; if (x < x0 || x > x1) continue; const k = (j * t.w + i) * 4; s += f[k] + f[k + 1] + f[k + 2]; } }
       return s * DW * DH / (t.w * t.h); }; inkTest.levels = LEVELS; inkTest.L = L; inkTest.waterReset = () => waterReset(); inkTest.ntools = () => tools.length; inkTest.cfg = CFG; inkTest.readTex = k => { const t = k === 'vel' ? vel.read : k === 'F' ? macT.F.read : k === 'D' ? macT.D : k === 'mask' ? null : null; const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); return { w: t.w, h: t.h, d: Array.from(f) }; }; window.inkTest = inkTest;
@@ -3177,9 +3178,14 @@ let stats = {};
 try { stats = JSON.parse(LS.getItem('eddy5-stats') || '{}'); } catch (e) {}
 const RETURNING = doneSet.size > 0 || Object.values(stats).some(S => S && (S.time > 20 || (S.runs || []).length));   // decided from what was saved before this visit: a level played for more than 20 s, or anything solved
 const st0 = () => (stats[L.name] = stats[L.name] || { plays: 0, time: 0, first: null, edits: 0, frames: 0, ftime: 0 });
+// every attempt's actions in level time and world units, replayable by tools/bot.py; its own key, so a full storage can't stop the stats from saving
+let actLog = {}, act = null, actKey = '';
+try { actLog = JSON.parse(LS.getItem('eddy-actlog') || '{}'); } catch (e) {}
+const r2 = v => Math.round(v * 100) / 100;
+const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
 const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : ''})`).join(' ')
   + (strokes ? ` ${strokes} swipes` : '') + (gateOpen.size ? ` gates:${[...gateOpen].length}` : '');
-function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} }
+function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} try { LS.setItem('eddy-actlog', JSON.stringify(actLog)); } catch (e) {} }
 let bestStars = {}, bestPower = {};
 try { bestStars = JSON.parse(LS.getItem('eddy5-stars') || '{}'); bestPower = JSON.parse(LS.getItem('eddy5-power') || '{}'); } catch (e) {}
 // the score uses the highest power present while the pools were filling, so turning pumps down at the end doesn't count
@@ -3220,8 +3226,8 @@ const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
 function oldRounds() { let a = []; try { a = JSON.parse(LS.getItem('eddy-rounds') || '[]'); const r1 = LS.getItem('eddy-round1'); if (r1) { a.unshift(r1); LS.setItem('eddy-rounds', JSON.stringify(a)); LS.removeItem('eddy-round1'); } } catch (e) {} return Array.isArray(a) ? a : []; }
 function buildExport(m) {   // the feedback file: this round, then every earlier round, newest first
-  const rs = oldRounds(), own = exportRound(m);
-  return rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own;
+  const rs = oldRounds(), own = exportRound(m), log = Object.keys(actLog).length ? '\n\n=== Action log (JSON) ===\n' + JSON.stringify(actLog) : '';
+  return (rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own) + log;
 }
 function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || S.time)) || Object.keys(survey).length || Object.keys(ratings).length; }
 function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
@@ -3231,8 +3237,8 @@ function freshStart() {   // play as new, like on a new phone; the feedback so f
   location.reload();
 }
 function clearFeedback() {   // erase every result and answer, this round and the earlier ones; progress and settings stay
-  stats = {}; survey = {}; ratings = {};
-  try { ['eddy-rounds', 'eddy-round1', 'eddy5-stats', 'eddy-survey', 'eddy-ratings'].forEach(k => LS.removeItem(k)); } catch (e) {}
+  stats = {}; survey = {}; ratings = {}; actLog = {}; act = null;
+  try { ['eddy-rounds', 'eddy-round1', 'eddy5-stats', 'eddy-survey', 'eddy-ratings', 'eddy-actlog'].forEach(k => LS.removeItem(k)); } catch (e) {}
 }
 function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
@@ -3455,7 +3461,7 @@ function loadLevel(i) {
   H = L.h || 20; VW = L.w || 10; setInks(L);
   tools = (L.pre || []).map(t => ({ showP: 0, ...t })); done = false; levelTime = 0; doneHint = ''; fillW = 0; fillN = 0; strokes = 0;
   resetMechanics();
-  if (L.goals) st0().plays++;
+  if (L.goals) { st0().plays++; act = { at: new Date().toISOString(), ink: inkOv ?? tune.ink ?? inkDef, fade: fadeOv ?? tune.fade ?? fadeDef, ev: [] }; actLog[L.name] = [...(actLog[L.name] || []).slice(-11), act]; actKey = ''; } else act = null;
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null, own: relInks(g.req),
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
   if (!(L === tutKeepL && L.tutAtEnd) || labFresh) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps (not the Lab's full restart)
@@ -3496,7 +3502,7 @@ function hitchStr() {   // frames that took clearly longer than usual, split by 
   return `, hitches touching ${tH}/${tN} (${pc(tH, tN)}), not touching ${oH}/${oN} (${pc(oH, oN)})`;
 }
 function complete() {
-  st0().sol = setupStr(); delete st0().last; if (L.tut) st0().tutT = { ...tutT };
+  st0().sol = setupStr(); delete st0().last; if (L.tut) st0().tutT = { ...tutT }; if (act) act.solved = r2(levelTime);
   { const f = lvFT.slice().sort((a, b) => a - b), n = f.length, mean = n ? f.reduce((a, b) => a + b, 0) / n : 0;
     const run = { at: new Date().toISOString(), t: Math.round(levelTime), build: BUILD, set: setSnap(),
       perf: n ? `mean ${mean.toFixed(1)} ms, slowest 1% ${f[Math.min(n - 1, Math.floor(n * .99))].toFixed(1)} ms, slowest ${f[n - 1].toFixed(0)} ms, water ${(levelTime > 0 ? (stepCount - lvSteps0) / levelTime : 0).toFixed(0)} steps/s` + hitchStr() : '' };
@@ -3966,7 +3972,8 @@ function bindExport(m) {   // the send, copy and save buttons for the feedback, 
   if (sb) sb.onclick = async () => {
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
-    try { await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: text }) });   // the answer can't be read, but a network failure throws
+    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 45000);   // a Google Sheets cell holds 50,000 characters: a long export (the action log) goes in as several responses
+      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 45000, (k + 1) * 45000) }) });   // the answer can't be read, but a network failure throws
       survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
     catch (e) { lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
     delete sb.dataset.busy;
@@ -4209,6 +4216,7 @@ ui.addEventListener('pointermove', e => {
       const tNow = performance.now(), dtv = Math.max(4, tNow - (q.lt || tNow - 16)) / 1000; q.lt = tNow;
       const sp = Math.hypot(dx, dy) / dtv, f = Math.min(tune.swipe ?? 2, Math.max(.15, sp / SWIPE_FULL));   // fast flicks push up to 2x (the new solvers carry a push less far); a slow drag pushes less: the water under a slow finger would otherwise collect push after push and spin up far too much
       swipes.push({ x: p.x, y: p.y, dx: dx * f, dy: dy * f }); if (q.pts && q.pts.length < 200) q.pts.push([q.sx, q.sy]);
+      if (act && !done) { const w = q.w ??= [[r2(q.start.x), r2(q.start.y), r2(levelTime)]], e = w[w.length - 1]; if (Math.hypot(p.x - e[0], p.y - e[1]) > .05) w.push([r2(p.x), r2(p.y), r2(levelTime)]); }
       const mv = Math.hypot(dx, dy);
       q.dist += mv; q.total = (q.total || 0) + mv; lastStrokeT = performance.now();
       if (!q.seg) q.seg = { x: 0, y: 0, len: 0, back: 0 };   // scribbling back and forth: every turn-around after a real swipe starts a new one
@@ -4229,6 +4237,7 @@ function up(e) {
   if (!q) return;
   if (q.tool && q.tool.fresh) delete q.tool.fresh;   // a plain tap leaves it pointing up at 100%
   if (q.mode === 'swipe' && (q.seg ? q.seg.len : q.total || 0) > .6 && !done) { strokes++; markHint('stir'); }
+  if (q.w && q.w.length > 1 && act) act.ev.push({ t: q.w[0][2], s: q.w });
   if (q.mode === 'swipe' && (q.total || 0) > .6) {
     const cur = L.tut && L.tut.find(s => !tutDone.has(s.k)), lng = q.total > 5;
     if (cur && cur.k === 'swipe' && lng) flashNote('Too long: make a short swipe'); else if (cur && cur.k === 'long' && !lng) flashNote('Too short: swipe farther across');
@@ -4996,7 +5005,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-04 23:14 UTC 1441ae9') return null;
+  if (cur === '2026-12-05 07:36 UTC 849be8c') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5443,6 +5452,7 @@ function loop(now) {
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
+  if (act && !done && !ptrs.size) { const k = actSet(); if (k !== actKey) { actKey = k; act.ev.push({ t: r2(levelTime), ...JSON.parse(k) }); } }   // tools and gates as they stand once the finger is off
   if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
     if (!waterHeld()) {
     acc += real;
