@@ -411,10 +411,10 @@ const P = {
     uniform vec2 target; uniform float amount;
     void main(){ vec2 v=texture(uTarget,vUv).xy, p=vUv-point; p.x*=aspectRatio;
       fragColor=vec4(mix(v,target,clamp(exp(-dot(p,p)/radius)*amount,0.,1.)),0.,1.); }`),
-  paddle: program(`uniform sampler2D uTarget; uniform vec2 uWH; uniform float uM; uniform vec2 pa; uniform vec2 pb; uniform vec2 dir; uniform vec3 shape; uniform float soft;
+  paddle: program(`uniform sampler2D uTarget; uniform vec2 uWH; uniform float uM; uniform vec2 pa; uniform vec2 pb; uniform vec2 dir; uniform vec2 shape; uniform float soft;
     uniform vec2 target; uniform float amount;
     void main(){ vec2 v=texture(uTarget,vUv).xy, d=vUv*uWH-uM-pa; float len=length(pb-pa), s=dot(d,dir), n=dot(d,vec2(-dir.y,dir.x)), ds=max(0.,max(-s,s-len));   /* world units; the shape swept from where it was last step */
-      float e=shape.x>.5 ? max(ds-shape.z,abs(n)-shape.y) : length(vec2(ds,n))-shape.y;   /* line: a blade across the motion; stick: a disc */
+      float e=max(ds-shape.y,abs(n)-shape.x);   /* a blade across the motion */
       fragColor=vec4(mix(v,target,amount*(1.-smoothstep(-soft,soft,e))),0.,1.); }`),
   advect: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform float dissipation;
     void main(){ vec2 v=texture(uVelocity, vUv-dt*texture(uVelocity,vUv).xy*simTexel).xy/(1.+dissipation*dt);   // the water carries its own speed (the ink is pushed, see pushP)
@@ -876,6 +876,9 @@ function updateDyn() {
     dynB[i] = ang; dynB[i + 1] = o.spin || 0; dynB[i + 2] = vx; dynB[i + 3] = vy;
     o.cx = x; o.cy = y; o.ca = ang; nDyn++;
   }
+  if (tune.swm && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
+    const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
+    dynA.set([q.last.x, q.last.y, tune.prad ?? .6, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
 }
 function setDyn(pr) {
   const u = pr.u;   // set whatever this shader actually uses (unused uniforms are compiled away)
@@ -1006,8 +1009,8 @@ function force(x, y, r, tx, ty, amt) {
   gl.uniform1f(P.force.u.amount, 1 - Math.pow(1 - Math.min(amt, .999), CFG.DT * 60));   // tuned per 1/60 s step; same pull per second at any step size
   blit(vel.write); vel.swap();
 }
-function paddle(q) {   // the finger as a stick or a blade in the water: what it sweeps over this step takes on the finger's speed, and a still finger holds the water still
-  const b = q.last, a = q.pa || b, line = !!tune.pshape, v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0];   // no finger event for 60 ms: the finger stands
+function paddle(q) {   // the finger as a blade across its motion: what it sweeps over this step takes on the finger's speed, and a still finger holds the water still (the stick is a moving disc, updateDyn)
+  const b = q.last, a = q.pa || b, v =performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0];   // no finger event for 60 ms: the finger stands
   const s = Math.hypot(v[0], v[1]), k = s > (tune.pmax ?? 1e9) ? tune.pmax / s : 1, ab = Math.hypot(b.x - a.x, b.y - a.y);
   if (ab > 1e-4) q.dir = [(b.x - a.x) / ab, (b.y - a.y) / ab]; else if (s > .3) q.dir = [v[0] / s, v[1] / s];
   const d = q.dir || [0, 1], g = tune.pgrip ?? .5;
@@ -1015,7 +1018,7 @@ function paddle(q) {   // the finger as a stick or a blade in the water: what it
   gl.uniform1i(P.paddle.u.uTarget, vel.read.attach(0));
   gl.uniform2f(P.paddle.u.uWH, DW, DH); gl.uniform1f(P.paddle.u.uM, M);
   gl.uniform2f(P.paddle.u.pa, a.x, a.y); gl.uniform2f(P.paddle.u.pb, b.x, b.y); gl.uniform2f(P.paddle.u.dir, d[0], d[1]);
-  gl.uniform3f(P.paddle.u.shape, line ? 1 : 0, line ? (tune.pwid ?? 2) / 2 : tune.prad ?? .6, (tune.pthk ?? .2) / 2); gl.uniform1f(P.paddle.u.soft, .5 / kCells);
+  gl.uniform2f(P.paddle.u.shape, (tune.pwid ?? 2) / 2, (tune.pthk ?? .2) / 2); gl.uniform1f(P.paddle.u.soft, .5 / kCells);
   gl.uniform2f(P.paddle.u.target, v[0] * k * kCells, v[1] * k * kCells);
   gl.uniform1f(P.paddle.u.amount, 1 - Math.pow(1 - Math.min(g, .999), CFG.DT * 60));   // grip per 1/60 s step, like force()
   blit(vel.write); vel.swap(); q.pa = b;
@@ -1079,7 +1082,7 @@ function applyForces() {
   }
   for (const w of swipes) splatVel(w.x, w.y, tune.swr ?? CFG.SWIPE_R, w.dx * (tune.swf ?? CFG.SWIPE_FORCE), w.dy * (tune.swf ?? CFG.SWIPE_FORCE));
   swipes.length = 0;
-  if (tune.swm) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
+  if (tune.swm && tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
     const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12 * (tune.rout ?? 1);   // 5 was tuned on copied ink, which inflated it; pushed ink keeps the amount
     if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
@@ -4345,8 +4348,8 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['prad', 'Stick radius', TUNE.prad, v => (v ?? .6) + (v === null ? ' · default' : ''), () => tune.swm && !tune.pshape],
   ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
-  ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm],
-  ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm]];
+  ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
+  ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm && tune.pshape]];
 const SMALL = { waterp: [WATER_ROWS, 'tp-water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 150] };   // rows, its button in the tuning panel, first place below the water window's
 function renderSmall(id) {   // small and movable like the ink window: it stays open while playing
   let p = $(id); const [rows, , y0] = SMALL[id];
