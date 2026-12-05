@@ -55,7 +55,8 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 ### Pushed ink (`pushP`, the ink block in `step()`)
 
 - Every ink pixel is scattered forward to its RK2 destination with `gl.POINTS`: point size 2, shared bilinearly over 4 pixels, additive blending. This conserves ink exactly. Ink stops at the last open spot before a wall (binary search).
-- Half-float blending rounds differently on different GPUs. `blendRounding()` measures it once at startup and a matching dither is applied.
+- Half-float blending rounds differently on different GPUs. `blendRounding()` measures it once at startup and a matching dither is applied. The dither is capped at the pixel's own share (`min(e, 2*abs(c))`): uncapped, it put negative ink into empty pixels, and the colour-mixing shader (`spread`) divides by the ink around, so near zero it blew up into ±huge channel pairs that overflowed the half floats (fixed 5 Dec, `94720f9`). Anything that can make ink negative breaks `spread`.
+- Single pixels against a wall pile up to a few hundred (ink stops at the last open spot). Visible as bright dots in the wall column; letting ink slide along the wall did not change it.
 - **Unsqueeze** (`MAC_N`, default 8 passes, water window row "Ink: unsqueeze"):
   - The ink moves with its own flow on the edges between water cells. Each edge gets the average of its two cells. Then 8 Jacobi passes, starting from zero each step, remove close-range squeezing, with drains and springs included as sources.
   - This fixed the "worm" grid pattern in calm water. Cause: the ink read speeds blended between two cells, so it felt a squeeze across one cell that the pressure step, which measures across two cells, never corrects. The swirl boost keeps feeding that cell-scale noise.
@@ -77,12 +78,33 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
 
+## Levels (bot findings, 5 Dec)
+
+- **Ink amount is a cliff.** Paint, tier 2, time to fill: 0.75× never, 1× 86.6 s, 1.25× 46.2 s, 1.5× 30.1 s, 2× 25.8 s. Levels tuned at one ink amount can become unsolvable at a lower one.
+- **Currents and pumps form a lid.** `force()` relaxes the velocity inside the disc toward the target, which also kills the speed across it. A row of sideways currents stops anything rising through it. River had three straight-right currents above the source and was unsolvable; they now aim up-right (`a: 0.8`).
+- **Honey** was unsolvable (swipe zone ended 6 units below the ring, ink faded on the way). The zone now reaches y 13.8 and the ring is at (5.5, 15.2). Up the left lane, then diagonally over the honey: 6 strokes at ink 1.25, 8–10 at ink 1.
+- **Sorter** is solvable unchanged: pump (5, 6) up at `p` 1.6, gates alternating 2 s behind the colour change. At `p` 1 the blue never reaches the left ring.
+- **Seesaw** is solvable unchanged: pump (3.4, 5) aimed at the divider tip (`a` 1.26, `p` .7) plus (5.6, 8.6) up-right (`a` 1.4, `p` .5), 16 s at ink 1 and 1.25. The plume alone dies out at y 9, and two jets side by side merge and feed only one ring.
+- **Everything** (finale): not solved by bot or by hand. A ring in fog gets no fill until its lamp is lit (`fogged(g)`), and lamps stay lit once ink touches them. Found: blue up (pump 3, 8 up), pink across (pump 16.8, 10, `a` 2.7, `p` 1.6, plus a relay 9, 13.2 pointing left) puts a valid blue/pink mix into goal 2's chamber through the portal; a pump at (4, 20) aimed right (`a` .3) lights the lamp. That is four jobs for three pumps; lighting the lamp first and then moving that pump to the relay works (bot `moves`). The blocker: the ink reaching goal 2 through the portal averages 0.001–0.005 in the ring, and a ring only fills above `FILL_MIN` 0.015. Ink 2 or fade 3% did not change that. Goal 1, close to the sources, gets 0.07.
+- **Longway** is solvable unchanged: pumps at (4, 18.5) pushing right (mixes in the upper blue layer), (1.5, 10) down-right, (8.7, 6) toward the ring.
+- **Around** is solvable unchanged at ink 1 and 1.25 (2/2 each, ~15 s, 8–10 strokes), though search only found it at 1.5: every 3 s swipe from the source out right (5, 3 → 8.5, 6), then up toward the disc's flank (8.5, 5 → 6.8, 9.8). Straight upward strokes beside the disc fail.
+- **Hands and Tools** (`p-everything2`) is the Everything board with one pump and swipes; its fogged ring is fed only by the portal, so it has the same blocker.
+
 ## Testing
 
 - **Setup:** headless Chromium through Playwright with `--use-gl=swiftshader`. It is slow (3–10 sim steps per second), so on Marius's own machine use the real GPU instead.
 - **`tools/shot6.py <abs path to html> <next-clicks> <seconds> <out.png> '<tune json>' ['<js after load>']`:** a screenshot after the given number of seconds, with the source left alone. Level 0 is "Swiping 1".
 - **`tools/diag.py`:** reads the water speed, edge-flow and squeeze textures back for analysis (needs `ink_test.html`).
 - **`tools/panel2.py`:** opens the water window and drags it.
+- **`tools/bot.py`** (playtest bot, real swipes and real tool placement, 4 browsers on the GPU, output in `tools/bot_out/`, which is excluded from git):
+  - `search <levels> <evals> [tier] [ink]`: random search over plans per level, keeps the best in `bot_out/best.json`.
+  - `replay <levels> <runs> <tiers> [inks] [plan ink]`: replays the best plans across tiers and ink amounts.
+  - `try <level> '<json list of plans>' <runs> [ink]`: hand plans; screenshot of each plan's first run. `EDDY_PRE='L.zones[0].h = 13'` edits the level before loading, no rebuild.
+  - Plans are world coordinates, y up: `{tools: [{type, x, y, a, p}], swipes: [{t, x0, y0, x1, y1, d}], moves: [{t, k, x, y, a, p}]}`. A move changes placed tool `k` at time `t`, as a player dragging it would; search never generates moves. Pump angle `a` is radians, `p` 1 shows as 50%.
+  - Random search misses narrow solutions (Sorter, Seesaw, Longway, the new Honey all solve by hand but rarely or never by search). A 0/120 search is not proof that a level is unsolvable; try hand plans before changing it.
+  - Fitness only counts correctly mixed ink, so on mix goals (Longway) a plan that delivers the wrong mix scores 0 and the search gets no gradient.
+- **`tools/streaks.py <level> <seconds> <out.png> '<tune>' [drain x,y,p|-] [clip] [js]`:** a close-up screenshot for ink streaks.
+- Don't rebuild `src/` while a bot run uses `src/ink_test.html`; experiment in a worktree (`git worktree add ../eddy-exp`). `bot.py` loads the `ink_test.html` next to itself.
 - **`src/ink_test.html`:** has `window.inkTest`:
   - `inkTest.cfg` is `CFG`
   - `inkTest.readTex('vel'|'F'|'D')`
@@ -105,7 +127,7 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 ## Open items
 
 - **Strip before a release push:**
-  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `turbo`, `radial`, `readTex`)
+  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `turbo`, `radial`, `readTex`, `toCss`, `valid`)
   - the `EDDY_GLCHK` wrapper near the top of `v4.js`
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
