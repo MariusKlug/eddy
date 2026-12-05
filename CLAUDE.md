@@ -89,13 +89,15 @@ Lines (curve panel "lines", `ln`, 0 to 100%, default 0, 6.05): blends toward the
 
 ### Tuning UI
 
-- **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), colour mixing, passes, gfx. Buttons "water" and "swipe" open the small windows (`SMALL`, `renderSmall`; rows with a 5th element show only when it returns true).
+- **Tuning panel (wrench, three taps to unlock):** only a hub since 6.06 (Marius, 6 Dec): buttons performance, gameplay, water, swipe, ink & curve tools, all auto. Each topic is a small movable window (`SMALL`: rows, hub button id, name, first place; `renderSmall`; rows with a 5th element show only when it returns true). Opening one closes the hub. All sliders go through `setTune`; only the performance rows call `applyTune`, the rest is read live.
+- **"performance" button:** `PERF_ROWS`: fps, steps, grid, passes, gfx; plus "measure" and the performance overlay toggle. "measure" prints "off" for unsqueeze or swirl mixing when they are already off: the cost is a difference of two runs, and two identical runs differ by ~0.02 ms of noise (Marius saw that and wondered).
+- **"gameplay" button:** `GAME_ROWS`: ink per source, fade, source push (`srcv`, multiplies `CFG.SRC_SPEED` 2.8 for sources only, not exhausts), solved ring rows.
 - **"swipe" button:** `SWIPE_ROWS`. Classic (`swm` null): fastest push `swipe`, strength `swf`, radius `swr`, full push from `swfull`, slow drag `swmin`. Paddle (`swm` 'paddle'):
   - Stick (default shape): every swiping finger is a moving disc of radius `prad` in `updateDyn`, the same machinery as the levels' moving shapes (at most 8 together), with the finger's speed (0 after 60 ms without a pointer event). Water flows around it and leaves a wake; the water inside moves with the disc, so ink under it is carried along, not lost. Invisible by default since 6.03 (`pshow` shows it): touch input arrives frames late, so a drawn stick trails the finger, which Marius found jarring. The particles still die inside it. Marius found the earlier stick (water dragged toward the finger speed) "like blowing wind over it", not a stick.
   - Line (`pshape` 'line', `pwid`, `pthk`, `paddle(q)` every sim step): a blade across the motion, swept from the last step's position; water relaxes toward the finger velocity with `pgrip` per 1/60 s, capped at `pmax`. Marius did not like it (5 Dec).
   - Two fingers still start a pinch, so in practice it is one stick.
-- **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
-  - Ink rows first (Marius, 6 Dec): ink: unsqueeze (`macn`), swirls mix the ink (`tmix`)
+- **"water" button:** `WATER_ROWS`:
+  - Ink rows first (Marius, 6 Dec): ink: unsqueeze (`macn`), swirls mix the ink (`tmix`), colour mixing (`spread`)
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - no boost near walls (`cwall`, 0.25 to 2 world units, off by default): `wallFade()` in the vorticity shader scales the boost from 0 at a wall or level shape to full at that distance. Walls are found by sampling the mask 16 ways at 4 distances, level shapes by `dynSd`; finger sticks are left out (`nObs`), so their wake keeps its boost. At 2 the plume beside a wall comes out smoother, with fewer small curls.
   - Removed 6 Dec (Marius: "doesn't feel right"): swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, the boost on mipmaps of `curlT`). 14 on any one size gave similar speeds to the plain boost; all four at 20 ran wild.
@@ -164,6 +166,6 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 - **Perf readout:**
   - The live lines use the graphics timer (`EXT_disjoint_timer_query_webgl2`). Each result carries its own step count because results arrive frames late. The graphics lines show only while the busy time stays ≤ 100%. Some drivers count waiting time, which made 20 ms per step at 60 fps on Marius's S24.
   - The old stalling probe ("water step alone") is gone: it added script and graphics time that overlap in play.
-  - "measure" in the water window: `measureCost()` runs 40 steps back to back between two waits for the GPU, with and without unsqueeze and swirl mixing, and 40 pictures. The water jumps about 3 s ahead. The GPU runs at full clock there, so the steps cost less than the in-play timer shows (desktop: 0.21 vs 0.8 ms per step).
+  - "measure" in the performance window: `measureCost()` runs 40 steps back to back between two waits for the GPU, with and without unsqueeze and swirl mixing, and 40 pictures. The water jumps about 3 s ahead. The GPU runs at full clock there, so the steps cost less than the in-play timer shows (desktop: 0.21 vs 0.8 ms per step).
 - **Swirl boost tips symmetric scenes:** the boost formula is mirror-exact (checked), but it amplifies tiny rounding asymmetries. Drains tutorial, nothing touched, 40 s: without boost the flow stays mirror-symmetric (< 0.1%). With boost, 15% antisymmetric at 5 s, or 30% with skip cell wiggles (75% by 10 s). Both runs with skip cell wiggles leaned right (ink centre +0.1) from 10 to 30 s, and one swung left at 40 s. Same scene, same rounding, same side.
 - **Changelog:** Marius keeps one as a claude.ai doc. Note changes for it.

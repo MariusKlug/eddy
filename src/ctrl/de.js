@@ -219,7 +219,8 @@ Object.assign(DE, {
 "Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
 "Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
 "ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß", "peak": "Spitze", "Show stick": "Stab zeigen", "water tint": "Wasserfarbe", "lines": "Linien", "No boost near walls": "Keine Wirbelverstärkung an Wänden",
-"measure": "messen"
+"measure": "messen",
+"performance": "Leistung", "gameplay": "Spielablauf", "Source push": "Quellenschub", "performance overlay": "Leistungsanzeige", "all auto": "alles automatisch"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

@@ -62,7 +62,7 @@ const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults onc
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -1035,7 +1035,7 @@ function applyForces() {
       const k = on * dt * (CFG.DRAIN_EAT * .403 + CFG.DRAIN_S * 1.131) / (Math.PI * CFG.SRC_R * CFG.SRC_R); c[0] = a[0] * k; c[1] = a[1] * k; c[2] = a[2] * k;
       splatDye(src.x, src.y, CFG.SRC_R, c); continue;
     } else c[srcInk(src)] = e;
-    force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * CFG.SRC_SPEED, src.dy / m * CFG.SRC_SPEED, .3);
+    const sv = CFG.SRC_SPEED * (tune.srcv ?? 1); force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * sv, src.dy / m * sv, .3);
     splatDye(src.x, src.y, CFG.SRC_R, c);
   }
   for (const t of allFeatures()) featState(t);
@@ -4089,11 +4089,12 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
   tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
     if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
 }
-function measureCost() {   // the water window's "measure": 40 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 40; the water jumps ~3 s ahead
+function measureCost() {   // the performance window's "measure": 40 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 40; the water jumps ~3 s ahead
   const N = 40, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
   const with_ = o => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => step(CFG.DT)); for (const k in o) tune[k] = keep[k] ?? null; return t; };
-  with_({}); const all = with_({}), unsq = all - with_({ macn: 0 }), mix = all - with_({ tmix: 0 }), pic = time(() => render(simTime)), F = Math.round(fpsCap || screenHz);
-  pMeas = `measured: water step ${all.toFixed(2)} ms (of it unsqueeze ${unsq.toFixed(2)}, swirl mixing ${mix.toFixed(2)}), picture ${pic.toFixed(2)} ms\n` +
+  const part = (on, o) => on ? (all - with_(o)).toFixed(2) : 'off';   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
+  with_({}); const all = with_({}), unsq = part(MAC_N(), { macn: 0 }), mix = part(tune.tmix ?? mixDef, { tmix: 0 }), pic = time(() => render(simTime)), F = Math.round(fpsCap || screenHz);
+  pMeas = `measured: water step ${all.toFixed(2)} ms (of it unsqueeze ${unsq}, swirl mixing ${mix}), picture ${pic.toFixed(2)} ms\n` +
     `so at ${stepHz} steps/s and ${F} fps the device is busy ${((all * stepHz + pic * F) / 10).toFixed(0)}% of the time\n`;
   setPerf(true);
 }
@@ -4247,7 +4248,7 @@ function perfTick(lt, real) {
     el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
       `water step: script ${(pCW / Math.max(1, pNW)).toFixed(1)} ms` + (TQ && pGN && gb <= 100 ? `, graphics ${(pGW / pGN).toFixed(1)} ms\npicture: script ${(pCR / pFrames).toFixed(1)} ms, graphics ${(pGR / Math.max(1, pGF)).toFixed(1)} ms\n` +
         `busy: script ${(pCF / pT / 10).toFixed(0)}%, graphics ${gb.toFixed(0)}% of the time\n`
-      : `\nbusy: script ${(pCF / pT / 10).toFixed(0)}% of the time; graphics: ${TQ ? 'this timer counts waiting too' : 'no timer'} here, use "measure" in the water window\n`) + pMeas +
+      : `\nbusy: script ${(pCF / pT / 10).toFixed(0)}% of the time; graphics: ${TQ ? 'this timer counts waiting too' : 'no timer'} here, use "measure" in the performance window\n`) + pMeas +
       `full-precision blending: ${FLT_LIN ? 'yes' : 'no'}${R32 ? '' : ', no full-precision targets'}\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
@@ -4261,22 +4262,24 @@ function perfTick(lt, real) {
 $('title').addEventListener('click', () => openMenu('levels'));
 $('burger').addEventListener('click', () => { if (!$('menu').hidden) { $('menu').hidden = true; return; } openMenu('home'); });
 new MutationObserver(() => document.body.classList.toggle('menu-open', !$('menu').hidden)).observe($('menu'), { attributes: true, attributeFilter: ['hidden'] });
-// tuning panel (Lab testing): sliders over the same settings, applied live
-const TUNE_ROWS = [
+// tuning (Lab testing): the tuning panel is a hub of small movable windows, one per topic, applied live
+const PERF_ROWS = [
   ['fps', 'Frames/s', TUNE.fps, v => v === null ? 'auto · ' + (+fpsCap.toFixed(1) || 'all') : v === 0 ? 'every refresh' : v + ' fps'],
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
-  ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
-  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
-  ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 4) + ' px' + (v === null ? ' · default' : '')],
-  ['rout', 'Solved ring: ink out', TUNE.rout, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
-  ['rdec', 'Solved ring: fades', TUNE.rdec, v => (v ?? .4) + '/s' + (v === null ? ' · default' : '')],
-  ['rmin', 'Solved ring: keeps', TUNE.rmin, v => Math.round((v ?? .2) * 100) + '%' + (v === null ? ' · default' : '')],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'auto · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name]];
-const WATER_ROWS = [   // the water's own properties (Lab testing): its own small panel, opened from the tuning panel
+const GAME_ROWS = [
+  ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
+  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
+  ['srcv', 'Source push', TUNE.srcv, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
+  ['rout', 'Solved ring: ink out', TUNE.rout, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
+  ['rdec', 'Solved ring: fades', TUNE.rdec, v => (v ?? .4) + '/s' + (v === null ? ' · default' : '')],
+  ['rmin', 'Solved ring: keeps', TUNE.rmin, v => Math.round((v ?? .2) * 100) + '%' + (v === null ? ' · default' : '')]];
+const WATER_ROWS = [
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
+  ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 4) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
   ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
   ['cwall', 'No boost near walls', TUNE.cwall, v => v || 'off · default'],
@@ -4298,9 +4301,15 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
   ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
   ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm && tune.pshape]];
-const SMALL = { waterp: [WATER_ROWS, 'tp-water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 150] };   // rows, its button in the tuning panel, first place below the water window's
+const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
+function tuneVal(k) { return k === 'gfx' ? qPref : tune[k] ?? null; }
+function setTune(k, v) {
+  if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
+  tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
+  if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); perfT = perfN = 0; }   // the rest is read live
+}
 function renderSmall(id) {   // small and movable like the ink window: it stays open while playing
-  let p = $(id); const [rows, , y0] = SMALL[id];
+  let p = $(id); const [rows, , , y0] = SMALL[id];
   const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
   if (!p) {
     p = document.createElement('div'); p.id = id; document.body.appendChild(p);
@@ -4313,45 +4322,32 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
     addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (moved) try { LS.setItem(`eddy-${id}-pos`, JSON.stringify(off)); } catch (er) {} });
     p.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
-  const val = r => { const v = tune[r[0]] ?? null; return r[3](v).replace(' · default', ''); };
-  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tune[r[0]] ?? null))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="text-align:right;white-space:nowrap;${tune[r[0]] != null ? 'color:#ffcf5a' : 'opacity:.75'}">${val(r)}</span>`).join('') +
-    `</div><div style="display:flex;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${st}">close</button><button id="wp-reset" style="${st}">defaults</button>${id === 'waterp' ? `<button id="wp-meas" style="${st}">measure</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
+  const bs = st + ';flex:none;white-space:nowrap';
+  const val = r => r[3](tuneVal(r[0])).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';
+  const vst = k => 'text-align:right;white-space:nowrap;' + (changed(k) ? 'color:#ffcf5a' : 'opacity:.75');
+  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
+    `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
+  const labels = () => rows.forEach(r => { const e = p.querySelector(`[data-v=${r[0]}]`); if (e) { e.textContent = val(r); e.style.cssText = vst(r[0]); } });   // auto values depend on each other (steps sets the frame cap)
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
-    inp.addEventListener('input', () => {
-      tune[k] = r[2][+inp.value]; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
-      if (k === 'swm' || k === 'pshape') return renderSmall(id);   // other rows belong to the new choice
-      const e =p.querySelector(`[data-v=${k}]`); e.textContent = val(r); e.style.cssText = 'text-align:right;white-space:nowrap;' + (tune[k] != null ? 'color:#ffcf5a' : 'opacity:.75');
-    });
+    const set = () => { setTune(k, r[2][+inp.value]); if (k === 'swm' || k === 'pshape') return renderSmall(id); labels(); };   // other rows belong to the new choice
+    inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
+    if (k === 'grid') inp.addEventListener('input', () => { p.querySelector('[data-v=grid]').textContent = r[3](r[2][+inp.value]) + ' …'; });
   });
-  p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) tune[k] = null; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} renderSmall(id); };
+  p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) setTune(k, k === 'gfx' ? 'auto' : null); renderSmall(id); };
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
-  if (id === 'waterp') p.querySelector('#wp-meas').onclick = measureCost;
+  if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
 function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
-function tuneVal(k) { return k === 'gfx' ? qPref : tune[k]; }
 function renderTune() {
   let p = $('tunep');
   if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
-  p.innerHTML = TUNE_ROWS.map(([k, name, list, lab]) => `<div class="row"><span>${name}</span><input type="range" data-k="${k}" min="0" max="${list.length - 1}" step="1" value="${Math.max(0, list.indexOf(tuneVal(k)))}"><span class="v" data-v="${k}">${lab(tuneVal(k))}</span></div>`).join('') +
-    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button>${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${id === 'waterp' ? 'water' : 'swipe'}</button>`).join('')}<button id="tp-close">close</button></div>` +
+  p.innerHTML = `<div class="bt">${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${SMALL[id][2]}</button>`).join('')}<button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button><button id="tp-reset">all auto</button><button id="tp-close">close</button></div>` +
     `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
-  p.querySelectorAll('input').forEach(inp => {
-    const k = inp.dataset.k, [, , list, lab] = TUNE_ROWS.find(r => r[0] === k);
-    const set = () => {
-      const v = list[+inp.value];
-      if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); }
-      else { tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); }
-      perfT = perfN = 0; p.querySelectorAll('.v').forEach(e => { const r = TUNE_ROWS.find(x => x[0] === e.dataset.v); e.textContent = r[3](tuneVal(r[0])); });
-    };
-    inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
-    if (k === 'grid') inp.addEventListener('input', () => { p.querySelector('[data-v=grid]').textContent = lab(list[+inp.value]) + ' …'; });
-  });
-  p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); renderTune(); };
+  p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); for (const id in SMALL) if ($(id) && $(id).style.display !== 'none') renderSmall(id); };
   p.querySelector('#tp-close').onclick = () => toggleTune(false);
   for (const id in SMALL) p.querySelector('#' + SMALL[id][1]).onclick = () => toggleSmall(id);
   p.querySelector('#tp-curve').onclick = e => { if (!curveT || !curveT.show) return; curveT.show(curveT.mode ? 0 : 2); e.currentTarget.classList.toggle('on', !!curveT.mode); };
-  p.querySelector('#tp-perf').onclick = e => { setPerf(!perfOn); if (!perfOn) $('perf').hidden = true; e.currentTarget.classList.toggle('on', perfOn); };
 }
 function toggleTune(on) { on = on ?? !$('tunep'); if (on) renderTune(); else if ($('tunep')) $('tunep').remove(); $('tuneb').classList.toggle('on', !!on); }
 // testers get the tuning only after the whole test; three quick taps unlock it early (for Marius)
