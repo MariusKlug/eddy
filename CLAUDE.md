@@ -79,7 +79,9 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 
 Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/s fade, curve stretch 3, swirl mixing on. Adjustable by hand. In the Lab, `setPal` multiplies the stretch by the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec). The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
 
-Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, both default 1 = off, uniform `wcap`): the strongest channel stays on the curve, the others may rise toward white only by that fraction. Display picks between the two by how much of the pixel is glow. `curveNow` follows it, so the ink balance and the swatches see the capped colour. Pure saturated blue has ~7% of white's luminance, so a low cap is dimmer overall.
+Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, both default 1 = off, uniform `wcap`): the strongest channel stays on the curve, the others may rise toward white only by that fraction. Display picks between the two by how much of the pixel is glow. `curveNow` follows it, so the ink balance and the swatches see the capped colour. Pure saturated blue has ~7% of white's luminance, so a low cap is dimmer overall, and dense ink ends up darker than the paler ink around it (Marius: "looks really bad" below 100%).
+
+Peak (curve panel "peak", `pk`, 30 to 100%, default 100%, 6.02): scales the curve's height, so the whole picture including the glow (which goes through the same curve) is dimmed by that factor. Hand-drawn points stay in unscaled units. At 60% the dense core comes out greyish cream: the per-channel curve has already made it nearly white, and scaling only darkens that white.
 
 ### Tuning UI
 
