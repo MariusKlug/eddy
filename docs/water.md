@@ -1,6 +1,6 @@
 # How Eddy's water got here
 
-Eddy's water is the classic grid solver it started with. The only change is that the ink is pushed through it instead of copied. Between 3 and 4 December 2026 we tried several stronger solvers. Each one made the ink more exact, but each one also changed how the water feels, so each one was dropped. This page records what was tried and why it went.
+Eddy's water is the classic grid solver it started with. The only change is that the ink is carried through it (first pushed) instead of copied. Between 3 and 4 December 2026 we tried several stronger solvers. Each one made the ink more exact, but each one also changed how the water feels, so each one was dropped. This page records what was tried and why it went.
 
 All the removed code is still in git: commit `0c9d134`, `src/v4.js`, is the last version that has every solver in it.
 
@@ -76,7 +76,9 @@ GPU per water step: copied 0.5 ms, carried 0.9 ms, pushed 1.3 ms.
 
 **Lag and negative ink in swipes (5 Dec, evening).** Marius: carried ink lags behind fast water. Swipes move the water 17 to 44 pixels per step, not 3 as claimed above, and the shader stopped at 8, so the ink's centre moved only 0.7 of the flow. Lifting the cap exposed a second fault: each pixel edge's reach was a straight line from the speed at the edge, and where a swipe's flow changes by more than a pixel per pixel, neighbouring edges overtake each other and the pixel between them gives away more ink than it has. Lin-Rood went down to −0.5 at reach 8 (visible as a blocky smear) and to −100 at reach 64; a midpoint trace and 1D passes per axis did not help. Fix: one 1D pass per axis, and each edge traced back exactly through the edge flow, which is linear inside a water cell, so the motion there is exponential and two traces never cross. Ink stays ≥ 0, keeps up with the flow like pushed ink, conserves exactly as before, and even ink in slow water is unchanged (4.85 vs 4.89 ×1e-3 after 240 steps). GPU cost unchanged (0.8 ms).
 
-The water window's "Ink" row now picks one of three, each with fixed settings: **carried** (default), **pushed** (per-edge speeds, no smoothing, keep even off, unsqueeze as set) and **classic** (copied). The rows for keep even, speeds in a cell and smooth speeds are gone.
+The water window's "Ink" row then picked one of three, each with fixed settings: **carried** (default), **pushed** (per-edge speeds, no smoothing, keep even off, unsqueeze as set) and **classic** (copied). The rows for keep even, speeds in a cell and smooth speeds went.
+
+**Pushed and classic removed (5 Dec, 6.01).** Carried ink is the only ink. Pushed left streaks in slow water and bright dots at walls and needed the blend-rounding wobble; classic makes and loses ink. Commit `f24a8da` is the last with both (`pushP`, `P.inkCopy`, `inkc`, `blendRounding()`'s blend measurement, `inkTest.push1`, the keep-even path in `P.kscale`). Only the plain-write rounding measurement (`HALF_TR`, for SR) stays.
 
 ## Other look and feel tools
 
@@ -86,7 +88,7 @@ The water window's "Ink" row now picks one of three, each with fixed settings: *
 
 ## Water window options for comparison (5 Dec)
 
-- **Ink: copied (old)** (`inkc`): the original semi-Lagrangian ink from `0c9d134`, with its fade, drains and springs, to compare against pushed ink. It makes and loses ink, so the same splat looks bigger (the solved-ring swirls were tuned on it and were raised 2.4× for pushed ink).
+- **Ink: copied (old)** (`inkc`, removed in 6.01): the original semi-Lagrangian ink from `0c9d134`, with its fade, drains and springs, to compare against pushed ink. It makes and loses ink, so the same splat looks bigger (the solved-ring swirls were tuned on it and were raised 2.4× for pushed ink).
 - **Thick** (`visc`): blends each speed toward the average of its four neighbours, walls counted as still.
 - **Pressure memory** (`pmem`): how much of the last step's pressure the solver starts from (0.8 before, the default). Higher acts like more passes.
 

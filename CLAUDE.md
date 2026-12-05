@@ -48,34 +48,31 @@ Outputs:
 
 ### Water
 
-One solver (5 Dec): the original collocated grid with 24 Jacobi pressure passes. Everything else that was tried (multigrid, staggered, layers, deep, 3D, ink keeper, inkfix, copied ink) is gone; `docs/water.md` records what was tried and why it went, and commit `0c9d134` is the last one with all of it. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
+One solver (5 Dec): the original collocated grid with 24 Jacobi pressure passes. Everything else that was tried (multigrid, staggered, layers, deep, 3D, ink keeper, inkfix) is gone; `docs/water.md` records what was tried and why it went, and commit `0c9d134` is the last one with all of it. Pushed and copied ink went in 6.01; `f24a8da` is the last commit with them. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
 
 Drains and ring pulls behave like the original: no local compensation, and they swallow ink along with the water.
 
-### Carried ink (`P.flux`, the ink block in `step()`, default since 5 Dec)
+### Carried ink (`P.flux`, the ink block in `step()`, the only ink since 6.01)
 
 - The ink moves across pixel edges with the flow through each edge taken from the edge flow `macT.F`: one 1D pass per axis (through `fluxT.A`), the axes alternating which goes first. Conserves ink exactly; even ink changes only by the edge flow's real squeeze.
 - Each pixel edge is traced back exactly through the edge flow (linear inside a water cell, so exponential motion there). Straight-line traces let neighbouring edges overtake each other in swipes and made ink negative (down to −130); the exact trace is monotone, so ink stays ≥ 0. Lin-Rood (the first version) went negative too.
 - Reach up to 64 pixels per step. Swipes move the water 17 to 44 pixels per step (measured 5 Dec); the old cap of 8 held the ink back ("lags behind", Marius).
-- It replaced pushed ink because the point scatter itself makes the fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"). Pushed and copied stay in the water window ("Ink") to compare.
-- Anything that makes ink negative breaks `spread` (see the dither note below).
+- It replaced pushed ink (a point scatter) because the scatter itself makes fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"); pushed ink also piled single pixels at walls into bright dots.
+- Anything that makes ink negative breaks `spread`: it divides by the ink around, so near zero it blows up into ±huge channel pairs that overflow the half floats (seen 5 Dec, `94720f9`).
+- Rounding: `HALF_TR` (measured once in `halfRounding()`) says whether half-float writes cut towards zero; `srOn` then turns on stochastic rounding (`SR`) per pass.
 - Leaves a faint pattern that repeats every water cell where pixel edges sit exactly on cell edges (x: 5 px per cell exactly): uniform ink got ±8% in the outer pixel columns of cells within 2 s, depending on flow direction. Cause in `cou()`/`V()` not found.
 - **Swirls mix the ink** (`tmix`) trades ink one water cell away, which never touches a pattern repeating every cell, so in mixed eddies that pattern was all the detail left (Marius: grid inside eddy rings). It now also trades with the next pixel (shares capped .15 and .1, four sides add up to at most 1, so ink stays ≥ 0). Worst 80 px tile, cell pattern: tmix 1 2.2% → 0.8% (off 0.7%), tmix 4 1.3% → 0.2%. Water window row, 0 to 4, default 1. Marius: higher values make a plateau in the middle of a swirl with a darker ring around it rather than mixing.
 
-### Pushed ink (`pushP`, the old way, water window only)
+### The ink's edge flow (`macT.F`)
 
-- Every ink pixel is scattered forward to its RK2 destination with `gl.POINTS`: point size 2, shared bilinearly over 4 pixels, additive blending. This conserves ink exactly. Ink stops at the last open spot before a wall (binary search).
-- Half-float blending rounds differently on different GPUs. `blendRounding()` measures it once at startup and a matching dither is applied. The dither is capped at the pixel's own share (`min(e, 2*abs(c))`): uncapped, it put negative ink into empty pixels, and the colour-mixing shader (`spread`) divides by the ink around, so near zero it blew up into ±huge channel pairs that overflowed the half floats (fixed 5 Dec, `94720f9`). Anything that can make ink negative breaks `spread`.
-- Single pixels against a wall pile up to a few hundred (ink stops at the last open spot). Visible as bright dots in the wall column; letting ink slide along the wall did not change it.
 - **Unsqueeze** (`MAC_N`, default 8 passes, water window row "Ink: unsqueeze"):
   - The ink moves with its own flow on the edges between water cells. Each edge gets the average of its two cells. Then 8 Jacobi passes, starting from zero each step, remove close-range squeezing, with drains and springs included as sources.
   - This fixed the "worm" grid pattern in calm water. Cause: the ink read speeds blended between two cells, so it felt a squeeze across one cell that the pressure step, which measures across two cells, never corrects. The swirl boost keeps feeding that cell-scale noise.
   - Measured in calm water: the squeeze the ink sees went from 1.88 to 0.10 rms.
   - Weighted Jacobi (0.8, `uKeep` .2 in `P.pressure`; the water's own pass sets 0): plain Jacobi never removes a checkerboard squeeze, which is why passes beyond 4 did nothing (5 Dec).
-  - Used by carried ink too, which needs it more: carried ink shows exactly the squeeze that is left.
+  - Carried ink shows exactly the squeeze that is left.
   - Not yet tested with drains.
   - Each pass reaches about one cell farther, so a few passes remove cell-sized squeeze and more remove it across whole swirls. The swirl boost is not free of squeeze and the water's 24 passes leave its wide part, so water leaks out of swirl cores and the ink there thins. Measured 5 Dec (Swiping 2, two stir circles, Marius's settings), squeeze left in the cores (top 5% spin), with skip cell wiggles: 0 passes 2.3, 2 1.6, 8 0.68, 32 0.19; without skip cell wiggles 0.67 at 0 passes and 0.19 at 32. That is why Marius sees no change above 2 passes without skip cell wiggles, and fuller swirls up to 32 with it.
-- **Per-edge speeds** (`rt0`, fixed on since 5 Dec; smooth speeds `vsm` and keep even `vn` are only reachable through `inkTest`): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
 - **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
 
 ### Look defaults
@@ -95,8 +92,7 @@ Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, bo
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, 0 to 40/n in 40 steps (Marius), off by default; he would use only the 4-cell one): the same boost on the spin averaged over that many cells (mipmaps of `curlT`), not multiplied by the size as in the textbook, because big swirls lose almost nothing to the grid and that ran away (median speed 20 → 200 at 16 cells, 14). Measured 5 Dec: 14 on any one size gives similar speeds (fastest 1% 100–120 /s, off 70); one size at 40 stays bounded (180–190); all four at 20 run wild (median 100).
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
-  - ink: carried, pushed or classic (`inkc`: null, `'push'`, `true`; classic is the copied ink from `0c9d134`), each with fixed settings, for comparison
-  - ink: unsqueeze (`macn`), used by carried and pushed
+  - ink: unsqueeze (`macn`)
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
 
@@ -127,7 +123,7 @@ Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, bo
 - **`tools/bot.py`** (playtest bot, real swipes and real tool placement, 4 browsers on the GPU, output in `tools/bot_out/`, which is excluded from git):
   - `search <levels> <evals> [tier] [ink]`: random search over plans per level, keeps the best in `bot_out/best.json`.
   - `replay <levels> <runs> <tiers> [inks] [plan ink]`: replays the best plans across tiers and ink amounts.
-  - `try <level> '<json list of plans>' <runs> [ink]`: hand plans; screenshot of each plan's first run. `EDDY_PRE='L.zones[0].h = 13'` edits the level before loading, no rebuild. `EDDY_TUNE='{"inkc":"push"}'` adds tuning.
+  - `try <level> '<json list of plans>' <runs> [ink]`: hand plans; screenshot of each plan's first run. `EDDY_PRE='L.zones[0].h = 13'` edits the level before loading, no rebuild. `EDDY_TUNE='{"macn":2}'` adds tuning.
   - Plans are world coordinates, y up: `{tools: [{type, x, y, a, p}], swipes: [{t, x0, y0, x1, y1, d}], moves: [{t, k, x, y, a, p}]}`. A move changes placed tool `k` at time `t`, as a player dragging it would; search never generates moves. Pump angle `a` is radians, `p` 1 shows as 50%.
   - Random search misses narrow solutions (Sorter, Seesaw, Longway, River, Honey all solve by hand but rarely or never by search). Neither a 0/120 search nor failed hand plans prove a level unsolvable; ask Marius before changing it.
   - Fitness only counts correctly mixed ink, so on mix goals (Longway) a plan that delivers the wrong mix scores 0 and the search gets no gradient.
@@ -156,9 +152,8 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 
 ## Open items
 
-- **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
 - **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
-- **Decision pending:** whether pushed and classic ink (and the push code), thick and pressure memory stay in the water window.
+- **Decision pending:** whether thick and pressure memory stay in the water window.
 - **Perf readout:**
   - The live lines use the graphics timer (`EXT_disjoint_timer_query_webgl2`). Each result carries its own step count because results arrive frames late. The graphics lines show only while the busy time stays ≤ 100%. Some drivers count waiting time, which made 20 ms per step at 60 fps on Marius's S24.
   - The old stalling probe ("water step alone") is gone: it added script and graphics time that overlap in play.
