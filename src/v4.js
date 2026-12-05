@@ -444,12 +444,12 @@ const P = {
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       vec3 n=normalize(vec3(r0-l0,t0-b0,length(dyeTexel)));
       c*=clamp(n.z+.7,.7,1.);
-      if(look>.5){   // 'lines' look: fronts and folds glow, the body of the ink stays dim
+      if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
         float g=length(vec2(r0-l0,t0-b0)), m=max(c.r,max(c.g,c.b));
         vec3 hue=c/max(m,1e-3)*min(m,1.);
-        c=hue*(.2+2.8*clamp(g*8.,0.,1.));
+        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look);
       }
-      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*(look>.5?.45:glowK); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
+      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
       float m=texture(uMask,uv).r; vec2 e=maskTexel*1.5;
       float gx=texture(uMask,uv+vec2(e.x,0.)).r-texture(uMask,uv-vec2(e.x,0.)).r;
@@ -527,8 +527,8 @@ const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stret
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: 0, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
@@ -616,9 +616,10 @@ if (curveT) addEventListener('load', () => {
     <label style="display:flex;gap:6px;align-items:center;height:18px">ink gets white <input id="cv-wc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wcv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">glow gets white <input id="cv-gc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gcv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">water tint <input id="cv-wt" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wtv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">lines <input id="cv-ln" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-lnv" style="min-width:4ch;text-align:right"></span></label>
     <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><button id="cv-x" style="${st}">close</button><button id="cv-rs" style="${st}">reset</button></div></div>`;
   document.body.appendChild(box); box.style.display = 'none'; curveT.box = box;   // display, not the hidden attribute: the box's own display:flex would override hidden
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return (C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i)) * C.pk; }, at = a => shape(a / C.span);
   curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
@@ -637,7 +638,7 @@ if (curveT) addEventListener('load', () => {
     const sw = sv.clientWidth * r, sh = sv.clientHeight * r; sv.width = sw; sv.height = sh; const q = sv.getContext('2d'), bh = sh / 3;
     INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
     $('cv-i').textContent = 'drag graph to draw · drag panel to move · yellow: thickest · bars: pixels per amount · dashed: soft';
-    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-pk').value = C.pk; $('cv-pkv').textContent = Math.round(C.pk * 100) + '%'; $('cv-wt').value = C.wt; $('cv-wtv').textContent = Math.round(C.wt * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
+    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-pk').value = C.pk; $('cv-pkv').textContent = Math.round(C.pk * 100) + '%'; $('cv-wt').value = C.wt; $('cv-wtv').textContent = Math.round(C.wt * 100) + '%'; $('cv-ln').value = C.ln; $('cv-lnv').textContent = Math.round(C.ln * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
   const setY = e => { const b = cv.getBoundingClientRect(), a = (e.clientX - b.left) / b.width * C.plot, i = Math.round(a / C.span * 16), y = 1 - (e.clientY - b.top - 6) / (b.height - 12); if (i >= 0 && i <= 16) C.y[i] = Math.max(0, Math.min(1, y / C.pk)); C.draw(); };
@@ -653,11 +654,11 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = 0; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = C.ln = 0; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
-  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); };
+  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); };
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
@@ -1275,7 +1276,7 @@ function render(t) {
   bloom();
   P.display.bind(); setPal(P.display); setCam(P.display);
   gl.uniform2f(P.display.u.texelSize, 1 / cw, 1 / ch);
-  gl.uniform2f(P.display.u.dyeTexel, dye.tx, dye.ty); gl.uniform1f(P.display.u.look, lookLines ? 1 : 0);
+  gl.uniform2f(P.display.u.dyeTexel, dye.tx, dye.ty); gl.uniform1f(P.display.u.look, lookLines ? 1 : curveT ? curveT.ln : 0);
   gl.uniform2f(P.display.u.maskTexel, 1 / maskCanvas.width, 1 / maskCanvas.height);
   gl.uniform1i(P.display.u.uTexture, dye.read.attach(0));
   gl.uniform1i(P.display.u.uBloom, bloomA.attach(1));

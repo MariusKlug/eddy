@@ -85,6 +85,8 @@ Peak (curve panel "peak", `pk`, 30 to 100%, default 100%, 6.02): scales the curv
 
 Water tint (curve panel "water tint", `wt`, 0 to 100%, default 0, 6.04): the water gets a dark navy (`(.1,.17,.24)` at 100%) instead of black, fading out under bright ink so cores stay white. Walls keep their own colour, so at high tint they look darker than the water. Prompted by Marius's reference renders of glowing plants: saturated colour reads as glowing against a tinted dark, with white only in thin veins and cores.
 
+Lines (curve panel "lines", `ln`, 0 to 100%, default 0, 6.05): blends toward the Lines style. Lines sets each pixel's brightness from how steeply the ink changes to its neighbours: the body keeps 20% of its colour (capped at 1), the steepest fronts get up to 3×, and the glow weight goes from the glow setting to .45. The Look panel's "Lines" style still forces 100%. At 100% the faint pattern repeating every water cell shows as stripes, since a pattern is exactly a steep change.
+
 ### Tuning UI
 
 - **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), colour mixing, passes, gfx. Buttons "water" and "swipe" open the small windows (`SMALL`, `renderSmall`; rows with a 5th element show only when it returns true).
