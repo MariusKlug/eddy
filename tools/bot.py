@@ -70,15 +70,16 @@ class Worker:
 
     async def run(self, li, plan, shot=None):
         pg = self.pg; await self.ready(li)
-        if plan.get('tools'): await pg.evaluate('p => p.forEach(t => inkTest.place(t.type, t.x, t.y, t.a, t.p))', plan['tools'])
+        if plan.get('tools'): await pg.evaluate('p => { __bot.placed = []; p.forEach(t => { inkTest.place(t.type, t.x, t.y, t.a, t.p); __bot.placed.push(inkTest.lastTool); }); }', plan['tools'])
         if plan.get('sched'): await pg.evaluate('s => { __bot.sched = s; __bot.last = -1; }', plan['sched'])
         mx, st, ms = None, None, 60000
         def take(st):
             nonlocal mx; mx = st['f'] if mx is None else [max(a, b) for a, b in zip(mx, st['f'])]
-        for s in sorted(plan.get('swipes', []), key=lambda s: s['t']):
+        for s in sorted(plan.get('swipes', []) + plan.get('moves', []), key=lambda s: s['t']):   # a move {t, k, x?, y?, a?, p?} changes placed tool k, as a player dragging it would
             await pg.evaluate(f'__bot.until({s["t"]}, {ms})'); st = await pg.evaluate('__bot.state()'); take(st)
             if st['done']: break
-            await self.swipe(s)
+            if 'k' in s: await pg.evaluate('m => Object.assign(__bot.placed[m.k], Object.fromEntries(Object.entries(m).filter(([k]) => "xyap".includes(k))))', s)
+            else: await self.swipe(s)
         while True:
             st = await pg.evaluate('__bot.state()'); take(st)
             if st['done'] or st['t'] >= T_MAX or (st['t'] > 70 and max(mx or [0]) < .05): break
