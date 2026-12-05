@@ -51,7 +51,7 @@ Calm water with pushed ink showed a fine grid of worms. The cause: the ink read 
 
 | Attempt | What it does | Status |
 |---|---|---|
-| Smooth speeds (`vsm`) | Averages the speeds the ink reads over a small box, hiding the checkerboard. | In the water window; whether it stays is undecided. |
+| Smooth speeds (`vsm`) | Averages the speeds the ink reads over a small box, hiding the checkerboard. | Removed from the water window (5 Dec); `inkTest.vSm` only. |
 | Jitter (`jit`) | A small random shift per ink pixel turns any regular pattern into grain. | Test only, to be removed. |
 | Boost skips cell wiggles (`vcs`) | The swirl boost follows only swirls larger than one cell. | In the water window. |
 | **Unsqueeze** (`macn`, 8 passes) | The ink gets its own flow on the edges between cells (each edge takes the average of its two cells). Then 8 Jacobi passes, started from zero each step, remove only the close-range squeeze, with drains and springs included. Wide flows stay as the water has them. | **Default.** In calm water, the squeeze the ink sees dropped from 1.88 to 0.10 rms. |
@@ -73,6 +73,8 @@ Marius: fine streaks in slow flow, unchanged by unsqueeze passes beyond 4, by "s
 Even ink, p-paint after 10 s, then 240 steps (rms ×1e-3 of pixel-to-pixel differences): pushed 72, carried 31 (128 passes 6.5), carried with weighted Jacobi at 8 passes 4.7, copied 4.4. Pixel-to-pixel noise across a cell edge versus inside a cell, in real play: pushed 2.35×, carried 0.7 to 1.3×. What texture remains follows the swirl boost (curl 0: carried and copied equal); copied ink shows the same eddies, blurred.
 
 GPU per water step: copied 0.5 ms, carried 0.9 ms, pushed 1.3 ms. Fast swipes reach about 3 pixels per step; the shader allows 8.
+
+The water window's "Ink" row now picks one of three, each with fixed settings: **carried** (default), **pushed** (per-edge speeds, no smoothing, keep even off, unsqueeze as set) and **classic** (copied). The rows for keep even, speeds in a cell and smooth speeds are gone.
 
 ## Other look and feel tools
 

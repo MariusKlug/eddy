@@ -202,7 +202,7 @@ Object.assign(DE, {
 "Slows down": "Bremst ab",
 "Thick (viscosity)": "Zäh (Viskosität)",
 "Pressure memory": "Druckgedächtnis",
-"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard", "pushed (old)": "geschoben (alt)", "carried": "getragen",
+"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard", "pushed (old)": "geschoben (alt)", "carried": "getragen", "pushed": "geschoben",
 "Ink: speeds in a cell": "Tinte: Tempo in einer Zelle", "blended (old)": "gemischt (alt)", "per edge · default": "je Kante · Standard",
 "water": "Wasser",
 "defaults": "Standard",

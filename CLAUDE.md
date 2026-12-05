@@ -70,7 +70,7 @@ Drains and ring pulls behave like the original: no local compensation, and they 
   - Weighted Jacobi (0.8, `uKeep` .2 in `P.pressure`; the water's own pass sets 0): plain Jacobi never removes a checkerboard squeeze, which is why passes beyond 4 did nothing (5 Dec).
   - Used by carried ink too, which needs it more: carried ink shows exactly the squeeze that is left.
   - Not yet tested with drains.
-- **Per-edge speeds** (`rt0`, default on, 5 Dec): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
+- **Per-edge speeds** (`rt0`, fixed on since 5 Dec; smooth speeds `vsm` and keep even `vn` are only reachable through `inkTest`): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
 - **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
 
 ### Look defaults
@@ -83,8 +83,8 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
-  - ink: carried, pushed or copied (`inkc`: null, `'push'`, `true`; copied is the old ink from `0c9d134`), for comparison
-  - ink: unsqueeze (`macn`), speeds in a cell (`rt0`) and smooth speeds (`vsm`)
+  - ink: carried, pushed or classic (`inkc`: null, `'push'`, `true`; classic is the copied ink from `0c9d134`), each with fixed settings, for comparison
+  - ink: unsqueeze (`macn`), used by carried and pushed
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
 
@@ -150,6 +150,6 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
 - **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
-- **Decision pending:** whether "Ink: smooth speeds" (`vsm`), copied ink, thick and pressure memory stay in the water window.
+- **Decision pending:** whether pushed and classic ink (and the push code), thick and pressure memory stay in the water window.
 - **Perf readout:** "water step alone" forces the GPU to finish before and after one step, so it adds CPU and GPU time that overlap in play; 20 ms there with 60 fps is not a contradiction. The probe stalls one frame per second while the readout is open.
 - **Changelog:** Marius keeps one as a claude.ai doc. Note changes for it.

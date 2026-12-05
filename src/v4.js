@@ -62,7 +62,7 @@ const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults onc
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], vsm: [null, 1, 2], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], even: [false, null], rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], rt0: [false, null], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -1141,7 +1141,7 @@ function step(dt) {
     const sl = sinkList(), wl = dl.map((v, i) => i % 4 === 3 ? -v : v); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, wl.length / 4); if (wl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(wl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.vn, 0); gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
   } else {   // the ink is carried across the pixel edges (or pushed, the older way, to compare), then drains, rings and fading
-    const t = dye.write, rnd = blendRounding(), flux = tune.inkc !== 'push', mN = MAC_N(), vn = !flux && (inkTest.vn ?? tune.even ?? true) && mN ? 1 : 0;   // needs the ink's own flow: it tells what drains squeeze on purpose
+    const t = dye.write, rnd = blendRounding(), flux = tune.inkc !== 'push', mN = MAC_N(), vn = !flux && inkTest.vn && mN ? 1 : 0;   // needs the ink's own flow: it tells what drains squeeze on purpose
     if (mN || flux) {   // the ink's edge flow from this step's water, balanced by mN passes
       const m = ensureMac();
       P.macF.bind(); gl.uniform2f(P.macF.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macF.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.macF.u.uMask, bindMask(1)); setDyn(P.macF); blit(m.F.write); m.F.swap();
@@ -1163,7 +1163,7 @@ function step(dt) {
       gl.uniform1i(P.flux.u.stage, 1); srOn(P.flux, 4); gl.uniform1i(P.flux.u.uA, f.A.attach(3)); gl.uniform1i(P.flux.u.uB, f.B.attach(4)); blit(t); dye.swap();
     } else {
     pushP.bind(); srOn(pushP, 4); gl.uniform1i(pushP.u.uSrc, dye.read.attach(0)); gl.uniform1i(pushP.u.uVel, vel.read.attach(1)); gl.uniform1i(pushP.u.uMask, bindMask(2));
-    gl.uniform2f(pushP.u.simTexel, sr.tx, sr.ty); gl.uniform1f(pushP.u.vSm, inkTest.vSm ?? tune.vsm ?? 0); gl.uniform1f(pushP.u.mac, mN ? 1 : 0); gl.uniform1f(pushP.u.rt0, tune.rt0 === false ? 0 : 1); gl.uniform1f(pushP.u.fc, inkTest.fc ? 1 : 0); gl.uniform1f(pushP.u.vn, vn); gl.uniform1f(pushP.u.psz, inkTest.ps ?? 3); gl.uniform1i(pushP.u.uFace, mN ? macT.F.read.attach(3) : 0); gl.uniform1f(pushP.u.jit, inkTest.jit ?? tune.jit ?? 0); gl.uniform1f(pushP.u.seed, (stepCount * .618) % 1 * 100); gl.uniform1f(pushP.u.dith, window.EDDY_DYE32 || inkTest.noPd ? 0 : 1 + rnd); gl.uniform1f(pushP.u.dt, dt); gl.uniform2i(pushP.u.uN, t.w, t.h);
+    gl.uniform2f(pushP.u.simTexel, sr.tx, sr.ty); gl.uniform1f(pushP.u.vSm, inkTest.vSm ?? 0); gl.uniform1f(pushP.u.mac, mN ? 1 : 0); gl.uniform1f(pushP.u.rt0, 1); gl.uniform1f(pushP.u.fc, inkTest.fc ? 1 : 0); gl.uniform1f(pushP.u.vn, vn); gl.uniform1f(pushP.u.psz, inkTest.ps ?? 3); gl.uniform1i(pushP.u.uFace, mN ? macT.F.read.attach(3) : 0); gl.uniform1f(pushP.u.jit, inkTest.jit ?? tune.jit ?? 0); gl.uniform1f(pushP.u.seed, (stepCount * .618) % 1 * 100); gl.uniform1f(pushP.u.dith, window.EDDY_DYE32 || inkTest.noPd ? 0 : 1 + rnd); gl.uniform1f(pushP.u.dt, dt); gl.uniform2i(pushP.u.uN, t.w, t.h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, t.w * t.h); gl.bindVertexArray(quadVao); gl.disable(gl.BLEND); dye.swap();
     }
@@ -4285,11 +4285,8 @@ const WATER_ROWS = [   // the water's own properties (Lab testing): its own smal
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
   ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
-  ['inkc', 'Ink', TUNE.inkc, v => v === true ? 'copied (old)' : v === 'push' ? 'pushed (old)' : 'carried · default'],
+  ['inkc', 'Ink', TUNE.inkc, v => v === true ? 'classic' : v === 'push' ? 'pushed' : 'carried · default'],
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
-  ['even', 'Ink: keep even', TUNE.even, v => v === false ? 'off (old)' : 'on · default'],
-  ['rt0', 'Ink: speeds in a cell', TUNE.rt0, v => v === false ? 'blended (old)' : 'per edge · default'],
-  ['vsm', 'Ink: smooth speeds', TUNE.vsm, v => v === null ? 'off · default' : v === 1 ? 'a little' : 'more'],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
 function renderWater() {   // small and movable like the ink window: it stays open while playing
   let p = $('waterp');
