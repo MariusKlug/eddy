@@ -95,10 +95,11 @@ Lines (curve panel "lines", `ln`, 0 to 100%, default 0, 6.05): blends toward the
   - Line (`pshape` 'line', `pwid`, `pthk`, `paddle(q)` every sim step): a blade across the motion, swept from the last step's position; water relaxes toward the finger velocity with `pgrip` per 1/60 s, capped at `pmax`. Marius did not like it (5 Dec).
   - Two fingers still start a pinch, so in practice it is one stick.
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
+  - Ink rows first (Marius, 6 Dec): ink: unsqueeze (`macn`), swirls mix the ink (`tmix`)
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
-  - swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, 0 to 40/n in 40 steps (Marius), off by default; he would use only the 4-cell one): the same boost on the spin averaged over that many cells (mipmaps of `curlT`), not multiplied by the size as in the textbook, because big swirls lose almost nothing to the grid and that ran away (median speed 20 → 200 at 16 cells, 14). Measured 5 Dec: 14 on any one size gives similar speeds (fastest 1% 100–120 /s, off 70); one size at 40 stays bounded (180–190); all four at 20 run wild (median 100).
+  - no boost near walls (`cwall`, 0.25 to 2 world units, off by default): `wallFade()` in the vorticity shader scales the boost from 0 at a wall or level shape to full at that distance. Walls are found by sampling the mask 16 ways at 4 distances, level shapes by `dynSd`; finger sticks are left out (`nObs`), so their wake keeps its boost. At 2 the plume beside a wall comes out smoother, with fewer small curls.
+  - Removed 6 Dec (Marius: "doesn't feel right"): swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, the boost on mipmaps of `curlT`). 14 on any one size gave similar speeds to the plain boost; all four at 20 ran wild.
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
-  - ink: unsqueeze (`macn`)
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
 

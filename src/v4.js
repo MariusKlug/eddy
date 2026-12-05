@@ -62,7 +62,7 @@ const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults onc
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], ...Object.fromEntries([2, 4, 8, 16].map(n => ['curl' + n, [null, ...Array.from({ length: 40 }, (_, i) => (i + 1) / n)]])),   /* 0 to 40/n (Marius, 5 Dec): one size alone at 40 stayed bounded, all four at 20 ran wild */rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -396,16 +396,18 @@ const P = {
   curl: program(`uniform sampler2D uVelocity;
     void main(){ float L=texture(uVelocity,vL).y; float R=texture(uVelocity,vR).y; float T=texture(uVelocity,vT).x; float B=texture(uVelocity,vB).x;
       fragColor=vec4(.5*(R-L-T+B),0.,0.,1.); }`),
-  vorticity: program(`uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform float curl; uniform float dt; uniform float cs; uniform vec4 ms;
+  vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uMask; uniform float curl; uniform float dt; uniform float cs; uniform float wd;
+    float wallFade(){ vec2 o; float r=min(dynSd(vUv,o),wd);   /* boost fades from none at a wall or level shape to full at distance wd (world units): walls found by looking 16 ways at 4 distances */
+      for(int k=1;k<=4;k++){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
+        float s=max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.)); r=min(r,mix(1e3,rr,step(.5,s))); } }
+      return smoothstep(0.,wd,r); }
     float c0(vec2 q){ return textureLod(uCurl,q,0.).x; }
     float S(vec2 q){ if(cs<.5) return c0(q); vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y);
       return (4.*c0(q)+2.*(c0(q-ex)+c0(q+ex)+c0(q-ey)+c0(q+ey))+c0(q-ex-ey)+c0(q+ex-ey)+c0(q-ex+ey)+c0(q+ex+ey))/16.; }   /* the swirl boost can follow only swirls bigger than one cell: a spin that flips from cell to cell is noise, and boosting it is what draws the grid of worms */
     vec2 F(vec2 q){ vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
       vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L)); f/=length(f)+1e-4; f*=curl*C; f.y*=-1.; return f; }
-    vec2 FL(float L){ float h=exp2(L); vec2 ex=vec2(vTex.x*h,0.), ey=vec2(0.,vTex.y*h);
-      float l=abs(textureLod(uCurl,vUv-ex,L).x), r=abs(textureLod(uCurl,vUv+ex,L).x), t=abs(textureLod(uCurl,vUv+ey,L).x), b=abs(textureLod(uCurl,vUv-ey,L).x);
-      vec2 f=.5*vec2(t-b,r-l); f/=length(f)+1e-4; f*=textureLod(uCurl,vUv,L).x; f.y*=-1.; return f; }   /* the same boost on the spin averaged over 2^L cells (mip level L); not times the scale as in the textbook: big swirls lose almost nothing to the grid, so that ran away (median speed 20 → 200 at 16 cells, strength 14) */
-    void main(){ vec2 f=F(vUv); if(ms.x>0.) f+=ms.x*FL(1.); if(ms.y>0.) f+=ms.y*FL(2.); if(ms.z>0.) f+=ms.z*FL(3.); if(ms.w>0.) f+=ms.w*FL(4.);
+    void main(){ vec2 f=F(vUv);
+      if(wd>0.) f*=wallFade();
       vec2 v=texture(uVelocity,vUv).xy+f*dt; fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
   pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform sampler2D uMask; uniform float uKeep;` + SOLID + `
     void main(){ float C=texture(uPressure,vUv).x;
@@ -852,7 +854,7 @@ function setDyn(pr) {
   if (u.uW !== undefined) gl.uniform3f(u.uW, DW, DH, M);
   if (u.kC !== undefined) gl.uniform1f(u.kC, kCells);
   if (u.nDyn === undefined) return;
-  gl.uniform1i(u.nDyn, pr === P.display && !tune.pshow ? nObs : nDyn);   // the stick is drawn only on request: touch input arrives a few frames late, so a drawn stick trails the finger (Marius)
+  gl.uniform1i(u.nDyn, pr === P.display && !tune.pshow || pr === P.vorticity ? nObs : nDyn);   // the stick is drawn only on request: touch input arrives a few frames late, so a drawn stick trails the finger (Marius); and the swirl boost keeps working around it, or its wake would die
   if (nDyn) { gl.uniform4fv(u.dA, dynA); gl.uniform4fv(u.dB, dynB); }
 }
 const FX_T = { filter: 1, conv: 2, thick: 3 };
@@ -1077,15 +1079,14 @@ function step(dt) {
   gl.uniform2f(P.curl.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.curl.u.uVelocity, vel.read.attach(0));
   blit(curlT);
-  const ms = [tune.curl2 || 0, tune.curl4 || 0, tune.curl8 || 0, tune.curl16 || 0];
-  if (ms.some(v => v)) { gl.bindTexture(gl.TEXTURE_2D, curlT.tex); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.generateMipmap(gl.TEXTURE_2D); }   // the spin averaged over 2, 4, 8, 16 cells, for the bigger swirl boosts
 
-  P.vorticity.bind(); gl.uniform4f(P.vorticity.u.ms, ...ms);
+  P.vorticity.bind();
   gl.uniform2f(P.vorticity.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.vorticity.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.vorticity.u.uCurl, curlT.attach(1));
   gl.uniform1f(P.vorticity.u.curl, tune.curl ?? CFG.CURL); gl.uniform1f(P.vorticity.u.cs, tune.vcs ? 1 : 0);
   gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
+  gl.uniform1f(P.vorticity.u.wd, tune.cwall || 0); if (tune.cwall) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
   blit(vel.write); vel.swap();
 
   if (fxVelOn) {   // thick water and density
@@ -4274,14 +4275,14 @@ const TUNE_ROWS = [
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'auto · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name]];
 const WATER_ROWS = [   // the water's own properties (Lab testing): its own small panel, opened from the tuning panel
+  ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
+  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
   ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
-  ...[2, 4, 8, 16].map(n => ['curl' + n, 'Swirl boost, ' + n + ' cells', TUNE['curl' + n], v => v ? String(+v.toFixed(2)) : 'off · default']),
+  ['cwall', 'No boost near walls', TUNE.cwall, v => v || 'off · default'],
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
   ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
-  ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
-  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
 const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth entry: shown only for that swipe mode and paddle shape
   ['swm', 'Swipe', TUNE.swm, v => v ? 'paddle' : 'classic · default'],
