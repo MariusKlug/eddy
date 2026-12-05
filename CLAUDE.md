@@ -35,7 +35,7 @@ Outputs:
   3. Copy `src/ctrl/deploy.html` to `lab/index.html` (and `src/game/index.html` to `index.html` only if the game is meant to change).
   4. Bump the cache name in `sw.js` (`eddy-v5-92` → `eddy-v5-93`, and so on).
   5. Commit and push.
-- **Strip test-only code before a release push.** See Open items for what's there.
+- **Test-only code is marked `/*TEST*/ … /*/TEST*/` in `v4.js`.** `build4.py` cuts it out of `deploy.html` and `dev.html`; `ink_test.html` keeps it for the bot and the test scripts. Mark new test-only code the same way.
 - **Every new UI string needs German in `src/ctrl/de.js`.**
   - Append before the first `\n});`, and make sure the previous entry ends with a comma.
   - Check from `src/` with `node ../tools/dechk.js "key"`.
@@ -146,10 +146,6 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 
 ## Open items
 
-- **Strip before a release push:**
-  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `tools`, `turbo`, `radial`, `readTex`, `toCss`, `valid`, `step`, `push1`, `fillDye`, `vn`, `ps`, `fc`, `macWarm`)
-  - the `EDDY_GLCHK` wrapper near the top of `v4.js`
-  - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
 - **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
 - **Decision pending:** whether pushed and classic ink (and the push code), thick and pressure memory stay in the water window.

@@ -38,7 +38,7 @@ ctrl = page(ctrl_head, ctrl_lv)
 open(ROOT + '/ctrl/index.html', 'w').write(ctrl)
 os.makedirs(ROOT + '/site/ctrl', exist_ok=True)
 open(ROOT + '/site/ctrl/index.html', 'w').write(ctrl)
-ctrl_deploy = ctrl.replace('<title>Eddy Controls</title>', '<title>Eddy Lab</title>', 1).replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1)
+ctrl_deploy = re.sub(r'/\*TEST\*/.*?/\*/TEST\*/', '', ctrl, flags=re.S).replace('<title>Eddy Controls</title>', '<title>Eddy Lab</title>', 1).replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1)
 open(ROOT + '/ctrl/deploy.html', 'w').write(ctrl_deploy)   # the Controls Lab as /lab/ on the site: manifest and offline cache
 # /dev/ on the site (tools/pubdev.sh): own saves so trying a dev build never touches the live Lab's progress or tuning
 ctrl_dev = ctrl_deploy.replace('<title>Eddy Lab</title>', '<title>Eddy Lab dev</title>', 1).replace('<link rel="manifest" href="manifest.webmanifest">\n', '', 1).replace('window.EDDY_NS = "ctrl:"', 'window.EDDY_NS = "dev:"', 1)

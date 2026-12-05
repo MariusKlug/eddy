@@ -3,7 +3,7 @@ const canvas = document.getElementById('gl');
 const ui = document.getElementById('ui');
 let ctx = ui.getContext('2d');   // let: the card animations borrow the drawing code with their own canvas
 const gl = canvas.getContext('webgl2', {alpha:false, depth:false, stencil:false, antialias:false, preserveDrawingBuffer:false});
-if (window.EDDY_GLCHK) { window.__glErr = []; for (const f of ["drawArrays", "drawElements", "readPixels", "bindFramebuffer", "texImage2D", "uniform1i", "uniform1f", "uniform2f", "uniform4fv", "bindTexture", "useProgram", "blendFunc"]) { const o = gl[f].bind(gl); gl[f] = (...a) => { const r = o(...a); const e = gl.getError(); if (e && window.__glErr.length < 5) window.__glErr.push(f + " " + e + " " + new Error().stack.split("\n").slice(2, 4).join(" <- ")); return r; }; } }   // test only: which call fails
+/*TEST*/if (window.EDDY_GLCHK) { window.__glErr = []; for (const f of ["drawArrays", "drawElements", "readPixels", "bindFramebuffer", "texImage2D", "uniform1i", "uniform1f", "uniform2f", "uniform4fv", "bindTexture", "useProgram", "blendFunc"]) { const o = gl[f].bind(gl); gl[f] = (...a) => { const r = o(...a); const e = gl.getError(); if (e && window.__glErr.length < 5) window.__glErr.push(f + " " + e + " " + new Error().stack.split("\n").slice(2, 4).join(" <- ")); return r; }; } }/*/TEST*/   // test only: which call fails
 const fail = () => document.getElementById('err').classList.add('show');
 if (!gl) { fail(); throw new Error('no webgl2'); }
 gl.getExtension('EXT_color_buffer_float');
@@ -243,7 +243,7 @@ void main(){ ivec2 c=ivec2(gl_VertexID % uN.x, gl_VertexID / uN.x); vec4 s=texel
     q=.5*(l+r); vH=clamp(.5*(r-l)*vec2(uN),.25,2.); gl_PointSize=2.*max(vH.x,vH.y)+1.; }   /* each edge of the pixel moves with the water at that edge and the ink fills the box between them: neighbours share their edges, so where the flow neither squeezes nor spreads the boxes tile exactly. Moving only the centre, the ink took the speed at the centre across both edges and piled up in lines along the water cells */
   else q=M(p);
   if(solid(q) && !solid(p)){ vec2 a=p, b=q; for(int i=0;i<6;i++){ vec2 m=.5*(a+b); if(solid(m)) b=m; else a=m; } q=a; }
-  vP=q*vec2(uN); if(jit>0.){ vec2 j=fract(sin(vec2(dot(vec2(c),vec2(12.9898,78.233)),dot(vec2(c),vec2(39.346,11.135)))+seed)*43758.5453)-.5; vec2 vq=vP+j*jit; if(!solid(vq/vec2(uN))) vP=vq; }   /* a small random shift per pixel turns any regular pattern into fine grain */
+  vP=q*vec2(uN); /*TEST*/if(jit>0.){ vec2 j=fract(sin(vec2(dot(vec2(c),vec2(12.9898,78.233)),dot(vec2(c),vec2(39.346,11.135)))+seed)*43758.5453)-.5; vec2 vq=vP+j*jit; if(!solid(vq/vec2(uN))) vP=vq; }/*/TEST*/   /* a small random shift per pixel turns any regular pattern into fine grain */
   gl_Position=vec4(vP/vec2(uN)*2.-1.,0.,1.); }`), compile(gl.FRAGMENT_SHADER, `#version 300 es
 precision highp float; in vec4 vC; in vec2 vP; in vec2 vH; out vec4 fragColor; uniform float seed; uniform float dith;
 ` + SR + `
@@ -680,13 +680,13 @@ if (curveT) addEventListener('load', () => {
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
-if (inkTest.on) addEventListener('load', () => {
+/*TEST*/if (inkTest.on) addEventListener('load', () => {
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:12;display:flex;flex-direction:column;gap:6px;align-items:flex-end';
   const st = 'font:600 12px Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.85);border:1px solid rgba(190,225,255,.5);border-radius:14px;padding:6px 10px';
   box.innerHTML = `<button id="it-view" style="${st}">view: normal</button><div id="it-num" style="${st}">ink: –</div>`;
   document.body.appendChild(box);
   $('it-view').onclick = () => { inkTest.raw = !inkTest.raw; $('it-view').textContent = 'view: ' + (inkTest.raw ? 'amount (no glow)' : 'normal'); };
-});
+});/*/TEST*/
 const inkSpreadN = () => tune.spread ?? 4;   // colour blends with the ink up to this many ink pixels around, every step: fine stripes of two colours turn into their mix, the amount of ink stays put, so swirls stay sharp
 let zoneFlash = 0, zoneFlashZ = null, touches = [];   // zoneFlashZ: the one swipe area to light, or null for all
 let swipes = [];
@@ -998,7 +998,7 @@ function srcInk(src) {
 }
 function applyForces() {
   const dt = CFG.DT;
-  if (inkTest.on) {   // test only: scripted experiments
+  /*TEST*/if (inkTest.on) {   // test only: scripted experiments; the deployed Lab is built without the parts marked TEST (build4.py)
     inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); }; inkTest.tools = () => tools;
     inkTest.toCss = (x, y) => toPx(x, y).map(v => v / dpr); inkTest.valid = (x, y) => validSpot({ x, y });   // the playtest bot: where to swipe, where a tool may go
     inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || dye.read, n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
@@ -1024,7 +1024,7 @@ function applyForces() {
         return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
       let s = 0; for (let k = 0; k < 64; k++) { const an = k / 64 * 6.2832, x = cx + rr * Math.cos(an), y = cy + rr * Math.sin(an); s += -(smp(x, y, 0) * Math.cos(an) + smp(x, y, 1) * Math.sin(an)); } return s / 64 / kCells; };
     if (inkTest.ext) inkTest.ext({ force, splatVel, splatDye, CFG, step: stepCount });
-  }
+  }/*/TEST*/
   for (const src of L.src) {
     const m = Math.hypot(src.dx, src.dy) || 1;
     if (src.amount) { const u = srcUsed.get(src) || 0; if (u >= src.amount) continue; srcUsed.set(src, u + dt); }   // finite source
@@ -1164,7 +1164,7 @@ function step(dt) {
       for (let i = 0; i < mN; i++) { gl.uniform1i(P.pressure.u.uPressure, m.P.read.attach(2)); blit(m.P.write); m.P.swap(); }
       P.macCorr.bind(); gl.uniform2f(P.macCorr.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macCorr.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macCorr.u.uP, m.P.read.attach(1)); gl.uniform1i(P.macCorr.u.uMask, bindMask(2)); setDyn(P.macCorr); blit(m.F.write); m.F.swap();
     }
-    const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;
+    /*TEST*/const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;/*/TEST*/
     if (flux) {
       const f = ensureFlux(); P.flux.bind(); gl.uniform1i(P.flux.u.uF, macT.F.read.attach(0)); gl.uniform1i(P.flux.u.uMask, bindMask(1)); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2));
       const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
@@ -1176,10 +1176,10 @@ function step(dt) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, t.w * t.h); gl.bindVertexArray(quadVao); gl.disable(gl.BLEND); dye.swap();
     }
-    if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));
+    /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.vn, vn); if (vn) gl.uniform1i(P.kscale.u.uF, macT.F.read.attach(1)); gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
-    if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }
+    /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
   }
   const tm = tune.tmix ?? mixDef; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
     gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); blit(dye.write); dye.swap(); }
@@ -4140,7 +4140,7 @@ function simStep() {
     }
     curveT.draw && curveT.draw();
   }
-  if (inkTest.on && stepCount % 20 === 0) { inkTest.steps = stepCount; inkTest.res = dye.read.w + "x" + CFG.SIM + "/" + CFG.PRESSURE_IT; inkTest.L = L; inkTest.cfg = CFG; window.inkTest = inkTest; const v = inkTotal(), e = $('it-num'); if (e) e.textContent = 'ink on board: ' + v.toFixed(2) + ' max ' + inkTest.max.toFixed(2); }
+  /*TEST*/if (inkTest.on && stepCount % 20 === 0) { inkTest.steps = stepCount; inkTest.res = dye.read.w + "x" + CFG.SIM + "/" + CFG.PRESSURE_IT; inkTest.L = L; inkTest.cfg = CFG; window.inkTest = inkTest; const v = inkTotal(), e = $('it-num'); if (e) e.textContent = 'ink on board: ' + v.toFixed(2) + ' max ' + inkTest.max.toFixed(2); }/*/TEST*/
   const mres = stepCount % 8 === 0 && measurePts().length && !ED ? measureAll() : null;
   if (mres) {
     let anyFill = false;   // the score: average power over the seconds in which some ring is filling
