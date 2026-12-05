@@ -62,19 +62,21 @@ Drains and ring pulls behave like the original: no local compensation, and they 
   - This fixed the "worm" grid pattern in calm water. Cause: the ink read speeds blended between two cells, so it felt a squeeze across one cell that the pressure step, which measures across two cells, never corrects. The swirl boost keeps feeding that cell-scale noise.
   - Measured in calm water: the squeeze the ink sees went from 1.88 to 0.10 rms.
   - Not yet tested with drains.
+- **Per-edge speeds** (`rt0`, default on, 5 Dec): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
+- **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
 
 ### Look defaults
 
-Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/s fade, curve stretch 3, swirl mixing on. Adjustable by hand. The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
+Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/s fade, curve stretch 3, swirl mixing on. Adjustable by hand. In the Lab, `setPal` multiplies the stretch by the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec). The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
 
 ### Tuning UI
 
 - **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), swipe, colour mixing, passes, gfx.
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
-  - slows down (`vdiss`)
-  - wind (`wind`, `wsize`, `woct`, `wchg`, `wtrav`): the curl of layered value noise
-  - ink: unsqueeze (`macn`) and ink: smooth speeds (`vsm`)
+  - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
+  - ink: pushed or copied (`inkc`, the old ink from `0c9d134`, for comparison)
+  - ink: unsqueeze (`macn`), speeds in a cell (`rt0`) and smooth speeds (`vsm`)
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
 
@@ -109,7 +111,7 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
   - Plans are world coordinates, y up: `{tools: [{type, x, y, a, p}], swipes: [{t, x0, y0, x1, y1, d}], moves: [{t, k, x, y, a, p}]}`. A move changes placed tool `k` at time `t`, as a player dragging it would; search never generates moves. Pump angle `a` is radians, `p` 1 shows as 50%.
   - Random search misses narrow solutions (Sorter, Seesaw, Longway, River, Honey all solve by hand but rarely or never by search). Neither a 0/120 search nor failed hand plans prove a level unsolvable; ask Marius before changing it.
   - Fitness only counts correctly mixed ink, so on mix goals (Longway) a plan that delivers the wrong mix scores 0 and the search gets no gradient.
-- **Action log** (`eddy-actlog` in localStorage, last 12 attempts per level): each attempt is `{at, ink, fade, solved?, ev}`. `ev` holds the tool set and open gates whenever they change with no finger down (`{t, tools, gates}`, gates as `L.obs` indices), and every swipe as a path `{t, s: [[x, y, t], ...]}` in world units and level time. It is appended to the feedback export after `=== Action log (JSON) ===`. Send splits an export over 25,000 characters into several form responses headed `[part k/n <time>]`. Google Forms silently drops large answers (45,000 characters, 70–83 KB encoded, never arrived; 30,391 characters, 49 KB, did), and `no-cors` hides the rejection, so the game says "Sent" either way. The exact limit is unmeasured.
+- **Action log** (`eddy-actlog` in localStorage, last 12 attempts per level): each attempt is `{at, ink, fade, solved?, ev}`. `ev` holds the tool set and open gates whenever they change with no finger down (`{t, tools, gates}`, gates as `L.obs` indices), and every swipe as a path `{t, s: [[x, y, t], ...]}` in world units and level time. It is appended to the feedback export after `=== Action log (JSON) ===`. Send splits an export over 25,000 characters into several form responses headed `[part k/n <time>]`. Google Forms silently drops large answers (45,000 characters, 70–83 KB encoded, never arrived; 30,391 characters, 49 KB, did), and `no-cors` hides the rejection, so the game says "Sent" either way. The exact limit is unmeasured. The Send button shows a progress bar over the parts so players don't close it early.
   - `bot.py log <saved feedback text> <level> [attempt] [runs]` replays an attempt at its own ink: swipes as real drags at their recorded pace, tool sets swapped in. Paste the parts in order; the headers are stripped. Checked: a recorded Around solve (14.85 s) replays 4/4 in 14.9 to 16.9 s.
 - **`tools/streaks.py <level> <seconds> <out.png> '<tune>' [drain x,y,p|-] [clip] [js]`:** a close-up screenshot for ink streaks.
 - Don't rebuild `src/` while a bot run uses `src/ink_test.html`; experiment in a worktree (`git worktree add ../eddy-exp`). `bot.py` loads the `ink_test.html` next to itself.
@@ -140,5 +142,6 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
 - **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
-- **Decision pending:** whether "Ink: smooth speeds" (`vsm`) and the wind stay once Marius has tried unsqueeze.
+- **Decision pending:** whether "Ink: smooth speeds" (`vsm`), copied ink, thick and pressure memory stay in the water window.
+- **Perf readout:** "water step alone" forces the GPU to finish before and after one step, so it adds CPU and GPU time that overlap in play; 20 ms there with 60 fps is not a contradiction. The probe stalls one frame per second while the readout is open.
 - **Changelog:** Marius keeps one as a claude.ai doc. Note changes for it.

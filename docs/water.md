@@ -55,12 +55,19 @@ Calm water with pushed ink showed a fine grid of worms. The cause: the ink read 
 | Jitter (`jit`) | A small random shift per ink pixel turns any regular pattern into grain. | Test only, to be removed. |
 | Boost skips cell wiggles (`vcs`) | The swirl boost follows only swirls larger than one cell. | In the water window. |
 | **Unsqueeze** (`macn`, 8 passes) | The ink gets its own flow on the edges between cells (each edge takes the average of its two cells). Then 8 Jacobi passes, started from zero each step, remove only the close-range squeeze, with drains and springs included. Wide flows stay as the water has them. | **Default.** In calm water, the squeeze the ink sees dropped from 1.88 to 0.10 rms. |
+| **Per-edge speeds** (`rt0`) | Inside a cell, the ink reads the sideways edge speed blended only sideways and the upward one only upward, so the flow inside a cell squeezes nowhere. Before, both were blended in both directions, which left a squeeze between rows that unsqueeze cannot see; passes beyond 2 changed nothing. | **Default** (5 Dec). The vertical streaks in the plume are gone. Unsqueeze now matters again: 0 passes shows worms, 8 is clean, 32 cleaner still. |
 
 ## Other look and feel tools
 
 - **Swirl mixing** (`tmix`): where the water spins fast, ink trades with its neighbours one water cell away, in both directions alike. Eddies fill in and colours blend, and the total stays exact. On by default.
 - **Colour spread** (`spread`): only the colour blends with the ink up to four pixels around. Thin stripes of two colours turn into their mix, and each spot keeps its own amount of ink.
-- **Wind** (`wind`): the curl of layered value noise, so gusts of many sizes swirl and pass without squeezing the water. A developer test; whether it stays is undecided.
+- **Wind** (`wind`): the curl of layered value noise, so gusts of many sizes swirl and pass without squeezing the water. Removed 5 Dec (Marius).
+
+## Water window options for comparison (5 Dec)
+
+- **Ink: copied (old)** (`inkc`): the original semi-Lagrangian ink from `0c9d134`, with its fade, drains and springs, to compare against pushed ink. It makes and loses ink, so the same splat looks bigger (the solved-ring swirls were tuned on it and were raised 2.4× for pushed ink).
+- **Thick** (`visc`): blends each speed toward the average of its four neighbours, walls counted as still.
+- **Pressure memory** (`pmem`): how much of the last step's pressure the solver starts from (0.8 before, the default). Higher acts like more passes.
 
 ## Windows note
 

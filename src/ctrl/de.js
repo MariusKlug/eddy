@@ -122,7 +122,7 @@ Object.assign(DE, {
 "Use the slider under it: set the pull low, then high": "Nimm den Regler darunter: Stell den Sog erst schwach, dann stark",
 "Drag the arrows handle to move it a good way": "Zieh am Pfeil-Griff und verschieb ihn ein gutes Stück",
 "Use the slider under it: set the strength low, then high": "Nimm den Regler darunter: Stell die Stärke erst schwach, dann stark",
-"Turn it with the crosshair: once to the left, once to the right": "Dreh sie mit dem Fadenkreuz: einmal nach links, einmal nach rechts",
+"Turn it with the crosshair: once to the right, once to the left": "Dreh sie mit dem Fadenkreuz: einmal nach rechts, einmal nach links",
 "Place all 3 tools: two pumps and a drain": "Platzier alle 3 Werkzeuge: zwei Pumpen und einen Abfluss",
 "Drag its dot: around to aim it, farther out or in to change the strength": "Zieh ihren Punkt: herum zum Zielen, weiter raus oder rein für die Stärke",
 "Drag the dot around: now it only turns, the strength stays": "Zieh den Punkt herum: Jetzt dreht sie sich nur, die Stärke bleibt",
@@ -200,18 +200,19 @@ Object.assign(DE, {
 "Skip cell wiggles": "Zellzittern ignorieren",
 "Swirl boost": "Wirbelverstärkung",
 "Slows down": "Bremst ab",
-"Wind": "Wind",
-"Wind size": "Windgröße",
-"Small gusts": "Kleine Böen",
-"Gusts change": "Böen ändern sich",
-"Gusts travel": "Böen wandern",
+"Thick (viscosity)": "Zäh (Viskosität)",
+"Pressure memory": "Druckgedächtnis",
+"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard",
+"Ink: speeds in a cell": "Tinte: Tempo in einer Zelle", "blended (old)": "gemischt (alt)", "per edge · default": "je Kante · Standard",
 "water": "Wasser",
 "defaults": "Standard",
 "none": "keine",
 "close": "schließen",
 "Ink: unsqueeze": "Tinte: entstauchen",
 "passes": "Durchgänge",
-"yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben"
+"yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben",
+"Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
+"Set it to full strength": "Stell ihn auf volle Stärke"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
