@@ -2652,8 +2652,8 @@ function bindExport(m) {   // the send, copy and save buttons for the feedback, 
   if (sb) sb.onclick = async () => {
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
-    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 45000);   // a Google Sheets cell holds 50,000 characters: a long export (the action log) goes in as several responses
-      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 45000, (k + 1) * 45000) }) });   // the answer can't be read, but a network failure throws
+    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 25000);   // Google Forms silently dropped 45,000-character parts (70-83 KB encoded) and took 30,391 (49 KB): a long export goes in as several smaller responses
+      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 25000, (k + 1) * 25000) }) });   // the answer can't be read, but a network failure throws
       survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
     catch (e) { lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
     delete sb.dataset.busy;
