@@ -1326,8 +1326,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-05 07:36 UTC 849be8c';
-const VERSION = '5.92';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-05 09:19 UTC 5dbd96b';
+const VERSION = '5.93';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -3972,8 +3972,8 @@ function bindExport(m) {   // the send, copy and save buttons for the feedback, 
   if (sb) sb.onclick = async () => {
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
-    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 45000);   // a Google Sheets cell holds 50,000 characters: a long export (the action log) goes in as several responses
-      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 45000, (k + 1) * 45000) }) });   // the answer can't be read, but a network failure throws
+    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 25000);   // Google Forms silently dropped 45,000-character parts (70-83 KB encoded) and took 30,391 (49 KB): a long export goes in as several smaller responses
+      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 25000, (k + 1) * 25000) }) });   // the answer can't be read, but a network failure throws
       survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
     catch (e) { lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
     delete sb.dataset.busy;
@@ -5005,7 +5005,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-05 07:36 UTC 849be8c') return null;
+  if (cur === '2026-12-05 09:19 UTC 5dbd96b') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
