@@ -54,9 +54,11 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 
 ### Carried ink (`P.flux`, the ink block in `step()`, default since 5 Dec)
 
-- The ink moves across pixel edges (Lin-Rood flux form) with the flow through each edge taken from the edge flow `macT.F`. Conserves ink exactly; even ink changes only by the edge flow's real squeeze. Up to 8 whole pixels per step (fast swipes reach about 3).
+- The ink moves across pixel edges with the flow through each edge taken from the edge flow `macT.F`: one 1D pass per axis (through `fluxT.A`), the axes alternating which goes first. Conserves ink exactly; even ink changes only by the edge flow's real squeeze.
+- Each pixel edge is traced back exactly through the edge flow (linear inside a water cell, so exponential motion there). Straight-line traces let neighbouring edges overtake each other in swipes and made ink negative (down to −130); the exact trace is monotone, so ink stays ≥ 0. Lin-Rood (the first version) went negative too.
+- Reach up to 64 pixels per step. Swipes move the water 17 to 44 pixels per step (measured 5 Dec); the old cap of 8 held the ink back ("lags behind", Marius).
 - It replaced pushed ink because the point scatter itself makes the fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"). Pushed and copied stay in the water window ("Ink") to compare.
-- Anything that makes ink negative breaks `spread` (see the dither note below); the flux limiter keeps it at zero.
+- Anything that makes ink negative breaks `spread` (see the dither note below).
 
 ### Pushed ink (`pushP`, the old way, water window only)
 
