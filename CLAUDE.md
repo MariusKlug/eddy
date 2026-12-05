@@ -59,6 +59,8 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 - Reach up to 64 pixels per step. Swipes move the water 17 to 44 pixels per step (measured 5 Dec); the old cap of 8 held the ink back ("lags behind", Marius).
 - It replaced pushed ink because the point scatter itself makes the fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"). Pushed and copied stay in the water window ("Ink") to compare.
 - Anything that makes ink negative breaks `spread` (see the dither note below).
+- Leaves a faint pattern that repeats every water cell where pixel edges sit exactly on cell edges (x: 5 px per cell exactly): uniform ink got ±8% in the outer pixel columns of cells within 2 s, depending on flow direction. Cause in `cou()`/`V()` not found.
+- **Swirls mix the ink** (`tmix`) trades ink one water cell away, which never touches a pattern repeating every cell, so in mixed eddies that pattern was all the detail left (Marius: grid inside eddy rings). It now also trades with the next pixel (shares capped .15 and .1, four sides add up to at most 1, so ink stays ≥ 0). Worst 80 px tile, cell pattern: tmix 1 2.2% → 0.8% (off 0.7%), tmix 4 1.3% → 0.2%.
 
 ### Pushed ink (`pushP`, the old way, water window only)
 
@@ -87,6 +89,7 @@ Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, bo
 - **"swipe" button:** `SWIPE_ROWS`. Classic (`swm` null): fastest push `swipe`, strength `swf`, radius `swr`, full push from `swfull`, slow drag `swmin`. Paddle (`swm` 'paddle', `paddle(q)` every sim step while the finger is down): a stick (`prad`) or a line across the motion (`pshape` 'line', `pwid`, `pthk`), swept from the last step's position; water relaxes toward the finger velocity with `pgrip` per 1/60 s, toward 0 after 60 ms without a pointer event (a held paddle brakes), capped at `pmax`. Measured 5 Dec, swipe at ~16 u/s: water under the stick reaches ~9 u/s (classic 18), holding still brakes it to 0.6 within .5 s (classic 6.6).
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
+  - swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, 0 to 40, off by default): the same boost on the spin averaged over that many cells (mipmaps of `curlT`), not multiplied by the size as in the textbook, because big swirls lose almost nothing to the grid and that ran away (median speed 20 → 200 at 16 cells, 14). Measured 5 Dec: 14 on any one size gives similar speeds (fastest 1% 100–120 /s, off 70); one size at 40 stays bounded (180–190); all four at 20 run wild (median 100).
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
   - ink: carried, pushed or classic (`inkc`: null, `'push'`, `true`; classic is the copied ink from `0c9d134`), each with fixed settings, for comparison
   - ink: unsqueeze (`macn`), used by carried and pushed
