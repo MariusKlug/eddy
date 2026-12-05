@@ -81,6 +81,11 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
 ## Levels (bot findings, 5 Dec)
 
 - **Ink amount is a cliff.** Paint, tier 2, time to fill: 0.75× never, 1× 86.6 s, 1.25× 46.2 s, 1.5× 30.1 s, 2× 25.8 s. Levels tuned at one ink amount can become unsolvable at a lower one.
+- **Ink sweep** (search 120 runs per level at 1, 1.25, 1.5; best plans replayed 8× at 0.75–2; results in `tools/bot_out/replay_plan*.txt`):
+  - A plan works at its own ink and above, almost never below. 0.75 breaks nearly everything.
+  - Plans found at 1 solve at 1.25 too (46 → 48 of 120 replays); plans found at 1.5 fail at 1 (2 of 120). More ink lets cruder plans through: random Longway placements solve 0/120 at 1 and 1.25, 26/120 at 1.5.
+  - Hand solutions: Sorter 0/3 at 0.75, 2/3 at 1 (73–105 s), 3/3 from 1.25 (57 s). Honey at 6 strokes 0/6 at 1, 1/6 at 1.25, 6/6 at 2. Around, Seesaw, Longway solve at every ink, only faster.
+  - Graphics tiers 0/2/3 at 1.25 give the same results within replay noise (Paddle 6/8/7, Hidden 6/8/5 of 8).
 - **Currents and pumps form a lid.** `force()` relaxes the velocity inside the disc toward the target, which also kills the speed across it. A row of sideways currents stops anything rising through it. River had three straight-right currents above the source and was unsolvable; they now aim up-right (`a: 0.8`).
 - **Honey** was unsolvable (swipe zone ended 6 units below the ring, ink faded on the way). The zone now reaches y 13.8 and the ring is at (5.5, 15.2). Up the left lane, then diagonally over the honey: 6 strokes at ink 1.25, 8–10 at ink 1.
 - **Sorter** is solvable unchanged: pump (5, 6) up at `p` 1.6, gates alternating 2 s behind the colour change. At `p` 1 the blue never reaches the left ring.
