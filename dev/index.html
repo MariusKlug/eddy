@@ -645,7 +645,11 @@ Object.assign(DE, {
 "Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
 "Set it to full strength": "Stell ihn auf volle Stärke",
 "Ink: keep even": "Tinte: gleichmäßig halten", "off (old)": "aus (alt)",
-"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei"
+"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei",
+"paddle": "Paddel", "stick": "Stab", "line": "Linie", "no limit": "keine Grenze", "Grip": "Griff",
+"Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
+"Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
+"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -1332,8 +1336,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-05 15:27 UTC 201be27';
-const VERSION = '5.95';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-05 19:42 UTC a53bd6b';
+const VERSION = '5.96';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1349,7 +1353,9 @@ const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults onc
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+  swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
+  pshape: [null, 'line'], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -1591,9 +1597,10 @@ float inR(vec2 w,int i){ vec2 d=w-fA[i].xy; if(fA[i].w<0.) return 1.-smoothstep(
 `;
 const HASH = `float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n`;
 const INK = `uniform vec3 pal0; uniform vec3 pal1; uniform vec3 pal2; vec3 ink(vec3 d){ return pal0*d.r+pal1*d.g+pal2*d.b; }\n// dense ink saturates in its own hue instead of clipping to white\nuniform float toneOn; uniform vec3 toneP;
-uniform float curveOn; uniform float lut[17]; uniform float lutX;   // Lab: the brightness curve (contrast setting, or hand-drawn), per channel
+uniform float curveOn; uniform float lut[17]; uniform float lutX; uniform vec2 wcap;   // Lab: the brightness curve (contrast setting, or hand-drawn), per channel; wcap: how white dense ink (x) and glow (y) may get
 float lutf(float x){ float u=clamp(x/lutX,0.,1.)*16.; int i=int(min(floor(u),15.)); return mix(lut[i],lut[i+1],u-float(i)); }
-vec3 tone(vec3 c){ if(curveOn>.5) return vec3(lutf(c.r),lutf(c.g),lutf(c.b)); float m=max(c.r,max(c.g,c.b)); if(toneOn<.5||m<1e-4) return c; float t=1.-exp(-toneP.x*m);
+vec3 tone(vec3 c, float W){ if(curveOn>.5){ vec3 o=vec3(lutf(c.r),lutf(c.g),lutf(c.b)); float m=max(c.r,max(c.g,c.b));   /* the strongest channel stays on the curve; the others follow it too, but rise toward white only up to W */
+    return W<1.&&m>1e-4 ? min(o,lutf(m)*mix(c/m,vec3(1.),W)) : o; } float m=max(c.r,max(c.g,c.b)); if(toneOn<.5||m<1e-4) return c; float t=1.-exp(-toneP.x*m);
   vec3 pc=1.-exp(-toneP.x*c), hp=c/m*t; vec3 r=mix(hp,pc,toneP.y); return mix(r, vec3(t), smoothstep(.85,1.,t)*toneP.z); }   // per-channel soft clip lets dense ink glow into its lighter neighbour hue (blue -> cyan), like light does, for every ink alike
 float mx3(vec3 p){ return max(p.r,max(p.g,p.b)); }
 vec3 inkT(vec3 d){ vec3 c=ink(d); float m=max(c.r,max(c.g,c.b)); return m>1e-4 ? c*(1.-exp(-1.7*m))/m : c; }\n`;
@@ -1694,6 +1701,11 @@ const P = {
     uniform vec2 target; uniform float amount;
     void main(){ vec2 v=texture(uTarget,vUv).xy, p=vUv-point; p.x*=aspectRatio;
       fragColor=vec4(mix(v,target,clamp(exp(-dot(p,p)/radius)*amount,0.,1.)),0.,1.); }`),
+  paddle: program(`uniform sampler2D uTarget; uniform vec2 uWH; uniform float uM; uniform vec2 pa; uniform vec2 pb; uniform vec2 dir; uniform vec3 shape; uniform float soft;
+    uniform vec2 target; uniform float amount;
+    void main(){ vec2 v=texture(uTarget,vUv).xy, d=vUv*uWH-uM-pa; float len=length(pb-pa), s=dot(d,dir), n=dot(d,vec2(-dir.y,dir.x)), ds=max(0.,max(-s,s-len));   /* world units; the shape swept from where it was last step */
+      float e=shape.x>.5 ? max(ds-shape.z,abs(n)-shape.y) : length(vec2(ds,n))-shape.y;   /* line: a blade across the motion; stick: a disc */
+      fragColor=vec4(mix(v,target,amount*(1.-smoothstep(-soft,soft,e))),0.,1.); }`),
   advect: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform float dissipation;
     void main(){ vec2 v=texture(uVelocity, vUv-dt*texture(uVelocity,vUv).xy*simTexel).xy/(1.+dissipation*dt);   // the water carries its own speed (the ink is pushed, see pushP)
       fragColor=vec4(v*(1.-smoothstep(.35,.65,texture(uMask,vUv).r)),0.,1.); }`),
@@ -1741,7 +1753,7 @@ const P = {
   sumCurve: program(INK + `uniform sampler2D uTexture; uniform ivec2 dsz;   // test only: ink, brightness and thickest pixel in 16x16 blocks
     void main(){ ivec2 o=ivec2(gl_FragCoord.xy)*16; float s=0., l=0., mx=0.;
       for(int j=0;j<16;j++) for(int i=0;i<16;i++){ ivec2 p=o+ivec2(i,j); if(p.x>=dsz.x||p.y>=dsz.y) continue; vec3 d=texelFetch(uTexture,p,0).rgb;
-        s+=d.r+d.g+d.b; mx=max(mx,max(d.r,max(d.g,d.b))); vec3 c=tone(ink(d)); l+=dot(min(c,vec3(1.)),vec3(.2126,.7152,.0722)); }
+        s+=d.r+d.g+d.b; mx=max(mx,max(d.r,max(d.g,d.b))); vec3 c=tone(ink(d),wcap.x); l+=dot(min(c,vec3(1.)),vec3(.2126,.7152,.0722)); }
       fragColor=vec4(s,l,mx,1.); }`),
   sumDye: program(`uniform sampler2D uTexture;
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
@@ -1761,7 +1773,7 @@ const P = {
         vec3 hue=c/max(m,1e-3)*min(m,1.);
         c=hue*(.2+2.8*clamp(g*8.,0.,1.));
       }
-      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { c+=bloom*(look>.5?.45:glowK); c=tone(c); }   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
+      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*(look>.5?.45:glowK); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       float m=texture(uMask,uv).r; vec2 e=maskTexel*1.5;
       float gx=texture(uMask,uv+vec2(e.x,0.)).r-texture(uMask,uv-vec2(e.x,0.)).r;
       float gy=texture(uMask,uv+vec2(0.,e.y)).r-texture(uMask,uv-vec2(0.,e.y)).r;
@@ -1838,14 +1850,14 @@ const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stret
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, mode: 0 };
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
 function setContrast(k) { if (!CURVES[k]) return; lookContrast = k; try { LS.setItem('eddy-contrast2', k); } catch (e) {} if (curveT) { curveT.y = curveT.y.map((_, i) => CURVES[k](i / 16)); if (curveT.save) curveT.save(); else setInks(L); } }
 function setGlowLv(k) { if (!GLOWS[k]) return; lookGlow = k; try { LS.setItem('eddy-glowlv', k); } catch (e) {} if (curveT) { curveT.glow = GLOWS[k]; if (curveT.save) curveT.save(); } }
-function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -1962,11 +1974,13 @@ if (curveT) addEventListener('load', () => {
     <label style="display:flex;gap:6px;align-items:center;height:18px">ink brightness <input id="cv-ib" type="range" min=".2" max="1.2" step=".02" style="flex:1;height:14px;margin:0"><span id="cv-ibv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">whiteness counts <input id="cv-wb" type="range" min="0" max="5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wbv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">glow <input id="cv-g" type="range" min="0" max="2.5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">ink gets white <input id="cv-wc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wcv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">glow gets white <input id="cv-gc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gcv" style="min-width:4ch;text-align:right"></span></label>
     <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><button id="cv-x" style="${st}">close</button><button id="cv-rs" style="${st}">reset</button></div></div>`;
   document.body.appendChild(box); box.style.display = 'none'; curveT.box = box;   // display, not the hidden attribute: the box's own display:flex would override hidden
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i); }, at = a => shape(a / C.span);
-  curveNow = () => c => c.map(x => at(x * C.span));   // thick patch = the curve's ceiling (stretch)
+  curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
   C.draw = () => {
     $('cv-tog').innerHTML = C.mode ? nums() + ' <span style="opacity:.55">' + (C.mode === 1 ? '▸' : '▾') + '</span>' : 'curve';
@@ -1981,9 +1995,9 @@ if (curveT) addEventListener('load', () => {
     g.fillStyle = '#fff'; C.y.forEach((y, i) => { const x = C.span * i / 16; if (x <= X) { g.beginPath(); g.arc(px(x), py(y), 3 * r, 0, 6.3); g.fill(); } });
     g.fillStyle = 'rgba(232,242,255,.7)'; g.font = `${10 * r}px Outfit,sans-serif`; for (let i = 1; i <= 4; i++) g.fillText(String(+(X * i / 4).toFixed(2)), px(X * i / 4) - 18 * r, Hh - 2 * r);
     const sw = sv.clientWidth * r, sh = sv.clientHeight * r; sv.width = sw; sv.height = sh; const q = sv.getContext('2d'), bh = sh / 3;
-    INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, m = Math.max(...k.rgb) * x, c = k.rgb.map(v => Math.round(255 * Math.min(1, at(v * x)))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
+    INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
     $('cv-i').textContent = 'drag graph to draw · drag panel to move · yellow: thickest · bars: pixels per amount · dashed: soft';
-    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
+    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
   const setY = e => { const b = cv.getBoundingClientRect(), a = (e.clientX - b.left) / b.width * C.plot, i = Math.round(a / C.span * 16), y = 1 - (e.clientY - b.top - 6) / (b.height - 12); if (i >= 0 && i <= 16) C.y[i] = Math.max(0, Math.min(1, y)); C.draw(); };
@@ -1999,10 +2013,11 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; C.wc = C.gc = 1; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
+  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); };
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
@@ -2310,6 +2325,20 @@ function force(x, y, r, tx, ty, amt) {
   gl.uniform1f(P.force.u.amount, 1 - Math.pow(1 - Math.min(amt, .999), CFG.DT * 60));   // tuned per 1/60 s step; same pull per second at any step size
   blit(vel.write); vel.swap();
 }
+function paddle(q) {   // the finger as a stick or a blade in the water: what it sweeps over this step takes on the finger's speed, and a still finger holds the water still
+  const b = q.last, a = q.pa || b, line = !!tune.pshape, v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0];   // no finger event for 60 ms: the finger stands
+  const s = Math.hypot(v[0], v[1]), k = s > (tune.pmax ?? 1e9) ? tune.pmax / s : 1, ab = Math.hypot(b.x - a.x, b.y - a.y);
+  if (ab > 1e-4) q.dir = [(b.x - a.x) / ab, (b.y - a.y) / ab]; else if (s > .3) q.dir = [v[0] / s, v[1] / s];
+  const d = q.dir || [0, 1], g = tune.pgrip ?? .5;
+  P.paddle.bind();
+  gl.uniform1i(P.paddle.u.uTarget, vel.read.attach(0));
+  gl.uniform2f(P.paddle.u.uWH, DW, DH); gl.uniform1f(P.paddle.u.uM, M);
+  gl.uniform2f(P.paddle.u.pa, a.x, a.y); gl.uniform2f(P.paddle.u.pb, b.x, b.y); gl.uniform2f(P.paddle.u.dir, d[0], d[1]);
+  gl.uniform3f(P.paddle.u.shape, line ? 1 : 0, line ? (tune.pwid ?? 2) / 2 : tune.prad ?? .6, (tune.pthk ?? .2) / 2); gl.uniform1f(P.paddle.u.soft, .5 / kCells);
+  gl.uniform2f(P.paddle.u.target, v[0] * k * kCells, v[1] * k * kCells);
+  gl.uniform1f(P.paddle.u.amount, 1 - Math.pow(1 - Math.min(g, .999), CFG.DT * 60));   // grip per 1/60 s step, like force()
+  blit(vel.write); vel.swap(); q.pa = b;
+}
 const allFeatures = () => (L.cur || []).concat(tools);
 // which ink a (possibly cycling) source is emitting right now
 function srcInk(src) {
@@ -2339,8 +2368,9 @@ function applyForces() {
     const p = t.p ?? 1; if (p <= 0) continue;   // a pump at 0% is off
     force(t.x, t.y, t.r || CFG.PUMP_R, Math.cos(t.ae) * CFG.PUMP_SPEED * p, Math.sin(t.ae) * CFG.PUMP_SPEED * p, CFG.PUMP_AMT);
   }
-  for (const w of swipes) splatVel(w.x, w.y, CFG.SWIPE_R, w.dx * CFG.SWIPE_FORCE, w.dy * CFG.SWIPE_FORCE);
+  for (const w of swipes) splatVel(w.x, w.y, tune.swr ?? CFG.SWIPE_R, w.dx * (tune.swf ?? CFG.SWIPE_FORCE), w.dy * (tune.swf ?? CFG.SWIPE_FORCE));
   swipes.length = 0;
+  if (tune.swm) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
     const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12 * (tune.rout ?? 1);   // 5 was tuned on copied ink, which inflated it; pushed ink keeps the amount
     if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
@@ -4261,8 +4291,10 @@ ui.addEventListener('pointermove', e => {
     const dx = p.x - q.last.x, dy = p.y - q.last.y;
     if (zoneAt(p) === q.zone) {
       const tNow = performance.now(), dtv = Math.max(4, tNow - (q.lt || tNow - 16)) / 1000; q.lt = tNow;
-      const sp = Math.hypot(dx, dy) / dtv, f = Math.min(tune.swipe ?? 2, Math.max(.15, sp / SWIPE_FULL));   // fast flicks push up to 2x (the new solvers carry a push less far); a slow drag pushes less: the water under a slow finger would otherwise collect push after push and spin up far too much
-      swipes.push({ x: p.x, y: p.y, dx: dx * f, dy: dy * f }); if (q.pts && q.pts.length < 200) q.pts.push([q.sx, q.sy]);
+      if (tune.swm) { const a = Math.min(1, dtv / .03); q.pv = [(q.pv ? q.pv[0] : 0) * (1 - a) + dx / dtv * a, (q.pv ? q.pv[1] : 0) * (1 - a) + dy / dtv * a]; q.pt = tNow; }   // the paddle's speed, smoothed over ~30 ms of finger events (paddle())
+      else { const sp = Math.hypot(dx, dy) / dtv, f = Math.min(tune.swipe ?? 2, Math.max(tune.swmin ?? .15, sp / (tune.swfull ?? SWIPE_FULL)));   // fast flicks push up to 2x (the new solvers carry a push less far); a slow drag pushes less: the water under a slow finger would otherwise collect push after push and spin up far too much
+        swipes.push({ x: p.x, y: p.y, dx: dx * f, dy: dy * f }); }
+      q.out = false; if (q.pts && q.pts.length < 200) q.pts.push([q.sx, q.sy]);
       if (act && !done) { const w = q.w ??= [[r2(q.start.x), r2(q.start.y), r2(levelTime)]], e = w[w.length - 1]; if (Math.hypot(p.x - e[0], p.y - e[1]) > .05) w.push([r2(p.x), r2(p.y), r2(levelTime)]); }
       const mv = Math.hypot(dx, dy);
       q.dist += mv; q.total = (q.total || 0) + mv; lastStrokeT = performance.now();
@@ -4271,7 +4303,7 @@ ui.addEventListener('pointermove', e => {
       if (q.seg.len > .6 && along < -mv * .5) { q.seg.back += mv; if (q.seg.back > .25) { if (!done) { strokes++; markHint('stir'); } q.seg = { x: dx, y: dy, len: mv, back: 0 }; } }
       else { q.seg.x += dx; q.seg.y += dy; q.seg.len += mv; if (along > 0) q.seg.back = 0; }
       if (q.dist > 1.6) { q.dist = 0; Snd.whoosh(.6); }
-    } else { zoneFlash = .4; zoneFlashZ = q.zone; }
+    } else { zoneFlash = .4; zoneFlashZ = q.zone; q.out = true; q.pa = null; }   // outside its zone the paddle lifts out of the water
     q.last = p;
   } else if ((q.mode === 'pending' && ED) || q.mode === 'pan') {   // one finger never moves the view in play: only the two-finger pinch does (the editor still pans)
     if (q.mode === 'pending') { q.mode = 'pan'; q.cy0 = cam.y; q.cx0 = cam.x; q.sx0 = q.sx; q.sy0 = q.sy; camUser = true; }
@@ -5052,7 +5084,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-05 15:27 UTC 201be27') return null;
+  if (cur === '2026-12-05 19:42 UTC a53bd6b') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5575,7 +5607,6 @@ const TUNE_ROWS = [
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
   ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
-  ['swipe', 'Fastest swipe push', TUNE.swipe, v => (v ?? 2) + '×' + (v === null ? ' · default' : '')],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 4) + ' px' + (v === null ? ' · default' : '')],
   ['rout', 'Solved ring: ink out', TUNE.rout, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
   ['rdec', 'Solved ring: fades', TUNE.rdec, v => (v ?? .4) + '/s' + (v === null ? ' · default' : '')],
@@ -5591,40 +5622,55 @@ const WATER_ROWS = [   // the water's own properties (Lab testing): its own smal
   ['inkc', 'Ink', TUNE.inkc, v => v === true ? 'classic' : v === 'push' ? 'pushed' : 'carried · default'],
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
-function renderWater() {   // small and movable like the ink window: it stays open while playing
-  let p = $('waterp');
-  const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
+const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth entry: shown only for that swipe mode and paddle shape
+  ['swm', 'Swipe', TUNE.swm, v => v ? 'paddle' : 'classic · default'],
+  ['swipe', 'Fastest swipe push', TUNE.swipe, v => (v ?? 2) + '×' + (v === null ? ' · default' : ''), () => !tune.swm],
+  ['swf', 'Push strength', TUNE.swf, v => (v ?? CFG.SWIPE_FORCE) + (v === null ? ' · default' : ''), () => !tune.swm],
+  ['swr', 'Push radius', TUNE.swr, v => (v ?? CFG.SWIPE_R) + (v === null ? ' · default' : ''), () => !tune.swm],
+  ['swfull', 'Full push from', TUNE.swfull, v => (v ?? SWIPE_FULL) + ' /s' + (v === null ? ' · default' : ''), () => !tune.swm],
+  ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => !tune.swm],
+  ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm],
+  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .6) + (v === null ? ' · default' : ''), () => tune.swm && !tune.pshape],
+  ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
+  ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
+  ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm],
+  ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm]];
+const SMALL = { waterp: [WATER_ROWS, 'tp-water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 150] };   // rows, its button in the tuning panel, first place below the water window's
+function renderSmall(id) {   // small and movable like the ink window: it stays open while playing
+  let p = $(id); const [rows, , y0] = SMALL[id];
+  const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
   if (!p) {
-    p = document.createElement('div'); p.id = 'waterp'; document.body.appendChild(p);
+    p = document.createElement('div'); p.id = id; document.body.appendChild(p);
     p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(250px,calc(100vw - 16px));box-sizing:border-box;touch-action:none';
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('touchstart', e => e.stopPropagation());
-    let off = [0, 0], drag = null, moved = false; try { off = JSON.parse(LS.getItem('eddy-waterp-pos') || '[0,0]'); } catch (e) {}
+    let off = [0, y0], drag = null, moved = false; try { off = JSON.parse(LS.getItem(`eddy-${id}-pos`) || `[0,${y0}]`); } catch (e) {}
     const place = () => { p.style.transform = `translate(${off[0]}px,${off[1]}px)`; }; place();
     p.addEventListener('pointerdown', e => { if (e.target.closest('input')) return; drag = { x: e.clientX, y: e.clientY, o: off.slice(), id: e.pointerId }; moved = false; });   // drag the panel (anywhere but a slider) to move it out of the way
     addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!moved && Math.hypot(dx, dy) < 8) return; moved = true; off = [drag.o[0] + dx, drag.o[1] + dy]; place(); });
-    addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (moved) try { LS.setItem('eddy-waterp-pos', JSON.stringify(off)); } catch (er) {} });
+    addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (moved) try { LS.setItem(`eddy-${id}-pos`, JSON.stringify(off)); } catch (er) {} });
     p.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
   const val = r => { const v = tune[r[0]] ?? null; return r[3](v).replace(' · default', ''); };
-  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 6.5ch;gap:1px 6px;align-items:center">` + WATER_ROWS.map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tune[r[0]] ?? null))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="text-align:right;white-space:nowrap;${tune[r[0]] != null ? 'color:#ffcf5a' : 'opacity:.75'}">${val(r)}</span>`).join('') +
+  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tune[r[0]] ?? null))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="text-align:right;white-space:nowrap;${tune[r[0]] != null ? 'color:#ffcf5a' : 'opacity:.75'}">${val(r)}</span>`).join('') +
     `</div><div style="display:flex;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${st}">close</button><button id="wp-reset" style="${st}">defaults</button><span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
   p.querySelectorAll('input').forEach(inp => {
-    const k = inp.dataset.k, r = WATER_ROWS.find(x => x[0] === k);
+    const k = inp.dataset.k, r = rows.find(x => x[0] === k);
     inp.addEventListener('input', () => {
       tune[k] = r[2][+inp.value]; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
-      const e = p.querySelector(`[data-v=${k}]`); e.textContent = val(r); e.style.cssText = 'text-align:right;white-space:nowrap;' + (tune[k] != null ? 'color:#ffcf5a' : 'opacity:.75');
+      if (k === 'swm' || k === 'pshape') return renderSmall(id);   // other rows belong to the new choice
+      const e =p.querySelector(`[data-v=${k}]`); e.textContent = val(r); e.style.cssText = 'text-align:right;white-space:nowrap;' + (tune[k] != null ? 'color:#ffcf5a' : 'opacity:.75');
     });
   });
-  p.querySelector('#wp-reset').onclick = () => { for (const [k] of WATER_ROWS) tune[k] = null; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} renderWater(); };
-  p.querySelector('#wp-close').onclick = () => toggleWater(false);
+  p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) tune[k] = null; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} renderSmall(id); };
+  p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
 }
-function toggleWater(on) { const w = $('waterp'); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderWater(); $('waterp').style.display = ''; } else if (w) w.style.display = 'none'; const b = $('tp-water'); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
+function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function tuneVal(k) { return k === 'gfx' ? qPref : tune[k]; }
 function renderTune() {
   let p = $('tunep');
   if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
   p.innerHTML = TUNE_ROWS.map(([k, name, list, lab]) => `<div class="row"><span>${name}</span><input type="range" data-k="${k}" min="0" max="${list.length - 1}" step="1" value="${Math.max(0, list.indexOf(tuneVal(k)))}"><span class="v" data-v="${k}">${lab(tuneVal(k))}</span></div>`).join('') +
-    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button><button id="tp-water" class="${$('waterp') && $('waterp').style.display !== 'none' ? 'on' : ''}">water</button><button id="tp-close">close</button></div>` +
+    `<div class="bt"><button id="tp-reset">all auto</button><button id="tp-perf" class="${perfOn ? 'on' : ''}">performance overlay</button><button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button>${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${id === 'waterp' ? 'water' : 'swipe'}</button>`).join('')}<button id="tp-close">close</button></div>` +
     `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, [, , list, lab] = TUNE_ROWS.find(r => r[0] === k);
@@ -5639,7 +5685,7 @@ function renderTune() {
   });
   p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); renderTune(); };
   p.querySelector('#tp-close').onclick = () => toggleTune(false);
-  p.querySelector('#tp-water').onclick = () => toggleWater();
+  for (const id in SMALL) p.querySelector('#' + SMALL[id][1]).onclick = () => toggleSmall(id);
   p.querySelector('#tp-curve').onclick = e => { if (!curveT || !curveT.show) return; curveT.show(curveT.mode ? 0 : 2); e.currentTarget.classList.toggle('on', !!curveT.mode); };
   p.querySelector('#tp-perf').onclick = e => { setPerf(!perfOn); if (!perfOn) $('perf').hidden = true; e.currentTarget.classList.toggle('on', perfOn); };
 }
