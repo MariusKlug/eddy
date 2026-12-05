@@ -83,6 +83,8 @@ Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, bo
 
 Peak (curve panel "peak", `pk`, 30 to 100%, default 100%, 6.02): scales the curve's height, so the whole picture including the glow (which goes through the same curve) is dimmed by that factor. Hand-drawn points stay in unscaled units. At 60% the dense core comes out greyish cream: the per-channel curve has already made it nearly white, and scaling only darkens that white.
 
+Water tint (curve panel "water tint", `wt`, 0 to 100%, default 0, 6.04): the water gets a dark navy (`(.1,.17,.24)` at 100%) instead of black, fading out under bright ink so cores stay white. Walls keep their own colour, so at high tint they look darker than the water. Prompted by Marius's reference renders of glowing plants: saturated colour reads as glowing against a tinted dark, with white only in thin veins and cores.
+
 ### Tuning UI
 
 - **Tuning panel (wrench, three taps to unlock):** fps, steps, grid, ink, fade, swirl mixing (`tmix`), colour mixing, passes, gfx. Buttons "water" and "swipe" open the small windows (`SMALL`, `renderSmall`; rows with a 5th element show only when it returns true).
