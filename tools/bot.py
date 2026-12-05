@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 URL = pathlib.Path(__file__).resolve().parent.parent.joinpath('src', 'ink_test.html').as_uri()
 OUT = pathlib.Path(__file__).resolve().parent / 'bot_out'
 WORKERS, T_MAX = 4, 120
-INIT = "for (const n of ['', 'ctrl:']) { localStorage.setItem(n + 'eddy-q', '%d'); localStorage.setItem(n + 'eddy-phys', '0'); localStorage.setItem(n + 'eddy-tune', '{\"ink\": %g}'); }"
+INIT = "for (const n of ['', 'ctrl:']) { localStorage.setItem(n + 'eddy-q', '%d'); localStorage.setItem(n + 'eddy-phys', '0'); localStorage.setItem(n + 'eddy-tune', JSON.stringify({ink: %g, ...%s})); }"   # EDDY_TUNE='{"inkc": "push"}' adds tuning
 BOT_JS = r"""
 window.__bot = {
   sched: null, last: -1,
@@ -37,7 +37,7 @@ class Worker:
     async def start(self, pw, tier, ink):
         self.b = await pw.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'])
         ctx = await self.b.new_context(viewport={'width': 411, 'height': 860})
-        await ctx.add_init_script(INIT % (tier, ink))
+        await ctx.add_init_script(INIT % (tier, ink, os.environ.get('EDDY_TUNE', '{}')))
         self.pg = await ctx.new_page(); self.errs = []
         self.pg.on('pageerror', lambda e: self.errs.append(str(e)[:200]))
         await self.pg.goto(URL); await self.pg.wait_for_timeout(1500)

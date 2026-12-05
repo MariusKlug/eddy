@@ -57,6 +57,23 @@ Calm water with pushed ink showed a fine grid of worms. The cause: the ink read 
 | **Unsqueeze** (`macn`, 8 passes) | The ink gets its own flow on the edges between cells (each edge takes the average of its two cells). Then 8 Jacobi passes, started from zero each step, remove only the close-range squeeze, with drains and springs included. Wide flows stay as the water has them. | **Default.** In calm water, the squeeze the ink sees dropped from 1.88 to 0.10 rms. |
 | **Per-edge speeds** (`rt0`) | Inside a cell, the ink reads the sideways edge speed blended only sideways and the upward one only upward, so the flow inside a cell squeezes nowhere. Before, both were blended in both directions, which left a squeeze between rows that unsqueeze cannot see; passes beyond 2 changed nothing. | **Default** (5 Dec). The vertical streaks in the plume are gone. Unsqueeze now matters again: 0 passes shows worms, 8 is clean, 32 cleaner still. |
 
+## Fine streaks in slow water, and carried ink (5 Dec)
+
+Marius: fine streaks in slow flow, unchanged by unsqueeze passes beyond 4, by "skips cell wiggles" or by the swirl boost, and absent with copied ink.
+
+**Cause: the scatter itself.** Pushing every pixel to where its centre goes and sharing it bilinearly keeps even ink even only where the displacement is the same linear map across neighbouring pixels. Per-edge speeds change their stretch from one cell to the next, and the sideways speed jumps at every cell edge, so pixels next to an edge get one cell's squeeze in x and the other's in y. The error sits on the pixel lines along the cell edges. Evidence:
+- In double precision in JS, with the real frozen edge flow, one push step of even ink leaves 9.1e-3 rms; the GPU gives 9.14e-3. Precision and blending are excluded; Euler instead of RK2 changes nothing.
+- An exactly divergence-free smooth field (B-spline stream function) still leaves 2.3e-3 per step. The error depends on how far the ink moves, not on speed, and in steady slow flow it builds up on the same pixels.
+- Copying (gathering) keeps even ink even for any flow, which is why copied ink has no streaks, but it makes and loses ink.
+
+**Fix: carried ink** (`P.flux`, default; the water window's "Ink" row keeps pushed and copied to compare). The ink moves across pixel edges (Lin-Rood flux form): each pixel edge gets the flow through it from the edge flow, and what leaves one pixel enters its neighbour, so ink is conserved exactly. More than one pixel per step is handled (whole pixels plus a slice with a limited slope). Even ink now changes only by the edge flow's real squeeze: in JS, the error minus the pixel divergence is 0.000.
+
+**Second cause: the unsqueeze solve.** It used the water's plain Jacobi pass, under which a checkerboard squeeze flips sign every pass and never shrinks. That is why passes beyond about 4 did nothing. Weighted Jacobi (0.8) shrinks it by 0.6 per pass. The water's own pressure solve is unchanged.
+
+Even ink, p-paint after 10 s, then 240 steps (rms ×1e-3 of pixel-to-pixel differences): pushed 72, carried 31 (128 passes 6.5), carried with weighted Jacobi at 8 passes 4.7, copied 4.4. Pixel-to-pixel noise across a cell edge versus inside a cell, in real play: pushed 2.35×, carried 0.7 to 1.3×. What texture remains follows the swirl boost (curl 0: carried and copied equal); copied ink shows the same eddies, blurred.
+
+GPU per water step: copied 0.5 ms, carried 0.9 ms, pushed 1.3 ms. Fast swipes reach about 3 pixels per step; the shader allows 8.
+
 ## Other look and feel tools
 
 - **Swirl mixing** (`tmix`): where the water spins fast, ink trades with its neighbours one water cell away, in both directions alike. Eddies fill in and colours blend, and the total stays exact. On by default.

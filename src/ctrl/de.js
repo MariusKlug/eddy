@@ -202,7 +202,7 @@ Object.assign(DE, {
 "Slows down": "Bremst ab",
 "Thick (viscosity)": "Zäh (Viskosität)",
 "Pressure memory": "Druckgedächtnis",
-"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard",
+"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard", "pushed (old)": "geschoben (alt)", "carried": "getragen",
 "Ink: speeds in a cell": "Tinte: Tempo in einer Zelle", "blended (old)": "gemischt (alt)", "per edge · default": "je Kante · Standard",
 "water": "Wasser",
 "defaults": "Standard",
@@ -212,7 +212,9 @@ Object.assign(DE, {
 "passes": "Durchgänge",
 "yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben",
 "Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
-"Set it to full strength": "Stell ihn auf volle Stärke"
+"Set it to full strength": "Stell ihn auf volle Stärke",
+"Ink: keep even": "Tinte: gleichmäßig halten", "off (old)": "aus (alt)",
+"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -555,6 +557,8 @@ Object.assign(DE, {
 "Water solver": "Wasser-Löser", "classic": "klassisch", "multigrid": "Mehrgitter", "multigrid ×2": "Mehrgitter ×2", "staggered + multigrid": "versetzt + Mehrgitter", "classic (passes below)": "klassisch (Durchläufe darunter)"
 });
 DE_RX.push([/^now (\d+) · par (\d+)$/, 'jetzt $1 · Par $2']);
+DE_RX.push([/^(\d+) pass(es)?$/, (m, n, es) => n + (es ? ' Durchgänge' : ' Durchgang')]);
+DE_RX.push([/^(.+) · default$/, (m, a) => tr(a) + ' · Standard']);
 DE_RX.push([/^More stars with less power: three stars need (\d+) or less, you used (\d+)\. Only the power <b>while the ring fills<\/b> counts\. Full strength until the ink arrives costs nothing; turn your tools <b>down<\/b> once it starts to fill\.$/, 'Mehr Sterne mit weniger Kraft: Drei Sterne gibt es bis $1, du hast $2 gebraucht. Nur die Kraft, <b>während sich der Ring füllt</b>, zählt. Volle Stärke, bis die Tinte ankommt, kostet nichts; dreh deine Werkzeuge <b>herunter</b>, sobald er sich füllt.']);
 DE_RX.push([/^Full screen did not start: (.*)$/, 'Vollbild ging nicht an: $1']);
 DE_RX.push([/^Stars show <b>how well<\/b> you solved a level: one star is solved, three is the best\. Each level shows its rule when it starts\. Here: <b>1–(\d+) swipes<\/b> give three\.$/, 'Sterne zeigen, <b>wie gut</b> du ein Level gelöst hast: Ein Stern heißt gelöst, drei sind das Beste. Jedes Level zeigt seine Regel, wenn es startet. Hier: <b>1–$1 Wischer</b> geben drei.']);

@@ -48,11 +48,17 @@ Outputs:
 
 ### Water
 
-One solver (5 Dec): the original collocated grid with 24 Jacobi pressure passes, with the ink pushed. Everything else that was tried (multigrid, staggered, layers, deep, 3D, ink keeper, inkfix, copied ink) is gone; `docs/water.md` records what was tried and why it went, and commit `0c9d134` is the last one with all of it. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
+One solver (5 Dec): the original collocated grid with 24 Jacobi pressure passes. Everything else that was tried (multigrid, staggered, layers, deep, 3D, ink keeper, inkfix, copied ink) is gone; `docs/water.md` records what was tried and why it went, and commit `0c9d134` is the last one with all of it. The pressure solve is incomplete, so the water is slightly compressible. The swirl boost (vorticity confinement) is `CFG.CURL` 14, and the water slows down by `CFG.VEL_DISS` 0.25.
 
 Drains and ring pulls behave like the original: no local compensation, and they swallow ink along with the water.
 
-### Pushed ink (`pushP`, the ink block in `step()`)
+### Carried ink (`P.flux`, the ink block in `step()`, default since 5 Dec)
+
+- The ink moves across pixel edges (Lin-Rood flux form) with the flow through each edge taken from the edge flow `macT.F`. Conserves ink exactly; even ink changes only by the edge flow's real squeeze. Up to 8 whole pixels per step (fast swipes reach about 3).
+- It replaced pushed ink because the point scatter itself makes the fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"). Pushed and copied stay in the water window ("Ink") to compare.
+- Anything that makes ink negative breaks `spread` (see the dither note below); the flux limiter keeps it at zero.
+
+### Pushed ink (`pushP`, the old way, water window only)
 
 - Every ink pixel is scattered forward to its RK2 destination with `gl.POINTS`: point size 2, shared bilinearly over 4 pixels, additive blending. This conserves ink exactly. Ink stops at the last open spot before a wall (binary search).
 - Half-float blending rounds differently on different GPUs. `blendRounding()` measures it once at startup and a matching dither is applied. The dither is capped at the pixel's own share (`min(e, 2*abs(c))`): uncapped, it put negative ink into empty pixels, and the colour-mixing shader (`spread`) divides by the ink around, so near zero it blew up into ±huge channel pairs that overflowed the half floats (fixed 5 Dec, `94720f9`). Anything that can make ink negative breaks `spread`.
@@ -61,6 +67,8 @@ Drains and ring pulls behave like the original: no local compensation, and they 
   - The ink moves with its own flow on the edges between water cells. Each edge gets the average of its two cells. Then 8 Jacobi passes, starting from zero each step, remove close-range squeezing, with drains and springs included as sources.
   - This fixed the "worm" grid pattern in calm water. Cause: the ink read speeds blended between two cells, so it felt a squeeze across one cell that the pressure step, which measures across two cells, never corrects. The swirl boost keeps feeding that cell-scale noise.
   - Measured in calm water: the squeeze the ink sees went from 1.88 to 0.10 rms.
+  - Weighted Jacobi (0.8, `uKeep` .2 in `P.pressure`; the water's own pass sets 0): plain Jacobi never removes a checkerboard squeeze, which is why passes beyond 4 did nothing (5 Dec).
+  - Used by carried ink too, which needs it more: carried ink shows exactly the squeeze that is left.
   - Not yet tested with drains.
 - **Per-edge speeds** (`rt0`, default on, 5 Dec): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
 - **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
@@ -75,7 +83,7 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
-  - ink: pushed or copied (`inkc`, the old ink from `0c9d134`, for comparison)
+  - ink: carried, pushed or copied (`inkc`: null, `'push'`, `true`; copied is the old ink from `0c9d134`), for comparison
   - ink: unsqueeze (`macn`), speeds in a cell (`rt0`) and smooth speeds (`vsm`)
   - water grid overlay (`wgrid`)
 - All tuning values live in `localStorage` under `<ns>eddy-tune`. The Lab's ns is `ctrl:`.
@@ -107,7 +115,7 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
 - **`tools/bot.py`** (playtest bot, real swipes and real tool placement, 4 browsers on the GPU, output in `tools/bot_out/`, which is excluded from git):
   - `search <levels> <evals> [tier] [ink]`: random search over plans per level, keeps the best in `bot_out/best.json`.
   - `replay <levels> <runs> <tiers> [inks] [plan ink]`: replays the best plans across tiers and ink amounts.
-  - `try <level> '<json list of plans>' <runs> [ink]`: hand plans; screenshot of each plan's first run. `EDDY_PRE='L.zones[0].h = 13'` edits the level before loading, no rebuild.
+  - `try <level> '<json list of plans>' <runs> [ink]`: hand plans; screenshot of each plan's first run. `EDDY_PRE='L.zones[0].h = 13'` edits the level before loading, no rebuild. `EDDY_TUNE='{"inkc":"push"}'` adds tuning.
   - Plans are world coordinates, y up: `{tools: [{type, x, y, a, p}], swipes: [{t, x0, y0, x1, y1, d}], moves: [{t, k, x, y, a, p}]}`. A move changes placed tool `k` at time `t`, as a player dragging it would; search never generates moves. Pump angle `a` is radians, `p` 1 shows as 50%.
   - Random search misses narrow solutions (Sorter, Seesaw, Longway, River, Honey all solve by hand but rarely or never by search). Neither a 0/120 search nor failed hand plans prove a level unsolvable; ask Marius before changing it.
   - Fitness only counts correctly mixed ink, so on mix goals (Longway) a plan that delivers the wrong mix scores 0 and the search gets no gradient.
@@ -137,7 +145,7 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 ## Open items
 
 - **Strip before a release push:**
-  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `tools`, `turbo`, `radial`, `readTex`, `toCss`, `valid`)
+  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `tools`, `turbo`, `radial`, `readTex`, `toCss`, `valid`, `step`, `push1`, `fillDye`, `vn`, `ps`, `fc`, `macWarm`)
   - the `EDDY_GLCHK` wrapper near the top of `v4.js`
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
