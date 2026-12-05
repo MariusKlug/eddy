@@ -218,7 +218,7 @@ Object.assign(DE, {
 "paddle": "Paddel", "stick": "Stab", "line": "Linie", "no limit": "keine Grenze", "Grip": "Griff",
 "Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
 "Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
-"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß", "peak": "Spitze",
+"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß", "peak": "Spitze", "Show stick": "Stab zeigen",
 "Swirl boost, 2 cells": "Wirbelverstärkung, 2 Zellen", "Swirl boost, 4 cells": "Wirbelverstärkung, 4 Zellen", "Swirl boost, 8 cells": "Wirbelverstärkung, 8 Zellen", "Swirl boost, 16 cells": "Wirbelverstärkung, 16 Zellen",
 "measure": "messen"
 });

@@ -64,7 +64,7 @@ try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch 
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], ...Object.fromEntries([2, 4, 8, 16].map(n => ['curl' + n, [null, ...Array.from({ length: 40 }, (_, i) => (i + 1) / n)]])),   /* 0 to 40/n (Marius, 5 Dec): one size alone at 40 stayed bounded, all four at 20 ran wild */rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
-  pshape: [null, 'line'], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
+  pshape: [null, 'line'], pshow: [null, true], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -825,7 +825,7 @@ function buildSim() {
 const isDyn = o => !!(o.spin || o.slide);
 const gateOpen = new Set(), litSet = new Set(), srcUsed = new Map(), portalMix = new Map();
 const gateIsOpen = o => gateOpen.has(o);
-const dynA = new Float32Array(32), dynB = new Float32Array(32); let nDyn = 0;
+const dynA = new Float32Array(32), dynB = new Float32Array(32); let nDyn = 0, nObs = 0;   // nObs: the level's shapes, which come before the finger sticks
 function updateDyn() {
   nDyn = 0; const t = levelTime;
   for (const o of L.obs || []) {
@@ -839,6 +839,7 @@ function updateDyn() {
     dynB[i] = ang; dynB[i + 1] = o.spin || 0; dynB[i + 2] = vx; dynB[i + 3] = vy;
     o.cx = x; o.cy = y; o.ca = ang; nDyn++;
   }
+  nObs = nDyn;
   if (tune.swm && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
     const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
     dynA.set([q.last.x, q.last.y, tune.prad ?? .6, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
@@ -848,7 +849,7 @@ function setDyn(pr) {
   if (u.uW !== undefined) gl.uniform3f(u.uW, DW, DH, M);
   if (u.kC !== undefined) gl.uniform1f(u.kC, kCells);
   if (u.nDyn === undefined) return;
-  gl.uniform1i(u.nDyn, nDyn);
+  gl.uniform1i(u.nDyn, pr === P.display && !tune.pshow ? nObs : nDyn);   // the stick is drawn only on request: touch input arrives a few frames late, so a drawn stick trails the finger (Marius)
   if (nDyn) { gl.uniform4fv(u.dA, dynA); gl.uniform4fv(u.dB, dynB); }
 }
 const FX_T = { filter: 1, conv: 2, thick: 3 };
@@ -4287,6 +4288,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['swfull', 'Full push from', TUNE.swfull, v => (v ?? SWIPE_FULL) + ' /s' + (v === null ? ' · default' : ''), () => !tune.swm],
   ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => !tune.swm],
   ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm],
+  ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm && !tune.pshape],
   ['prad', 'Stick radius', TUNE.prad, v => (v ?? .6) + (v === null ? ' · default' : ''), () => tune.swm && !tune.pshape],
   ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
