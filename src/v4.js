@@ -948,7 +948,7 @@ function srcInk(src) {
 function applyForces() {
   const dt = CFG.DT;
   if (inkTest.on) {   // test only: scripted experiments
-    inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); };
+    inkTest.setFade = v => { fadeOv = v; }; inkTest.setInk = v => { inkOv = v; }; inkTest.openGate = i => { gateOpen.add(L.obs[i]); buildMask(maskCanvas.width, maskCanvas.height); }; inkTest.place = (type, x, y, a, p) => { tools.push(inkTest.lastTool = { type, x, y, a: a ?? Math.PI / 2, p: p ?? 1, pad: null }); }; inkTest.tools = () => tools;
     inkTest.toCss = (x, y) => toPx(x, y).map(v => v / dpr); inkTest.valid = (x, y) => validSpot({ x, y });   // the playtest bot: where to swipe, where a tool may go
     inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || dye.read, n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
       for (let j = 0; j < t.h; j++) { const y = (j + .5) / t.h * DH - M; if (y < y0 || y > y1) continue; for (let i = 0; i < t.w; i++) { const x = (i + .5) / t.w * DW - M; if (x < x0 || x > x1) continue; const k = (j * t.w + i) * 4; s += f[k] + f[k + 1] + f[k + 2]; } }
@@ -1858,9 +1858,14 @@ let stats = {};
 try { stats = JSON.parse(LS.getItem('eddy5-stats') || '{}'); } catch (e) {}
 const RETURNING = doneSet.size > 0 || Object.values(stats).some(S => S && (S.time > 20 || (S.runs || []).length));   // decided from what was saved before this visit: a level played for more than 20 s, or anything solved
 const st0 = () => (stats[L.name] = stats[L.name] || { plays: 0, time: 0, first: null, edits: 0, frames: 0, ftime: 0 });
+// every attempt's actions in level time and world units, replayable by tools/bot.py; its own key, so a full storage can't stop the stats from saving
+let actLog = {}, act = null, actKey = '';
+try { actLog = JSON.parse(LS.getItem('eddy-actlog') || '{}'); } catch (e) {}
+const r2 = v => Math.round(v * 100) / 100;
+const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
 const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : ''})`).join(' ')
   + (strokes ? ` ${strokes} swipes` : '') + (gateOpen.size ? ` gates:${[...gateOpen].length}` : '');
-function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} }
+function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} try { LS.setItem('eddy-actlog', JSON.stringify(actLog)); } catch (e) {} }
 let bestStars = {}, bestPower = {};
 try { bestStars = JSON.parse(LS.getItem('eddy5-stars') || '{}'); bestPower = JSON.parse(LS.getItem('eddy5-power') || '{}'); } catch (e) {}
 // the score uses the highest power present while the pools were filling, so turning pumps down at the end doesn't count
@@ -1901,8 +1906,8 @@ const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
 function oldRounds() { let a = []; try { a = JSON.parse(LS.getItem('eddy-rounds') || '[]'); const r1 = LS.getItem('eddy-round1'); if (r1) { a.unshift(r1); LS.setItem('eddy-rounds', JSON.stringify(a)); LS.removeItem('eddy-round1'); } } catch (e) {} return Array.isArray(a) ? a : []; }
 function buildExport(m) {   // the feedback file: this round, then every earlier round, newest first
-  const rs = oldRounds(), own = exportRound(m);
-  return rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own;
+  const rs = oldRounds(), own = exportRound(m), log = Object.keys(actLog).length ? '\n\n=== Action log (JSON) ===\n' + JSON.stringify(actLog) : '';
+  return (rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own) + log;
 }
 function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || S.time)) || Object.keys(survey).length || Object.keys(ratings).length; }
 function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
@@ -1912,8 +1917,8 @@ function freshStart() {   // play as new, like on a new phone; the feedback so f
   location.reload();
 }
 function clearFeedback() {   // erase every result and answer, this round and the earlier ones; progress and settings stay
-  stats = {}; survey = {}; ratings = {};
-  try { ['eddy-rounds', 'eddy-round1', 'eddy5-stats', 'eddy-survey', 'eddy-ratings'].forEach(k => LS.removeItem(k)); } catch (e) {}
+  stats = {}; survey = {}; ratings = {}; actLog = {}; act = null;
+  try { ['eddy-rounds', 'eddy-round1', 'eddy5-stats', 'eddy-survey', 'eddy-ratings', 'eddy-actlog'].forEach(k => LS.removeItem(k)); } catch (e) {}
 }
 function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
@@ -2136,7 +2141,7 @@ function loadLevel(i) {
   H = L.h || 20; VW = L.w || 10; setInks(L);
   tools = (L.pre || []).map(t => ({ showP: 0, ...t })); done = false; levelTime = 0; doneHint = ''; fillW = 0; fillN = 0; strokes = 0;
   resetMechanics();
-  if (L.goals) st0().plays++;
+  if (L.goals) { st0().plays++; act = { at: new Date().toISOString(), ink: inkOv ?? tune.ink ?? inkDef, fade: fadeOv ?? tune.fade ?? fadeDef, ev: [] }; actLog[L.name] = [...(actLog[L.name] || []).slice(-11), act]; actKey = ''; } else act = null;
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null, own: relInks(g.req),
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
   if (!(L === tutKeepL && L.tutAtEnd) || labFresh) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps (not the Lab's full restart)
@@ -2177,7 +2182,7 @@ function hitchStr() {   // frames that took clearly longer than usual, split by 
   return `, hitches touching ${tH}/${tN} (${pc(tH, tN)}), not touching ${oH}/${oN} (${pc(oH, oN)})`;
 }
 function complete() {
-  st0().sol = setupStr(); delete st0().last; if (L.tut) st0().tutT = { ...tutT };
+  st0().sol = setupStr(); delete st0().last; if (L.tut) st0().tutT = { ...tutT }; if (act) act.solved = r2(levelTime);
   { const f = lvFT.slice().sort((a, b) => a - b), n = f.length, mean = n ? f.reduce((a, b) => a + b, 0) / n : 0;
     const run = { at: new Date().toISOString(), t: Math.round(levelTime), build: BUILD, set: setSnap(),
       perf: n ? `mean ${mean.toFixed(1)} ms, slowest 1% ${f[Math.min(n - 1, Math.floor(n * .99))].toFixed(1)} ms, slowest ${f[n - 1].toFixed(0)} ms, water ${(levelTime > 0 ? (stepCount - lvSteps0) / levelTime : 0).toFixed(0)} steps/s` + hitchStr() : '' };
@@ -2647,7 +2652,8 @@ function bindExport(m) {   // the send, copy and save buttons for the feedback, 
   if (sb) sb.onclick = async () => {
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
-    try { await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: text }) });   // the answer can't be read, but a network failure throws
+    try { const id = new Date().toISOString(), n = Math.ceil(text.length / 45000);   // a Google Sheets cell holds 50,000 characters: a long export (the action log) goes in as several responses
+      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 45000, (k + 1) * 45000) }) });   // the answer can't be read, but a network failure throws
       survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
     catch (e) { lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
     delete sb.dataset.busy;
@@ -2890,6 +2896,7 @@ ui.addEventListener('pointermove', e => {
       const tNow = performance.now(), dtv = Math.max(4, tNow - (q.lt || tNow - 16)) / 1000; q.lt = tNow;
       const sp = Math.hypot(dx, dy) / dtv, f = Math.min(tune.swipe ?? 2, Math.max(.15, sp / SWIPE_FULL));   // fast flicks push up to 2x (the new solvers carry a push less far); a slow drag pushes less: the water under a slow finger would otherwise collect push after push and spin up far too much
       swipes.push({ x: p.x, y: p.y, dx: dx * f, dy: dy * f }); if (q.pts && q.pts.length < 200) q.pts.push([q.sx, q.sy]);
+      if (act && !done) { const w = q.w ??= [[r2(q.start.x), r2(q.start.y), r2(levelTime)]], e = w[w.length - 1]; if (Math.hypot(p.x - e[0], p.y - e[1]) > .05) w.push([r2(p.x), r2(p.y), r2(levelTime)]); }
       const mv = Math.hypot(dx, dy);
       q.dist += mv; q.total = (q.total || 0) + mv; lastStrokeT = performance.now();
       if (!q.seg) q.seg = { x: 0, y: 0, len: 0, back: 0 };   // scribbling back and forth: every turn-around after a real swipe starts a new one
@@ -2910,6 +2917,7 @@ function up(e) {
   if (!q) return;
   if (q.tool && q.tool.fresh) delete q.tool.fresh;   // a plain tap leaves it pointing up at 100%
   if (q.mode === 'swipe' && (q.seg ? q.seg.len : q.total || 0) > .6 && !done) { strokes++; markHint('stir'); }
+  if (q.w && q.w.length > 1 && act) act.ev.push({ t: q.w[0][2], s: q.w });
   if (q.mode === 'swipe' && (q.total || 0) > .6) {
     const cur = L.tut && L.tut.find(s => !tutDone.has(s.k)), lng = q.total > 5;
     if (cur && cur.k === 'swipe' && lng) flashNote('Too long: make a short swipe'); else if (cur && cur.k === 'long' && !lng) flashNote('Too short: swipe farther across');
@@ -4124,6 +4132,7 @@ function loop(now) {
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
+  if (act && !done && !ptrs.size) { const k = actSet(); if (k !== actKey) { actKey = k; act.ev.push({ t: r2(levelTime), ...JSON.parse(k) }); } }   // tools and gates as they stand once the finger is off
   if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
     if (!waterHeld()) {
     acc += real;

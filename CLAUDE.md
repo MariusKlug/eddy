@@ -87,6 +87,7 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
   - Hand solutions: Sorter 0/3 at 0.75, 2/3 at 1 (73–105 s), 3/3 from 1.25 (57 s). Around, Seesaw, Longway solve at every ink, only faster.
   - Graphics tiers 0/2/3 at 1.25 give the same results within replay noise (Paddle 6/8/7, Hidden 6/8/5 of 8).
 - **Currents and pumps can form a lid.** `force()` relaxes the velocity inside the disc toward the target, which also kills the speed across it, so sideways currents hold back rising ink.
+- **River's ring** moved from x 5 to 7.5 (Marius, 5 Dec): his solution is a drain right of where the ink crosses the river, so the ink swooshes up the right wall.
 - **River and Honey are solvable** (Marius, by hand, at ink 1 and 1.25, fade 7%), although 360 bot runs each never got ink into the ring and hand plans for Honey failed. Bot changes to both (`4c82626`, `3622029`) were reverted.
 - **Sorter** is solvable unchanged: pump (5, 6) up at `p` 1.6, gates alternating 2 s behind the colour change. At `p` 1 the blue never reaches the left ring.
 - **Seesaw** is solvable unchanged: pump (3.4, 5) aimed at the divider tip (`a` 1.26, `p` .7) plus (5.6, 8.6) up-right (`a` 1.4, `p` .5), 16 s at ink 1 and 1.25. The plume alone dies out at y 9, and two jets side by side merge and feed only one ring.
@@ -108,6 +109,8 @@ Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, 7%/
   - Plans are world coordinates, y up: `{tools: [{type, x, y, a, p}], swipes: [{t, x0, y0, x1, y1, d}], moves: [{t, k, x, y, a, p}]}`. A move changes placed tool `k` at time `t`, as a player dragging it would; search never generates moves. Pump angle `a` is radians, `p` 1 shows as 50%.
   - Random search misses narrow solutions (Sorter, Seesaw, Longway, River, Honey all solve by hand but rarely or never by search). Neither a 0/120 search nor failed hand plans prove a level unsolvable; ask Marius before changing it.
   - Fitness only counts correctly mixed ink, so on mix goals (Longway) a plan that delivers the wrong mix scores 0 and the search gets no gradient.
+- **Action log** (`eddy-actlog` in localStorage, last 12 attempts per level): each attempt is `{at, ink, fade, solved?, ev}`. `ev` holds the tool set and open gates whenever they change with no finger down (`{t, tools, gates}`, gates as `L.obs` indices), and every swipe as a path `{t, s: [[x, y, t], ...]}` in world units and level time. It is appended to the feedback export after `=== Action log (JSON) ===`. Send splits an export over 45,000 characters into several form responses headed `[part k/n <time>]`, because a Google Sheets cell holds 50,000.
+  - `bot.py log <saved feedback text> <level> [attempt] [runs]` replays an attempt at its own ink: swipes as real drags at their recorded pace, tool sets swapped in. Paste the parts in order; the headers are stripped. Checked: a recorded Around solve (14.85 s) replays 4/4 in 14.9 to 16.9 s.
 - **`tools/streaks.py <level> <seconds> <out.png> '<tune>' [drain x,y,p|-] [clip] [js]`:** a close-up screenshot for ink streaks.
 - Don't rebuild `src/` while a bot run uses `src/ink_test.html`; experiment in a worktree (`git worktree add ../eddy-exp`). `bot.py` loads the `ink_test.html` next to itself.
 - **`src/ink_test.html`:** has `window.inkTest`:
@@ -132,7 +135,7 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 ## Open items
 
 - **Strip before a release push:**
-  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `turbo`, `radial`, `readTex`, `toCss`, `valid`)
+  - `inkTest` hooks (`waterReset`, `ntools`, `dbgPush`, `lastTool`, `tools`, `turbo`, `radial`, `readTex`, `toCss`, `valid`)
   - the `EDDY_GLCHK` wrapper near the top of `v4.js`
   - `pushP` jitter (`jit`)
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.

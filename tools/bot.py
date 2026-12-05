@@ -2,10 +2,11 @@
 bot.py search <level names,...> <evals per level> [tier] [ink]           -> tools/bot_out/ink<ink>/<level>.jsonl and best.json
 bot.py replay <level names,...> <runs> <tiers,...> [inks,...] [plan ink]  -> how often the best plan (found at plan ink) solves per tier and ink
 bot.py try <level name> '<json list of plans>' <runs> [ink]              -> hand-written plans, tier 2
+bot.py log <feedback text or action-log json> <level name> [attempt, default last] [runs]  -> a player's logged attempt, at its own ink
 ink = source power, the Lab's "Ink per source" (tune.ink), default 1.
 Tools go in through inkTest.place (same objects the game makes), swipes are real pointer drags at real-time speed;
 only the waiting between actions runs fast (inkTest.turbo)."""
-import asyncio, json, math, os, random, sys, time, pathlib
+import asyncio, json, math, os, random, re, sys, time, pathlib
 from playwright.async_api import async_playwright
 
 URL = pathlib.Path(__file__).resolve().parent.parent.joinpath('src', 'ink_test.html').as_uri()
@@ -68,6 +69,16 @@ class Worker:
             await pg.mouse.move(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)
         await pg.mouse.up()
 
+    async def path(self, w):   # a logged swipe: [[x, y, level time], ...], replayed at its own pace
+        pg = self.pg; await pg.evaluate('__bot.dis()')
+        css = await pg.evaluate('w => w.map(([x, y]) => inkTest.toCss(x, y))', w)
+        await pg.mouse.move(*css[0]); await pg.mouse.down(); t0 = time.perf_counter()
+        for (x, y), p in zip(css[1:], w[1:]):
+            dt = t0 + p[2] - w[0][2] - time.perf_counter()
+            if dt > 0: await asyncio.sleep(dt)
+            await pg.mouse.move(x, y)
+        await pg.mouse.up()
+
     async def run(self, li, plan, shot=None):
         pg = self.pg; await self.ready(li)
         if plan.get('tools'): await pg.evaluate('p => { __bot.placed = []; p.forEach(t => { inkTest.place(t.type, t.x, t.y, t.a, t.p); __bot.placed.push(inkTest.lastTool); }); }', plan['tools'])
@@ -75,10 +86,14 @@ class Worker:
         mx, st, ms = None, None, 60000
         def take(st):
             nonlocal mx; mx = st['f'] if mx is None else [max(a, b) for a, b in zip(mx, st['f'])]
-        for s in sorted(plan.get('swipes', []) + plan.get('moves', []), key=lambda s: s['t']):   # a move {t, k, x?, y?, a?, p?} changes placed tool k, as a player dragging it would
+        # a move {t, k, x?, y?, a?, p?} changes placed tool k, as a player dragging it would; 'ev' is one attempt from the game's action log
+        for s in sorted(plan.get('swipes', []) + plan.get('moves', []) + plan.get('ev', []), key=lambda s: s['t']):
             await pg.evaluate(f'__bot.until({s["t"]}, {ms})'); st = await pg.evaluate('__bot.state()'); take(st)
             if st['done']: break
             if 'k' in s: await pg.evaluate('m => Object.assign(__bot.placed[m.k], Object.fromEntries(Object.entries(m).filter(([k]) => "xyap".includes(k))))', s)
+            elif 's' in s: await self.path(s['s'])
+            elif 'tools' in s: await pg.evaluate('''e => { const a = inkTest.tools(); a.length = 0; e.tools.forEach(t => a.push({ ...t, lock: !!t.lock, pad: null }));
+              const ob = inkTest.L.obs || []; ob.filter(o => o.gate).forEach((o, j) => { if (o.gate === 'tap' || o.gate.tap) __eddy.setGate(j, e.gates.includes(ob.indexOf(o))); }); }''', s)
             else: await self.swipe(s)
         while True:
             st = await pg.evaluate('__bot.state()'); take(st)
@@ -217,11 +232,20 @@ async def trial(pw, name, plans, runs, ink):
     for w in ws: await w.b.close()
 
 
+async def fromlog(pw, path, name, k, runs):
+    s = re.sub(r'\[part \d+/\d+ [^\]]*\]\n', '', pathlib.Path(path).read_text(encoding='utf-8'))   # the form gets a long export in parts; paste them in order
+    i = s.find('=== Action log')
+    att = json.JSONDecoder().raw_decode(s[s.find('{', i):] if i >= 0 else s)[0][name][k]
+    print(f'{name} attempt {k}: {att["at"]}, ink {att["ink"]:g}, fade {att["fade"]:g}, solved {att.get("solved", "no")}, {len(att["ev"])} events', flush=True)
+    await trial(pw, name, [{'ev': att['ev']}], runs, att['ink'])
+
+
 async def main():
     a = sys.argv
     async with async_playwright() as pw:
         if a[1] == 'try': await trial(pw, a[2], json.loads(a[3]), int(a[4]), float(a[5]) if len(a) > 5 else 1)
+        elif a[1] == 'log': await fromlog(pw, a[2], a[3], int(a[4]) if len(a) > 4 else -1, int(a[5]) if len(a) > 5 else 4)
         elif a[1] == 'search': await search(pw, a[2].split(','), int(a[3]), int(a[4]) if len(a) > 4 else 2, float(a[5]) if len(a) > 5 else 1)
         else: await replay(pw, a[2].split(','), int(a[3]), [int(t) for t in a[4].split(',')], [float(v) for v in a[5].split(',')] if len(a) > 5 else [1], float(a[6]) if len(a) > 6 else 1)
 
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())
