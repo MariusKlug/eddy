@@ -649,7 +649,7 @@ Object.assign(DE, {
 "paddle": "Paddel", "stick": "Stab", "line": "Linie", "no limit": "keine Grenze", "Grip": "Griff",
 "Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
 "Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
-"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß",
+"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß", "peak": "Spitze", "Show stick": "Stab zeigen", "water tint": "Wasserfarbe", "lines": "Linien",
 "Swirl boost, 2 cells": "Wirbelverstärkung, 2 Zellen", "Swirl boost, 4 cells": "Wirbelverstärkung, 4 Zellen", "Swirl boost, 8 cells": "Wirbelverstärkung, 8 Zellen", "Swirl boost, 16 cells": "Wirbelverstärkung, 16 Zellen",
 "measure": "messen"
 });
@@ -1338,8 +1338,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-05 22:17 UTC 69c1cff';
-const VERSION = '6.01';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-05 22:43 UTC f76bd51';
+const VERSION = '6.05';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1357,7 +1357,7 @@ try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch 
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], ...Object.fromEntries([2, 4, 8, 16].map(n => ['curl' + n, [null, ...Array.from({ length: 40 }, (_, i) => (i + 1) / n)]])),   /* 0 to 40/n (Marius, 5 Dec): one size alone at 40 stayed bounded, all four at 20 ran wild */rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
-  pshape: [null, 'line'], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
+  pshape: [null, 'line'], pshow: [null, true], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -1728,7 +1728,7 @@ const P = {
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
       for(int i=0;i<8;i++) for(int j=0;j<8;j++) s+=texture(uTexture,o+(vec2(float(i),float(j))+.5)/vec2(128.,256.)).rgb;
       fragColor=vec4(clamp(s/64./4.,0.,1.),1.); }`),   // test only: the board's ink, in 16x32 block averages
-  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK;` + HASH + `
+  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint;` + HASH + `
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
@@ -1737,12 +1737,13 @@ const P = {
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       vec3 n=normalize(vec3(r0-l0,t0-b0,length(dyeTexel)));
       c*=clamp(n.z+.7,.7,1.);
-      if(look>.5){   // 'lines' look: fronts and folds glow, the body of the ink stays dim
+      if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
         float g=length(vec2(r0-l0,t0-b0)), m=max(c.r,max(c.g,c.b));
         vec3 hue=c/max(m,1e-3)*min(m,1.);
-        c=hue*(.2+2.8*clamp(g*8.,0.,1.));
+        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look);
       }
-      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*(look>.5?.45:glowK); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
+      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
+      c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
       float m=texture(uMask,uv).r; vec2 e=maskTexel*1.5;
       float gx=texture(uMask,uv+vec2(e.x,0.)).r-texture(uMask,uv-vec2(e.x,0.)).r;
       float gy=texture(uMask,uv+vec2(0.,e.y)).r-texture(uMask,uv-vec2(0.,e.y)).r;
@@ -1819,14 +1820,14 @@ const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stret
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: 0, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
 function setContrast(k) { if (!CURVES[k]) return; lookContrast = k; try { LS.setItem('eddy-contrast2', k); } catch (e) {} if (curveT) { curveT.y = curveT.y.map((_, i) => CURVES[k](i / 16)); if (curveT.save) curveT.save(); else setInks(L); } }
 function setGlowLv(k) { if (!GLOWS[k]) return; lookGlow = k; try { LS.setItem('eddy-glowlv', k); } catch (e) {} if (curveT) { curveT.glow = GLOWS[k]; if (curveT.save) curveT.save(); } }
-function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y.map(y => y * curveT.pk)); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); if (prog.u.wtint) gl.uniform1f(prog.u.wtint, curveT ? curveT.wt : 0); gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -1943,12 +1944,15 @@ if (curveT) addEventListener('load', () => {
     <label style="display:flex;gap:6px;align-items:center;height:18px">ink brightness <input id="cv-ib" type="range" min=".2" max="1.2" step=".02" style="flex:1;height:14px;margin:0"><span id="cv-ibv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">whiteness counts <input id="cv-wb" type="range" min="0" max="5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wbv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">glow <input id="cv-g" type="range" min="0" max="2.5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">peak <input id="cv-pk" type="range" min=".3" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-pkv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">ink gets white <input id="cv-wc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wcv" style="min-width:4ch;text-align:right"></span></label>
     <label style="display:flex;gap:6px;align-items:center;height:18px">glow gets white <input id="cv-gc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gcv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">water tint <input id="cv-wt" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wtv" style="min-width:4ch;text-align:right"></span></label>
+    <label style="display:flex;gap:6px;align-items:center;height:18px">lines <input id="cv-ln" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-lnv" style="min-width:4ch;text-align:right"></span></label>
     <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><button id="cv-x" style="${st}">close</button><button id="cv-rs" style="${st}">reset</button></div></div>`;
   document.body.appendChild(box); box.style.display = 'none'; curveT.box = box;   // display, not the hidden attribute: the box's own display:flex would override hidden
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
-  const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i); }, at = a => shape(a / C.span);
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
+  const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return (C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i)) * C.pk; }, at = a => shape(a / C.span);
   curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
   C.draw = () => {
@@ -1961,15 +1965,15 @@ if (curveT) addEventListener('load', () => {
     g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([4 * r, 4 * r]); g.beginPath(); for (let i = 0; i <= 64; i++) { const x = X * i / 64; g.lineTo(px(x), py(1 - Math.exp(-2.2 * x))); } g.stroke(); g.setLineDash([]);
     if (C.max) { g.strokeStyle = '#ffcf5a'; g.beginPath(); g.moveTo(px(Math.min(C.max, X)), 0); g.lineTo(px(Math.min(C.max, X)), Hh); g.stroke(); }
     g.strokeStyle = '#fff'; g.lineWidth = 2 * r; g.beginPath(); for (let i = 0; i <= 96; i++) { const x = X * i / 96; g.lineTo(px(x), py(at(x))); } g.stroke();
-    g.fillStyle = '#fff'; C.y.forEach((y, i) => { const x = C.span * i / 16; if (x <= X) { g.beginPath(); g.arc(px(x), py(y), 3 * r, 0, 6.3); g.fill(); } });
+    g.fillStyle = '#fff'; C.y.forEach((y, i) => { const x = C.span * i / 16; if (x <= X) { g.beginPath(); g.arc(px(x), py(y * C.pk), 3 * r, 0, 6.3); g.fill(); } });
     g.fillStyle = 'rgba(232,242,255,.7)'; g.font = `${10 * r}px Outfit,sans-serif`; for (let i = 1; i <= 4; i++) g.fillText(String(+(X * i / 4).toFixed(2)), px(X * i / 4) - 18 * r, Hh - 2 * r);
     const sw = sv.clientWidth * r, sh = sv.clientHeight * r; sv.width = sw; sv.height = sh; const q = sv.getContext('2d'), bh = sh / 3;
     INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
     $('cv-i').textContent = 'drag graph to draw · drag panel to move · yellow: thickest · bars: pixels per amount · dashed: soft';
-    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
+    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-pk').value = C.pk; $('cv-pkv').textContent = Math.round(C.pk * 100) + '%'; $('cv-wt').value = C.wt; $('cv-wtv').textContent = Math.round(C.wt * 100) + '%'; $('cv-ln').value = C.ln; $('cv-lnv').textContent = Math.round(C.ln * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
-  const setY = e => { const b = cv.getBoundingClientRect(), a = (e.clientX - b.left) / b.width * C.plot, i = Math.round(a / C.span * 16), y = 1 - (e.clientY - b.top - 6) / (b.height - 12); if (i >= 0 && i <= 16) C.y[i] = Math.max(0, Math.min(1, y)); C.draw(); };
+  const setY = e => { const b = cv.getBoundingClientRect(), a = (e.clientX - b.left) / b.width * C.plot, i = Math.round(a / C.span * 16), y = 1 - (e.clientY - b.top - 6) / (b.height - 12); if (i >= 0 && i <= 16) C.y[i] = Math.max(0, Math.min(1, y / C.pk)); C.draw(); };
   cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); setY(e); }; cv.onpointermove = e => { if (e.buttons || e.pressure) setY(e); }; cv.onpointerup = () => save();
   box.addEventListener('pointerdown', e => e.stopPropagation()); box.addEventListener('touchstart', e => e.stopPropagation());
   const place = () => { box.style.transform = `translate(${C.ox || 0}px,${C.oy || 0}px)`; }; place();
@@ -1982,11 +1986,11 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef; C.wc = C.gc = 1; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = C.ln = 0; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
-  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); };
+  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); };
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
@@ -2150,7 +2154,7 @@ function buildSim() {
 const isDyn = o => !!(o.spin || o.slide);
 const gateOpen = new Set(), litSet = new Set(), srcUsed = new Map(), portalMix = new Map();
 const gateIsOpen = o => gateOpen.has(o);
-const dynA = new Float32Array(32), dynB = new Float32Array(32); let nDyn = 0;
+const dynA = new Float32Array(32), dynB = new Float32Array(32); let nDyn = 0, nObs = 0;   // nObs: the level's shapes, which come before the finger sticks
 function updateDyn() {
   nDyn = 0; const t = levelTime;
   for (const o of L.obs || []) {
@@ -2164,6 +2168,7 @@ function updateDyn() {
     dynB[i] = ang; dynB[i + 1] = o.spin || 0; dynB[i + 2] = vx; dynB[i + 3] = vy;
     o.cx = x; o.cy = y; o.ca = ang; nDyn++;
   }
+  nObs = nDyn;
   if (tune.swm && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
     const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
     dynA.set([q.last.x, q.last.y, tune.prad ?? .6, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
@@ -2173,7 +2178,7 @@ function setDyn(pr) {
   if (u.uW !== undefined) gl.uniform3f(u.uW, DW, DH, M);
   if (u.kC !== undefined) gl.uniform1f(u.kC, kCells);
   if (u.nDyn === undefined) return;
-  gl.uniform1i(u.nDyn, nDyn);
+  gl.uniform1i(u.nDyn, pr === P.display && !tune.pshow ? nObs : nDyn);   // the stick is drawn only on request: touch input arrives a few frames late, so a drawn stick trails the finger (Marius)
   if (nDyn) { gl.uniform4fv(u.dA, dynA); gl.uniform4fv(u.dB, dynB); }
 }
 const FX_T = { filter: 1, conv: 2, thick: 3 };
@@ -2575,7 +2580,7 @@ function render(t) {
   bloom();
   P.display.bind(); setPal(P.display); setCam(P.display);
   gl.uniform2f(P.display.u.texelSize, 1 / cw, 1 / ch);
-  gl.uniform2f(P.display.u.dyeTexel, dye.tx, dye.ty); gl.uniform1f(P.display.u.look, lookLines ? 1 : 0);
+  gl.uniform2f(P.display.u.dyeTexel, dye.tx, dye.ty); gl.uniform1f(P.display.u.look, lookLines ? 1 : curveT ? curveT.ln : 0);
   gl.uniform2f(P.display.u.maskTexel, 1 / maskCanvas.width, 1 / maskCanvas.height);
   gl.uniform1i(P.display.u.uTexture, dye.read.attach(0));
   gl.uniform1i(P.display.u.uBloom, bloomA.attach(1));
@@ -5040,7 +5045,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-05 22:17 UTC 69c1cff') return null;
+  if (cur === '2026-12-05 22:43 UTC f76bd51') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5590,6 +5595,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['swfull', 'Full push from', TUNE.swfull, v => (v ?? SWIPE_FULL) + ' /s' + (v === null ? ' · default' : ''), () => !tune.swm],
   ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => !tune.swm],
   ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm],
+  ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm && !tune.pshape],
   ['prad', 'Stick radius', TUNE.prad, v => (v ?? .6) + (v === null ? ' · default' : ''), () => tune.swm && !tune.pshape],
   ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
