@@ -60,7 +60,7 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 - It replaced pushed ink because the point scatter itself makes the fine streaks along cell edges in slow water (`docs/water.md`, "Fine streaks"). Pushed and copied stay in the water window ("Ink") to compare.
 - Anything that makes ink negative breaks `spread` (see the dither note below).
 - Leaves a faint pattern that repeats every water cell where pixel edges sit exactly on cell edges (x: 5 px per cell exactly): uniform ink got ±8% in the outer pixel columns of cells within 2 s, depending on flow direction. Cause in `cou()`/`V()` not found.
-- **Swirls mix the ink** (`tmix`) trades ink one water cell away, which never touches a pattern repeating every cell, so in mixed eddies that pattern was all the detail left (Marius: grid inside eddy rings). It now also trades with the next pixel (shares capped .15 and .1, four sides add up to at most 1, so ink stays ≥ 0). Worst 80 px tile, cell pattern: tmix 1 2.2% → 0.8% (off 0.7%), tmix 4 1.3% → 0.2%.
+- **Swirls mix the ink** (`tmix`) trades ink one water cell away, which never touches a pattern repeating every cell, so in mixed eddies that pattern was all the detail left (Marius: grid inside eddy rings). It now also trades with the next pixel (shares capped .15 and .1, four sides add up to at most 1, so ink stays ≥ 0). Worst 80 px tile, cell pattern: tmix 1 2.2% → 0.8% (off 0.7%), tmix 4 1.3% → 0.2%. Water window row, 0 to 4, default 1. Marius: higher values make a plateau in the middle of a swirl with a darker ring around it rather than mixing.
 
 ### Pushed ink (`pushP`, the old way, water window only)
 
@@ -74,6 +74,7 @@ Drains and ring pulls behave like the original: no local compensation, and they 
   - Weighted Jacobi (0.8, `uKeep` .2 in `P.pressure`; the water's own pass sets 0): plain Jacobi never removes a checkerboard squeeze, which is why passes beyond 4 did nothing (5 Dec).
   - Used by carried ink too, which needs it more: carried ink shows exactly the squeeze that is left.
   - Not yet tested with drains.
+  - Each pass reaches about one cell farther, so a few passes remove cell-sized squeeze and more remove it across whole swirls. The swirl boost is not free of squeeze and the water's 24 passes leave its wide part, so water leaks out of swirl cores and the ink there thins. Measured 5 Dec (Swiping 2, two stir circles, Marius's settings), squeeze left in the cores (top 5% spin), with skip cell wiggles: 0 passes 2.3, 2 1.6, 8 0.68, 32 0.19; without skip cell wiggles 0.67 at 0 passes and 0.19 at 32. That is why Marius sees no change above 2 passes without skip cell wiggles, and fuller swirls up to 32 with it.
 - **Per-edge speeds** (`rt0`, fixed on since 5 Dec; smooth speeds `vsm` and keep even `vn` are only reachable through `inkTest`): the ink reads each edge speed blended only along its own axis, so the flow inside a cell squeezes nowhere. The old blend in both directions left vertical streaks and made unsqueeze passes beyond 2 useless; now 0 passes shows worms, 8 is clean, 32 cleaner.
 - **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
 
@@ -92,7 +93,7 @@ Whiteness cap (curve panel, "ink gets white" `wc` and "glow gets white" `gc`, bo
   - Two fingers still start a pinch, so in practice it is one stick.
 - **"water" button:** opens a small movable water window (`WATER_ROWS`, `renderWater`). Rows:
   - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
-  - swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, 0 to 40, off by default): the same boost on the spin averaged over that many cells (mipmaps of `curlT`), not multiplied by the size as in the textbook, because big swirls lose almost nothing to the grid and that ran away (median speed 20 → 200 at 16 cells, 14). Measured 5 Dec: 14 on any one size gives similar speeds (fastest 1% 100–120 /s, off 70); one size at 40 stays bounded (180–190); all four at 20 run wild (median 100).
+  - swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, 0 to 40/n in 40 steps (Marius), off by default; he would use only the 4-cell one): the same boost on the spin averaged over that many cells (mipmaps of `curlT`), not multiplied by the size as in the textbook, because big swirls lose almost nothing to the grid and that ran away (median speed 20 → 200 at 16 cells, 14). Measured 5 Dec: 14 on any one size gives similar speeds (fastest 1% 100–120 /s, off 70); one size at 40 stays bounded (180–190); all four at 20 run wild (median 100).
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)
   - ink: carried, pushed or classic (`inkc`: null, `'push'`, `true`; classic is the copied ink from `0c9d134`), each with fixed settings, for comparison
   - ink: unsqueeze (`macn`), used by carried and pushed
@@ -158,5 +159,9 @@ On Windows, ANGLE translates every shader to HLSL. Some valid GLSL crashes the D
 - **Unresolved report:** in classic, the ink seemed to trail behind the dots (white particles). Marius offered a video.
 - **Untested:** unsqueeze with drains by hand (every Lab level runs 2 s without errors, 5 Dec).
 - **Decision pending:** whether pushed and classic ink (and the push code), thick and pressure memory stay in the water window.
-- **Perf readout:** "water step alone" forces the GPU to finish before and after one step, so it adds CPU and GPU time that overlap in play; 20 ms there with 60 fps is not a contradiction. The probe stalls one frame per second while the readout is open.
+- **Perf readout:**
+  - The live lines use the graphics timer (`EXT_disjoint_timer_query_webgl2`). Each result carries its own step count because results arrive frames late. The graphics lines show only while the busy time stays ≤ 100%. Some drivers count waiting time, which made 20 ms per step at 60 fps on Marius's S24.
+  - The old stalling probe ("water step alone") is gone: it added script and graphics time that overlap in play.
+  - "measure" in the water window: `measureCost()` runs 40 steps back to back between two waits for the GPU, with and without unsqueeze and swirl mixing, and 40 pictures. The water jumps about 3 s ahead. The GPU runs at full clock there, so the steps cost less than the in-play timer shows (desktop: 0.21 vs 0.8 ms per step).
+- **Swirl boost tips symmetric scenes:** the boost formula is mirror-exact (checked), but it amplifies tiny rounding asymmetries. Drains tutorial, nothing touched, 40 s: without boost the flow stays mirror-symmetric (< 0.1%). With boost, 15% antisymmetric at 5 s, or 30% with skip cell wiggles (75% by 10 s). Both runs with skip cell wiggles leaned right (ink centre +0.1) from 10 to 30 s, and one swung left at 40 s. Same scene, same rounding, same side.
 - **Changelog:** Marius keeps one as a claude.ai doc. Note changes for it.

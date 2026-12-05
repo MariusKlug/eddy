@@ -62,7 +62,7 @@ const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults onc
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], ...Object.fromEntries([2, 4, 8, 16].map(n => ['curl' + n, [null, ...Array.from({ length: 40 }, (_, i) => i + 1)]])),   /* 0 to 40: one size alone at 40 stays bounded, all four at 20 run wild (5 Dec) */rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40], ...Object.fromEntries([2, 4, 8, 16].map(n => ['curl' + n, [null, ...Array.from({ length: 40 }, (_, i) => (i + 1) / n)]])),   /* 0 to 40/n (Marius, 5 Dec): one size alone at 40 stayed bounded, all four at 20 ran wild */rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, 'push', true], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -1148,7 +1148,6 @@ function step(dt) {
   gl.uniform1i(P.divergence.u.nD, dl.length / 4);
   if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl));
   blit(div);
-  perfMark('s0');
 
   P.clear.bind();
   gl.uniform1i(P.clear.u.uTexture, press.read.attach(0));
@@ -1170,7 +1169,6 @@ function step(dt) {
   gl.uniform1i(P.gradient.u.uVelocity, vel.read.attach(1));
   gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient);
   blit(vel.write); vel.swap();
-  perfMark('s1');
   if (inkTest.cap) { inkTest.capOut = inkTest.velStats(); inkTest.cap = false; }
 
   P.advect.bind(); setDyn(P.advect);   // the water carries itself, then the ink
@@ -4130,33 +4128,37 @@ function importLevel() {
 
 // ================================================================ loop
 let lastInk = new Map();
-let probe = null, probeNext = false, pStep = [], pSolve = [];
-const TQ = gl.getExtension('EXT_disjoint_timer_query_webgl2');   // graphics time without stalling; Firefox and some phones lack it, then the stalling probe below stands in
-let tqOpen = [], pGW = 0, pGR = 0, pCW = 0, pCR = 0, pNW = 0, pCF = 0;
-function tqRun(k, f) {
+const TQ = gl.getExtension('EXT_disjoint_timer_query_webgl2');   // graphics time without stalling; Firefox and Safari lack it
+let tqOpen = [], pGW = 0, pGR = 0, pCW = 0, pCR = 0, pNW = 0, pCF = 0, pGN = 0, pGF = 0, pMeas = '';
+function tqRun(k, f, n) {
   const q = TQ && perfOn && tqOpen.length < 16 ? gl.createQuery() : null;
   if (q) gl.beginQuery(TQ.TIME_ELAPSED_EXT, q);
   const t = performance.now(); f(); const c = performance.now() - t;
   if (k) pCR += c; else pCW += c;
-  if (q) { gl.endQuery(TQ.TIME_ELAPSED_EXT); tqOpen.push([q, k]); }
+  if (q) { gl.endQuery(TQ.TIME_ELAPSED_EXT); tqOpen.push([q, k, n]); }
 }
-function tqPoll() {
+function tqPoll() {   // results arrive frames later: each carries its own step count, so time and count always come from the same frames
   if (!tqOpen.length) return;
   const bad = gl.getParameter(TQ.GPU_DISJOINT_EXT);
-  tqOpen = tqOpen.filter(([q, k]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
-    if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) pGR += g; else pGW += g; } gl.deleteQuery(q); return false; });
+  tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
+    if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
+}
+function measureCost() {   // the water window's "measure": 40 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 40; the water jumps ~3 s ahead
+  const N = 40, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
+  const with_ = o => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => step(CFG.DT)); for (const k in o) tune[k] = keep[k] ?? null; return t; };
+  with_({}); const all = with_({}), unsq = all - with_({ macn: 0 }), mix = all - with_({ tmix: 0 }), pic = time(() => render(simTime)), F = Math.round(fpsCap || screenHz);
+  pMeas = `measured: water step ${all.toFixed(2)} ms (of it unsqueeze ${unsq.toFixed(2)}, swirl mixing ${mix.toFixed(2)}), picture ${pic.toFixed(2)} ms\n` +
+    `so at ${stepHz} steps/s and ${F} fps the device is busy ${((all * stepHz + pic * F) / 10).toFixed(0)}% of the time\n`;
+  setPerf(true);
 }
 function perfSync() {   // wait until the graphics chip has finished everything queued so far (reading back one pixel forces that)
   if (!perfSync.fb) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     perfSync.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, perfSync.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); perfSync.px = new Uint8Array(4); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, perfSync.fb); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, perfSync.px);
 }
-function perfMark(k) { if (probe) { perfSync(); probe[k] = performance.now(); } }
 function simStep() {
-  if (probeNext) { probeNext = false; probe = {}; perfMark('a'); }   // once a second, with the readout open: time one whole water step and its solver
   applyForces();
   step(CFG.DT);
-  if (probe) { perfMark('b'); pStep.push(probe.b - probe.a); if (probe.s1) pSolve.push(probe.s1 - probe.s0); if (pStep.length > 5) pStep.shift(); if (pSolve.length > 5) pSolve.shift(); probe = null; }
   simTime += CFG.DT; levelTime += CFG.DT; stepCount++;
   if (L.goals && !window.__eddyPause) st0().time += CFG.DT;
   measureAcc += CFG.DT;
@@ -4266,7 +4268,7 @@ function loop(now) {
     acc += real;
     let n = Math.min(4, Math.max(0, Math.round(acc / CFG.DT)));
     if (inkTest.turbo) n = inkTest.turbo;   // test only: many steps per picture   // round, not floor: a refresh that comes a hair early still gets its step
-    if (n) tqRun(0, () => { for (let i = 0; i < n; i++) simStep(); }); pNW += n;
+    if (n) tqRun(0, () => { for (let i = 0; i < n; i++) simStep(); }, n); pNW += n;
     acc -= n * CFG.DT; if (Math.abs(acc) > CFG.DT) acc = 0;
     } else acc = 0;
     if (previewWanted()) velSample();
@@ -4295,11 +4297,11 @@ function perfTick(lt, real) {
   if (pT >= 1) {
     const el = $('perf');
     el.hidden = false;
-    const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '–';
+    const gb = (pGW / Math.max(1, pGN) * pNW + pGR / Math.max(1, pGF) * pFrames) / pT / 10;   // graphics busy %, from the frames whose timers came back
     el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
-      (TQ ? `water step: script ${(pCW / Math.max(1, pNW)).toFixed(1)} ms, graphics ${(pGW / Math.max(1, pNW)).toFixed(1)} ms\npicture: script ${(pCR / pFrames).toFixed(1)} ms, graphics ${(pGR / pFrames).toFixed(1)} ms\n` +
-        `busy: script ${(pCF / pT / 10).toFixed(0)}%, graphics ${((pGW + pGR) / pT / 10).toFixed(0)}% of the time\n`
-      : `water step alone ${avg(pStep)} ms, of it solver ${avg(pSolve)} ms (script and graphics in turn, no graphics timer here)\nscript busy ${(pCF / pT / 10).toFixed(0)}% of the time\n`) +
+      `water step: script ${(pCW / Math.max(1, pNW)).toFixed(1)} ms` + (TQ && pGN && gb <= 100 ? `, graphics ${(pGW / pGN).toFixed(1)} ms\npicture: script ${(pCR / pFrames).toFixed(1)} ms, graphics ${(pGR / Math.max(1, pGF)).toFixed(1)} ms\n` +
+        `busy: script ${(pCF / pT / 10).toFixed(0)}%, graphics ${gb.toFixed(0)}% of the time\n`
+      : `\nbusy: script ${(pCF / pT / 10).toFixed(0)}% of the time; graphics: ${TQ ? 'this timer counts waiting too' : 'no timer'} here, use "measure" in the water window\n`) + pMeas +
       `full-precision blending: ${FLT_LIN ? 'yes' : 'no'}${R32 ? '' : ', no full-precision targets'}\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
@@ -4307,7 +4309,7 @@ function perfTick(lt, real) {
       `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : PHYS[phys].name + (physPref === 'auto' ? ' (auto)' : '')}\n` +
       `${devLine()}\n` +
       `frame cap ${fpsCap ? +fpsCap.toFixed(1) + ' fps' : 'none'}${tune.fps !== null ? ' (tuned)' : ''}  steps ${stepHz}/s${tune.steps ? ' (tuned)' : ''}`;
-    pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0; probeNext = !TQ; pGW = pGR = pCW = pCR = pNW = pCF = 0;
+    pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0; pGW = pGR = pCW = pCR = pNW = pCF = pGN = pGF = 0;
   }
 }
 $('title').addEventListener('click', () => openMenu('levels'));
@@ -4320,7 +4322,6 @@ const TUNE_ROWS = [
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
   ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
-  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 4) + ' px' + (v === null ? ' · default' : '')],
   ['rout', 'Solved ring: ink out', TUNE.rout, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
   ['rdec', 'Solved ring: fades', TUNE.rdec, v => (v ?? .4) + '/s' + (v === null ? ' · default' : '')],
@@ -4330,12 +4331,13 @@ const TUNE_ROWS = [
 const WATER_ROWS = [   // the water's own properties (Lab testing): its own small panel, opened from the tuning panel
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
   ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
-  ...[2, 4, 8, 16].map(n => ['curl' + n, 'Swirl boost, ' + n + ' cells', TUNE['curl' + n], v => v ? v : 'off · default']),
+  ...[2, 4, 8, 16].map(n => ['curl' + n, 'Swirl boost, ' + n + ' cells', TUNE['curl' + n], v => v ? String(+v.toFixed(2)) : 'off · default']),
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
   ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
   ['inkc', 'Ink', TUNE.inkc, v => v === true ? 'classic' : v === 'push' ? 'pushed' : 'carried · default'],
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
+  ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
 const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth entry: shown only for that swipe mode and paddle shape
   ['swm', 'Swipe', TUNE.swm, v => v ? 'paddle' : 'classic · default'],
@@ -4367,7 +4369,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   }
   const val = r => { const v = tune[r[0]] ?? null; return r[3](v).replace(' · default', ''); };
   p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tune[r[0]] ?? null))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="text-align:right;white-space:nowrap;${tune[r[0]] != null ? 'color:#ffcf5a' : 'opacity:.75'}">${val(r)}</span>`).join('') +
-    `</div><div style="display:flex;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${st}">close</button><button id="wp-reset" style="${st}">defaults</button><span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
+    `</div><div style="display:flex;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${st}">close</button><button id="wp-reset" style="${st}">defaults</button>${id === 'waterp' ? `<button id="wp-meas" style="${st}">measure</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
     inp.addEventListener('input', () => {
@@ -4378,6 +4380,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   });
   p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) tune[k] = null; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} renderSmall(id); };
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
+  if (id === 'waterp') p.querySelector('#wp-meas').onclick = measureCost;
 }
 function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function tuneVal(k) { return k === 'gfx' ? qPref : tune[k]; }
