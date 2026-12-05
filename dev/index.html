@@ -553,7 +553,7 @@ Object.assign(DE, {
 "Use the slider under it: set the pull low, then high": "Nimm den Regler darunter: Stell den Sog erst schwach, dann stark",
 "Drag the arrows handle to move it a good way": "Zieh am Pfeil-Griff und verschieb ihn ein gutes Stück",
 "Use the slider under it: set the strength low, then high": "Nimm den Regler darunter: Stell die Stärke erst schwach, dann stark",
-"Turn it with the crosshair: once to the left, once to the right": "Dreh sie mit dem Fadenkreuz: einmal nach links, einmal nach rechts",
+"Turn it with the crosshair: once to the right, once to the left": "Dreh sie mit dem Fadenkreuz: einmal nach rechts, einmal nach links",
 "Place all 3 tools: two pumps and a drain": "Platzier alle 3 Werkzeuge: zwei Pumpen und einen Abfluss",
 "Drag its dot: around to aim it, farther out or in to change the strength": "Zieh ihren Punkt: herum zum Zielen, weiter raus oder rein für die Stärke",
 "Drag the dot around: now it only turns, the strength stays": "Zieh den Punkt herum: Jetzt dreht sie sich nur, die Stärke bleibt",
@@ -631,18 +631,19 @@ Object.assign(DE, {
 "Skip cell wiggles": "Zellzittern ignorieren",
 "Swirl boost": "Wirbelverstärkung",
 "Slows down": "Bremst ab",
-"Wind": "Wind",
-"Wind size": "Windgröße",
-"Small gusts": "Kleine Böen",
-"Gusts change": "Böen ändern sich",
-"Gusts travel": "Böen wandern",
+"Thick (viscosity)": "Zäh (Viskosität)",
+"Pressure memory": "Druckgedächtnis",
+"copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard",
+"Ink: speeds in a cell": "Tinte: Tempo in einer Zelle", "blended (old)": "gemischt (alt)", "per edge · default": "je Kante · Standard",
 "water": "Wasser",
 "defaults": "Standard",
 "none": "keine",
 "close": "schließen",
 "Ink: unsqueeze": "Tinte: entstauchen",
 "passes": "Durchgänge",
-"yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben"
+"yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben",
+"Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
+"Set it to full strength": "Stell ihn auf volle Stärke"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -1175,6 +1176,7 @@ body.menu-open #top > :not(#lcol),body.menu-open #helpb{visibility:hidden}
 #menu .seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:2px 0}#menu .seg span{flex:1 0 100%;font-size:13px;opacity:.75;margin-bottom:2px}#menu .seg button{flex:1;height:40px;padding:0 8px}#menu .seg button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}
 #menu .set.choose button{height:auto;min-height:54px;padding:8px 16px;gap:10px}#menu .set.choose button b{font-weight:600}#menu .set.choose button span{flex:1;text-align:left}#menu .set.choose button i{font-style:normal;opacity:0;color:#f2c36b;font-size:18px}#menu .set.choose button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .set.choose button.on i{opacity:1}
 #menu .set button[aria-pressed=true] span{opacity:1;color:#bfe8c8}
+#set-send{background-image:linear-gradient(90deg,rgba(159,230,168,.28) var(--p,0%),transparent var(--p,0%))}
 #menu textarea{width:100%;min-height:160px;margin-top:8px;background:rgba(255,255,255,.05);color:#dfe;border:1px solid rgba(255,255,255,.15);border-radius:10px;font:12px/1.4 ui-monospace,monospace;padding:10px;user-select:text;-webkit-user-select:text}
 #menu .ver{margin:18px 0 6px;text-align:center;font-size:12px;opacity:.45;letter-spacing:.02em}#menu .reset,#menu .fbclear{display:block;margin:4px 0 0;padding:0 16px;font-size:14px;background:none;width:100%;border-radius:14px;text-align:left;opacity:.75}
 #menu .reset[data-armed],#menu .fbclear[data-armed]{opacity:1;border-color:rgba(255,150,170,.7);color:#ffc0cc}
@@ -1239,7 +1241,7 @@ body.editing #bottom{display:none}
 #meter .pw{gap:8px;padding:0;position:relative}#meter .pw b{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);text-align:right;font-variant-numeric:tabular-nums}   /* the bar sits dead centre, the number hangs off its left and grows leftwards */
 @media (max-width:400px){#meter .strip{width:104px}#meter .pw b{font-size:14px;right:calc(100% + 6px)}}
 #teach .lnote{margin:14px 0 6px;font-size:14px;color:rgba(220,228,250,.75)}#teach .lnotebox{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid rgba(220,230,255,.22);background:rgba(255,255,255,.04);color:#e8eefc;font:15px/1.4 Outfit,sans-serif;resize:vertical}
-body.zen2 #top,body.zen2 #bottom,body.zen2 #side>:not(#zen),body.zen2 #tutl,body.zen2 #helpb,body.zen2 #lcol,body.zen2 #perf,body.zen2 #lookp,body.zen2 #spot,body.zen2 #hint{visibility:hidden!important;pointer-events:none!important}body.zen2 #zen{opacity:.35;background:transparent;border-color:rgba(200,210,230,.15)}
+body.zen2 #top,body.zen2 #bottom,body.zen2 #side>:not(#zen),body.zen2 #tutl,body.zen2 #helpb,body.zen2 #lcol,body.zen2 #perf,body.zen2 #lookp,body.zen2 #spot,body.zen2 #hint,body.zen2 #done{visibility:hidden!important;pointer-events:none!important}body.zen2 #zen{opacity:.35;background:transparent;border-color:rgba(200,210,230,.15)}
 </style>
 <script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>
 </head>
@@ -1326,8 +1328,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-05 09:19 UTC 5dbd96b';
-const VERSION = '5.93';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-05 10:13 UTC ae8545e';
+const VERSION = '5.94';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1342,8 +1344,8 @@ let tune = { fps: null, steps: null, grid: null, passes: null, ink: null, fade: 
 const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults once the ink stopped vanishing: 1x ink, 7%/s fading, curve stretch 3, swirl mixing on (Marius, 4 Dec)
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
-for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain']) delete tune[k];   // solvers that were tried and dropped (docs/water.md)
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], vsm: [null, 1, 2], wgrid: [null, true], vcs: [null, true], macn: [0, 2, 4, null, 16, 32], curl: [0, 2, 4, 7, 10, null, 20, 28, 40], vdiss: [0, .05, .1, null, .5, 1, 2], wind: [null, .5, 1, 2, 3, 5, 8, 12], wsize: [.08, .15, .25, null, .7, 1.2], woct: [1, null, 3, 4], wchg: [.03, .07, null, .3, .6, 1.2], wtrav: [null, .05, .1, .2, .4], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
+for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], tmix: [null, 0, 1, 2, 4, 8, 16], vsm: [null, 1, 2], wgrid: [null, true], vcs: [null, true], macn: [0, 2, 4, null, 16, 32], curl: [0, 2, 4, 7, 10, null, 20, 28, 40], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], inkc: [null, true], rt0: [false, null], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -1400,7 +1402,7 @@ const INK_PRESETS = [['Ember', [222, 157, 20]], ['Classic', [214, 327, 39]], ['W
 const SAT_INK = .74;
 function hsv(h, sat) { const f = n => { const k = (n + h / 60) % 6; return 1 - sat * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)]; }
 const luma = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
-const HUE_NAMES = [[0, 'red'], [22, 'orange'], [42, 'gold'], [58, 'yellow'], [90, 'lime'], [128, 'green'], [158, 'teal'], [178, 'cyan'], [198, 'sky'], [218, 'blue'], [255, 'violet'], [285, 'purple'], [308, 'magenta'], [330, 'pink'], [348, 'red']];
+const HUE_NAMES = [[0, 'red'], [22, 'orange'], [42, 'gold'], [58, 'yellow'], [90, 'lime'], [150, 'green'], [172, 'teal'], [186, 'cyan'], [198, 'sky'], [218, 'blue'], [255, 'violet'], [285, 'purple'], [308, 'magenta'], [330, 'pink'], [348, 'red']];
 const hueName = h => { h = ((h % 360) + 360) % 360; let b = HUE_NAMES[0]; for (const e of HUE_NAMES) { const d = x => Math.min(Math.abs(x - h), 360 - Math.abs(x - h)); if (d(e[0]) < d(b[0])) b = e; } return b[1]; };
 let inkB = .62, inkWB = .35, curveNow = null;   // inkB: how bright one unit of ink is; inkWB: how much whiteness counts; curveNow: the Lab's live curve, so the balance follows it
 try { inkB = +LS.getItem('eddy-inkb2') || .62; const w = LS.getItem('eddy-inkwb2'); if (w !== null) inkWB = +w; } catch (e) {}   // '2': new defaults 0.62 and 0.35 replace older saved values once
@@ -1503,8 +1505,9 @@ const pushP = link(compile(gl.VERTEX_SHADER, `#version 300 es
 precision highp float; precision highp sampler2D;
 uniform sampler2D uSrc; uniform sampler2D uVel; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform ivec2 uN;
 out vec4 vC; out vec2 vP;
-uniform float vSm; uniform float jit; uniform float seed; uniform float mac; uniform sampler2D uFace;
-vec2 V(vec2 p){ if(mac>.5) return vec2(texture(uFace,p-vec2(.5*simTexel.x,0.)).x,texture(uFace,p-vec2(0.,.5*simTexel.y)).y)*simTexel;   /* the ink's own balanced flow, read on the cell edges */
+uniform float vSm; uniform float jit; uniform float seed; uniform float mac; uniform float rt0; uniform sampler2D uFace;
+vec2 V(vec2 p){ if(mac>.5){ vec2 c=rt0>.5?(floor(p/simTexel)+.5)*simTexel:p;   /* the ink's own balanced flow, read on the cell edges */
+    return vec2(texture(uFace,vec2(p.x-.5*simTexel.x,c.y)).x,texture(uFace,vec2(c.x,p.y-.5*simTexel.y)).y)*simTexel; }   /* per edge: the sideways speed blends only between the left and right edge of the cell, the upward only between bottom and top. Blended across rows as well, the flow squeezes inside a cell even where the cell as a whole does not, and ink lines up along the grid; no number of unsqueeze passes can remove that */
   if(vSm<.5) return texture(uVel,p).xy*simTexel; vec2 h=.5*vSm*simTexel, g=vec2(h.x,-h.y);   /* the classic grid hides a fine checkerboard in its speeds; averaged out here so the pushed ink does not clump into dots */
   return .25*(texture(uVel,p+h).xy+texture(uVel,p-h).xy+texture(uVel,p+g).xy+texture(uVel,p-g).xy)*simTexel; }
 bool solid(vec2 p){ return texture(uMask,p).r>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1.; }
@@ -1520,7 +1523,6 @@ void main(){ vec2 d=abs(gl_FragCoord.xy-vP); vec4 c=vC*max(0.,1.-d.x)*max(0.,1.-
   if(dith>.5){ float u=fract(sin(dot(gl_FragCoord.xy+vP*.37,vec2(12.9898,78.233))+seed)*43758.5453)-(dith>1.5?0.:.5);   /* rounding to nearest: wobble around zero; rounding down: wobble upwards by up to one step, which cancels the shave on average */ vec3 a=abs(vC.rgb), e=exp2(max(floor(log2(max(a,vec3(1e-30)))),vec3(-14.))-10.)*step(vec3(1e-30),a); c.rgb+=u*min(e,2.*abs(c.rgb)); }   /* never more than the share itself: ink must not turn negative (empty pixels got wobble, and the colour mixing divides by the ink around, which blew up near zero) */   /* the shares are added up in the phone's reduced precision: a tiny zero-mean wobble (one rounding step of the ink here) makes it round up as often as down, so the errors cannot line up into bands where the ink sits still */
   fragColor=c; }   // shared over the four nearest pixels (weights add up to exactly one): no more blur than the old copying`));
 const emptyVao = gl.createVertexArray();
-let windT = 0;   // the wind's clock
 let macT = null;   // the pushed ink's balanced edge flow: edges, squeeze, balancing
 function ensureMac() {
   if (macT && macT.w === vel.w && macT.h === vel.h) return macT;
@@ -1583,19 +1585,11 @@ const P = {
       float a=c.r+c.g+c.b, b=n.r+n.g+n.b;
       if(a<1e-5||b<1e-5){ fragColor=vec4(c,1.); return; }
       fragColor = vec4(a*mix(c/a,n/b,k),1.); }`),   // only the colour blends with the ink around it: every spot keeps its own amount, so the swirls stay sharp   // ink spreads a little into its neighbours: thin stripes of two colours blend, big swirls stay
-  wind: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 cells; uniform float F; uniform float amt; uniform float rate; uniform int oct;
-    uniform float t0; uniform float t1; uniform vec2 o0; uniform vec2 o1;
-    float h3(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z)*2.-1.; }
-    vec2 nd(vec3 p){ vec3 i=floor(p), f=fract(p), u=f*f*(3.-2.*f), du=6.*f*(1.-f);   // the slope of smooth value noise, worked out exactly
-      float a=h3(i), b=h3(i+vec3(1,0,0)), c=h3(i+vec3(0,1,0)), d=h3(i+vec3(1,1,0)), e=h3(i+vec3(0,0,1)), f1=h3(i+vec3(1,0,1)), g=h3(i+vec3(0,1,1)), h=h3(i+vec3(1,1,1));
-      float k1=b-a, k2=c-a, k4=a-b-c+d, k5=a-c-e+g, k6=a-b-e+f1, k7=-a+b+c-d+e-f1-g+h;
-      return vec2(du.x*(k1+k4*u.y+k6*u.z+k7*u.y*u.z), du.y*(k2+k4*u.x+k5*u.z+k7*u.x*u.z)); }
-    vec2 W(vec2 x, float t, vec2 o){ vec2 g=vec2(0.); float w=1., s=1., n=0.;
-      for(int k=0;k<4;k++){ if(k>=oct) break; g+=w*nd(vec3(x/F*s+o*s+float(k)*17.3, t*sqrt(s)+float(k)*5.1)); n+=w; w*=.55; s*=2.; }
-      g/=n*(oct<2?.938:oct<3?.69:oct<4?.598:.554); return amt*vec2(g.y,-g.x); }   // scaled so the typical gust speed is amt, whatever the mix of sizes   /* the curl of layered noise: gusts of many sizes that swirl and pass but never squeeze the water */
-    void main(){ vec2 v=texture(uVelocity,vUv).xy; if(texture(uMask,vUv).r>.5){ fragColor=vec4(v,0.,1.); return; }
-      vec2 x=vUv*cells, w1=W(x,t1,o1);
-      fragColor=vec4(v+w1-W(x,t0,o0)+rate*w1,0.,1.); }`),   /* the water gets the wind's change each step, plus a pull towards it that matches how fast the water slows: calm water then moves with the wind itself */
+  visc: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float k;
+    vec2 at(vec2 p){ return texture(uMask,p).r>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1. ? vec2(0.) : texture(uVelocity,p).xy; }
+    void main(){ vec2 v=texture(uVelocity,vUv).xy; fragColor=vec4(mix(v,.25*(at(vL)+at(vR)+at(vT)+at(vB)),k),0.,1.); }`),   /* viscosity: each cell's speed moves towards its neighbours' (walls count as still), so small eddies and sharp shears die first */
+  inkCopy: program(`uniform sampler2D uVelocity; uniform sampler2D uSource; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt;
+    void main(){ fragColor=texture(uSource,vUv-dt*texture(uVelocity,vUv).xy*simTexel)*(1.-smoothstep(.35,.65,texture(uMask,vUv).r)); }`),   /* the original copied ink (Lab comparison): each pixel takes the ink from where its water came from; it does not keep the amount (docs/water.md) */
   /* the pushed ink's own flow, on the edges between the water's cells. Blending the water's speeds between two cells lets the ink feel a squeeze
      the pressure step never sees (it measures across two cells): two cells pushing towards each other pile ink up in the gap between them.
      Here each edge gets the average of its two cells, then a few balancing passes remove exactly that close-range squeeze; wide flows are left as the water has them */
@@ -1788,7 +1782,7 @@ const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and gl
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
 function setContrast(k) { if (!CURVES[k]) return; lookContrast = k; try { LS.setItem('eddy-contrast2', k); } catch (e) {} if (curveT) { curveT.y = curveT.y.map((_, i) => CURVES[k](i / 16)); if (curveT.save) curveT.save(); else setInks(L); } }
 function setGlowLv(k) { if (!GLOWS[k]) return; lookGlow = k; try { LS.setItem('eddy-glowlv', k); } catch (e) {} if (curveT) { curveT.glow = GLOWS[k]; if (curveT.save) curveT.save(); } }
-function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y); gl.uniform1f(prog.u.lutX, curveT.span); } } gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -1846,19 +1840,19 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "p-paddle", par: 4, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 8, y: 16, r: 1.2 }], obs: [{ t: "r", x: 5, y: 10, w: 7.4, h: 0.45, spin: 0.6 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Paddle", play: true },
     { name: "p-honey", par: 6, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2 }], fx: [{ t: "thick", x: 2.6, y: 6.5, w: 5.4, h: 7 }], obs: [], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Honey", play: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.min(f.w, f.h) / 2 + .4]; }, title: "Thick water", text: "The streaked water is <b>thick and slow</b>. Ink crawls through it." }] }] },
   { name: "Drains", blurb: "Holes that pull water in and swallow ink.", levels: [
-    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
-    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "max", text: "Tap the drain again and set it to full strength" }, { k: "wait", text: "Leave it at full strength and wait: the water will stop" }, { k: "lower", text: "Now turn it down to 30–40" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pwnum", title: "Power right now", text: "The <b>number</b> is the power your tools use <b>at this moment</b>. It changes as soon as you move a slider." }, { el: "pwbar", title: "The stars", text: "The <b>bar</b> is the <b>average power while the ring filled</b>, and that is what the stars count. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.25, wait: "wait", step: "lower", low: 0.8, lowMin: 0.6 } }] },
+    { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "sel", text: "Tap the drain again: its controls come back" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
+    { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "max", text: "Set it to full strength" }, { k: "wait", text: "Leave it at full strength and wait: the water will stop" }, { k: "lower", text: "Now turn it down to 30–40" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pwnum", title: "Power right now", text: "The <b>number</b> is the power your tools use <b>at this moment</b>. It changes as soon as you move a slider." }, { el: "pwbar", title: "The stars", text: "The <b>bar</b> is the <b>average power while the ring filled</b>, and that is what the stars count. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.1, wait: "wait", step: "lower", low: 0.8, lowMin: 0.6 } }] },
   { name: "Drain levels", blurb: "Three levels with drains, and coloured rings before the last.", levels: [
     { name: "p-river", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
     { name: "p-sediment", par: 1.4, dens: [0, 0, 1], src: [{ x: 5, y: 17.5, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: "r", x: 4.2, y: 10, w: 6.4, h: 0.45 }], tools: { drain: 1 }, title: "Sediment", play: true, spot: [{ t: () => { const s = L.src[0]; return [s.x, s.y - 1, 1.6]; }, title: "Heavy ink", text: "Ink with dark <b>grains</b> in it is heavy and sinks." }] },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] },
-    { name: "p-paint", par: 1, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 8, y: 16, r: 1.2, req: [null, [0.7, 1]] }], fx: [{ t: "conv", from: 0, to: 1, x: 0.8, y: 8, w: 3, h: 3.5 }], obs: [], tools: { drain: 1 }, title: "Paint", play: true, easy: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.max(f.w, f.h) / 2 + .3]; }, title: "Paint", text: "Ink that passes this box <b>changes colour</b>: blue turns pink." }] }] },
+    { name: "p-paint", par: 1, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 6.67, y: 16, r: 1.2, req: [null, [0.7, 1]] }], fx: [{ t: "conv", from: 0, to: 1, x: 0.8, y: 8, w: 3, h: 3.5 }], obs: [], tools: { drain: 1 }, title: "Paint", play: true, easy: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.max(f.w, f.h) / 2 + .3]; }, title: "Paint", text: "Ink that passes this box <b>changes colour</b>: blue turns pink." }] }] },
   { name: "Pumps", blurb: "Place a pump, switch it on, aim it, move it.", levels: [
-    { name: "c-pumps", title: "Pumps", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 1 }], tut: [{ k: "place", text: "Tap the water to place a pump" }, { k: "power", text: "Use the slider under it: set the strength to full, then low, then half" }, { k: "aim", text: "Turn it with the crosshair: once to the left, once to the right" }, { k: "move", text: "Drag the arrows handle to move it a good way" }], helpTitle: "Pumps", help: [["dplace", "A pump pushes water the way it points. It starts switched off."], ["dpower", "Slide the knob under it to make it push. The pale fan shows how far."], ["daim", "Drag the crosshair to turn it."], ["dmove", "Drag the arrows handle to move it."]] },
+    { name: "c-pumps", title: "Pumps", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 1 }], tut: [{ k: "place", text: "Tap the water to place a pump" }, { k: "power", text: "Use the slider under it: set the strength to full, then low, then half" }, { k: "aim", text: "Turn it with the crosshair: once to the right, once to the left" }, { k: "move", text: "Drag the arrows handle to move it a good way" }], helpTitle: "Pumps", help: [["dplace", "A pump pushes water the way it points. It starts switched off."], ["dpower", "Slide the knob under it to make it push. The pale fan shows how far."], ["daim", "Drag the crosshair to turn it."], ["dmove", "Drag the arrows handle to move it."]] },
     { name: "c-tools", title: "Your tools", nopar: true, obs: [], goals: [], tools: { pump: 2, drain: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0.3, ink: 0 }, { x: 8, y: 16, dx: -1, dy: -0.3, ink: 1 }], spot: [{ el: "tools", title: "Your tools", text: "Down here you see which tools you have and <b>how many are left</b>. Tap one to choose what you place next." }], tut: [{ k: "tool", n: 3, text: "Place all 3 tools: two pumps and a drain" }] }] },
   { name: "Pump levels", blurb: "Three levels with pumps.", levels: [
     { name: "p-sorter", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0, cyc: [0, 2], per: 8 }], goals: [{ x: 2, y: 16, r: 1.2, req: [[0.7, 1]] }, { x: 8, y: 16, r: 1.2, req: [null, null, [0.7, 1]] }], obs: [{ t: "r", x: 5, y: 15, w: 0.45, h: 10 }, { t: "r", x: 2.3, y: 12, w: 4.4, h: 0.45, gate: "tap" }, { t: "r", x: 7.7, y: 12, w: 4.4, h: 0.45, gate: "tap" }], cur: [{ type: "drain", x: 8.2, y: 4, p: 0.4 }], tools: { pump: 1 }, title: "Sorter", play: true, spot: [{ t: () => { const o = L.obs[1]; return [o.x, o.y, 2.4]; }, title: "Gates", text: "<b>Tap</b> a gate to open or close it. The source changes colour now and then." }] },
-    { name: "p-wormhole", par: 1.2, src: [{ x: 3, y: 7, dx: 0, dy: 1, ink: 0 }, { x: 8, y: 5, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 8, y: 16, r: 1.3 }], cur: [{ type: "drain", x: 1.8, y: 2, p: 0.5, to: 1 }], obs: [{ t: "r", x: 5, y: 10, w: 0.45, h: 20 }], tools: { pump: 2 }, title: "Wormhole", play: true, spot: [{ t: () => { const c = L.cur[0]; return [c.x, c.y, 1.2]; }, title: "Portals", text: "What this grey drain swallows…" }, { t: () => { const q = L.src[1]; return [q.x, q.y, 1.2]; }, title: "Portals", text: "…<b>pours out again</b> here." }] },
+    { name: "p-wormhole", par: 1.7, src: [{ x: 3, y: 7, dx: 0, dy: 1, ink: 0 }, { x: 8, y: 5, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 8, y: 16, r: 1.3 }], cur: [{ type: "drain", x: 1.8, y: 2, p: 0.5, to: 1 }], obs: [{ t: "r", x: 5, y: 10, w: 0.45, h: 20 }], tools: { pump: 2 }, title: "Wormhole", play: true, spot: [{ t: () => { const c = L.cur[0]; return [c.x, c.y, 1.2]; }, title: "Portals", text: "What this grey drain swallows…" }, { t: () => { const q = L.src[1]; return [q.x, q.y, 1.2]; }, title: "Portals", text: "…<b>pours out again</b> here." }] },
     { name: "p-hidden", par: 1.4, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.9, y: 3.4, r: 1.1 }], lights: [{ x: 3.4, y: 13 }], fog: [{ x: 5, y: 0.3, w: 4.7, h: 19.4, lamp: 0 }], obs: [{ t: "r", x: 6, y: 4.6, w: 0.45, h: 8.6 }, { t: "r", x: 6.6, y: 8.7, w: 1.6, h: 0.4 }], tools: { pump: 2 }, title: "Hidden Way", play: true, spot: [{ t: () => { const l = L.lights[0]; return [l.x, l.y, 1]; }, title: "Lanterns", text: "A <b>lantern</b>: touch it with ink to light it. Lit lanterns clear the <b>mist</b>, and something is hidden in it." }] }] },
   { name: "Your choices", blurb: "Pick your controls and your look.", levels: [
     { name: "c-quick", title: "Quick controls", ctrl: "quick", nopar: true, choose: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 0 }], tut: [{ k: "qplace", text: "Touch the water and drag: place and aim a pump in one go" }, { k: "qhold", text: "Long-press the pump until the ring at the top closes: it is picked up" }, { k: "qplace2", after: "qhold", text: "Place it again" }, { k: "qdot", text: "Drag its dot: around to aim it, farther out or in to change the strength" }, { k: "qlock", after: "qdot", text: "Tap the pump to lock its strength" }, { k: "qturnL", after: "qlock", text: "Drag the dot around: now it only turns, the strength stays" }, { k: "qunlock", after: "qturnL", text: "Tap the pump again to unlock it" }, { k: "qturnU", after: "qunlock", text: "Drag the dot: now it changes the strength again, as before" }, { k: "qmove", text: "Drag the pump itself to move it" }], helpTitle: "Quick controls", help: [["place", "Touch the water and keep your finger down, then drag: the pump appears and points where you drag. How far you drag sets its strength."], ["hold", "Long-press a pump to pick it up. A ring fills at the top of the screen, where your finger does not cover it; when it closes, the pump is gone."], ["strength", "The dot sets the strength: drag it farther out to push harder."], ["qlock", "Tap a pump to lock its strength (gold ring round the pump). Then dragging the dot only turns it. Tap again to unlock."], ["move", "Drag the pump itself to move it."]] },
@@ -1866,14 +1860,14 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
   { name: "Mixing", blurb: "Rings that want a recipe.", levels: [
     { name: "c-mix", title: "Mixed rings", par: 12, easy: true, tools: {  }, obs: [], goals: [{ x: 5, y: 14, r: 1.4, req: [[0.35, 0.65], , [0.35, 0.65]] }], src: [{ x: 1.5, y: 2.5, dx: 1, dy: 0.1, ink: 0 }, { x: 8.5, y: 2.5, dx: -1, dy: 0.1, ink: 2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tut: [{ k: "one", text: "Swipe in only one colour: the ring does not fill" }, { k: "band", text: "Bring in both colours, enough of each, so the ring fills" }, { k: "easyon", text: "Turn on easy mix: the two circles, bottom right", spot: { el: "easy", title: "Easy mix", text: "With <b>easy mix</b> the ring accepts a much wider range of mixes, so mixing is easier. But you get <b>one star at most</b>. Try it." } }, { k: "easyoff", after: "easyon", text: "Turn easy mix off again" }, { k: "fill", text: "Fill the ring with the exact mix" }], helpTitle: "Mixed rings", help: [["gpie", { target: "This ring wants a mix. Its rim is the recipe: each coloured part shows how much of that colour the ring needs at least, and the grey part can be any colour. The pie shows the mix arriving now. When it has enough of every colour, the ring fills.", bars: "This ring wants a mix. Under it is one bar per colour: the coloured band is the share the ring accepts, the white mark is the share arriving now. When every mark sits inside its band, the ring fills." }]] },
     { name: "p-longway", title: "Long Way Down", par: 2.3, play: true, easy: true, src: [{ x: 1.6, y: 18, dx: 1, dy: 0, ink: 0 }, { x: 1.6, y: 16.6, dx: 1, dy: 0, ink: 1 }], goals: [{ x: 7.8, y: 2.4, r: 1.25, req: [[0.5, 0.68], [0.3, 0.5]] }], cur: [{ type: "drain", x: 5.2, y: 4.2 }], obs: [{ t: "r", x: 3.5, y: 15.5, w: 7, h: 0.5 }, { t: "r", x: 6.5, y: 11.5, w: 7, h: 0.5 }, { t: "r", x: 3.5, y: 7.5, w: 7, h: 0.5 }], tools: { pump: 3 } },
-    { name: "p-some", par: 1.7, src: [{ x: 1.5, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 8.5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 16, r: 1.3, req: [[0.3, 1], [0.3, 1]] }], obs: [{ t: "c", x: 5, y: 9.5, r: 1.4 }], tools: { pump: 2 }, title: "Some of Each", play: true, easy: true },
+    { name: "p-some", par: 1.7, src: [{ x: 1.5, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 8.5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 15, r: 1.3, req: [[0.3, 1], [0.3, 1]] }], obs: [{ t: "c", x: 5, y: 9.5, r: 1.4 }], tools: { pump: 2 }, title: "Some of Each", play: true, easy: true },
     { name: "c-rings", title: "Ring style", rimpick: true, showcase: true, flow: true, nopar: true, tools: {  }, src: [{ x: 1.6, y: 17.6, dx: 0, dy: -1, ink: 0 }, { x: 5, y: 17.6, dx: 0, dy: -1, ink: 1 }, { x: 8.4, y: 17.6, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 2.6, y: 14.2, r: 1.1, req: [[0.3, 1], [0.3, 1]] }, { x: 7.4, y: 14.2, r: 1.1, req: [null, [0.3, 0.5], [0.5, 0.68]] }, { x: 5, y: 10.6, r: 1.2, req: [[0.25, 1], [0.25, 1], [0.25, 1]] }, { x: 2.6, y: 7, r: 1.1, req: [[0.3, 1], [0, 0.05], [0.3, 1]] }, { x: 7.4, y: 7, r: 1.1, req: [null, [0.7, 1]] }], obs: [{ t: "c", x: 5, y: 16.4, r: 0.6 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ title: "Ring style", text: "Rings can show their recipe in different ways. Swipe the ink around, try each style below, and keep the one you read best. It is saved and sent with your feedback; you can change it later with the look button." }] }] },
   { name: "Linked rings", blurb: "Rings that only count together.", levels: [
     { name: "c-linked", title: "Linked rings", nopar: true, hold: true, tools: {  }, obs: [{ t: "r", x: 5, y: 12.5, w: 0.4, h: 6 }], goals: [{ x: 2.5, y: 11, r: 1.2 }, { x: 7.5, y: 11, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "leak1", text: "Fill one ring and watch it leak while the other is not full" }, { k: "fill", text: "Fill both at the same time" }], helpTitle: "Linked rings", help: [["glinked", "Rings joined by a thread are linked. A linked ring keeps leaking until all of them are full at the same time. Then they stay full."]] },
     { name: "p-seesaw", par: 1.4, hold: true, src: [{ x: 3.4, y: 2.5, dx: 0, dy: 1, ink: 2 }], goals: [{ x: 3.1, y: 12.5, r: 1.2, leak: 0.1 }, { x: 7.4, y: 13, r: 1.2, leak: 0.1 }], obs: [{ t: "r", x: 5, y: 14.5, w: 0.5, h: 9 }], tools: { pump: 2 }, title: "Seesaw", play: true }] },
   { name: "Finale", blurb: "Your look, and one big level.", levels: [
     { name: "p-everything", par: 6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 3, drain: 1 }, title: "Everything", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, f.w / 2 + .3]; }, title: "Filters", text: "One last new thing: this band <b>lets no gold through</b>. Everything else you know already." }, { t: () => { const s = L.src[2]; return [s.x, s.y + .8, 1.7]; }, title: "Light ink", text: "Ink with <b>bubbles</b> in it is light and rises." }], whole: true },
-    { name: "p-everything2", par: 2, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 1, drain: 1 }, title: "Hands and Tools", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2, Math.max(z.w, z.h) / 2 + .3]; }, title: "By hand", text: "Once more, with <b>one pump and one drain</b>, and your hands: swiping works in the <b>framed areas</b>." }], zones: [{ x: 11.6, y: 16.2, w: 7.2, h: 3.3 }, { x: 1.2, y: 18.5, w: 4.6, h: 5.5 }, { x: 2, y: 10.4, w: 5, h: 3.2 }, { x: 7.2, y: 4, w: 6.8, h: 3.4 }], whole: true, fin: true }] }
+    { name: "p-everything2", par: 2.6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 1, drain: 1 }, title: "Hands and Tools", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2, Math.max(z.w, z.h) / 2 + .3]; }, title: "By hand", text: "Once more, with <b>one pump and one drain</b>, and your hands: swiping works in the <b>framed areas</b>." }], zones: [{ x: 11.6, y: 16.2, w: 7.2, h: 3.3 }, { x: 1.2, y: 18.5, w: 4.6, h: 5.5 }, { x: 2, y: 10.4, w: 5, h: 3.2 }, { x: 7.2, y: 4, w: 6.8, h: 3.4 }], whole: true, fin: true }] }
 ]
 ;
 const YOURS = { name: 'Your levels', blurb: 'Levels you made or got from friends.', levels: [], custom: true };
@@ -2212,7 +2206,7 @@ function buildMask(w, h) {
   mctx.fillStyle = '#fff'; mctx.fillRect(0, 0, w, h);
   mctx.fillStyle = '#000';
   mctx.beginPath();
-  if (mctx.roundRect) mctx.roundRect(M * sx, M * sy, VW * sx, H * sy, .35 * sx); else mctx.rect(M * sx, M * sy, VW * sx, H * sy);
+  if (mctx.roundRect) mctx.roundRect(M * sx, M * sy, VW * sx, H * sy, 1 * sx); else mctx.rect(M * sx, M * sy, VW * sx, H * sy);   // corners round enough that ink does not get stuck in them (Marius, 5 Dec; was .35)
   mctx.fill();
   mctx.fillStyle = '#fff';
   drawShapes(mctx, sx, sy, h);
@@ -2310,7 +2304,7 @@ function applyForces() {
   for (const w of swipes) splatVel(w.x, w.y, CFG.SWIPE_R, w.dx * CFG.SWIPE_FORCE, w.dy * CFG.SWIPE_FORCE);
   swipes.length = 0;
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
-    const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 5;
+    const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12;   // 5 was tuned on copied ink, which inflated it; pushed ink keeps the amount
     if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
     const w = g.outMix ? g.outMix.map(v => v * 1.6) : g.req ? g.req.map(r => (r[0] + Math.min(r[1], 1)) / 2 * (r[0] > 0 ? 1 : .15)) : [1, 1, 1];
     const wt = (Math.sin(simTime * 1.3 + g.y) + 1.4) / 2.4;
@@ -2359,15 +2353,9 @@ function step(dt) {
     blit(vel.write); vel.swap();
   }
 
-  if (tune.wind) {   // wind (developer test)
-    const W = vel.read.w, H = vel.read.h, S = Math.min(W, H), c = tune.wchg ?? .15, tr = tune.wtrav ?? 0;
-    const off = T => { const a = .05 * T; return [Math.cos(a) * tr * T, Math.sin(a) * tr * T]; };   // the gusts' pattern drifts along, turning slowly
-    const o0 = off(windT), t0 = windT * c; windT += dt; const o1 = off(windT), t1 = windT * c;
-    P.wind.bind(); gl.uniform1i(P.wind.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.wind.u.uMask, bindMask(1));
-    gl.uniform2f(P.wind.u.cells, W, H); gl.uniform1f(P.wind.u.F, (tune.wsize ?? WIND_SIZE) * S); gl.uniform1f(P.wind.u.amt, tune.wind * .01 * S);
-    gl.uniform1f(P.wind.u.rate, 1 - 1 / (1 + (tune.vdiss ?? CFG.VEL_DISS) * dt)); gl.uniform1i(P.wind.u.oct, tune.woct ?? 2);
-    gl.uniform1f(P.wind.u.t0, t0); gl.uniform1f(P.wind.u.t1, t1); gl.uniform2f(P.wind.u.o0, o0[0], o0[1]); gl.uniform2f(P.wind.u.o1, o1[0], o1[1]);
-    blit(vel.write); vel.swap();
+  if (tune.visc) {   // Lab water window; the value is the share per 1/60 s step
+    P.visc.bind(); gl.uniform2f(P.visc.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.visc.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.visc.u.uMask, bindMask(1));
+    gl.uniform1f(P.visc.u.k, 1 - Math.pow(1 - tune.visc, dt * 60)); blit(vel.write); vel.swap();
   }
   const dl = divList();
   P.divergence.bind();
@@ -2382,7 +2370,7 @@ function step(dt) {
 
   P.clear.bind();
   gl.uniform1i(P.clear.u.uTexture, press.read.attach(0));
-  gl.uniform1f(P.clear.u.value, .8);
+  gl.uniform1f(P.clear.u.value, tune.pmem ?? .8);   // the last step's pressure is the starting guess: with only 24 passes, how much is kept decides how far a push reaches
   blit(press.write); press.swap();
 
   P.pressure.bind();
@@ -2412,7 +2400,12 @@ function step(dt) {
   gl.uniform1f(P.advect.u.dissipation, tune.vdiss ?? CFG.VEL_DISS);
   blit(vel.write); vel.swap();
 
-  {   // the ink is pushed: every pixel's ink is scattered forward, then drains, rings and fading
+  if (tune.inkc) {   // the original copied ink, to compare (Lab water window): copy, then rings, drains and fading as before; springs thin the ink instead of copying it outwards
+    P.inkCopy.bind(); gl.uniform1i(P.inkCopy.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.inkCopy.u.uSource, dye.read.attach(1)); gl.uniform1i(P.inkCopy.u.uMask, bindMask(2));
+    gl.uniform2f(P.inkCopy.u.simTexel, sr.tx, sr.ty); gl.uniform1f(P.inkCopy.u.dt, dt); blit(dye.write); dye.swap();
+    const sl = sinkList(), wl = dl.map((v, i) => i % 4 === 3 ? -v : v); P.kscale.bind(); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, wl.length / 4); if (wl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(wl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
+  } else {   // the ink is pushed: every pixel's ink is scattered forward, then drains, rings and fading
     const t = dye.write, rnd = blendRounding(), mN = MAC_N();
     if (mN) {   // the ink's balanced edge flow from this step's water
       const m = ensureMac();
@@ -2426,7 +2419,7 @@ function step(dt) {
     }
     const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;
     pushP.bind(); gl.uniform1i(pushP.u.uSrc, dye.read.attach(0)); gl.uniform1i(pushP.u.uVel, vel.read.attach(1)); gl.uniform1i(pushP.u.uMask, bindMask(2));
-    gl.uniform2f(pushP.u.simTexel, sr.tx, sr.ty); gl.uniform1f(pushP.u.vSm, inkTest.vSm ?? tune.vsm ?? 0); gl.uniform1f(pushP.u.mac, mN ? 1 : 0); gl.uniform1i(pushP.u.uFace, mN ? macT.F.read.attach(3) : 0); gl.uniform1f(pushP.u.jit, inkTest.jit ?? tune.jit ?? 0); gl.uniform1f(pushP.u.seed, (stepCount * .618) % 1 * 100); gl.uniform1f(pushP.u.dith, window.EDDY_DYE32 || inkTest.noPd ? 0 : 1 + rnd); gl.uniform1f(pushP.u.dt, dt); gl.uniform2i(pushP.u.uN, t.w, t.h);
+    gl.uniform2f(pushP.u.simTexel, sr.tx, sr.ty); gl.uniform1f(pushP.u.vSm, inkTest.vSm ?? tune.vsm ?? 0); gl.uniform1f(pushP.u.mac, mN ? 1 : 0); gl.uniform1f(pushP.u.rt0, tune.rt0 === false ? 0 : 1); gl.uniform1i(pushP.u.uFace, mN ? macT.F.read.attach(3) : 0); gl.uniform1f(pushP.u.jit, inkTest.jit ?? tune.jit ?? 0); gl.uniform1f(pushP.u.seed, (stepCount * .618) % 1 * 100); gl.uniform1f(pushP.u.dith, window.EDDY_DYE32 || inkTest.noPd ? 0 : 1 + rnd); gl.uniform1f(pushP.u.dt, dt); gl.uniform2i(pushP.u.uN, t.w, t.h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, t.w * t.h); gl.bindVertexArray(quadVao); gl.disable(gl.BLEND); dye.swap();
     if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));
@@ -2661,6 +2654,7 @@ const Snd = (() => {
     tick(i, vol = 1) { tone(nf(i) * 2, .035 * vol, .09, 'sine', 0, .2); },
     thump(vol = 1) { tone(92, .22 * vol, .45, 'sine', 0, .3); tone(61, .12 * vol, .6, 'sine', 0, 0); },
     bell(i, vol = 1, when = 0) { const f = nf(i) * 2; tone(f, .05 * vol, 3, 'sine', when); tone(f * 2.76, .012 * vol, 1.8, 'sine', when); tone(f * 5.4, .006 * vol, .9, 'sine', when); },
+    shift(i, vol = 1) { for (const k of [0, 1]) tone(nf(i + k * 2), .06 * vol, .3, 'triangle', k * .07, .25, 1200); },
     murk(vol = 1) { if (ac && ac.currentTime - lastMurk < 1.6) return; if (ac) lastMurk = ac.currentTime; const d = Math.random() * 8 - 4; tone(146.8 + d, .045 * vol, .9, 'triangle', 0, .4, 380); tone(155.6 + d, .03 * vol, .9, 'triangle', 0, .4, 380); },
     whoosh(vol = 1) {
       if (!on || !ac) return;
@@ -3465,7 +3459,7 @@ function loadLevel(i) {
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null, own: relInks(g.req),
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
   if (!(L === tutKeepL && L.tutAtEnd) || labFresh) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps (not the Lab's full restart)
-  if (levelSeenOf !== L.name) { levelSeen = new Set(); levelSeenOf = L.name; }
+  if (levelSeenOf !== L.name) { levelSeen = new Set(); levelSeenOf = L.name; tutMin = true; }   // every new level starts with the task list collapsed: an open one blocked Quick controls (Marius)
   labFresh = false;
   if (L.tut) easySet.delete(L.name);
   if ($('rimp') && !L.rimpick) $('rimp').hidden = true;
@@ -3726,18 +3720,22 @@ let ctrlPref = 'quick', hand = 'right', handSet = false, sel = null, tutDone = n
 try { if (CTRL_LAB) { ctrlPref = LS.getItem('eddy-ctrl') || 'detailed'; hand = LS.getItem('eddy-hand') || 'right'; handSet = !!LS.getItem('eddy-hand'); } } catch (e) {}
 const detailed = () => CTRL_LAB && (L.ctrl || ctrlPref) === 'detailed';
 const CROSS_D = 3.45;   // the aiming crosshair sits this far in front of a pump
-function panelGeo(t) { const [x, y] = toPx(t.x, t.y), g = panelGeoAt(x, y, cam.s, cw, ch - botPad);
+function panelGeo(t) { const [x, y] = toPx(t.x, t.y), g = panelGeoAt(x, y, cam.s, cw, ch - botPad, t.flip);
   const shift = d => { g.cx += d; for (const k of ['bin', 'move']) g[k] = [g[k][0] + d, g[k][1]]; g.s0 += d; g.s1 += d; };
   const sb = $('side').getBoundingClientRect(), tb = $('tools').getBoundingClientRect(), tt = $('tools').lastElementChild;   // keep the control row clear of the button columns at the sides, or an end sits under a button
   const across = r => r.height && g.cy + g.h / 2 > r.top * dpr && g.cy - g.h / 2 < r.bottom * dpr;
   if (across(sb)) { const over = g.cx + g.w / 2 - (sb.left - 4) * dpr; if (over > 0) shift(-over); }
   if (tt) { const r = tt.getBoundingClientRect(), col = { top: r.top, bottom: tb.bottom, height: tb.bottom - r.top }; if (across(col)) { const over = (tb.right + 4) * dpr - (g.cx - g.w / 2); if (over > 0) shift(over); } }
   return g; }
-function panelGeoAt(x, y, u, W, lim) {   // the selected tool's control row in screen pixels: bin, slider, move handle (mirrored for the left hand)
+function panelGeoAt(x, y, u, W, lim, flip) {   // the selected tool's control row in screen pixels: bin, slider, move handle (mirrored for the left hand, and near a border, see flipCheck)
   const w = 184 * dpr, h = 38 * dpr;
   let cy = y + .55 * u + 34 * dpr; if (cy + h / 2 + 14 * dpr > lim - 4 * dpr) cy = y - .55 * u - 34 * dpr;
-  const cx = Math.min(W - w / 2 - 6 * dpr, Math.max(w / 2 + 6 * dpr, x)), sg = hand === 'left' ? -1 : 1;
+  const cx = Math.min(W - w / 2 - 6 * dpr, Math.max(w / 2 + 6 * dpr, x)), sg = (hand === 'left' ? -1 : 1) * (flip ? -1 : 1);
   return { cx, cy, w, h, bin: [cx - sg * (w / 2 - 20 * dpr), cy], move: [cx + sg * (w / 2 - 20 * dpr), cy], s0: cx - 36 * dpr, s1: cx + 36 * dpr };
+}
+function flipCheck(t) {   // on lifting the finger: a tool near the border on its move handle's side gets the handle on the other side, or the finger runs out of screen before the tool reaches the border (Marius, Paint); away from it, back again
+  t.flip = false; const g = panelGeo(t), [x] = toPx(t.x, t.y), sg = hand === 'left' ? -1 : 1;
+  t.flip = (g.move[0] - x - sg * (g.w / 2 - 20 * dpr)) * sg < -4 * dpr;
 }
 const crossPos = t => toPx(t.x + Math.cos(t.a) * CROSS_D, t.y + Math.sin(t.a) * CROSS_D);
 function panelHit(t, sx, sy) {
@@ -3808,10 +3806,10 @@ function tutStepSpot() {   // the next open step may point at something (the eas
   if (!L.tut || done) return; const st = L.tut.find(s => !tutDone.has(s.k)); if (!st || !st.spot || tutSpotDone.has(st.k)) return;
   tutSpotDone.add(st.k); setTimeout(() => { if (!spotOn && !done && L.tut && L.tut.find(s => !tutDone.has(s.k)) === st) startSpot([{ ...st.spot, text: tr0(st.spot.text) }]); else tutSpotDone.delete(st.k); }, 700);
 }
-let tutMin = true, tutPeek = 0; try { tutMin = LS.getItem('eddy-tutmin') !== '0'; } catch (e) {}   // the checklist: one line by default; a tap opens the whole lesson with what is done, and that choice is kept
+let tutMin = true, tutPeek = 0;   // the checklist: one line by default; a tap opens the whole lesson with what is done
 function renderTut() {
   const el = $('tutl'); if (!el) return;
-  if (!el.onclick) el.onclick = e => { e.stopPropagation(); tutMin = !tutMin; try { LS.setItem('eddy-tutmin', tutMin ? '1' : '0'); } catch (e) {} Snd.tick(tutMin ? 2 : 5, .4); renderTut(); };
+  if (!el.onclick) el.onclick = e => { e.stopPropagation(); tutMin = !tutMin; Snd.tick(tutMin ? 2 : 5, .4); renderTut(); };
   if (!L.tut) { if (!el.hidden) { el.hidden = true; requestAnimationFrame(refitCam); } el.hidden = true; for (const id of ['helpb', 'fs', 'zen', 'wash']) { const b = $(id); if (b) b.classList.remove('qring'); } return; }
   const open = L.tut.filter(s => !tutDone.has(s.k)), n = L.tut.length - open.length, wasHidden = el.hidden;   // compact: how far, and the next two steps, so the field stays visible
   const min = tutMin; el.classList.toggle('min', min);
@@ -3973,9 +3971,10 @@ function bindExport(m) {   // the send, copy and save buttons for the feedback, 
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
     try { const id = new Date().toISOString(), n = Math.ceil(text.length / 25000);   // Google Forms silently dropped 45,000-character parts (70-83 KB encoded) and took 30,391 (49 KB): a long export goes in as several smaller responses
-      for (let k = 0; k < n; k++) await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 25000, (k + 1) * 25000) }) });   // the answer can't be read, but a network failure throws
-      survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
-    catch (e) { lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
+      for (let k = 0; k < n; k++) { sb.style.setProperty('--p', k / n * 100 + '%'); lab.textContent = tr0('Sending…') + (n > 1 ? ` ${k + 1}/${n}` : '');   // a long export takes several seconds: show it is not done yet, so nobody closes the menu
+        await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_FIELD]: (n > 1 ? `[part ${k + 1}/${n} ${id}]\n` : '') + text.slice(k * 25000, (k + 1) * 25000) }) }); }   // the answer can't be read, but a network failure throws
+      sb.style.setProperty('--p', '100%'); survey.sentAt = new Date().toISOString(); saveSurvey(); lab.textContent = tr0('Sent. Thank you!'); Snd.bell(4, .5); }
+    catch (e) { sb.style.removeProperty('--p'); lab.textContent = tr0('Could not send. Please use one of the options below.'); const d = m.querySelector('.devx'); if (d) d.open = true; }
     delete sb.dataset.busy;
   };
   m.querySelector('#set-export').onclick = async () => {
@@ -4141,7 +4140,7 @@ ui.addEventListener('pointerdown', e => {
       if (ph === 'bin') { tools.splice(tools.indexOf(sel), 1); sel = null; renderTools(); Snd.pluck(0, .5); st0().edits++; tutMark('bin'); q.mode = 'gate'; return; }
       if (ph) { Object.assign(q, { mode: 'ctl', tool: sel, part: ph, dx: sel.x - p.x, dy: sel.y - p.y, ox: sel.x, oy: sel.y, turns: 0 }); return; } }
     const hb = tools.filter(t => Math.hypot(t.x - p.x, t.y - p.y) < Math.max(.8, 30 * dpr / cam.s)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (hb) { sel = hb; hb.showP = 2; Snd.tick(4, .4); q.mode = 'gate'; return; }
+    if (hb) { sel = hb; hb.showP = 2; Snd.tick(4, .4); tutMark('sel'); q.mode = 'gate'; return; }
   }
   const hit = detailed() ? null : toolAt(p);
   if (hit) {
@@ -4167,7 +4166,7 @@ ui.addEventListener('pointerdown', e => {
     if (sel) { sel = null; q.mode = 'gate'; tutMark('desel'); return; }   // a tap beside the selected tool lets go of it
     const nt = tryPlace(p);
     if (nt) { nt.p = 0; if (nt.type === 'pump' && nt.y + CROSS_D + .4 > H) nt.a = -Math.PI / 2;   /* near the top it starts aiming down, so its crosshair stays on screen */
-      sel = nt; tutMark('place2'); if (placeRight(nt)) tutMark('place'); tutMark('tool'); q.mode = 'gate'; return; }
+      sel = nt; flipCheck(nt); tutMark('place2'); if (placeRight(nt)) tutMark('place'); tutMark('tool'); q.mode = 'gate'; return; }
     if (inField(p) && Object.keys(L.tools).some(k => left(k))) setHint(goals.some(g => Math.hypot(p.x - g.x, p.y - g.y) < g.r + .3) ? 'tools can\'t go inside rings' : 'tools can\'t go here', true);
   }
   const t = tryPlace(p);
@@ -4246,7 +4245,7 @@ function up(e) {
   if (q.mode === 'ctl' && q.moved && midHold && L.midStop) { const p = q.tool.p ?? 1, lo = L.midStop.lowMin || 0;   // the water goes on once the pull sits in the asked range
     if (p <= L.midStop.low + 1e-6 && p >= lo - 1e-6) { midHold = false; tutMark(L.midStop.step); Snd.bell(1, .5); } else if (p < lo) flashNote(tr0(`A bit more: between ${pc(lo)} and ${pc(L.midStop.low)}, or it can't pull the ink in.`), 3500); }
   if (q.mode === 'ctl' && q.moved && q.tool && L.name === 'c-stars' && !tutDone.has('place') && placeRight(q.tool, true)) tutMark('place');
-  if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
+  if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.part === 'move') flipCheck(q.tool); if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
     else if (q.part === 'aim' && q.aimed) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .8) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
@@ -5005,7 +5004,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-05 09:19 UTC 5dbd96b') return null;
+  if (cur === '2026-12-05 10:13 UTC ae8545e') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5354,7 +5353,7 @@ function simStep() {
   measureAcc += CFG.DT;
   for (const s of L.src) if (s.cyc) {        // chime when a source changes colour
     const ink = srcInk(s);
-    if (lastInk.has(s) && lastInk.get(s) !== ink) Snd.bell(ink * 2 + 1, .8);
+    if (lastInk.has(s) && lastInk.get(s) !== ink) Snd.shift(ink * 2 + 1, .8);   // not a bell: bells are the rings' sound (Marius)
     lastInk.set(s, ink);
   }
   if (curveT && curveT.mode && stepCount % 30 === 0) {   // only while the numbers or the panel are open (each readback makes the processor wait for the graphics chip); the per-pixel histogram only with the full panel
@@ -5488,7 +5487,7 @@ function perfTick(now, real) {
     el.hidden = false;
     const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '–';
     el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
-      `water step ${avg(pStep)} ms, of it solver ${avg(pSolve)} ms\n` +
+      `water step alone ${avg(pStep)} ms, of it solver ${avg(pSolve)} ms (CPU and graphics in turn; in play they overlap)\n` +
       `full-precision blending: ${FLT_LIN ? 'yes' : 'no'}${R32 ? '' : ', no full-precision targets'}\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
@@ -5518,15 +5517,13 @@ const WATER_ROWS = [   // the water's own properties (Lab testing): its own smal
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
   ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
-  ['wind', 'Wind', TUNE.wind, v => v ? v + '%/s' : 'off · default'],
-  ['wsize', 'Wind size', TUNE.wsize, v => Math.round((v ?? WIND_SIZE) * 100) + '%' + (v === null ? ' · default' : '')],
-  ['woct', 'Small gusts', TUNE.woct, v => { const x = v ?? 2; return (x === 1 ? 'none' : x - 1 + '×') + (v === null ? ' · default' : ''); }],
-  ['wchg', 'Gusts change', TUNE.wchg, v => (v ?? .15) + '/s' + (v === null ? ' · default' : '')],
-  ['wtrav', 'Gusts travel', TUNE.wtrav, v => v ? v + '/s' : 'off · default'],
+  ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
+  ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
+  ['inkc', 'Ink', TUNE.inkc, v => v ? 'copied (old)' : 'pushed · default'],
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + ' passes' : 'off') + (v === null ? ' · default' : ''); }],
+  ['rt0', 'Ink: speeds in a cell', TUNE.rt0, v => v === false ? 'blended (old)' : 'per edge · default'],
   ['vsm', 'Ink: smooth speeds', TUNE.vsm, v => v === null ? 'off · default' : v === 1 ? 'a little' : 'more'],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
-const WIND_SIZE = .4;
 function renderWater() {   // small and movable like the ink window: it stays open while playing
   let p = $('waterp');
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
