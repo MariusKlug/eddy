@@ -612,7 +612,7 @@ if (curveT) addEventListener('load', () => {
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
   const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05], ['cv-rl', 'Relief', 0, 1, .05]];
   const bs = st + ';flex:none;white-space:nowrap';   // the rest matches renderSmall's windows
-  box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;position:relative;padding:5px 6px;width:min(300px,calc(100vw - 16px));overflow:auto;box-sizing:border-box">
+  box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;touch-action:none;position:relative;padding:5px 6px;width:min(300px,calc(100vw - 16px));overflow:auto;box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
     <div id="cv-i" style="margin:2px 0;font-weight:400;opacity:.7;font-size:9px"></div>
     <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center">${presets.map(([k, n]) => `<button data-c="${k}" style="${bs}">${n}</button>`).join('')}</div>
@@ -1077,10 +1077,13 @@ function divList() {   // where water vanishes (drains, ring pulls) or appears (
   }
   return out.slice(0, 48);
 }
+let measPart = null;   // "measure" times one part of the step alone
 function step(dt) {
+  const on = k => !measPart || measPart === k;
   gl.disable(gl.BLEND);
   updateDyn();
-  const sr = vel;
+  const sr = vel, dl = divList();
+  if (on('solver')) {
   P.curl.bind();
   gl.uniform2f(P.curl.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.curl.u.uVelocity, vel.read.attach(0));
@@ -1107,7 +1110,6 @@ function step(dt) {
     P.visc.bind(); gl.uniform2f(P.visc.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.visc.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.visc.u.uMask, bindMask(1));
     gl.uniform1f(P.visc.u.k, 1 - Math.pow(1 - tune.visc, dt * 60)); blit(vel.write); vel.swap();
   }
-  const dl = divList();
   P.divergence.bind();
   gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.divergence.u.uVelocity, vel.read.attach(0));
@@ -1147,11 +1149,12 @@ function step(dt) {
   gl.uniform1f(P.advect.u.dt, dt);
   gl.uniform1f(P.advect.u.dissipation, tune.vdiss ?? CFG.VEL_DISS);
   blit(vel.write); vel.swap();
+  }
 
   {   // the ink is carried across the pixel edges, then drains, rings and fading
     const mN = MAC_N(), m = ensureMac();   // the ink's edge flow from this step's water, balanced by mN passes
-    P.macF.bind(); gl.uniform2f(P.macF.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macF.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.macF.u.uMask, bindMask(1)); setDyn(P.macF); blit(m.F.write); m.F.swap();
-    if (mN) {
+    if (on('carry')) { P.macF.bind(); gl.uniform2f(P.macF.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macF.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.macF.u.uMask, bindMask(1)); setDyn(P.macF); blit(m.F.write); m.F.swap(); }
+    if (mN && on('unsq')) {
       P.macDiv.bind(); gl.uniform2f(P.macDiv.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macDiv.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macDiv.u.uMask, bindMask(1)); setDyn(P.macDiv); gl.uniform1f(P.macDiv.u.aspectRatio, aspect);
       gl.uniform1i(P.macDiv.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.macDiv.u.dsrc, new Float32Array(dl)); blit(m.D);
       if (!inkTest.macWarm) for (const d of [m.P.read, m.P.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }   // fresh each step: only close-range squeeze is balanced, wide flows stay as the water has them
@@ -1160,27 +1163,31 @@ function step(dt) {
       P.macCorr.bind(); gl.uniform2f(P.macCorr.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macCorr.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macCorr.u.uP, m.P.read.attach(1)); gl.uniform1i(P.macCorr.u.uMask, bindMask(2)); setDyn(P.macCorr); blit(m.F.write); m.F.swap();
     }
     /*TEST*/const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;/*/TEST*/
+    if (on('carry')) {
     const f = ensureFlux(); P.flux.bind(); gl.uniform1i(P.flux.u.uF, m.F.read.attach(0)); gl.uniform1i(P.flux.u.uMask, bindMask(1)); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2));
     const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
     const ns = tune.isub ?? 1; gl.uniform2i(P.flux.u.uN, f.w, f.h); gl.uniform1f(P.flux.u.dt, dt / ns);
     for (let s = 0; s < ns; s++) {   /* splitting into axes errs by how far the water moves per step: fast swirl cores got dark stars and bands along the cell edges (6 Dec) */
       P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); blit(f.A);
       srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); blit(dye.write); dye.swap(); }
+    }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
+    if (on('fade')) {
     const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
+    }
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
   }
-  const tm = tune.tmix ?? mixDef; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
+  const tm = on('mix') ? tune.tmix ?? mixDef : 0; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
     gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); blit(dye.write); dye.swap(); }
-  const inkSpread = inkSpreadN(); if (inkSpread > 0) { P.spread.bind(); srOn(P.spread, 6); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread); blit(dye.write); dye.swap(); }
-  if (fxDyeOn) {   // colour filters and converters
+  const inkSpread = inkSpreadN(); if (inkSpread > 0 && on('cmix')) { P.spread.bind(); srOn(P.spread, 6); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread); blit(dye.write); dye.swap(); }
+  if (fxDyeOn && on('fade')) {   // colour filters and converters
     P.fxDye.bind(); srOn(P.fxDye, 7); setDyn(P.fxDye); setFx(P.fxDye, dt);
     gl.uniform1i(P.fxDye.u.uTexture, dye.read.attach(0));
     blit(dye.write); dye.swap();
   }
 
-  if (!partsOn()) return;
+  if (!partsOn() || !on('dots')) return;
   if (!parts) initParticles();
   P.pUpdate.bind();
   gl.uniform2f(P.pUpdate.u.texelSize, parts.tx, parts.ty);
@@ -4097,15 +4104,16 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
 }
 let measHist = [];
 /*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); };/*/TEST*/
-function measureCost() {   // the performance window's "measure": 20 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 20; the water jumps ~6 s ahead
+function measureCost() {   // the performance window's "measure": each part of the step, the picture and the whole step, each 20 times back to back between two waits for the graphics chip; the water jumps ~2 s ahead
   const N = 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const with_ = (o, forces = true) => () => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => { if (forces) applyForces(); step(CFG.DT); }); for (const k in o) tune[k] = keep[k] ?? null; return t; };   // forces: every source paints the whole ink texture each step
-  const runs = [with_({}), with_({ macn: 0 }), with_({ tmix: 0 }), with_({ spread: 0 }), with_({ isub: (tune.isub ?? 1) + 1 }), with_({}, false), () => time(() => render(simTime))];
-  runs[0](); const T = runs.map(() => []); for (let r = 0; r < 3; r++) runs.forEach((f, i) => T[i].push(f()));   // turns and medians: a phone changes its graphics clock within a second, and with runs one after another the finale's unsqueeze came out 0.19 ms on 2.9x the cells of a board that gave 0.29 (S24+)
-  const [all, tu, tm, tc, ts, tf, pic] = T.map(a => a.sort((x, y) => x - y)[1]);
-  const part = (on, t) => on ? all - t : null;   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
-  const m = { name: L.title || L.name, src: all - tf, unsq: part(MAC_N(), tu), mix: part(tune.tmix ?? mixDef, tm), cmix: part(inkSpreadN(), tc), sub: ts - all, pic, ink: `${dye.w}x${dye.h}`, water: `${vel.w}x${vel.h}` };
-  const F = fpsCap || screenHz; m.rest = all - m.src - m.unsq - m.mix - m.cmix; m.spf = stepHz / F; m.budget = 1000 / F; m.frame = all * m.spf + pic;
+  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), all: () => { applyForces(); step(CFG.DT); } };
+  const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
+  const K = ['wait', 'src', ...parts, 'pic', 'all'], T = {};
+  run('all'); for (let r = 0; r < 3; r++) for (const k of K) (T[k] ||= []).push(run(k));   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
+  const med = k => T[k].sort((x, y) => x - y)[1], w = med('wait');   // the wait for the readback itself, spread over 20
+  const m = { name: L.title || L.name, isub: tune.isub ?? 1, ink: `${dye.w}x${dye.h}`, water: `${vel.w}x${vel.h}` }; for (const k of K.slice(1)) m[k] = Math.max(0, med(k) - w);
+  for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
+  const F = fpsCap || screenHz; m.step = ['src', ...parts].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.step * m.spf + m.pic;
   measHist = [m, ...measHist].slice(0, 4); showMeas();
 }
 function perfSync() {   // wait until the graphics chip has finished everything queued so far (reading back one pixel forces that)
@@ -4360,21 +4368,19 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
-const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['rest', 'water solver, ink carry, fading, dots', '#5b9bef'], ['unsq', 'unsqueeze', '#3cc0b5'], ['mix', 'swirls mix', '#e36fa6'], ['cmix', 'colour mixing', '#9a7ee6'], ['pic', 'picture', '#e8b03e']];
+const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['solver', 'water solver', '#5b9bef'], ['unsq', 'unsqueeze', '#3cc0b5'], ['carry', 'ink carry (all substeps)', '#6cc46a'], ['fade', 'drains, rings, fading', '#e07a5f'], ['mix', 'swirls mix', '#e36fa6'], ['cmix', 'colour mixing', '#9a7ee6'], ['dots', 'dots', '#a3d9f5'], ['pic', 'picture', '#e8b03e']];
 function showMeas() {   // the last few "measure" results as frames on one scale: graphics chip time per frame against the frame's budget
   const p = floatWin('measp', 140), bs = winSt + ';flex:none;white-space:nowrap', f2 = v => v === null ? 'off' : (Math.round(v * 100) / 100 || 0).toFixed(2);
   p.style.display = ''; p.style.width = 'min(340px,calc(100vw - 16px))';
-  const span = Math.max(...measHist.map(m => Math.max(m.budget, m.frame + m.sub * m.spf))) * 1.02, X = v => v / span * 296 + 2;
-  const bar = (m, i) => { let x = 0, g = ''; const add = (v, col, k, dash) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="12" width="${w}" height="16" fill="${dash ? 'none' : col}" ${dash ? 'stroke="#e8f2ff" stroke-dasharray="2 2"' : ''}><title>${k} ${v.toFixed(2)} ms</title></rect>` + (w > 20 && !dash ? `<text x="${X(x) + w / 2}" y="23" text-anchor="middle" font-size="8" fill="#08101a">${v.toFixed(1)}</text>` : ''); x += v; };
-    for (const [k, n, col] of MEAS_SEG) add(Math.max(0, m[k] ?? 0) * (k === 'pic' ? 1 : m.spf), col, n);
-    add(Math.max(0, m.sub) * m.spf, '', 'one more ink substep', true);
-    return `<div style="margin-top:5px">${m.name} <span style="font-weight:400;opacity:.75">· ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms (${Math.round(m.frame / m.budget * 100)}%)${m.spf !== 1 ? ` · ${+m.spf.toFixed(2)} steps per frame` : ''}</span></div>` +
+  const span = Math.max(...measHist.map(m => Math.max(m.budget, m.frame))) * 1.02, X = v => v / span * 296 + 2;
+  const bar = (m, i) => { let x = 0, g = ''; const add = (v, col, k) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="12" width="${w}" height="16" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>` + (w > 20 ? `<text x="${X(x) + w / 2}" y="23" text-anchor="middle" font-size="8" fill="#08101a">${v.toFixed(1)}</text>` : ''); x += v; };
+    for (const [k, n, col] of MEAS_SEG) add((m[k] ?? 0) * (k === 'pic' ? 1 : m.spf), col, n);
+    return `<div style="margin-top:5px">${m.name} <span style="font-weight:400;opacity:.75">· ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms (${Math.round(m.frame / m.budget * 100)}%) · ${m.isub} substep${m.isub > 1 ? 's' : ''}${m.spf !== 1 ? ` · ${+m.spf.toFixed(2)} steps per frame` : ''}</span></div>` +
       `<svg viewBox="0 ${i ? 10 : 0} 300 ${i ? 20 : 30}" style="display:block;width:100%;height:auto">${g}<line x1="${X(m.budget)}" x2="${X(m.budget)}" y1="${i ? 10 : 2}" y2="30" stroke="#ffcf5a" stroke-width="1.5"/>${i ? '' : `<text x="${X(m.budget) - 3}" y="8" text-anchor="end" font-size="7" fill="#ffcf5a">next frame</text>`}</svg>`; };
   const m = measHist[0];
   p.innerHTML = `<div>measured (graphics chip, full clock)</div>` + measHist.map(bar).join('') +
-    `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') +
-    `<i style="width:9px;height:9px;border:1px dashed #e8f2ff;box-sizing:border-box;align-self:center"></i><span>one more ink substep would add</span><span style="text-align:right">${f2(m.sub)}</span></div>` +
-    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">ms per step, newest first; ${m.ink} ink, ${m.water} water cells. Medians of 3 rounds; parts are differences of runs, so ±0.02 is noise.</div>` +
+    `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') + `</div>` +
+    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">ms per step, newest first; ${m.ink} ink, ${m.water} water cells. Each part timed alone, medians of 3 rounds. The parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}.</div>` +
     `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
   p.querySelector('#mp-again').onclick = measureCost;
   p.querySelector('#mp-clear').onclick = () => { measHist.length = 0; p.style.display = 'none'; };
