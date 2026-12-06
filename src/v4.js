@@ -4095,12 +4095,15 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
   tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
     if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
 }
-function measureCost() {   // the performance window's "measure": 40 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 40; the water jumps ~3 s ahead
-  const N = 40, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const with_ = o => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => step(CFG.DT)); for (const k in o) tune[k] = keep[k] ?? null; return t; };
-  const part = (on, o) => on ? (all - with_(o)).toFixed(2) : 'off';   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
-  with_({}); const all = with_({}), unsq = part(MAC_N(), { macn: 0 }), mix = part(tune.tmix ?? mixDef, { tmix: 0 }), cmix = part(inkSpreadN(), { spread: 0 }), sub = (with_({ isub: (tune.isub ?? 1) + 1 }) - all).toFixed(2), pic = time(() => render(simTime)), F = Math.round(fpsCap || screenHz);
-  pMeas = `measured: water step ${all.toFixed(2)} ms (of it unsqueeze ${unsq}, swirl mixing ${mix}, colour mixing ${cmix}; one more ink substep would add ${sub}), picture ${pic.toFixed(2)} ms\n` +
+function measureCost() {   // the performance window's "measure": 20 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 20; the water jumps ~5 s ahead
+  const N = 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
+  const with_ = o => () => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => { applyForces(); step(CFG.DT); }); for (const k in o) tune[k] = keep[k] ?? null; return t; };   // with forces: every source paints the whole ink texture each step
+  const runs = [with_({}), with_({ macn: 0 }), with_({ tmix: 0 }), with_({ spread: 0 }), with_({ isub: (tune.isub ?? 1) + 1 }), () => time(() => render(simTime))];
+  runs[0](); const T = runs.map(() => []); for (let r = 0; r < 3; r++) runs.forEach((f, i) => T[i].push(f()));   // turns and medians: a phone changes its graphics clock within a second, and with runs one after another the finale's unsqueeze came out 0.19 ms on 2.9x the cells of a board that gave 0.29 (S24+)
+  const [all, tu, tm, tc, ts, pic] = T.map(a => a.sort((x, y) => x - y)[1]);
+  const part = (on, t) => on ? (all - t).toFixed(2) : 'off';   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
+  const unsq = part(MAC_N(), tu), mix = part(tune.tmix ?? mixDef, tm), cmix = part(inkSpreadN(), tc), sub = (ts - all).toFixed(2), F = Math.round(fpsCap || screenHz);
+  pMeas = `measured: water step with sources and tools ${all.toFixed(2)} ms (of it unsqueeze ${unsq}, swirl mixing ${mix}, colour mixing ${cmix}; one more ink substep would add ${sub}), picture ${pic.toFixed(2)} ms\n` +
     `so at ${stepHz} steps/s and ${F} fps the device is busy ${((all * stepHz + pic * F) / 10).toFixed(0)}% of the time\n`;
   setPerf(true);
 }
