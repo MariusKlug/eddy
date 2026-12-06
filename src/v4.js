@@ -403,6 +403,8 @@ const P = {
     void main(){ float s=texture(uT,vUv).x, w0=1.; int n=int(ceil(sg*2.5));
       for(int i=1;i<=24;i++){ if(i>n) break; float w=exp(-.5*float(i*i)/(sg*sg)); s+=w*(texture(uT,vUv+dir*float(i)).x+texture(uT,vUv-dir*float(i)).x); w0+=2.*w; }
       fragColor=vec4(s/w0,0.,0.,1.); }`),
+  mref: program(`uniform sampler2D uT;   // "measure"'s fixed test drawing: its time tracks the chip's clock, whatever the settings
+    void main(){ vec4 c=texture(uT,vUv); float s=c.x; for(int i=0;i<128;i++) s=sin(s*1.3+vUv.x*float(i)); fragColor=c+vec4(s,0.,0.,0.); }`),
   vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uMask; uniform float curl; uniform float dt; uniform float cs; uniform float gs; uniform float wd;
     float wallFade(){ vec2 o; float r=min(dynSd(vUv,o),wd);   /* boost fades from none at a wall or level shape to full at distance wd (world units): walls found by looking 16 ways at 4 distances */
       for(int k=1;k<=4;k++){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
@@ -4118,20 +4120,23 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
   tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
     if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
 }
-let measHist = [], measBusy = 0;
+let measHist = [], measBusy = 0, measRef = null;
 /*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); };/*/TEST*/
-const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of 10` : t; });
-async function measureCost() {   // the performance window's "measure": each part of the step, the picture and the whole step, each 20 times back to back between two waits for the graphics chip, in 10 rounds 0.3 s apart, averaged; the water jumps ~7 s ahead
+const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of 20` : t; });
+async function measureCost() {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in 20 rounds 0.3 s apart, averaged; the water jumps ~7 s ahead
   if (measBusy) return;
-  const N = 20, R = 10, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), all: () => { applyForces(); step(CFG.DT); } };
+  if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
+  const N = 20, R = 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
+  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), all: () => { applyForces(); step(CFG.DT); },
+    ref: () => { P.mref.bind(); gl.uniform1i(P.mref.u.uT, measRef[0].attach(0)); blit(measRef[1]); } };
+  const warm = () => { const t = performance.now(); while (performance.now() - t < 100) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.1 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that)
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
-  const K = ['wait', 'src', ...parts, 'pic', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
+  const K = ['wait', 'ref', 'src', ...parts, 'pic', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
   const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
     tune.vcs ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`] };   // the settings that change the cost; the history labels each entry by the ones that differ
   run('all');
-  for (let r = 0; r < R; r++) {   // spread over ~4 s, so one burst of a changing graphics clock (phones) is only a tenth of the result
-    measBusy = r + 1; measBtns(); for (const k of K) (T[k] ||= []).push(run(k));   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
+  for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only a twentieth of the result
+    measBusy = r + 1; measBtns(); warm(); for (const k of K) (T[k] ||= []).push(run(k));   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
     await new Promise(f => setTimeout(f, 300));
   }
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
@@ -4407,6 +4412,7 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
   const p = floatWin('measp', 140), bs = winSt + ';flex:none;white-space:nowrap', f2 = v => v === null ? 'off' : (Math.round(v * 100) / 100 || 0).toFixed(2);
   p.style.display = ''; p.style.width = 'min(340px,calc(100vw - 16px))'; p.style.maxHeight = 'calc(100vh - 110px)';
   const span = Math.max(...measHist.map(m => m.frame)) * 1.02, X = v => v / span * 300;   // the largest frame fills the bar; a budget mark shows only where a frame reaches it
+  const ref = Math.min(...measHist.map(m => m.ref));
   const diff = measHist[0].set.map((s, j) => measHist.some(m => m.set[j] !== s));   // a slider swept one step per measure: its label is all that shows
   if (diff[1]) diff[2] = diff[3] = false;   // passes and ink size follow the cells
   const row = (m, i) => { let x = 0, g = ''; const add = (v, col, k) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="0" width="${w}" height="10" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>`; x += v; };
@@ -4415,12 +4421,13 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
     return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.set.join(' · ')}">${lab}</span>` +
       `<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="width:100%;height:10px;align-self:center"><title>frame ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms</title>${g}${m.budget < span ? `<rect x="${X(m.budget) - 1}" y="0" width="2" height="10" fill="#ffcf5a"/>` : ''}</svg>` +
       `<span style="text-align:right;white-space:nowrap">${m.frame.toFixed(2)}<span style="opacity:.6"> ±${(m.sd ?? 0).toFixed(2)}</span></span>` +
+      `<span style="text-align:right;opacity:.6" title="chip speed: the fixed test drawing against the fastest row">${Math.round(ref / m.ref * 100)}%</span>` +
       `<span data-del="${i}" title="remove" style="cursor:pointer;opacity:.6;font-size:12px;line-height:10px;padding:0 3px">×</span>`; };
   const m = measHist[measHist.length - 1];
   p.innerHTML = `<div>measured (graphics chip, full clock)</div>` +
-    `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto auto;align-items:center;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
+    `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto auto auto;align-items:center;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
     `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') + `</div>` +
-    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × step + picture), ± how much it varied between rounds. Each part timed alone, mean of 10 rounds over ~4 s; the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}.</div>` +
+    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × step + picture), ± how much it varied between rounds. %: chip speed, a fixed test drawing against the fastest row; each round first loads the chip for 0.1 s so it runs as fast as it is allowed, and a lower % means it is held back (heat). Each part timed alone, mean of 20 rounds; the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}.</div>` +
     `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
   p.querySelector('#mp-again').onclick = measureCost;
   p.querySelectorAll('[data-del]').forEach(e => e.onclick = () => { measHist.splice(+e.dataset.del, 1); if (measHist.length) showMeas(); else p.style.display = 'none'; });   // a measure the player finds unrepresentative
