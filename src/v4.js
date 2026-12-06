@@ -4316,7 +4316,8 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
   if (!p) {
     p = document.createElement('div'); p.id = id; document.body.appendChild(p);
-    p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(250px,calc(100vw - 16px));box-sizing:border-box;touch-action:none';
+    p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px);overflow:auto;box-sizing:border-box;touch-action:none';
+    try { const s = JSON.parse(LS.getItem(`eddy-${id}-size`)); if (s) { p.style.width = s[0] + 'px'; p.style.height = s[1] + 'px'; } } catch (e) {}
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('touchstart', e => e.stopPropagation());
     let off = [0, y0], drag = null, moved = false; try { off = JSON.parse(LS.getItem(`eddy-${id}-pos`) || `[0,${y0}]`); } catch (e) {}
     const place = () => { p.style.transform = `translate(${off[0]}px,${off[1]}px)`; }; place();
@@ -4328,8 +4329,13 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   const bs = st + ';flex:none;white-space:nowrap';
   const val = r => r[3](tuneVal(r[0])).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';
   const vst = k => 'text-align:right;white-space:nowrap;' + (changed(k) ? 'color:#ffcf5a' : 'opacity:.75');
-  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
-    `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
+  p.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(80px,1fr) minmax(7ch,max-content);gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
+    `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>` +
+    `<div class="grip" style="position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-right:2px solid rgba(190,225,255,.6);border-bottom:2px solid rgba(190,225,255,.6);border-radius:0 0 6px 0;touch-action:none;cursor:nwse-resize"></div>`;
+  const g = p.querySelector('.grip');   // the corner resizes; a fixed height scrolls
+  g.onpointerdown = e => { e.stopPropagation(); g.setPointerCapture(e.pointerId); const sx = e.clientX, sy = e.clientY, w0 = p.offsetWidth, h0 = p.offsetHeight;
+    g.onpointermove = m => { p.style.width = Math.max(160, w0 + m.clientX - sx) + 'px'; p.style.height = Math.max(60, h0 + m.clientY - sy) + 'px'; };
+    g.onpointerup = () => { g.onpointermove = null; try { LS.setItem(`eddy-${id}-size`, JSON.stringify([p.offsetWidth, p.offsetHeight])); } catch (er) {} }; };
   const labels = () => rows.forEach(r => { const e = p.querySelector(`[data-v=${r[0]}]`); if (e) { e.textContent = val(r); e.style.cssText = vst(r[0]); } });   // auto values depend on each other (steps sets the frame cap)
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
@@ -4341,7 +4347,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
-function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
+function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function renderTune() {
   let p = $('tunep');
   if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
