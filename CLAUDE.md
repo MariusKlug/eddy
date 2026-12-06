@@ -41,7 +41,7 @@ Outputs:
 
 ## Publishing (pushes: only when Marius says "push" or "release")
 
-- **Dev push, `tools/pubdev.sh`:** needs a committed `dev`. Bumps the patch number (unless `src/VERSION` was changed by hand since the last dev push) and commits it, builds, pushes `dev`, copies the Lab's `deploy.html` to `lab/dev/index.html` and the game's to `dev/index.html` on `gh-pages` with the message "Dev build: <version>, dev <commit>", and pushes `gh-pages`.
+- **Dev push, `tools/pubdev.sh`:** needs a committed `dev`. Bumps the patch number (unless `src/VERSION` was changed by hand since the last dev push) and commits it, builds, pushes `dev`, copies the Lab's `deploy.html` to `lab/dev/index.html` and the game's to `dev/index.html` (`pubdev.sh lab` skips the game) on `gh-pages` with the message "Dev build: <version>, dev <commit>", and pushes `gh-pages`.
 - **Release, `tools/release.sh lab|game`:** copies the tested `lab/dev/index.html` to `lab/index.html` (or `dev/index.html` to `index.html`), names the `sw.js` cache after the version (installed copies then fetch the new file), tags the dev commit it was built from `lab-<version>` or `game-<version>`, moves `main` there if that is forward, and pushes `main`, the tag and `gh-pages`. Check the "Eddy was updated" text first if the minor version went up.
 
 ## Rules (from Marius)
