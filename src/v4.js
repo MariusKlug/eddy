@@ -1274,8 +1274,8 @@ function bloom() {
   blit(bloomA);
   P.blur.bind();
   gl.uniform2f(P.blur.u.texelSize, bloomA.tx, bloomA.ty);
-  for (let i = 0; i < 3; i++) {
-    const sp = 1 + i * 1.5;
+  for (let i = 0; i < 3; i++) {   // reach in world units, as High at 128 cells (192 glow pixels across 10.7): a smaller buffer only blurs, the glow keeps its width on every tier and grid
+    const sp = (1 + i * 1.5) * bloomA.w * 10.7 / 192 / DW;
     gl.uniform2f(P.blur.u.dir, bloomA.tx * sp, 0);
     gl.uniform1i(P.blur.u.uTexture, bloomA.attach(0));
     blit(bloomB);
