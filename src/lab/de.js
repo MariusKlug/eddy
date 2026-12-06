@@ -212,12 +212,13 @@ Object.assign(DE, {
 'Pinch to zoom, drag with two fingers or use the bar on the right to scroll.': 'Zoom mit zwei Fingern, verschieb mit zwei Fingern oder scroll mit der Leiste rechts.',
 'No par here: however you get it there, it counts.': 'Kein Par: egal wie du sie hinbringst, es zählt.', 'No tools here.': 'Hier gibt es keine Werkzeuge.',
 });
+const TIER_DE = { High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Monster: 'Monster', 'Very high': 'Sehr hoch', Mid: 'Mittel', Potato: 'Kartoffel' };   // graphics and water quality names
 DE_RX.push(
   [/^(.+?)  (\d+)\/(\d+)$/, (s, a, x, y) => { const t = tr(a); return t !== a ? t + '  ' + x + '/' + y : undefined; }],
   [/^(.+) (\d+)$/, (s, a, n) => { const t = tr(a); return t !== a ? t + ' ' + n : undefined; }],
   [/^(.+) · (\d+)\/(\d+) done$/, (s, a, x, y) => tr(a) + ' · ' + x + '/' + y + ' geschafft'],
-  [/^Auto · (.+)$/, (s, a) => 'Auto · ' + ({ High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Full: 'Voll', Light: 'Leicht', Lighter: 'Leichter' }[a] || a)],
-  [/^(High|Medium|Low|Lowest|Full|Light|Lighter)$/, (s, a) => ({ High: 'Hoch', Medium: 'Mittel', Low: 'Niedrig', Lowest: 'Am niedrigsten', Full: 'Voll', Light: 'Leicht', Lighter: 'Leichter' }[a])],
+  [/^Auto · (.+)$/, (s, a) => 'Auto · ' + (TIER_DE[a] || a)],
+  [/^(High|Medium|Low|Lowest|Monster|Very high|Mid|Potato)$/, (s, a) => TIER_DE[a]],
   [/^([\d.]+) fps · screen rate( \(default\))?$/, (s, f, d) => f + ' fps · Bildschirmrate' + (d ? ' (Standard)' : '')],
   [/^([\d.]+) fps · 1\/(\d) screen( \(default\))?$/, (s, f, k, d) => f + ' fps · 1/' + k + ' Bildschirm' + (d ? ' (Standard)' : '')],
   [/^auto · (.*)$/, (s, a) => 'auto · ' + (a.replace('(normal)', '(normal)').replace('finer', 'feiner').replace('coarser', 'gröber'))],

@@ -36,13 +36,18 @@ const TIERS = [
   { name: 'Medium', BLOOM_F: .25, PARTS: true, dpr: 1.75, cap: false },
   { name: 'Low', BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
-// water: a coarser grid and fewer solver passes behave slightly differently, but beat slow motion on weak phones
-const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM: 112, PRESSURE_IT: 18 }, { name: 'Lighter', SIM: 96, PRESSURE_IT: 14 }];   // an 80-cell grid smears ink too thin for pools to count it (Bubbles, Wedge never fill)
-let physPref = 'auto', autoPhys = 0, phys = 0;
-try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = Math.min(2, +(LS.getItem('eddy-phys-auto') || 0)); if (physPref !== 'auto') physPref = Math.min(2, physPref); } catch (e) {}
-// a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)² (PHYS follows it too)
+// water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
+// Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
+const PHYS = [{ name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
+const P_HIGH = 2, P_AUTOLOW = 4;   // auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
+let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH;
+try { const v = LS.getItem('eddy-water'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-water-auto') || '{}'); } catch (e) {}
+for (const k in autoBySize) autoBySize[k] = Math.max(P_HIGH, autoBySize[k] - 1);   // one step back up per launch
+try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {}
+const sizeKey = () => VW + 'x' + H;
+// a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
-function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; const g = typeof tune !== 'undefined' && tune.grid; CFG.SIM = g || PHYS[p].SIM; CFG.PRESSURE_IT = (typeof tune !== 'undefined' && tune.passes) || (g ? passesFor(g) : PHYS[p].PRESSURE_IT); }
+function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || PHYS[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
@@ -66,7 +71,10 @@ let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+// Swirls in the Look panel (Marius, 6 Dec): magical skips cell wiggles and fades the boost out within 2 world units of walls, which keeps the bigger swirls from acting up there; tuning overrides either part
+let swirlMagic = false; try { swirlMagic = LS.getItem('eddy-swirl') === 'magic'; } catch (e) {}
+const vcsOn = () => tune.vcs ?? swirlMagic, cwallW = () => tune.cwall ?? (swirlMagic ? 2 : 0);
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -89,7 +97,7 @@ function frameDivs() {
   return out;
 }
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
-const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes${tune.grid || tune.passes || tune.steps ? ' (tuned)' : physPref === 'auto' ? ' (auto ' + PHYS[phys].name + ')' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz, ${lookLines ? 'lines' : 'glow'}${easyNow() ? ', easy mix' : ''}`;
+const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + PHYS[phys].name + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz, ${lookLines ? 'lines' : 'glow'}${easyNow() ? ', easy mix' : ''}`;
 const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
@@ -99,9 +107,8 @@ function tierSettings(t) {
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
-{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) { physPref = +fp; physSettings(+fp); } }   // ?phys=2 forces a water level (testing)
-if (physPref === 'auto' && autoPhys > 0) autoPhys--;
-physSettings(physPref === 'auto' ? autoPhys : physPref);
+{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=4 forces a water quality (testing)
+physSettings(physPref === 'auto' ? P_HIGH : physPref);   // loadLevel picks the auto tier for the tank size
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
 const INKS = [
   { name: 'blue', rgb: [0.12, 0.52, 1.0] },
@@ -790,9 +797,11 @@ function clampCam() {
   cam.x = halfW * 2 >= VW + .5 + 2 * shift ? VW / 2 + shift : Math.max(halfW - .25, Math.min(VW + .25 - halfW + 2 * shift, cam.x));
 }
 // simulation buffers sized to the tank
-const pxK = () => (tune.ipc ?? 5) / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
-function simDims() {   // the ink is always a whole number of px per water cell (5, Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
-  const ipc = tune.ipc ?? 5, simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
+const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
+// on auto, the ink is no finer than the screen shows the level at its usual zoom, so a zoomed-out level (Everything: ~3 screen px per cell) loses ink detail before water detail (Marius, 6 Dec)
+const inkPx = simW => tune.ipc || (physPref === 'auto' && cam.fit ? Math.min(PHYS[phys].px, Math.max(3, Math.round(cam.fit * DW / simW))) : PHYS[phys].px);
+function simDims() {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
+  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
 }
 // quality change mid-level: only the ink image changes size, so resample it instead of starting over
@@ -818,7 +827,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); if (vel) resizeVelKeep(); try { LS.setItem('eddy-phys-auto', autoPhys); } catch (e) {} }
+function applyPhys(p) { physSettings(p); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -1017,7 +1026,7 @@ function applyForces() {
     inkTest.toCss = (x, y) => toPx(x, y).map(v => v / dpr); inkTest.valid = (x, y) => validSpot({ x, y });   // the playtest bot: where to swipe, where a tool may go
     inkTest.region = (x0, x1, y0, y1, tt) => { const t = tt || dye.read, n = t.w * t.h * 4, f = new Float32Array(n); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); let s = 0;
       for (let j = 0; j < t.h; j++) { const y = (j + .5) / t.h * DH - M; if (y < y0 || y > y1) continue; for (let i = 0; i < t.w; i++) { const x = (i + .5) / t.w * DW - M; if (x < x0 || x > x1) continue; const k = (j * t.w + i) * 4; s += f[k] + f[k + 1] + f[k + 2]; } }
-      return s * DW * DH / (t.w * t.h); }; inkTest.levels = LEVELS; inkTest.L = L; inkTest.waterReset = () => waterReset(); inkTest.fillDye = v => { for (const t of [dye.read, dye.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(v, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }; inkTest.ntools = () => tools.length; inkTest.cfg = CFG; inkTest.readTex = k => { const t = k === 'vel' ? vel.read : k === 'F' ? macT.F.read : k === 'D' ? macT.D : k === 'dye' ? dye.read : null; const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); return { w: t.w, h: t.h, d: Array.from(f) }; }; window.inkTest = inkTest;
+      return s * DW * DH / (t.w * t.h); }; inkTest.levels = LEVELS; inkTest.L = L; inkTest.waterReset = () => waterReset(); inkTest.fillDye = v => { for (const t of [dye.read, dye.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(v, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }; inkTest.ntools = () => tools.length; inkTest.cfg = CFG; inkTest.readTex = k => { const t = k === 'vel' ? vel.read : k === 'F' ? macT.F.read : k === 'D' ? macT.D : k === 'dye' ? dye.read : null; const f = new Float32Array(t.w * t.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, t.w, t.h, gl.RGBA, gl.FLOAT, f); return { w: t.w, h: t.h, d: Array.from(f) }; }; inkTest.ev = s => eval(s); window.inkTest = inkTest;   // ev: reach the engine's block-scoped state from a test script
     inkTest.step = n => { for (let i = 0; i < n; i++) simStep(); }; inkTest.draw = () => render(simTime);   // draw: __eddyPause stops the picture too, so a look change needs a manual frame
     inkTest.tot = () => inkTest.region(-9, 99, -9, 99, dye.read).toFixed(2); inkTest.clear = () => { for (const t of [dye.read, dye.write, vel.read, vel.write, press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); } };
     inkTest.velStats = () => { const t = vel.read, W = t.w, Hh = t.h, f = new Float32Array(W * Hh * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.FLOAT, f);
@@ -1096,7 +1105,7 @@ function step(dt) {
   blit(curlT);
 
   // wiggle size (Marius, 6 Dec): above 1× the spin is blurred on its own (a 3×3 stencil spread wider would skip the wiggles between its samples), as wide as the 1-2-1 stencil (σ .707) times the size
-  const k128 = CFG.SIM / 128, vsz = tune.vcs && tune.vsz;
+  const k128 = CFG.SIM / 128, vcs = vcsOn(), vsz = vcs && tune.vsz, wd = cwallW();
   if (vsz) {
     P.cblur.bind(); gl.uniform1f(P.cblur.u.sg, .707 * vsz * k128);
     gl.uniform1i(P.cblur.u.uT, curlT.attach(0)); gl.uniform2f(P.cblur.u.dir, vel.read.tx, 0); blit(curlB.write); curlB.swap();
@@ -1106,12 +1115,12 @@ function step(dt) {
   gl.uniform2f(P.vorticity.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.vorticity.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.vorticity.u.uCurl, (vsz ? curlB.read : curlT).attach(1));
-  gl.uniform1f(P.vorticity.u.gs, tune.vcs ? (vsz || 1) * k128 : 1);
+  gl.uniform1f(P.vorticity.u.gs, vcs ? (vsz || 1) * k128 : 1);
   // same swirls on every grid (Marius, 6 Dec): the push is in cells/s², so ×cells/128 gives the same push per world unit, and the wiggle stencil spans the same world size as at 128 cells.
   // Drains plume with skip cell wiggles, 64/96/128/192 cells: water speed was 2.25/1.49/1.16/0.82 world/s with the energy peak moving from 1-2 to .25-.5 world units; now 1.15/1.30/1.16/1.24, peak at .5-1 from 96 up
-  gl.uniform1f(P.vorticity.u.curl, (tune.curl ?? CFG.CURL) * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, tune.vcs && !vsz ? k128 : 0);
+  gl.uniform1f(P.vorticity.u.curl, (tune.curl ?? CFG.CURL) * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, vcs && !vsz ? k128 : 0);
   gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
-  gl.uniform1f(P.vorticity.u.wd, tune.cwall || 0); if (tune.cwall) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
+  gl.uniform1f(P.vorticity.u.wd, wd); if (wd) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
   blit(vel.write); vel.swap();
 
   if (fxVelOn) {   // thick water and density
@@ -2176,10 +2185,10 @@ function openMenu(page) {
     try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
   m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
-  m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Auto
-    physPref = physPref === 'auto' ? 0 : physPref >= PHYS.length - 1 ? 'auto' : physPref + 1;
-    if (physPref === 'auto') autoPhys = 0;
-    try { LS.setItem('eddy-phys', physPref); } catch (e) {}
+  m.querySelector('#set-phys').onclick = () => {   // Auto -> Potato -> ... -> Monster -> Auto: from the safest up
+    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
+    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; }
+    try { LS.setItem('eddy-water', physPref); } catch (e) {}
     perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
@@ -2239,6 +2248,8 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
+    if (physPref === 'auto') physSettings(autoPhys = autoBySize[sizeKey()] ?? P_HIGH);
+    resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
     cam.s = cam.fit * startZoom();
@@ -4133,8 +4144,8 @@ async function measureCost() {   // the performance window's "measure": each par
   const warm = () => { const t = performance.now(); while (performance.now() - t < 100) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.1 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that)
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
   const K = ['wait', 'ref', 'src', ...parts, 'pic', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
-  const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${tune.ipc ?? 5} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
-    tune.vcs ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`] };   // the settings that change the cost; the history labels each entry by the ones that differ
+  const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${dye.w / vel.w} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
+    vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`] };   // the settings that change the cost; the history labels each entry by the ones that differ
   run('all');
   for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only a twentieth of the result
     measBusy = r + 1; measBtns(); warm(); for (const k of K) (T[k] ||= []).push(run(k));   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
@@ -4230,9 +4241,9 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = autoPhys = 0;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-phys', 'auto'); LS.setItem('eddy-phys-auto', 0); } catch (e) {}
-  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {};
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-water', 'auto'); LS.setItem('eddy-water-auto', '{}'); } catch (e) {}
+  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(P_HIGH); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -4252,7 +4263,7 @@ function loop(now) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
       const behind = sps < stepHz * .92, slow = fps < target * .85;   // water in slow motion / frames below target
       perfBad = behind || slow ? perfBad + 1 : 0;
-      if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < PHYS.length - 1) { autoPhys = phys + 1; applyPhys(autoPhys); } }
+      if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { autoPhys = autoBySize[sizeKey()] = phys + 1; applyPhys(autoPhys); } }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
@@ -4315,7 +4326,7 @@ const PERF_ROWS = [
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
-  ['ipc', 'Ink px per cell', TUNE.ipc, v => (v ?? 5) + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · default' : '')],
+  ['ipc', 'Ink px per cell', TUNE.ipc, v => dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · quality' : '')],
   ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -4333,9 +4344,9 @@ const WATER_ROWS = [
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 6) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
-  ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
-  ['vsz', 'Wiggle size', TUNE.vsz, v => (v ?? 1) + '×' + (v === null ? ' · default' : ''), () => tune.vcs],
-  ['cwall', 'No boost near walls', TUNE.cwall, v => v || 'off · default'],
+  ['vcs', 'Skip cell wiggles', TUNE.vcs, v => (vcsOn() ? 'on' : 'off') + (v === null ? ' · Swirls setting' : '')],
+  ['vsz', 'Wiggle size', TUNE.vsz, v => (v ?? 1) + '×' + (v === null ? ' · default' : ''), vcsOn],
+  ['cwall', 'No boost near walls', TUNE.cwall, v => (cwallW() || 'off') + (v === null ? ' · Swirls setting' : '')],
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
   ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
@@ -4469,7 +4480,7 @@ function renderLookPanel() {
   const ctr = curveT ? (['low', 'mid', 'high'].find(curveIs) || '') : lookSoft ? 'low' : 'high', glw = curveT ? (Object.keys(GLOWS).find(k => Math.abs(GLOWS[k] - curveT.glow) < 1e-3) || '') : '';
   el.innerHTML = wheel + row('contrast', 'Contrast', [['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], ctr) +
     (curveT ? row('glowlv', 'Glow', [['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], glw) : '') +
-    (row('style', 'Style', [['glow', 'Filled'], ['lines', 'Lines']], lookLines ? 'lines' : 'glow') + (CTRL_LAB ? row('rim', 'Rings', RIM_MODES.map(k => [k, RIM_INFO[k][0]]), rimMode) + row('ctrl', 'Controls', [['detailed', 'Detailed'], ['quick', 'Quick']], ctrlPref) : '')).replace(/<\/div><\/div>$/, '</div><button id="lookp-close">Done</button></div>');   // Done sits at the end of the last row
+    (row('style', 'Style', [['glow', 'Filled'], ['lines', 'Lines']], lookLines ? 'lines' : 'glow') + row('swirl', 'Swirls', [['real', 'Realistic'], ['magic', 'Magical']], swirlMagic ? 'magic' : 'real') + (CTRL_LAB ? row('rim', 'Rings', RIM_MODES.map(k => [k, RIM_INFO[k][0]]), rimMode) + row('ctrl', 'Controls', [['detailed', 'Detailed'], ['quick', 'Quick']], ctrlPref) : '')).replace(/<\/div><\/div>$/, '</div><button id="lookp-close">Done</button></div>');   // Done sits at the end of the last row
   el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k, v = b.dataset.v;
     if (k === 'inkset') { lookInk = INK_PRESETS[+v][1].slice(); try { LS.setItem('eddy-inks2', JSON.stringify(lookInk)); } catch (e) {} setInks(L); renderTools(); }
@@ -4478,6 +4489,7 @@ function renderLookPanel() {
     if (k === 'glowlv') setGlowLv(v);
     if (k === 'rim') { rimMode = v; survey.rim = v; saveSurvey(); try { LS.setItem('eddy-rim', v); } catch (e) {} }
     if (k === 'ctrl') { ctrlPref = v; survey.ctrl = v; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', v); } catch (e) {} }
+    if (k === 'swirl') { swirlMagic = v === 'magic'; try { LS.setItem('eddy-swirl', v); } catch (e) {} }
     if (k === 'style') { lookLines = v === 'lines'; try { LS.setItem('eddy-look', v); } catch (e) {} lookT0 = performance.now(); }
     markHint('look'); saveStats(); Snd.tick(4, .6); renderLookPanel();
   });

@@ -208,7 +208,8 @@ Object.assign(DE, {
 "peak": "Spitze", "water tint": "Wasserfarbe", "lines": "Linien", 
 "measure": "messen",
 "performance": "Leistung",
-"Start the new version": "Neue Version starten"
+"Start the new version": "Neue Version starten",
+"Swirls": "Wirbel", "Realistic": "Realistisch", "Magical": "Magisch"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
