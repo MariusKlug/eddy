@@ -2157,7 +2157,7 @@ function openMenu(page) {
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
     const k = b.dataset.t, L2 = TUNE[k], i = L2.indexOf(tune[k] ?? null); tune[k] = L2[(i + 1) % L2.length];
     try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
-  m.querySelector('#tune-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); } catch (e) {} qPref = 'auto'; try { LS.setItem('eddy-q', 'auto'); } catch (e) {} applyTier(autoTier, true); applyTune(); openMenu(); };
+  m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> Full -> Light -> Lighter -> Auto
     physPref = physPref === 'auto' ? 0 : physPref >= PHYS.length - 1 ? 'auto' : physPref + 1;
@@ -4200,6 +4200,11 @@ function simStep() {
 }
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
+function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = autoPhys = 0;
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-phys', 'auto'); LS.setItem('eddy-phys-auto', 0); } catch (e) {}
+  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
+}
 function loop(now) {
   rafN++; const lt = performance.now();
   if (hzN < 90 && !forcedHz) { const d = now - hzLast; hzLast = now; if (d > 4 && d < 40) hzS.push(d); if (++hzN === 90 && hzS.length > 30) { hzS.sort((a, b) => a - b); const m = 1000 / hzS[Math.floor(hzS.length * .15)]; /* the fast end: a slow phone drawing every other refresh must not pass for a 30 Hz screen */ screenHz = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165].reduce((b, v) => Math.abs(v - m) < Math.abs(b - m) ? v : b, 60); setStepHz(); } }
@@ -4394,7 +4399,7 @@ function renderTune() {
   if (!p) { p = document.createElement('div'); p.id = 'tunep'; p.setAttribute('translate', 'no'); document.body.appendChild(p); }
   p.innerHTML = `<div class="bt">${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${SMALL[id][2]}</button>`).join('')}<button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button><button id="tp-reset">all auto</button><button id="tp-close">close</button></div>` +
     `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
-  p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); for (const id in SMALL) if ($(id) && $(id).style.display !== 'none') renderSmall(id); };
+  p.querySelector('#tp-reset').onclick = () => { allAuto(); for (const id in SMALL) if ($(id) && $(id).style.display !== 'none') renderSmall(id); };
   p.querySelector('#tp-close').onclick = () => toggleTune(false);
   for (const id in SMALL) p.querySelector('#' + SMALL[id][1]).onclick = () => toggleSmall(id);
   p.querySelector('#tp-curve').onclick = e => { if (!curveT || !curveT.show) return; curveT.show(curveT.mode ? 0 : 2); e.currentTarget.classList.toggle('on', !!curveT.mode); };
