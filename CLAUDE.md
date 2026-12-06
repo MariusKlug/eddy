@@ -1,6 +1,6 @@
 # Eddy
 
-Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Right now work happens only on **Eddy Lab** (`lab/` on the site). The full game (root `index.html`) is parked: don't rebuild or deploy it unless asked.
+Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Right now work happens only on **Eddy Lab** (`lab/` on the site). The full game (root `index.html`) is parked: every dev push refreshes its dev page, but don't release it unless asked.
 
 ## Layout
 
@@ -13,13 +13,13 @@ Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Ri
 ## Branches and site (set up 6 Dec, Marius)
 
 - `dev`: all source and all daily work. Experiments that may never ship get their own branch off `dev` and are merged into it only if kept: a merge takes everything up to that commit.
-- `main`: the source of the live Lab, nothing else. It moves only on a release, always forward to an earlier `dev` commit. Releases are tagged `lab-<version>`; `lab-0.5.92` is `d5162a1`, the Lab before the source was in git.
+- `main`: the source of the newest release, nothing else. It moves only on a release, always forward to an earlier `dev` commit. Releases are tagged `lab-<version>` or `game-<version>`; `lab-0.5.92` is `d5162a1`, the Lab before the source was in git.
 - `gh-pages`: the built site, the only branch GitHub Pages serves, also holding `sw.js`, the manifests and the icons. Worktree at `../eddy-pages`.
   - `/eddy/lab/`: the live Lab, the only link players know.
   - `/eddy/lab/dev/`: the Lab dev page, Marius only.
-  - `/eddy/`: the parked game; `/eddy/dev/` is free for a game dev page once it is unparked.
+  - `/eddy/`: the parked game (still 5.92). `/eddy/dev/`: the game dev page.
 - Products are folders and build targets, not branches: they share the engine, so engine fixes must reach all of them. Separating the Lab and game shells (texts, windows, levels) out of `v4.js` waits until the game is unparked.
-- One Lab file serves both `/lab/` and `/lab/dev/`: in a `dev/` folder it saves under `dev:` instead of `ctrl:` (never touching the live Lab's progress or tuning), drops the manifest and offline cache, and adds "dev" to the title. So a release ships the tested file byte for byte.
+- One file per product serves its live and its `dev/` folder: in a `dev/` folder it saves under its own prefix (Lab `dev:` instead of `ctrl:`, game `gamedev:` instead of `game:`), so it never touches the live page's progress or tuning, drops the manifest and offline cache, and adds "dev" to the title. So a release ships the tested file byte for byte.
 
 ## Versions
 
@@ -35,17 +35,18 @@ Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Ri
 Outputs:
 - `src/ctrl/index.html`: the Lab, for local testing.
 - `src/ctrl/deploy.html`: the Lab as deployed, at `/lab/` and `/lab/dev/`.
-- `src/game/index.html`: the full game.
+- `src/game/index.html`: the full game, for local testing.
+- `src/game/deploy.html`: the game as deployed, at `/` and `/dev/`.
 
 ## Publishing (pushes: only when Marius says "push" or "release")
 
-- **Dev push, `tools/pubdev.sh`:** needs a committed `dev`. Bumps the patch number (unless `src/VERSION` was changed by hand since the last dev push) and commits it, builds, pushes `dev`, copies `deploy.html` to `lab/dev/index.html` on `gh-pages` with the message "Dev build: <version>, dev <commit>", and pushes `gh-pages`.
-- **Lab release, `tools/release.sh`:** copies the tested `lab/dev/index.html` to `lab/index.html`, names the `sw.js` cache after the version (installed copies then fetch the new file), moves `main` to the dev commit it was built from, tags it `lab-<version>`, pushes `main`, the tag and `gh-pages`. Check the "Eddy was updated" text first if the minor version went up.
+- **Dev push, `tools/pubdev.sh`:** needs a committed `dev`. Bumps the patch number (unless `src/VERSION` was changed by hand since the last dev push) and commits it, builds, pushes `dev`, copies the Lab's `deploy.html` to `lab/dev/index.html` and the game's to `dev/index.html` on `gh-pages` with the message "Dev build: <version>, dev <commit>", and pushes `gh-pages`.
+- **Release, `tools/release.sh lab|game`:** copies the tested `lab/dev/index.html` to `lab/index.html` (or `dev/index.html` to `index.html`), names the `sw.js` cache after the version (installed copies then fetch the new file), tags the dev commit it was built from `lab-<version>` or `game-<version>`, moves `main` there if that is forward, and pushes `main`, the tag and `gh-pages`. Check the "Eddy was updated" text first if the minor version went up.
 
 ## Rules (from Marius)
 
 - **Push to GitHub only when Marius says "push".**
-- **Test-only code is marked `/*TEST*/ … /*/TEST*/` in `v4.js`.** `build4.py` cuts it out of `deploy.html`; `ink_test.html` keeps it for the bot and the test scripts. Mark new test-only code the same way.
+- **Test-only code is marked `/*TEST*/ … /*/TEST*/` in `v4.js`.** `build4.py` cuts it out of both `deploy.html` files; `ink_test.html` keeps it for the bot and the test scripts. Mark new test-only code the same way.
 - **Every new UI string needs German in `src/ctrl/de.js`**, except in the developer tools (tuning hub and windows, curve panel, test box), which stay English (Marius, 6 Dec: German there is awkward, only players need it). Their containers carry `translate="no"`, which `i18n.js` skips; give any new dev-tool container the same.
   - Append before the first `\n});`, and make sure the previous entry ends with a comma.
   - Check from `src/` with `node ../tools/dechk.js "key"`.

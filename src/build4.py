@@ -38,15 +38,19 @@ ctrl = page(ctrl_head, ctrl_lv)
 open(ROOT + '/ctrl/index.html', 'w').write(ctrl)
 os.makedirs(ROOT + '/site/ctrl', exist_ok=True)
 open(ROOT + '/site/ctrl/index.html', 'w').write(ctrl)
-# one file for /lab/ and /lab/dev/, so a release ships the tested dev file byte for byte. In a dev/ folder it saves under dev: (never touching the live Lab's progress or tuning), gets no manifest or offline cache, and finds the icons one folder further up
-DEVPAGE = r'<script>window.EDDY_DEVPAGE = /\/dev\/(index\.html)?$/.test(location.pathname); window.EDDY_NS = EDDY_DEVPAGE ? "dev:" : "ctrl:"; if (EDDY_DEVPAGE) { document.title += " dev"; document.querySelector("link[rel=manifest]").remove(); document.querySelectorAll("link[rel*=icon]").forEach(l => l.href = "../" + l.getAttribute("href")); }'
-ctrl_deploy = re.sub(r'/\*TEST\*/.*?/\*/TEST\*/', '', ctrl, flags=re.S).replace('<title>Eddy Controls</title>', '<title>Eddy Lab</title>', 1).replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('<script>window.EDDY_NS = "ctrl:";', DEVPAGE, 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:" && !window.EDDY_DEVPAGE) addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1)
-assert DEVPAGE in ctrl_deploy, 'the dev page would share the live Lab saves'
+# one file per product for its live and its dev/ folder, so a release ships the tested dev file byte for byte. In a dev/ folder it saves under its own prefix (never touching the live page's progress or tuning), gets no manifest or offline cache, and finds the icons one folder further up
+def deploy(html, ns, dev_ns):
+  dp = r'<script>window.EDDY_DEVPAGE = /\/dev\/(index\.html)?$/.test(location.pathname); window.EDDY_NS = EDDY_DEVPAGE ? "%s" : "%s"; if (EDDY_DEVPAGE) { document.title += " dev"; document.querySelector("link[rel=manifest]").remove(); document.querySelectorAll("link[rel*=icon]").forEach(l => l.href = "../" + l.getAttribute("href")); }' % (dev_ns, ns)
+  out = re.sub(r'/\*TEST\*/.*?/\*/TEST\*/', '', html, flags=re.S).replace('<script>window.EDDY_NS = "%s";' % ns, dp, 1)
+  assert dp in out, 'the dev page would share the live saves'
+  return out
+ctrl_deploy = deploy(ctrl.replace('<link rel="icon" href="../icon-192.png">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="../icon-192.png">', 1).replace('</head>', '<script>if("serviceWorker" in navigator && location.protocol==="https:" && !window.EDDY_DEVPAGE) addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));</script>\n</head>', 1), 'ctrl:', 'dev:')
 open(ROOT + '/ctrl/deploy.html', 'w').write(ctrl_deploy)   # the Lab as /lab/ and /lab/dev/ on the site
 print('ctrl built')
 # the full game: the Lab's lessons and all the chapters after them, at the site's root, with its own saves
-game_head = head0.replace('<!--MANIFEST-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.EDDY_NS = "game:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_GAME = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>')
+game_head = head0.replace('<!--MANIFEST-->', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n<script>window.EDDY_NS = "game:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_GAME = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>\n<script>if("serviceWorker" in navigator && location.protocol==="https:" && !window.EDDY_DEVPAGE) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>')
 game = page(game_head, game_lv)
 os.makedirs(ROOT + '/game', exist_ok=True)
 open(ROOT + '/game/index.html', 'w').write(game)
+open(ROOT + '/game/deploy.html', 'w').write(deploy(game, 'game:', 'gamedev:'))   # the game as / and /dev/ on the site
 print('game built')

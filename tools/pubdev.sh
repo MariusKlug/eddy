@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dev push: bumps the patch number (unless VERSION was set by hand since the last dev push), pushes the dev branch, and publishes its Lab build to /lab/dev/ on gh-pages. The live Lab stays as it is.
+# Dev push: bumps the patch number (unless VERSION was set by hand since the last dev push), pushes the dev branch, and publishes its Lab build to /lab/dev/ and its game build to /dev/ on gh-pages. The live pages stay as they are.
 set -e
 cd "$(dirname "$0")/.."
 [ "$(git branch --show-current)" = dev ] || { echo "Dev pushes come from the dev branch."; exit 1; }
@@ -13,8 +13,9 @@ if [ "$V" = "$(git -C $W log -1 --format=%s -- lab/dev/index.html | sed -n 's/^D
 fi
 tools/mk.sh
 git push origin dev
-mkdir -p $W/lab/dev
+mkdir -p $W/lab/dev $W/dev
 cp src/ctrl/deploy.html $W/lab/dev/index.html
-git -C $W add lab/dev/index.html
+cp src/game/deploy.html $W/dev/index.html
+git -C $W add lab/dev/index.html dev/index.html
 git -C $W commit -m "Dev build: $V, dev $(git rev-parse --short HEAD)"
 git -C $W push origin gh-pages
