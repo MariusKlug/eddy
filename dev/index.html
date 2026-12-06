@@ -1325,8 +1325,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-06 00:43 UTC d3fe09c';
-const VERSION = '6.10';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-06 07:53 UTC 2573a1e';
+const VERSION = '6.11';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1338,13 +1338,14 @@ const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardw
 })();
 const devLine = () => [DEVICE.model || 'unknown phone', DEVICE.os, DEVICE.browser, DEVICE.gpu, DEVICE.cores ? DEVICE.cores + ' cores' : '', DEVICE.mem ? DEVICE.mem + ' GB' : ''].filter(Boolean).join(', ');
 let tune = { fps: null, steps: null, grid: null, passes: null, ink: null, fade: null, spread: null, swipe: null };
-const inkDef = 1, fadeDef = .07, spanDef = 3, mixDef = 1;   // look defaults once the ink stopped vanishing: 1x ink, 7%/s fading, curve stretch 3, swirl mixing on (Marius, 4 Dec)
+const inkDef = 1, fadeDef = .15, spanDef = 3, mixDef = 1;   // look defaults: 1x ink, curve stretch 3, swirl mixing on (Marius, 4 Dec); 15%/s fading (Marius, 6 Dec)
 let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
+if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
 const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, null, 6, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
-  swm: [null, 'paddle'], swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
-  pshape: [null, 'line'], pshow: [null, true], prad: [.2, .3, .45, null, .8, 1.1, 1.5], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
+  swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
+  pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
@@ -2159,9 +2160,9 @@ function updateDyn() {
     o.cx = x; o.cy = y; o.ca = ang; nDyn++;
   }
   nObs = nDyn;
-  if (tune.swm && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
+  if (tune.swm !== 'classic' && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
     const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
-    dynA.set([q.last.x, q.last.y, tune.prad ?? .6, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
+    dynA.set([q.last.x, q.last.y, tune.prad ?? .4, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
 }
 function setDyn(pr) {
   const u = pr.u;   // set whatever this shader actually uses (unused uniforms are compiled away)
@@ -2337,7 +2338,7 @@ function applyForces() {
   }
   for (const w of swipes) splatVel(w.x, w.y, tune.swr ?? CFG.SWIPE_R, w.dx * (tune.swf ?? CFG.SWIPE_FORCE), w.dy * (tune.swf ?? CFG.SWIPE_FORCE));
   swipes.length = 0;
-  if (tune.swm && tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
+  if (tune.swm !== 'classic' && tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
     const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12 * (tune.rout ?? 1);   // 5 was tuned on the old copied ink, which inflated it; carried ink keeps the amount
     if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
@@ -4243,7 +4244,7 @@ ui.addEventListener('pointermove', e => {
     const dx = p.x - q.last.x, dy = p.y - q.last.y;
     if (zoneAt(p) === q.zone) {
       const tNow = performance.now(), dtv = Math.max(4, tNow - (q.lt || tNow - 16)) / 1000; q.lt = tNow;
-      if (tune.swm) { const a = Math.min(1, dtv / .03); q.pv = [(q.pv ? q.pv[0] : 0) * (1 - a) + dx / dtv * a, (q.pv ? q.pv[1] : 0) * (1 - a) + dy / dtv * a]; q.pt = tNow; }   // the paddle's speed, smoothed over ~30 ms of finger events (paddle())
+      if (tune.swm !== 'classic') { const a = Math.min(1, dtv / .03); q.pv = [(q.pv ? q.pv[0] : 0) * (1 - a) + dx / dtv * a, (q.pv ? q.pv[1] : 0) * (1 - a) + dy / dtv * a]; q.pt = tNow; }   // the paddle's speed, smoothed over ~30 ms of finger events (paddle())
       else { const sp = Math.hypot(dx, dy) / dtv, f = Math.min(tune.swipe ?? 2, Math.max(tune.swmin ?? .15, sp / (tune.swfull ?? SWIPE_FULL)));   // fast flicks push up to 2x (the new solvers carry a push less far); a slow drag pushes less: the water under a slow finger would otherwise collect push after push and spin up far too much
         swipes.push({ x: p.x, y: p.y, dx: dx * f, dy: dy * f }); }
       q.out = false; if (q.pts && q.pts.length < 200) q.pts.push([q.sx, q.sy]);
@@ -5036,7 +5037,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-06 00:43 UTC d3fe09c') return null;
+  if (cur === '2026-12-06 07:53 UTC 2573a1e') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5583,19 +5584,19 @@ const WATER_ROWS = [
   ['pmem', 'Pressure memory', TUNE.pmem, v => Math.round((v ?? .8) * 100) + '%' + (v === null ? ' · default' : '')],
   ['wgrid', 'Water grid', TUNE.wgrid, v => v ? 'on' : 'off · default']];
 const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth entry: shown only for that swipe mode and paddle shape
-  ['swm', 'Swipe', TUNE.swm, v => v ? 'paddle' : 'classic · default'],
-  ['swipe', 'Fastest swipe push', TUNE.swipe, v => (v ?? 2) + '×' + (v === null ? ' · default' : ''), () => !tune.swm],
-  ['swf', 'Push strength', TUNE.swf, v => (v ?? CFG.SWIPE_FORCE) + (v === null ? ' · default' : ''), () => !tune.swm],
-  ['swr', 'Push radius', TUNE.swr, v => (v ?? CFG.SWIPE_R) + (v === null ? ' · default' : ''), () => !tune.swm],
-  ['swfull', 'Full push from', TUNE.swfull, v => (v ?? SWIPE_FULL) + ' /s' + (v === null ? ' · default' : ''), () => !tune.swm],
-  ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => !tune.swm],
-  ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm],
-  ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm && !tune.pshape],
-  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .6) + (v === null ? ' · default' : ''), () => tune.swm && !tune.pshape],
-  ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
-  ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
-  ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm && tune.pshape],
-  ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm && tune.pshape]];
+  ['swm', 'Swipe', TUNE.swm, v => v === 'classic' ? 'classic' : 'paddle · default'],   // stored 'paddle' from before 6.11 still means paddle
+  ['swipe', 'Fastest swipe push', TUNE.swipe, v => (v ?? 2) + '×' + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
+  ['swf', 'Push strength', TUNE.swf, v => (v ?? CFG.SWIPE_FORCE) + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
+  ['swr', 'Push radius', TUNE.swr, v => (v ?? CFG.SWIPE_R) + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
+  ['swfull', 'Full push from', TUNE.swfull, v => (v ?? SWIPE_FULL) + ' /s' + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
+  ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
+  ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm !== 'classic'],
+  ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm !== 'classic' && !tune.pshape],
+  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .4) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && !tune.pshape],
+  ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
+  ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
+  ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
+  ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm !== 'classic' && tune.pshape]];
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : tune[k] ?? null; }
 function setTune(k, v) {
@@ -5619,9 +5620,10 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
     p.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
   const bs = st + ';flex:none;white-space:nowrap';
-  const val = r => r[3](tuneVal(r[0])).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';
+  const val = r => String(r[3](tuneVal(r[0]))).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';   // String: a label may come back as a bare number ("no boost near walls"), and .replace on it threw, so the window stopped updating and then never drew again
   const vst = k => 'text-align:right;white-space:nowrap;' + (changed(k) ? 'color:#ffcf5a' : 'opacity:.75');
-  p.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(80px,1fr) minmax(7ch,max-content);gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
+  const pos = (L, v) => { const i = L.indexOf(v); if (i >= 0 || typeof v !== 'number') return Math.max(0, i); const j = L.findIndex(x => typeof x === 'number' && x >= v); return j < 0 ? L.length - 1 : j; };   // a stored value no longer in the list (a step removed, or set by a test tool) sits at the next step up; the label shows the real value
+  p.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(80px,1fr) minmax(7ch,max-content);gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${pos(r[2], tuneVal(r[0]))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
     `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>` +
     `<div class="grip" style="position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-right:2px solid rgba(190,225,255,.6);border-bottom:2px solid rgba(190,225,255,.6);border-radius:0 0 6px 0;touch-action:none;cursor:nwse-resize"></div>`;
   const g = p.querySelector('.grip');   // the corner resizes; a fixed height scrolls
