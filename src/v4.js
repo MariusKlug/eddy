@@ -66,7 +66,7 @@ let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], vsz: [null, 1.5, 2, 3, 4, 6], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -399,7 +399,11 @@ const P = {
   curl: program(`uniform sampler2D uVelocity;
     void main(){ float L=texture(uVelocity,vL).y; float R=texture(uVelocity,vR).y; float T=texture(uVelocity,vT).x; float B=texture(uVelocity,vB).x;
       fragColor=vec4(.5*(R-L-T+B),0.,0.,1.); }`),
-  vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uMask; uniform float curl; uniform float dt; uniform float cs; uniform float wd;
+  cblur: program(`uniform sampler2D uT; uniform vec2 dir; uniform float sg;
+    void main(){ float s=texture(uT,vUv).x, w0=1.; int n=int(ceil(sg*2.5));
+      for(int i=1;i<=24;i++){ if(i>n) break; float w=exp(-.5*float(i*i)/(sg*sg)); s+=w*(texture(uT,vUv+dir*float(i)).x+texture(uT,vUv-dir*float(i)).x); w0+=2.*w; }
+      fragColor=vec4(s/w0,0.,0.,1.); }`),
+  vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uMask; uniform float curl; uniform float dt; uniform float cs; uniform float gs; uniform float wd;
     float wallFade(){ vec2 o; float r=min(dynSd(vUv,o),wd);   /* boost fades from none at a wall or level shape to full at distance wd (world units): walls found by looking 16 ways at 4 distances */
       for(int k=1;k<=4;k++){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
         float s=max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.)); r=min(r,mix(1e3,rr,step(.5,s))); } }
@@ -407,7 +411,7 @@ const P = {
     float c0(vec2 q){ return textureLod(uCurl,q,0.).x; }
     float S(vec2 q){ if(cs<.01) return c0(q); vec2 ex=vec2(vTex.x*cs,0.), ey=vec2(0.,vTex.y*cs);
       return (4.*c0(q)+2.*(c0(q-ex)+c0(q+ex)+c0(q-ey)+c0(q+ey))+c0(q-ex-ey)+c0(q+ex-ey)+c0(q-ex+ey)+c0(q+ex+ey))/16.; }   /* the swirl boost can follow only swirls bigger than one cell: a spin that flips from cell to cell is noise, and boosting it is what draws the grid of worms */
-    vec2 F(vec2 q){ float g=mix(1.,cs,step(.01,cs)); vec2 ex=vec2(vTex.x*g,0.), ey=vec2(0.,vTex.y*g); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
+    vec2 F(vec2 q){ vec2 ex=vec2(vTex.x*gs,0.), ey=vec2(0.,vTex.y*gs); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
       vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L)); f/=length(f)+1e-4; f*=curl*C; f.y*=-1.; return f; }
     void main(){ vec2 f=F(vUv);
       if(wd>0.) f*=wallFade();
@@ -681,7 +685,7 @@ if (curveT) addEventListener('load', () => {
 const inkSpreadN = () => tune.spread ?? 6;   // colour blends with the ink up to this many ink pixels around, every step: fine stripes of two colours turn into their mix, the amount of ink stays put, so swirls stay sharp
 let zoneFlash = 0, zoneFlashZ = null, touches = [];   // zoneFlashZ: the one swipe area to light, or null for all
 let swipes = [];
-let dye, vel, div, curlT, press, bloomA, bloomB, maskTex, measureT, parts;
+let dye, vel, div, curlT, curlB, press, bloomA, bloomB, maskTex, measureT, parts;
 let cw = 1, ch = 1, dpr = 1, kCells = 1, topPad = 0, botPad = 0, midY = 0, vTop = 0, vBot = 1;
 const EDGE = 16;   // CSS px between the basin and the screen's sides and bottom: the edge runs under the side buttons, about three quarters across
 const cam = { x: 5, y: 10, s: 40, fit: 40, min: 20, max: 80 };
@@ -805,11 +809,11 @@ function resizeVelKeep() {
   const { simW, simH } = simDims();
   if (simW === vel.w && simH === vel.h) return;
   const HF = gl.HALF_FLOAT, oldK = kCells, newK = simH / DH;
-  const old = [vel.read, vel.write, press.read, press.write, div, curlT], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
+  const old = [vel.read, vel.write, press.read, press.write, div, curlT, curlB.read, curlB.write], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
   P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, vel.read.attach(0)); gl.uniform1f(P.clear.u.value, newK / oldK); blit(nv.read);   // speeds are in cells, so rescale
   for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
   allTargets = allTargets.filter(o => !old.includes(o));
-  vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
 function applyPhys(p) { physSettings(p); if (vel) resizeVelKeep(); try { LS.setItem('eddy-phys-auto', autoPhys); } catch (e) {} }
@@ -822,6 +826,7 @@ function buildSim() {
   vel = dfbo(simW, simH, FMT.rg, HF, LIN);
   div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST);
   curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);
+  curlB = dfbo(simW, simH, FMT.r, HF, LIN);
   press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST);
   bloomA = fbo(bW, bH, FMT.rgba, HF, LIN);
   bloomB = fbo(bW, bH, FMT.rgba, HF, LIN);
@@ -1088,13 +1093,21 @@ function step(dt) {
   gl.uniform1i(P.curl.u.uVelocity, vel.read.attach(0));
   blit(curlT);
 
+  // wiggle size (Marius, 6 Dec): above 1× the spin is blurred on its own (a 3×3 stencil spread wider would skip the wiggles between its samples), as wide as the 1-2-1 stencil (σ .707) times the size
+  const k128 = CFG.SIM / 128, vsz = tune.vcs && tune.vsz;
+  if (vsz) {
+    P.cblur.bind(); gl.uniform1f(P.cblur.u.sg, .707 * vsz * k128);
+    gl.uniform1i(P.cblur.u.uT, curlT.attach(0)); gl.uniform2f(P.cblur.u.dir, vel.read.tx, 0); blit(curlB.write); curlB.swap();
+    gl.uniform1i(P.cblur.u.uT, curlB.read.attach(0)); gl.uniform2f(P.cblur.u.dir, 0, vel.read.ty); blit(curlB.write); curlB.swap();
+  }
   P.vorticity.bind();
   gl.uniform2f(P.vorticity.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.vorticity.u.uVelocity, vel.read.attach(0));
-  gl.uniform1i(P.vorticity.u.uCurl, curlT.attach(1));
+  gl.uniform1i(P.vorticity.u.uCurl, (vsz ? curlB.read : curlT).attach(1));
+  gl.uniform1f(P.vorticity.u.gs, tune.vcs ? (vsz || 1) * k128 : 1);
   // same swirls on every grid (Marius, 6 Dec): the push is in cells/s², so ×cells/128 gives the same push per world unit, and the wiggle stencil spans the same world size as at 128 cells.
   // Drains plume with skip cell wiggles, 64/96/128/192 cells: water speed was 2.25/1.49/1.16/0.82 world/s with the energy peak moving from 1-2 to .25-.5 world units; now 1.15/1.30/1.16/1.24, peak at .5-1 from 96 up
-  gl.uniform1f(P.vorticity.u.curl, (tune.curl ?? CFG.CURL) * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, tune.vcs ? CFG.SIM / 128 : 0);
+  gl.uniform1f(P.vorticity.u.curl, (tune.curl ?? CFG.CURL) * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, tune.vcs && !vsz ? k128 : 0);
   gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
   gl.uniform1f(P.vorticity.u.wd, tune.cwall || 0); if (tune.cwall) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
   blit(vel.write); vel.swap();
@@ -4309,6 +4322,7 @@ const WATER_ROWS = [
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 6) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? CFG.CURL) + (v === null ? ' · default' : '')],
   ['vcs', 'Skip cell wiggles', TUNE.vcs, v => v ? 'on' : 'off · default'],
+  ['vsz', 'Wiggle size', TUNE.vsz, v => (v ?? 1) + '×' + (v === null ? ' · default' : ''), () => tune.vcs],
   ['cwall', 'No boost near walls', TUNE.cwall, v => v || 'off · default'],
   ['vdiss', 'Slows down', TUNE.vdiss, v => Math.round((v ?? CFG.VEL_DISS) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['visc', 'Thick (viscosity)', TUNE.visc, v => v ? Math.round(v * 100) + '%' : 'off · default'],
@@ -4368,7 +4382,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   const labels = () => rows.forEach(r => { const e = p.querySelector(`[data-v=${r[0]}]`); if (e) { e.textContent = val(r); e.style.cssText = vst(r[0]); } });   // auto values depend on each other (steps sets the frame cap)
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
-    const set = () => { setTune(k, r[2][+inp.value]); if (k === 'swm' || k === 'pshape') return renderSmall(id); labels(); };   // other rows belong to the new choice
+    const set = () => { setTune(k, r[2][+inp.value]); if (k === 'swm' || k === 'pshape' || k === 'vcs') return renderSmall(id); labels(); };   // other rows belong to the new choice
     inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
     if (k === 'grid') inp.addEventListener('input', () => { p.querySelector('[data-v=grid]').textContent = r[3](r[2][+inp.value]) + ' …'; });
   });
