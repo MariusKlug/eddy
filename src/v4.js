@@ -3704,7 +3704,7 @@ function showSpot() {
   if (spotI >= spotQ.length) { el.hidden = true; spotOn = false; demoT0 = performance.now(); if (spotAfter) { const f = spotAfter; spotAfter = null; f(); } return; }
   const st = spotQ[spotI], tg = spotTarget(st), W = innerWidth, Hh = innerHeight;
   el.querySelector('h3').textContent = st.title || '';
-  el.querySelector('.tx').innerHTML = `<p>${st.text}</p>`;
+  el.querySelector('.tx').innerHTML = `<p>${st.text}</p>` + (st.foot ? `<p translate="no" style="opacity:.6">${st.foot}</p>` : '');
   animRun++; if (st.anim) { const cv = document.createElement('canvas'); cv.className = 'anim'; el.querySelector('.tx').appendChild(cv); requestAnimationFrame(() => playAnim(cv, st.anim)); }
   el.querySelector('.n').textContent = spotQ.length > 1 ? `${spotI + 1}/${spotQ.length}` : '';
   el.querySelector('.go').textContent = st.go || (spotI < spotQ.length - 1 ? 'Next' : 'Got it');
@@ -3761,9 +3761,9 @@ function roundNotice() {   // after an update (Marius, 6 Dec): a new minor versi
   if (r && verCmp(VERSION, r) <= 0) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (!RETURNING) { mark(); return null; }   // new players just start
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
-  if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
+  if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
     text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br>• Improved graphics and a colour picker<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file." };
-  return { title: 'Eddy was updated', stack: true, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
+  return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: reset, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
 }
 let parOn = false, parThen = null, parFirst = false, parShown = '', parAt = 0;
