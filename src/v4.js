@@ -4414,14 +4414,16 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
     const lab = m.set.filter((s, j) => diff[j]).join(' · ') || `#${i + 1}`;
     return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.set.join(' · ')}">${lab}</span>` +
       `<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="width:100%;height:10px;align-self:center"><title>frame ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms</title>${g}${m.budget < span ? `<rect x="${X(m.budget) - 1}" y="0" width="2" height="10" fill="#ffcf5a"/>` : ''}</svg>` +
-      `<span style="text-align:right;white-space:nowrap">${m.frame.toFixed(2)}<span style="opacity:.6"> ±${(m.sd ?? 0).toFixed(2)}</span></span>`; };
+      `<span style="text-align:right;white-space:nowrap">${m.frame.toFixed(2)}<span style="opacity:.6"> ±${(m.sd ?? 0).toFixed(2)}</span></span>` +
+      `<span data-del="${i}" title="remove" style="cursor:pointer;opacity:.6;font-size:12px;line-height:10px;padding:0 3px">×</span>`; };
   const m = measHist[measHist.length - 1];
   p.innerHTML = `<div>measured (graphics chip, full clock)</div>` +
-    `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
+    `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto auto;align-items:center;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
     `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') + `</div>` +
     `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × step + picture), ± how much it varied between rounds. Each part timed alone, mean of 10 rounds over ~4 s; the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}.</div>` +
     `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
   p.querySelector('#mp-again').onclick = measureCost;
+  p.querySelectorAll('[data-del]').forEach(e => e.onclick = () => { measHist.splice(+e.dataset.del, 1); if (measHist.length) showMeas(); else p.style.display = 'none'; });   // a measure the player finds unrepresentative
   p.querySelector('#mp-clear').onclick = () => { measHist.length = 0; p.style.display = 'none'; };
   p.querySelector('#mp-close').onclick = () => { p.style.display = 'none'; };
 }
