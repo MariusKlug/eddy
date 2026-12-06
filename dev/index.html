@@ -1325,8 +1325,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-06 00:11 UTC 2393ba5';
-const VERSION = '6.09';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-06 00:43 UTC d3fe09c';
+const VERSION = '6.10';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1724,8 +1724,7 @@ const P = {
       vec3 d0=texture(uTexture,uv).rgb, c=ink(d0);
       float l0=length(texture(uTexture,uv-vec2(dyeTexel.x,0.)).rgb), r0=length(texture(uTexture,uv+vec2(dyeTexel.x,0.)).rgb);
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
-      vec3 n=normalize(vec3(r0-l0,t0-b0,length(dyeTexel)));
-      c*=clamp(n.z+.7,.7,1.);
+      c*=.8;   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
       if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
         float g=length(vec2(r0-l0,t0-b0)), m=max(c.r,max(c.g,c.b));
         vec3 hue=c/max(m,1e-3)*min(m,1.);
@@ -1925,21 +1924,21 @@ if (curveT) addEventListener('load', () => {
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';   /* small on purpose: it stays open while playing */
   const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
-  box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;padding:5px;width:min(100%,260px);box-sizing:border-box">
+  const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05]];
+  const bs = st + ';flex:none;white-space:nowrap';   // the rest matches renderSmall's windows
+  box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;position:relative;padding:5px 6px;width:min(300px,calc(100vw - 16px));overflow:auto;box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
     <div id="cv-i" style="margin:2px 0;font-weight:400;opacity:.7;font-size:9px"></div>
-    <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center">${presets.map(([k, n]) => `<button data-c="${k}" style="${st}">${n}</button>`).join('')}</div>
-    <label style="display:flex;gap:6px;align-items:center;margin-top:3px;height:18px">stretch <input id="cv-sp" type="range" min="-2" max="3" step=".02" style="flex:1;height:14px;margin:0"><span id="cv-spv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">ink brightness <input id="cv-ib" type="range" min=".2" max="1.2" step=".02" style="flex:1;height:14px;margin:0"><span id="cv-ibv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">whiteness counts <input id="cv-wb" type="range" min="0" max="5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wbv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">glow <input id="cv-g" type="range" min="0" max="2.5" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">peak <input id="cv-pk" type="range" min=".3" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-pkv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">ink gets white <input id="cv-wc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wcv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">glow gets white <input id="cv-gc" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-gcv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">water tint <input id="cv-wt" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-wtv" style="min-width:4ch;text-align:right"></span></label>
-    <label style="display:flex;gap:6px;align-items:center;height:18px">lines <input id="cv-ln" type="range" min="0" max="1" step=".05" style="flex:1;height:14px;margin:0"><span id="cv-lnv" style="min-width:4ch;text-align:right"></span></label>
-    <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:3px"><button id="cv-x" style="${st}">close</button><button id="cv-rs" style="${st}">reset</button></div></div>`;
+    <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center">${presets.map(([k, n]) => `<button data-c="${k}" style="${bs}">${n}</button>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(80px,1fr) minmax(7ch,max-content);gap:1px 6px;align-items:center;margin-top:3px">${sliders.map(([id, n, a, b, s]) => `<span>${n}</span><input id="${id}" type="range" min="${a}" max="${b}" step="${s}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span id="${id}v"></span>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="cv-x" style="${bs}">close</button><button id="cv-rs" style="${bs}">defaults</button><span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>
+    <div class="grip" style="position:absolute;left:1px;bottom:1px;width:14px;height:14px;border-left:2px solid rgba(190,225,255,.6);border-bottom:2px solid rgba(190,225,255,.6);border-radius:0 0 0 6px;touch-action:none;cursor:nesw-resize"></div></div>`;
   document.body.appendChild(box); box.style.display = 'none'; curveT.box = box;   // display, not the hidden attribute: the box's own display:flex would override hidden
+  const cp = $('cv-p'), grip = cp.querySelector('.grip');
+  try { const s = JSON.parse(LS.getItem('eddy-cv-p-size')); if (s) { cp.style.width = s[0] + 'px'; cp.style.height = s[1] + 'px'; } } catch (e) {}
+  grip.onpointerdown = e => { e.stopPropagation(); grip.setPointerCapture(e.pointerId); const sx = e.clientX, sy = e.clientY, w0 = cp.offsetWidth, h0 = cp.offsetHeight;
+    grip.onpointermove = m => { cp.style.width = Math.max(160, w0 + sx - m.clientX) + 'px'; cp.style.height = Math.max(60, h0 + m.clientY - sy) + 'px'; C.draw(); };   // the panel hangs from the right edge, so its grip sits bottom left and dragging left widens it
+    grip.onpointerup = () => { grip.onpointermove = null; try { LS.setItem('eddy-cv-p-size', JSON.stringify([cp.offsetWidth, cp.offsetHeight])); } catch (er) {} }; };
   const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, v7: 1, v9: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return (C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i)) * C.pk; }, at = a => shape(a / C.span);
   curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
@@ -1958,8 +1957,10 @@ if (curveT) addEventListener('load', () => {
     g.fillStyle = 'rgba(232,242,255,.7)'; g.font = `${10 * r}px Outfit,sans-serif`; for (let i = 1; i <= 4; i++) g.fillText(String(+(X * i / 4).toFixed(2)), px(X * i / 4) - 18 * r, Hh - 2 * r);
     const sw = sv.clientWidth * r, sh = sv.clientHeight * r; sv.width = sw; sv.height = sh; const q = sv.getContext('2d'), bh = sh / 3;
     INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
-    $('cv-i').textContent = 'drag graph to draw · drag panel to move · yellow: thickest · bars: pixels per amount · dashed: soft';
-    $('cv-g').value = C.glow; $('cv-gv').textContent = C.glow.toFixed(2); $('cv-wc').value = C.wc; $('cv-wcv').textContent = Math.round(C.wc * 100) + '%'; $('cv-gc').value = C.gc; $('cv-gcv').textContent = Math.round(C.gc * 100) + '%'; $('cv-pk').value = C.pk; $('cv-pkv').textContent = Math.round(C.pk * 100) + '%'; $('cv-wt').value = C.wt; $('cv-wtv').textContent = Math.round(C.wt * 100) + '%'; $('cv-ln').value = C.ln; $('cv-lnv').textContent = Math.round(C.ln * 100) + '%'; $('cv-wb').value = inkWB; $('cv-wbv').textContent = inkWB.toFixed(2); $('cv-ib').value = inkB; $('cv-ibv').textContent = inkB.toFixed(2); $('cv-sp').value = Math.log2(C.span); $('cv-spv').textContent = C.span.toFixed(2);
+    $('cv-i').textContent = 'drag graph to draw · yellow line: thickest · bars: pixels per amount · dashed: soft';
+    const pct = v => Math.round(v * 100) + '%';   // [slider, its value, shown, default as set by "defaults"]
+    [['cv-sp', Math.log2(C.span), C.span.toFixed(2), spanDef], ['cv-ib', inkB, inkB.toFixed(2), .62], ['cv-wb', inkWB, inkWB.toFixed(2), .35], ['cv-g', C.glow, C.glow.toFixed(2), GLOWS.mid], ['cv-pk', C.pk, pct(C.pk), 1], ['cv-wc', C.wc, pct(C.wc), 1], ['cv-gc', C.gc, pct(C.gc), 1], ['cv-wt', C.wt, pct(C.wt), 0], ['cv-ln', C.ln, pct(C.ln), 0]].forEach(([id, v, t, d]) => {
+      $(id).value = v; const e = $(id + 'v'); e.textContent = t; e.style.cssText = 'text-align:right;white-space:nowrap;' + (Math.abs((id === 'cv-sp' ? C.span : v) - d) > 1e-3 ? 'color:#ffcf5a' : 'opacity:.75'); });
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
   const setY = e => { const b = cv.getBoundingClientRect(), a = (e.clientX - b.left) / b.width * C.plot, i = Math.round(a / C.span * 16), y = 1 - (e.clientY - b.top - 6) / (b.height - 12); if (i >= 0 && i <= 16) C.y[i] = Math.max(0, Math.min(1, y / C.pk)); C.draw(); };
@@ -5035,7 +5036,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-06 00:11 UTC 2393ba5') return null;
+  if (cur === '2026-12-06 00:43 UTC d3fe09c') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
