@@ -22,7 +22,7 @@ function setLang(l) { try { localStorage.setItem('eddy-lang', l); } catch (e) {}
 (function () {
   if (LANG !== 'de') return;
   var SKIP = { TEXTAREA: 1, SCRIPT: 1, STYLE: 1, INPUT: 1 };
-  function skip(n) { for (var e = n.nodeType === 1 ? n : n.parentNode; e; e = e.parentNode) { if (SKIP[e.nodeName] || e.id === 'perf' || e.id === 'export' || (e.__trh && e.innerHTML === e.__trh)) return true; } return false; }
+  function skip(n) { for (var e = n.nodeType === 1 ? n : n.parentNode; e; e = e.parentNode) { if (SKIP[e.nodeName] || e.id === 'perf' || e.id === 'export' || (e.getAttribute && e.getAttribute('translate') === 'no') || (e.__trh && e.innerHTML === e.__trh)) return true; } return false; }
   var INL = { B: 1, BR: 1, I: 1, EM: 1, STRONG: 1 };
   function rich(e) {   // a sentence with bold words in it: translate it whole, so the word order can change
     var has = false;
@@ -35,7 +35,7 @@ function setLang(l) { try { localStorage.setItem('eddy-lang', l); } catch (e) {}
   function walk(n) {
     if (n.nodeType === 3) { if (!skip(n)) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; }
     if (n.nodeType !== 1 || SKIP[n.nodeName] && n.nodeName !== 'TEXTAREA' && n.nodeName !== 'INPUT') return;
-    if (n.id === 'perf' || n.id === 'export') return;
+    if (n.id === 'perf' || n.id === 'export' || n.getAttribute('translate') === 'no') return;   // developer tools stay English (Marius)
     attrs(n);
     if (SKIP[n.nodeName]) return;
     if (n.__trh && n.innerHTML === n.__trh) return;

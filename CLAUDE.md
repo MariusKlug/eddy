@@ -36,7 +36,7 @@ Outputs:
   4. Bump the cache name in `sw.js` (`eddy-v5-92` → `eddy-v5-93`, and so on).
   5. Commit and push.
 - **Test-only code is marked `/*TEST*/ … /*/TEST*/` in `v4.js`.** `build4.py` cuts it out of `deploy.html` and `dev.html`; `ink_test.html` keeps it for the bot and the test scripts. Mark new test-only code the same way.
-- **Every new UI string needs German in `src/ctrl/de.js`.**
+- **Every new UI string needs German in `src/ctrl/de.js`**, except in the developer tools (tuning hub and windows, curve panel, test box), which stay English (Marius, 6 Dec: German there is awkward, only players need it). Their containers carry `translate="no"`, which `i18n.js` skips; give any new dev-tool container the same.
   - Append before the first `\n});`, and make sure the previous entry ends with a comma.
   - Check from `src/` with `node ../tools/dechk.js "key"`.
 - **Writing:** prose, concise, no preamble. Don't use "honest" or "honestly". No "good point" openers.

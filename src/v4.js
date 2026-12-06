@@ -604,7 +604,7 @@ function inkTotal() {   // the whole board's ink, as amount x area in world unit
 }
 if (curveT) addEventListener('load', () => {
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';   /* small on purpose: it stays open while playing */
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
+  const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
   box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;padding:5px;width:min(100%,260px);box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
@@ -665,7 +665,7 @@ if (curveT) addEventListener('load', () => {
   C.draw();
 });
 /*TEST*/if (inkTest.on) addEventListener('load', () => {
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:12;display:flex;flex-direction:column;gap:6px;align-items:flex-end';
+  const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:12;display:flex;flex-direction:column;gap:6px;align-items:flex-end';
   const st = 'font:600 12px Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.85);border:1px solid rgba(190,225,255,.5);border-radius:14px;padding:6px 10px';
   box.innerHTML = `<button id="it-view" style="${st}">view: normal</button><div id="it-num" style="${st}">ink: –</div>`;
   document.body.appendChild(box);
@@ -4315,7 +4315,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   let p = $(id); const [rows, , , y0] = SMALL[id];
   const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
   if (!p) {
-    p = document.createElement('div'); p.id = id; document.body.appendChild(p);
+    p = document.createElement('div'); p.id = id; p.setAttribute('translate', 'no'); document.body.appendChild(p);
     p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px);overflow:auto;box-sizing:border-box;touch-action:none';
     try { const s = JSON.parse(LS.getItem(`eddy-${id}-size`)); if (s) { p.style.width = s[0] + 'px'; p.style.height = s[1] + 'px'; } } catch (e) {}
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('touchstart', e => e.stopPropagation());
@@ -4350,7 +4350,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
 function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function renderTune() {
   let p = $('tunep');
-  if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
+  if (!p) { p = document.createElement('div'); p.id = 'tunep'; p.setAttribute('translate', 'no'); document.body.appendChild(p); }
   p.innerHTML = `<div class="bt">${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${SMALL[id][2]}</button>`).join('')}<button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button><button id="tp-reset">all auto</button><button id="tp-close">close</button></div>` +
     `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
   p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); for (const id in SMALL) if ($(id) && $(id).style.display !== 'none') renderSmall(id); };
