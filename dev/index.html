@@ -35,7 +35,7 @@ function setLang(l) { try { localStorage.setItem('eddy-lang', l); } catch (e) {}
 (function () {
   if (LANG !== 'de') return;
   var SKIP = { TEXTAREA: 1, SCRIPT: 1, STYLE: 1, INPUT: 1 };
-  function skip(n) { for (var e = n.nodeType === 1 ? n : n.parentNode; e; e = e.parentNode) { if (SKIP[e.nodeName] || e.id === 'perf' || e.id === 'export' || (e.__trh && e.innerHTML === e.__trh)) return true; } return false; }
+  function skip(n) { for (var e = n.nodeType === 1 ? n : n.parentNode; e; e = e.parentNode) { if (SKIP[e.nodeName] || e.id === 'perf' || e.id === 'export' || (e.getAttribute && e.getAttribute('translate') === 'no') || (e.__trh && e.innerHTML === e.__trh)) return true; } return false; }
   var INL = { B: 1, BR: 1, I: 1, EM: 1, STRONG: 1 };
   function rich(e) {   // a sentence with bold words in it: translate it whole, so the word order can change
     var has = false;
@@ -48,7 +48,7 @@ function setLang(l) { try { localStorage.setItem('eddy-lang', l); } catch (e) {}
   function walk(n) {
     if (n.nodeType === 3) { if (!skip(n)) { var t = tr(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; } return; }
     if (n.nodeType !== 1 || SKIP[n.nodeName] && n.nodeName !== 'TEXTAREA' && n.nodeName !== 'INPUT') return;
-    if (n.id === 'perf' || n.id === 'export') return;
+    if (n.id === 'perf' || n.id === 'export' || n.getAttribute('translate') === 'no') return;   // developer tools stay English (Marius)
     attrs(n);
     if (SKIP[n.nodeName]) return;
     if (n.__trh && n.innerHTML === n.__trh) return;
@@ -591,10 +591,9 @@ Object.assign(DE, {
 "Tap the eye to hide the buttons, then tap it again to bring them back": "Tipp aufs Auge, um die Knöpfe auszublenden, und dann nochmal, um sie zurückzuholen",
 "tap the eye to bring it back": "mit dem Auge holst du sie zurück",
 "Drain pull (new solvers)": "Abfluss-Sog (neue Löser)",
-"Ink per source": "Tinte pro Quelle", "Ink fading": "Tinte verblasst", "Colour mixing": "Farbmischung", "staggered + multigrid (default)": "versetzt + Mehrgitter (Standard)",
+"staggered + multigrid (default)": "versetzt + Mehrgitter (Standard)",
 "staggered \u00b7 default": "versetzt \u00b7 Standard",
-"developer settings disabled": "Entwickler-Einstellungen deaktiviert", "Developer settings enabled": "Entwickler-Einstellungen aktiviert",
-"ink & curve tools": "Tinte & Kurve",
+"developer settings disabled": "Entwickler-Einstellungen deaktiviert", 
   "Inks": "Tinten",
   "Drag the dots around the ring": "Punkte am Ring entlang ziehen",
   "Default": "Standard",
@@ -607,7 +606,6 @@ Object.assign(DE, {
   "Ember": "Glut",
   "Lagoon": "Lagune",
   "Neon": "Neon",
-  "Fastest swipe push": "Stärkster Wisch-Schub",
   "<b>New:</b> smoother, more realistic water: a push now reaches across the whole board, and ink no longer appears or vanishes. Pick your own ink colours on a colour ring, and set contrast and glow. Hold ↺ to restart a level. A reworked tutorial, and your feedback goes out with one tap.<br><br>Start over to see all of it from the first lesson, or keep your progress and carry on.": "<b>Neu:</b> flüssigeres, echteres Wasser: Ein Stoß reicht jetzt über das ganze Feld, und Tinte taucht nicht mehr aus dem Nichts auf oder verschwindet. Such dir deine Tintenfarben auf einem Farbring aus und stell Kontrast und Leuchten ein. Halte ↺ gedrückt, um ein Level neu zu starten. Ein überarbeitetes Tutorial, und dein Feedback geht mit einem Tipp raus.<br><br>Fang von vorn an, um alles ab der ersten Lektion zu sehen, oder behalte deinen Fortschritt und spiel weiter.",
   "<b>New:</b> smoother, more realistic water: a push now reaches across the whole board, and ink no longer appears or vanishes.<br><br>Start over to see all of it from the first lesson, or keep your progress and carry on.": "<b>Neu:</b> flüssigeres, echteres Wasser: Ein Stoß reicht jetzt über das ganze Feld, und Tinte taucht nicht mehr aus dem Nichts auf oder verschwindet.<br><br>Fang von vorn an, um alles ab der ersten Lektion zu sehen, oder behalte deinen Fortschritt und spiel weiter.",
   "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br>• Improved graphics and a colour picker<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>Start over to see all of it from the first lesson, or keep your progress and carry on.": "<b>Neu:</b><br>• Echteres Wasser (Tinte taucht beim Bewegen nicht mehr auf oder verschwindet)<br>• Bessere Grafik und eine Farbauswahl<br>• Überarbeitetes Tutorial und einfacheres Feedback (direkt mit einem Tipp gesendet)<br><br>Fang von vorn an, um alles ab der ersten Lektion zu sehen, oder behalte deinen Fortschritt und spiel weiter.",
@@ -618,41 +616,29 @@ Object.assign(DE, {
   "staggered + multigrid · default": "versetzt + Mehrgitter · Standard",
   "staggered, classic passes": "versetzt, klassische Durchläufe",
 "deep water · default": "tiefes Wasser · Standard", "deep water": "tiefes Wasser",
-"Water layers (staggered + multigrid)": "Wasserschichten (versetzt + Mehrgitter)", "Squeezed ink kept (classic)": "Gequetschte Tinte bleibt (klassisch)", "off · default": "aus · Standard",
+"Water layers (staggered + multigrid)": "Wasserschichten (versetzt + Mehrgitter)", "Squeezed ink kept (classic)": "Gequetschte Tinte bleibt (klassisch)", 
 "Squeezed ink kept (classic only)": "Gequetschte Tinte bleibt (nur klassisch)", "Layers (3D water, staggered + multigrid)": "Schichten (3D-Wasser, versetzt + Mehrgitter)", "Water depth (3D water)": "Wassertiefe (3D-Wasser)", "3D water": "3D-Wasser", "Drain pull (not classic)": "Abflusssog (nicht klassisch)",
 "Sunk ink comes back up (deep water)": "Abgesunkene Tinte steigt wieder auf (tiefes Wasser)", "instantly · default": "sofort · Standard", "never (drifts below)": "nie (treibt unten)",
 "never (drifts below) · default": "nie (treibt unten) · Standard", "instantly": "sofort",
-"Keep the total ink (moving water makes or loses none)": "Tintenmenge halten (bewegtes Wasser erzeugt oder verliert keine)", "off (plain classic)": "aus (reines Klassisch)", "on · default": "an · Standard", "classic · default": "klassisch · Standard",
+"Keep the total ink (moving water makes or loses none)": "Tintenmenge halten (bewegtes Wasser erzeugt oder verliert keine)", "off (plain classic)": "aus (reines Klassisch)", "on · default": "an · Standard", 
 "Ink transport (classic)": "Tintentransport (klassisch)", "copied (old: makes and loses ink)": "kopiert (alt: erzeugt und verliert Tinte)", "pushed (keeps ink where it is) · default": "geschoben (Tinte bleibt erhalten) · Standard", "Whole-board ink keeper (test)": "Tintenmenge fürs ganze Feld halten (Test)",
 "classic (original)": "klassisch (original)", "classic, ink pushed": "klassisch, Tinte geschoben", "classic, ink pushed · default": "klassisch, Tinte geschoben · Standard",
-"Swirls mix the ink": "Wirbel mischen die Tinte", "Ink: smooth speeds": "Tinte: Tempo glätten", "off · default": "aus · Standard", "a little": "etwas", "more": "mehr",
+"Ink: smooth speeds": "Tinte: Tempo glätten", "a little": "etwas", "more": "mehr",
 "a little · default": "etwas · Standard",
-"Water grid": "Wassergitter",
-"Skip cell wiggles": "Zellzittern ignorieren",
-"Swirl boost": "Wirbelverstärkung",
-"Slows down": "Bremst ab",
-"Thick (viscosity)": "Zäh (Viskosität)",
-"Pressure memory": "Druckgedächtnis",
 "copied (old)": "kopiert (alt)", "pushed · default": "geschoben · Standard", "pushed (old)": "geschoben (alt)", "carried": "getragen", "pushed": "geschoben",
 "Ink: speeds in a cell": "Tinte: Tempo in einer Zelle", "blended (old)": "gemischt (alt)", "per edge · default": "je Kante · Standard",
 "water": "Wasser",
 "defaults": "Standard",
 "none": "keine",
 "close": "schließen",
-"Ink: unsqueeze": "Tinte: entstauchen",
-"Ink: substeps": "Tinte: Teilschritte",
 "passes": "Durchgänge",
-"yellow: changed · drag to move": "gelb: geändert · ziehen zum Verschieben",
 "Tap the drain again: its controls come back": "Tipp den Abfluss wieder an: Seine Regler kommen zurück",
 "Set it to full strength": "Stell ihn auf volle Stärke",
 "Ink: keep even": "Tinte: gleichmäßig halten", "off (old)": "aus (alt)",
-"Solved ring: ink out": "Gelöster Ring: Tinte raus", "Solved ring: fades": "Gelöster Ring: lässt nach", "Solved ring: keeps": "Gelöster Ring: bleibt bei",
-"paddle": "Paddel", "stick": "Stab", "line": "Linie", "no limit": "keine Grenze", "Grip": "Griff",
-"Push strength": "Schubstärke", "Push radius": "Schubradius", "Full push from": "Voller Schub ab", "Slow drag pushes": "Langsames Ziehen schiebt",
-"Stick radius": "Stabradius", "Line width": "Linienbreite", "Line thickness": "Liniendicke", "Fastest water": "Schnellstes Wasser",
-"ink gets white": "Tinte wird weiß", "glow gets white": "Leuchten wird weiß", "peak": "Spitze", "Show stick": "Stab zeigen", "water tint": "Wasserfarbe", "lines": "Linien", "No boost near walls": "Keine Wirbelverstärkung an Wänden",
+"paddle": "Paddel", "stick": "Stab", "line": "Linie", 
+"peak": "Spitze", "water tint": "Wasserfarbe", "lines": "Linien", 
 "measure": "messen",
-"performance": "Leistung", "gameplay": "Spielablauf", "Source push": "Quellenschub", "performance overlay": "Leistungsanzeige", "all auto": "alles automatisch"
+"performance": "Leistung"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -860,7 +846,7 @@ Object.assign(DE, {
 "Balance Beam": "Schwebebalken",
 "Everything": "Alles",
 "Place the drain above the ring, set it to full strength and fill the ring": "Setz den Abfluss über den Ring, stell ihn auf volle Stärke und füll den Ring",
-"Ink": "Tinte", "Ink per source": "Tinte pro Quelle", "Ink fading": "Verblassen",
+"Ink": "Tinte", 
 "From now on, levels give <b>stars</b>. They count your <b>swipes</b>: each swipe fills the bar a bit, and at or below the gold mark you get three stars.": "Ab jetzt gibt es in Leveln <b>Sterne</b>. Sie zählen deine <b>Wischer</b>: Jeder Wischer füllt den Balken ein Stück, und bis zur goldenen Marke gibt es drei Sterne.",
 "Place the drain beyond the ring": "Setz den Abfluss hinter den Ring",
 "Set it to full strength": "Stell ihn auf volle Stärke",
@@ -1339,8 +1325,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-06 00:00 UTC 5571deb';
-const VERSION = '6.07';   // the site's release, the same number as the offline cache
+const BUILD = '2026-12-06 00:11 UTC 2393ba5';
+const VERSION = '6.09';   // the site's release, the same number as the offline cache
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1937,7 +1923,7 @@ function inkTotal() {   // the whole board's ink, as amount x area in world unit
 }
 if (curveT) addEventListener('load', () => {
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';   /* small on purpose: it stays open while playing */
-  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
+  const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
   box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;padding:5px;width:min(100%,260px);box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
@@ -5049,7 +5035,7 @@ $('noteb').onclick = () => {
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
   const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '2026-12-06 00:00 UTC 5571deb') return null;
+  if (cur === '2026-12-06 00:11 UTC 2393ba5') return null;
   const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
   if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (r === cur || curT === rT) { mark(); return null; }
@@ -5620,8 +5606,9 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   let p = $(id); const [rows, , , y0] = SMALL[id];
   const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
   if (!p) {
-    p = document.createElement('div'); p.id = id; document.body.appendChild(p);
-    p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(250px,calc(100vw - 16px));box-sizing:border-box;touch-action:none';
+    p = document.createElement('div'); p.id = id; p.setAttribute('translate', 'no'); document.body.appendChild(p);
+    p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px);overflow:auto;box-sizing:border-box;touch-action:none';
+    try { const s = JSON.parse(LS.getItem(`eddy-${id}-size`)); if (s) { p.style.width = s[0] + 'px'; p.style.height = s[1] + 'px'; } } catch (e) {}
     p.addEventListener('pointerdown', e => e.stopPropagation()); p.addEventListener('touchstart', e => e.stopPropagation());
     let off = [0, y0], drag = null, moved = false; try { off = JSON.parse(LS.getItem(`eddy-${id}-pos`) || `[0,${y0}]`); } catch (e) {}
     const place = () => { p.style.transform = `translate(${off[0]}px,${off[1]}px)`; }; place();
@@ -5633,8 +5620,13 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   const bs = st + ';flex:none;white-space:nowrap';
   const val = r => r[3](tuneVal(r[0])).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';
   const vst = k => 'text-align:right;white-space:nowrap;' + (changed(k) ? 'color:#ffcf5a' : 'opacity:.75');
-  p.innerHTML = `<div style="display:grid;grid-template-columns:auto 1fr 7ch;gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
-    `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>`;
+  p.innerHTML = `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(80px,1fr) minmax(7ch,max-content);gap:1px 6px;align-items:center">` + rows.filter(r => !r[4] || r[4]()).map(r => `<span>${r[1]}</span><input type="range" data-k="${r[0]}" min="0" max="${r[2].length - 1}" step="1" value="${Math.max(0, r[2].indexOf(tuneVal(r[0])))}" style="width:100%;height:18px;margin:0;accent-color:#ffd678"><span data-v="${r[0]}" style="${vst(r[0])}">${val(r)}</span>`).join('') +
+    `</div><div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;align-items:center"><button id="wp-close" style="${bs}">close</button><button id="wp-reset" style="${bs}">defaults</button>${id === 'perfp' ? `<button id="wp-meas" style="${bs}">measure</button><button id="wp-ovl" style="${bs}${perfOn ? ';color:#ffcf5a' : ''}">performance overlay</button>` : ''}<span style="margin-left:auto;opacity:.55;font-weight:400;font-size:9px">yellow: changed · drag to move</span></div>` +
+    `<div class="grip" style="position:absolute;right:1px;bottom:1px;width:14px;height:14px;border-right:2px solid rgba(190,225,255,.6);border-bottom:2px solid rgba(190,225,255,.6);border-radius:0 0 6px 0;touch-action:none;cursor:nwse-resize"></div>`;
+  const g = p.querySelector('.grip');   // the corner resizes; a fixed height scrolls
+  g.onpointerdown = e => { e.stopPropagation(); g.setPointerCapture(e.pointerId); const sx = e.clientX, sy = e.clientY, w0 = p.offsetWidth, h0 = p.offsetHeight;
+    g.onpointermove = m => { p.style.width = Math.max(160, w0 + m.clientX - sx) + 'px'; p.style.height = Math.max(60, h0 + m.clientY - sy) + 'px'; };
+    g.onpointerup = () => { g.onpointermove = null; try { LS.setItem(`eddy-${id}-size`, JSON.stringify([p.offsetWidth, p.offsetHeight])); } catch (er) {} }; };
   const labels = () => rows.forEach(r => { const e = p.querySelector(`[data-v=${r[0]}]`); if (e) { e.textContent = val(r); e.style.cssText = vst(r[0]); } });   // auto values depend on each other (steps sets the frame cap)
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
@@ -5646,10 +5638,10 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
-function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { if ($('tunep')) toggleTune(false); renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
+function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function renderTune() {
   let p = $('tunep');
-  if (!p) { p = document.createElement('div'); p.id = 'tunep'; document.body.appendChild(p); }
+  if (!p) { p = document.createElement('div'); p.id = 'tunep'; p.setAttribute('translate', 'no'); document.body.appendChild(p); }
   p.innerHTML = `<div class="bt">${Object.keys(SMALL).map(id => `<button id="${SMALL[id][1]}" class="${$(id) && $(id).style.display !== 'none' ? 'on' : ''}">${SMALL[id][2]}</button>`).join('')}<button id="tp-curve" class="${curveT && curveT.mode ? 'on' : ''}">ink &amp; curve tools</button><button id="tp-reset">all auto</button><button id="tp-close">close</button></div>` +
     `<div style="font-size:11px;opacity:.55;text-align:center;margin-top:6px">build ${BUILD}</div>`;
   p.querySelector('#tp-reset').onclick = () => { tune = { fps: null, steps: null, grid: null, passes: null }; try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); } catch (e) {} qPref = 'auto'; applyTier(autoTier, true); applyTune(); for (const id in SMALL) if ($(id) && $(id).style.display !== 'none') renderSmall(id); };
