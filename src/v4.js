@@ -32,15 +32,17 @@ try { easySet = new Set(JSON.parse(LS.getItem('eddy-easy') || '[]')); } catch (e
 const easyNow = () => typeof L !== 'undefined' && L && easySet.has(L.name);
 const widen = r => easyNow() ? [r[0] > 0 ? Math.max(0, r[0] - .2) : 0, r[1] < 1 ? Math.min(1, r[1] + .2) : 1] : relaxed ? [r[0] > 0 ? Math.max(0, r[0] - .1) : 0, r[1] < 1 ? Math.min(1, r[1] + .1) : 1] : r;
 const TIERS = [
-  { name: 'High', DYE_PIX: 820000, BLOOM_F: .3, PARTS: true, dpr: 2, cap: false },
-  { name: 'Medium', DYE_PIX: 450000, BLOOM_F: .25, PARTS: true, dpr: 1.75, cap: false },
-  { name: 'Low', DYE_PIX: 250000, BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
-  { name: 'Lowest', DYE_PIX: 200000, BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];
+  { name: 'High', BLOOM_F: .3, PARTS: true, dpr: 2, cap: false },
+  { name: 'Medium', BLOOM_F: .25, PARTS: true, dpr: 1.75, cap: false },
+  { name: 'Low', BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
+  { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
 // water: a coarser grid and fewer solver passes behave slightly differently, but beat slow motion on weak phones
 const PHYS = [{ name: 'Full', SIM: 128, PRESSURE_IT: 24 }, { name: 'Light', SIM: 112, PRESSURE_IT: 18 }, { name: 'Lighter', SIM: 96, PRESSURE_IT: 14 }];   // an 80-cell grid smears ink too thin for pools to count it (Bubbles, Wedge never fill)
 let physPref = 'auto', autoPhys = 0, phys = 0;
 try { const v = LS.getItem('eddy-phys'); if (v !== null) physPref = v === 'auto' ? 'auto' : +v; autoPhys = Math.min(2, +(LS.getItem('eddy-phys-auto') || 0)); if (physPref !== 'auto') physPref = Math.min(2, physPref); } catch (e) {}
-function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; CFG.SIM = (typeof tune !== 'undefined' && tune.grid) || PHYS[p].SIM; CFG.PRESSURE_IT = (typeof tune !== 'undefined' && tune.passes) || PHYS[p].PRESSURE_IT; }
+// a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)² (PHYS follows it too)
+const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
+function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; const g = typeof tune !== 'undefined' && tune.grid; CFG.SIM = g || PHYS[p].SIM; CFG.PRESSURE_IT = (typeof tune !== 'undefined' && tune.passes) || (g ? passesFor(g) : PHYS[p].PRESSURE_IT); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
@@ -64,13 +66,12 @@ let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 80, 96, 112, 128, 160, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
-  if (tune.grid || tune.passes) { CFG.SIM = tune.grid || PHYS[phys].SIM; CFG.PRESSURE_IT = tune.passes || PHYS[phys].PRESSURE_IT; if (vel) resizeVelKeep(); }
-  else { physSettings(phys); if (vel) resizeVelKeep(); }
+  physSettings(phys); if (vel) resizeVelKeep();
   tierSettings(tier);
 }
 function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
@@ -92,7 +93,7 @@ const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)
 const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t]; tier = t;
-  CFG.DYE_PIX = /lowres/.test(location.search) ? 210000 : T.DYE_PIX; CFG.BLOOM_F = T.BLOOM_F;
+  CFG.BLOOM_F = T.BLOOM_F;
   CFG.PARTS = T.PARTS; dprCap = T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
 autoTier = Math.min(autoTier, TIERS.length - 2);   // an old automatic Lowest is lifted to Low
@@ -784,15 +785,14 @@ function clampCam() {
   cam.x = halfW * 2 >= VW + .5 + 2 * shift ? VW / 2 + shift : Math.max(halfW - .25, Math.min(VW + .25 - halfW + 2 * shift, cam.x));
 }
 // simulation buffers sized to the tank
-function dyeDims() {
-  const area = DW * DH / (10.7 * 20.7), pix = CFG.DYE_PIX * Math.min(2.2, Math.max(1, area));
-  const dyeW = Math.round(Math.min(640 * DW / 10.7, Math.sqrt(pix * DW / DH))), dyeH = Math.round(dyeW * DH / DW);
-  return { dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
+function simDims() {   // the ink is always exactly 5 px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
+  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), dyeW = 5 * simW, dyeH = 5 * simH;   // same cell size on every tank
+  return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
 }
 // quality change mid-level: only the ink image changes size, so resample it instead of starting over
 function resizeDyeKeep() {
-  const { dyeW, dyeH, bW, bH } = dyeDims(), HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
-  if (dyeW === dye.w && dyeH === dye.h) return;
+  const { dyeW, dyeH, bW, bH } = simDims(), HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
+  if (dyeW === dye.w && dyeH === dye.h && bW === bloomA.w && bH === bloomA.h) return;
   const old = [dye.read, dye.write, bloomA, bloomB], nd = dfbo(dyeW, dyeH, ...DYEF());
   P.clear.bind(); gl.uniform1i(P.clear.u.uTexture, dye.read.attach(0)); gl.uniform1f(P.clear.u.value, 1); blit(nd.read);
   for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
@@ -802,7 +802,7 @@ function resizeDyeKeep() {
   buildMask(dyeW, dyeH);
 }
 function resizeVelKeep() {
-  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);
+  const { simW, simH } = simDims();
   if (simW === vel.w && simH === vel.h) return;
   const HF = gl.HALF_FLOAT, oldK = kCells, newK = simH / DH;
   const old = [vel.read, vel.write, press.read, press.write, div, curlT], nv = dfbo(simW, simH, FMT.rg, HF, gl.LINEAR);
@@ -810,14 +810,13 @@ function resizeVelKeep() {
   for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); }
   allTargets = allTargets.filter(o => !old.includes(o));
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  kCells = newK;
+  kCells = newK; resizeDyeKeep();
 }
 function applyPhys(p) { physSettings(p); if (vel) resizeVelKeep(); try { LS.setItem('eddy-phys-auto', autoPhys); } catch (e) {} }
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
-  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW);   // same cell size on every tank
-  const { dyeW, dyeH, bW, bH } = dyeDims();
+  const { simW, simH, dyeW, dyeH, bW, bH } = simDims();
   const HF = gl.HALF_FLOAT, LIN = gl.LINEAR;
   dye = dfbo(dyeW, dyeH, ...DYEF());
   vel = dfbo(simW, simH, FMT.rg, HF, LIN);
@@ -4292,7 +4291,7 @@ const PERF_ROWS = [
   ['fps', 'Frames/s', TUNE.fps, v => v === null ? 'auto · ' + (+fpsCap.toFixed(1) || 'all') : v === 0 ? 'every refresh' : v + ' fps'],
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
-  ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'auto · ' + CFG.PRESSURE_IT : v + ' passes'],
+  ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name]];
 const GAME_ROWS = [
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
