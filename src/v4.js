@@ -40,10 +40,8 @@ const TIERS = [
 // Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
 const PHYS = [{ name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
 const P_HIGH = 2, P_AUTOLOW = 4;   // auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
-let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null;   // a first step down is retried after 10 s of play; a second failure on that tank size stands until the next launch
+let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null, autoLvl = -1;   // each new level tries one step up; a first step down is retried after 10 s of play, a second one on that tank size is not (this session)
 try { const v = LS.getItem('eddy-water'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-water-auto') || '{}'); } catch (e) {}
-for (const k in autoBySize) autoBySize[k] = Math.max(P_HIGH, autoBySize[k] - 1);   // one step back up per launch
-try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {}
 const sizeKey = () => VW + 'x' + H;
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
@@ -2248,7 +2246,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') physSettings(autoPhys = autoBySize[sizeKey()] ?? P_HIGH);
+    if (physPref === 'auto') { const k = sizeKey(); if (li !== autoLvl && autoBySize[k] > P_HIGH) { autoBySize[k]--; try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} } autoLvl = li; physSettings(autoPhys = autoBySize[k] ?? P_HIGH); }   // a restart keeps the step
     resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
