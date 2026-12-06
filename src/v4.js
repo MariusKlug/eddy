@@ -66,7 +66,7 @@ let inkOv = null, fadeOv = null;
 try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch (e) {}
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -96,8 +96,7 @@ function tierSettings(t) {
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow, dots and pixel ratio one by one (Marius, 6 Dec)
   CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; dprCap = tn.dpr ?? T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
-autoTier = Math.min(autoTier, TIERS.length - 2);   // an old automatic Lowest is lifted to Low
-if (qPref === 'auto' && autoTier > 0) autoTier--;   // every launch tries one step better; a passing slowdown does not stick
+if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
 { const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) { physPref = +fp; physSettings(+fp); } }   // ?phys=2 forces a water level (testing)
@@ -352,13 +351,13 @@ const P = {
       ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
       fragColor=vec4(sr(r.rgb),r.a); }`),
   blendCal: program(`uniform vec4 c; void main(){ fragColor=c; }`),
-  tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uMask; uniform vec2 texel; uniform float R; uniform float K;
+  tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uMask; uniform vec2 texel; uniform float R; uniform float K; uniform float N;
     float w(vec2 p){ return abs(textureLod(uCurl,p,0.).x); }
     bool sol(vec2 p){ return texture(uMask,p).r>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1.; }
     void main(){ vec4 c=texture(uT,vUv); if(sol(vUv)){ fragColor=c; return; } vec3 acc=vec3(0.); float wc=w(vUv);
       for(int i=0;i<4;i++){ vec2 e=(i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1))*texel, q=vUv+e*R, n=vUv+e;
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
-        if(!sol(n)) acc+=min(.1,K*1.5*(wc+w(n)))*(texture(uT,n).rgb-c.rgb); }   /* and with the next pixel: trading only one cell away never touches a pattern that repeats every cell, and the carried ink leaves one at the cell edges (one axis at a time), which then was all the detail left in a mixed eddy */
+        if(!sol(n)) acc+=min(.1*min(N,1.),K*1.5*N*(wc+w(n)))*(texture(uT,n).rgb-c.rgb); }   /* N: a trade spreads ink by share × distance², so with bigger pixels a smaller share keeps the world spread; and with the next pixel: trading only one cell away never touches a pattern that repeats every cell, and the carried ink leaves one at the cell edges (one axis at a time), which then was all the detail left in a mixed eddy */
       fragColor=vec4(sr(c.rgb+acc),c.a); }`),   /* swirling water mixes the ink: where the water spins fast, ink trades with its neighbours (one water cell away) in both directions alike, so the amount stays exact while eddies fill in and colours blend; all shares add up to at most 1, so ink never goes negative */
   kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn;
     void main(){ vec4 r=texture(uT,vUv);
@@ -446,7 +445,7 @@ const P = {
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
       for(int i=0;i<8;i++) for(int j=0;j<8;j++) s+=texture(uTexture,o+(vec2(float(i),float(j))+.5)/vec2(128.,256.)).rgb;
       fragColor=vec4(clamp(s/64./4.,0.,1.),1.); }`),   // test only: the board's ink, in 16x32 block averages
-  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec2 relief;` + HASH + `
+  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec2 relief; uniform float pxK;` + HASH + `
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
@@ -455,10 +454,10 @@ const P = {
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       c*=.8;   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
       if(relief.x>0.){   // lit relief (curve panel): height log(1+ink), so thick cores don't swamp the slopes, times relief.y; light from the top left, flat ink stays as it is
-        vec3 n=normalize(vec3(log((1.+l0)/(1.+r0)),log((1.+b0)/(1.+t0)),2./relief.y)), L=normalize(vec3(-1.,1.,1.4));
+        vec3 n=normalize(vec3(log((1.+l0)/(1.+r0)),log((1.+b0)/(1.+t0)),2./(relief.y*pxK))), L=normalize(vec3(-1.,1.,1.4));
         c*=mix(1.,max(dot(n,L),0.)/L.z,relief.x); }
       if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
-        float g=length(vec2(r0-l0,t0-b0)), m=max(c.r,max(c.g,c.b));
+        float g=length(vec2(r0-l0,t0-b0))*pxK, m=max(c.r,max(c.g,c.b));   // slopes per world distance: a step between bigger pixels is bigger
         vec3 hue=c/max(m,1e-3)*min(m,1.);
         c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look);
       }
@@ -791,8 +790,9 @@ function clampCam() {
   cam.x = halfW * 2 >= VW + .5 + 2 * shift ? VW / 2 + shift : Math.max(halfW - .25, Math.min(VW + .25 - halfW + 2 * shift, cam.x));
 }
 // simulation buffers sized to the tank
-function simDims() {   // the ink is always exactly 5 px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
-  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), dyeW = 5 * simW, dyeH = 5 * simH;   // same cell size on every tank
+const pxK = () => (tune.ipc ?? 5) / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
+function simDims() {   // the ink is always a whole number of px per water cell (5, Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
+  const ipc = tune.ipc ?? 5, simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
 }
 // quality change mid-level: only the ink image changes size, so resample it instead of starting over
@@ -1195,8 +1195,8 @@ function step(dt) {
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
   }
   const tm = on('mix') ? tune.tmix ?? mixDef : 0; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
-    gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); blit(dye.write); dye.swap(); }
-  const inkSpread = inkSpreadN(); if (inkSpread > 0 && on('cmix')) { P.spread.bind(); srOn(P.spread, 6); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread); blit(dye.write); dye.swap(); }
+    gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); gl.uniform1f(P.tmix.u.N, pxK() ** 2); blit(dye.write); dye.swap(); }
+  const inkSpread = inkSpreadN(); if (inkSpread > 0 && on('cmix')) { P.spread.bind(); srOn(P.spread, 6); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread * pxK()); blit(dye.write); dye.swap(); }
   if (fxDyeOn && on('fade')) {   // colour filters and converters
     P.fxDye.bind(); srOn(P.fxDye, 7); setDyn(P.fxDye); setFx(P.fxDye, dt);
     gl.uniform1i(P.fxDye.u.uTexture, dye.read.attach(0));
@@ -1315,6 +1315,7 @@ function render(t) {
   gl.uniform1i(P.display.u.uMask, bindMask(2)); setDyn(P.display);
   gl.uniform1f(P.display.u.time, t);
   gl.uniform1f(P.display.u.raw, inkTest.raw ? 1 : 0);
+  let pk = pxK(); /*TEST*/if (inkTest.pxK !== undefined) pk = inkTest.pxK;/*/TEST*/ gl.uniform1f(P.display.u.pxK, pk);
   blit(null);
   if (!partsOn() || !parts) return;
   P.pDraw.bind(); setPal(P.pDraw); setCam(P.pDraw);
@@ -4132,7 +4133,7 @@ async function measureCost() {   // the performance window's "measure": each par
   const warm = () => { const t = performance.now(); while (performance.now() - t < 100) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.1 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that)
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
   const K = ['wait', 'ref', 'src', ...parts, 'pic', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
-  const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
+  const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${tune.ipc ?? 5} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
     tune.vcs ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`] };   // the settings that change the cost; the history labels each entry by the ones that differ
   run('all');
   for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only a twentieth of the result
@@ -4142,7 +4143,7 @@ async function measureCost() {   // the performance window's "measure": each par
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
   for (const k of K.slice(1)) m[k] = mean(net(k));
   for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
-  const F = fpsCap || screenHz; m.step = ['src', ...parts].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.step * m.spf + m.pic;
+  const F = fpsCap || screenHz; m.step = ['src', ...parts].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.all * m.spf + m.pic;   // the whole step, not the parts' sum: each part timed alone pays its own start and drain, which added 17 to 19% on the S24+
   const pic = net('pic'), fr = net('all').map((v, r) => v * m.spf + pic[r]), fm = mean(fr); m.sd = Math.sqrt(mean(fr.map(v => (v - fm) ** 2)));   // whole frames, round by round
   measBusy = 0; perfT = perfN = 0; measHist = [...measHist, m].slice(-16); showMeas(); measBtns();   // the stalls must not count as a slow phone
 }
@@ -4245,20 +4246,13 @@ function loop(now) {
   }
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { lookTime[lookLines ? 'lines' : 'glow'] += real; { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; } lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
-  if ((qPref === 'auto' || physPref === 'auto') && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
+  if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
       const behind = sps < stepHz * .92, slow = fps < target * .85;   // water in slow motion / frames below target
-      perfBad = behind || slow ? perfBad + 1 : 0; if (fps < target * .95 || behind) perfGood = 0;
-      if (perfBad >= (behind ? 2 : 3)) {
-        perfBad = 0; steppedDown = true;
-        const gOk = qPref === 'auto' && tier < TIERS.length - 2, pOk = physPref === 'auto' && phys < PHYS.length - 1;   /* auto stops at Low: Lowest only by hand */
-        if (gOk && !behind) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
-        else if (pOk) { autoPhys = phys + 1; applyPhys(autoPhys); }
-        else if (gOk) { autoTier = tier + 1; try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(autoTier, true); }
-      } else if (++perfGood >= (steppedDown ? 12 : 6) && qPref === 'auto' && tier > 0 && pendingTier === null) {   /* it recovers too: 30 s smooth after a step down, 15 s otherwise */ pendingTier = tier - 1; autoTier = tier - 1; perfGood = 0;
-        try { LS.setItem('eddy-q-auto', autoTier); } catch (e) {} }   // smooth for 15 s: better looks from the next level
+      perfBad = behind || slow ? perfBad + 1 : 0;
+      if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < PHYS.length - 1) { autoPhys = phys + 1; applyPhys(autoPhys); } }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
@@ -4321,6 +4315,7 @@ const PERF_ROWS = [
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
+  ['ipc', 'Ink px per cell', TUNE.ipc, v => (v ?? 5) + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · default' : '')],
   ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -4364,7 +4359,7 @@ function tuneVal(k) { return k === 'gfx' ? qPref : tune[k] ?? null; }
 function setTune(k, v) {
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
-  if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
+  if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
 }
 const winSt = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
 function floatWin(id, y0) {   // a small window that stays open while playing; drag it anywhere but a slider, its place is kept
@@ -4414,9 +4409,9 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
   const span = Math.max(...measHist.map(m => m.frame)) * 1.02, X = v => v / span * 300;   // the largest frame fills the bar; a budget mark shows only where a frame reaches it
   const ref = Math.min(...measHist.map(m => m.ref));
   const diff = measHist[0].set.map((s, j) => measHist.some(m => m.set[j] !== s));   // a slider swept one step per measure: its label is all that shows
-  if (diff[1]) diff[2] = diff[3] = false;   // passes and ink size follow the cells
+  if (diff[1]) diff[2] = diff[3] = false; if (diff[4]) diff[3] = false;   // passes and ink size follow the cells, ink size the px per cell
   const row = (m, i) => { let x = 0, g = ''; const add = (v, col, k) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="0" width="${w}" height="10" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>`; x += v; };
-    for (const [k, n, col] of MEAS_SEG) add((m[k] ?? 0) * (k === 'pic' ? 1 : m.spf), col, n);
+    for (const [k, n, col] of MEAS_SEG) add((m[k] ?? 0) * (k === 'pic' ? 1 : m.spf * m.all / m.step), col, n);   // the parts in proportion, summing to the whole step
     const lab = m.set.filter((s, j) => diff[j]).join(' · ') || `#${i + 1}`;
     return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.set.join(' · ')}">${lab}</span>` +
       `<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="width:100%;height:10px;align-self:center"><title>frame ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms</title>${g}${m.budget < span ? `<rect x="${X(m.budget) - 1}" y="0" width="2" height="10" fill="#ffcf5a"/>` : ''}</svg>` +
@@ -4427,7 +4422,7 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
   p.innerHTML = `<div>measured (graphics chip, full clock)</div>` +
     `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto auto auto;align-items:center;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
     `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') + `</div>` +
-    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × step + picture), ± how much it varied between rounds. %: chip speed, a fixed test drawing against the fastest row; each round first loads the chip for 0.1 s so it runs as fast as it is allowed, and a lower % means it is held back (heat). Each part timed alone, mean of 20 rounds; the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}.</div>` +
+    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × whole step + picture; the parts are scaled to fill the whole step), ± how much it varied between rounds. %: chip speed, a fixed test drawing against the fastest row; each round first loads the chip for 0.1 s so it runs as fast as it is allowed, and a lower % means it is held back (heat). Each part timed alone, mean of 20 rounds; the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}. Per frame: ${+m.spf.toFixed(2)} steps × ${m.all.toFixed(2)} + picture ${m.pic.toFixed(2)} = ${m.frame.toFixed(2)} ms.</div>` +
     `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
   p.querySelector('#mp-again').onclick = measureCost;
   p.querySelectorAll('[data-del]').forEach(e => e.onclick = () => { measHist.splice(+e.dataset.del, 1); if (measHist.length) showMeas(); else p.style.display = 'none'; });   // a measure the player finds unrepresentative
