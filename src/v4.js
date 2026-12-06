@@ -40,7 +40,7 @@ const TIERS = [
 // Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
 const PHYS = [{ name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
 const P_HIGH = 2, P_AUTOLOW = 4;   // auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
-let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH;
+let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null;   // a first step down is retried after 10 s of play; a second failure on that tank size stands until the next launch
 try { const v = LS.getItem('eddy-water'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-water-auto') || '{}'); } catch (e) {}
 for (const k in autoBySize) autoBySize[k] = Math.max(P_HIGH, autoBySize[k] - 1);   // one step back up per launch
 try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {}
@@ -4241,7 +4241,7 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {};
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {}; autoTried = {}; autoRetry = null;
   try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-water', 'auto'); LS.setItem('eddy-water-auto', '{}'); } catch (e) {}
   perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(P_HIGH); applyTier(0, true); applyTune();
 }
@@ -4258,12 +4258,13 @@ function loop(now) {
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { lookTime[lookLines ? 'lines' : 'glow'] += real; { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; } lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
+    if (autoRetry && autoRetry.k === sizeKey() && (autoRetry.t -= real) <= 0) { autoPhys = autoBySize[autoRetry.k] = autoRetry.p; autoRetry = null; applyPhys(autoPhys); perfT = perfN = perfBad = 0; perfSteps0 = stepCount; }
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60, 1000 / rafIv);   /* a phone that lowers its own refresh rate (VRR) is not a slow game */
       const behind = sps < stepHz * .92, slow = fps < target * .85;   // water in slow motion / frames below target
       perfBad = behind || slow ? perfBad + 1 : 0;
-      if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { autoPhys = autoBySize[sizeKey()] = phys + 1; applyPhys(autoPhys); } }
+      if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { const k = sizeKey(); if (!autoTried[k + phys]) { autoTried[k + phys] = 1; autoRetry = { k, p: phys, t: 10 }; } autoPhys = autoBySize[k] = phys + 1; applyPhys(autoPhys); } }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
   } else perfSteps0 = stepCount;
