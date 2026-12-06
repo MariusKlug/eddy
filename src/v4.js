@@ -4081,7 +4081,7 @@ function importLevel() {
 // ================================================================ loop
 let lastInk = new Map();
 const TQ = gl.getExtension('EXT_disjoint_timer_query_webgl2');   // graphics time without stalling; Firefox and Safari lack it
-let tqOpen = [], pGW = 0, pGR = 0, pCW = 0, pCR = 0, pNW = 0, pCF = 0, pGN = 0, pGF = 0, pMeas = '';
+let tqOpen = [], pGW = 0, pGR = 0, pCW = 0, pCR = 0, pNW = 0, pCF = 0, pGN = 0, pGF = 0;
 function tqRun(k, f, n) {
   const q = TQ && perfOn && tqOpen.length < 16 ? gl.createQuery() : null;
   if (q) gl.beginQuery(TQ.TIME_ELAPSED_EXT, q);
@@ -4095,17 +4095,18 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
   tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
     if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
 }
-function measureCost() {   // the performance window's "measure": 20 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 20; the water jumps ~5 s ahead
+let measHist = [];
+/*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); };/*/TEST*/
+function measureCost() {   // the performance window's "measure": 20 steps back to back between two waits for the graphics chip, so script and graphics overlap as in play and the waits spread over 20; the water jumps ~6 s ahead
   const N = 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const with_ = o => () => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => { applyForces(); step(CFG.DT); }); for (const k in o) tune[k] = keep[k] ?? null; return t; };   // with forces: every source paints the whole ink texture each step
-  const runs = [with_({}), with_({ macn: 0 }), with_({ tmix: 0 }), with_({ spread: 0 }), with_({ isub: (tune.isub ?? 1) + 1 }), () => time(() => render(simTime))];
+  const with_ = (o, forces = true) => () => { const keep = { ...tune }; Object.assign(tune, o); const t = time(() => { if (forces) applyForces(); step(CFG.DT); }); for (const k in o) tune[k] = keep[k] ?? null; return t; };   // forces: every source paints the whole ink texture each step
+  const runs = [with_({}), with_({ macn: 0 }), with_({ tmix: 0 }), with_({ spread: 0 }), with_({ isub: (tune.isub ?? 1) + 1 }), with_({}, false), () => time(() => render(simTime))];
   runs[0](); const T = runs.map(() => []); for (let r = 0; r < 3; r++) runs.forEach((f, i) => T[i].push(f()));   // turns and medians: a phone changes its graphics clock within a second, and with runs one after another the finale's unsqueeze came out 0.19 ms on 2.9x the cells of a board that gave 0.29 (S24+)
-  const [all, tu, tm, tc, ts, pic] = T.map(a => a.sort((x, y) => x - y)[1]);
-  const part = (on, t) => on ? (all - t).toFixed(2) : 'off';   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
-  const unsq = part(MAC_N(), tu), mix = part(tune.tmix ?? mixDef, tm), cmix = part(inkSpreadN(), tc), sub = (ts - all).toFixed(2), F = Math.round(fpsCap || screenHz);
-  pMeas = `measured: water step with sources and tools ${all.toFixed(2)} ms (of it unsqueeze ${unsq}, swirl mixing ${mix}, colour mixing ${cmix}; one more ink substep would add ${sub}), picture ${pic.toFixed(2)} ms\n` +
-    `so at ${stepHz} steps/s and ${F} fps the device is busy ${((all * stepHz + pic * F) / 10).toFixed(0)}% of the time\n`;
-  setPerf(true);
+  const [all, tu, tm, tc, ts, tf, pic] = T.map(a => a.sort((x, y) => x - y)[1]);
+  const part = (on, t) => on ? all - t : null;   // when already off both runs are the same, and the difference is only noise (~0.02 ms)
+  const m = { name: L.title || L.name, src: all - tf, unsq: part(MAC_N(), tu), mix: part(tune.tmix ?? mixDef, tm), cmix: part(inkSpreadN(), tc), sub: ts - all, pic, ink: `${dye.w}x${dye.h}`, water: `${vel.w}x${vel.h}` };
+  const F = fpsCap || screenHz; m.rest = all - m.src - m.unsq - m.mix - m.cmix; m.spf = stepHz / F; m.budget = 1000 / F; m.frame = all * m.spf + pic;
+  measHist = [m, ...measHist].slice(0, 4); showMeas();
 }
 function perfSync() {   // wait until the graphics chip has finished everything queued so far (reading back one pixel forces that)
   if (!perfSync.fb) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -4257,7 +4258,7 @@ function perfTick(lt, real) {
     el.textContent = `build ${BUILD}\n${(pFrames / pT).toFixed(0)} fps  (slowest ${(pWorst * 1000).toFixed(0)} ms)\n` +
       `water step: script ${(pCW / Math.max(1, pNW)).toFixed(1)} ms` + (TQ && pGN && gb <= 100 ? `, graphics ${(pGW / pGN).toFixed(1)} ms\npicture: script ${(pCR / pFrames).toFixed(1)} ms, graphics ${(pGR / Math.max(1, pGF)).toFixed(1)} ms\n` +
         `busy: script ${(pCF / pT / 10).toFixed(0)}%, graphics ${gb.toFixed(0)}% of the time\n`
-      : `\nbusy: script ${(pCF / pT / 10).toFixed(0)}% of the time; graphics: ${TQ ? 'this timer counts waiting too' : 'no timer'} here, use "measure" in the performance window\n`) + pMeas +
+      : `\nbusy: script ${(pCF / pT / 10).toFixed(0)}% of the time; graphics: ${TQ ? 'this timer counts waiting too' : 'no timer'} here, use "measure" in the performance window\n`) +
       `full-precision blending: ${FLT_LIN ? 'yes' : 'no'}${R32 ? '' : ', no full-precision targets'}\n` +
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
@@ -4318,9 +4319,9 @@ function setTune(k, v) {
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); perfT = perfN = 0; }   // the rest is read live
 }
-function renderSmall(id) {   // small and movable like the ink window: it stays open while playing
-  let p = $(id); const [rows, , , y0] = SMALL[id];
-  const st ='font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
+const winSt = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
+function floatWin(id, y0) {   // a small window that stays open while playing; drag it anywhere but a slider, its place is kept
+  let p = $(id); const st = winSt;
   if (!p) {
     p = document.createElement('div'); p.id = id; p.setAttribute('translate', 'no'); document.body.appendChild(p);
     p.style.cssText = st + ';position:fixed;left:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;padding:5px 6px;width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px);overflow:auto;box-sizing:border-box;touch-action:none';
@@ -4333,6 +4334,10 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
     addEventListener('pointerup', e => { if (!drag || e.pointerId !== drag.id) return; drag = null; if (moved) try { LS.setItem(`eddy-${id}-pos`, JSON.stringify(off)); } catch (er) {} });
     p.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
+  return p;
+}
+function renderSmall(id) {   // small and movable like the ink window: it stays open while playing
+  const [rows, , , y0] = SMALL[id], p = floatWin(id, y0), st = winSt;
   const bs = st + ';flex:none;white-space:nowrap';
   const val = r => String(r[3](tuneVal(r[0]))).replace(' · default', ''), changed = k => tuneVal(k) !== null && tuneVal(k) !== 'auto';   // String: a label may come back as a bare number ("no boost near walls"), and .replace on it threw, so the window stopped updating and then never drew again
   const vst = k => 'text-align:right;white-space:nowrap;' + (changed(k) ? 'color:#ffcf5a' : 'opacity:.75');
@@ -4354,6 +4359,26 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) setTune(k, k === 'gfx' ? 'auto' : null); renderSmall(id); };
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
+}
+const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['rest', 'water solver, ink carry, fading, dots', '#5b9bef'], ['unsq', 'unsqueeze', '#3cc0b5'], ['mix', 'swirls mix', '#e36fa6'], ['cmix', 'colour mixing', '#9a7ee6'], ['pic', 'picture', '#e8b03e']];
+function showMeas() {   // the last few "measure" results as frames on one scale: graphics chip time per frame against the frame's budget
+  const p = floatWin('measp', 140), bs = winSt + ';flex:none;white-space:nowrap', f2 = v => v === null ? 'off' : (Math.round(v * 100) / 100 || 0).toFixed(2);
+  p.style.display = ''; p.style.width = 'min(340px,calc(100vw - 16px))';
+  const span = Math.max(...measHist.map(m => Math.max(m.budget, m.frame + m.sub * m.spf))) * 1.02, X = v => v / span * 296 + 2;
+  const bar = (m, i) => { let x = 0, g = ''; const add = (v, col, k, dash) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="12" width="${w}" height="16" fill="${dash ? 'none' : col}" ${dash ? 'stroke="#e8f2ff" stroke-dasharray="2 2"' : ''}><title>${k} ${v.toFixed(2)} ms</title></rect>` + (w > 20 && !dash ? `<text x="${X(x) + w / 2}" y="23" text-anchor="middle" font-size="8" fill="#08101a">${v.toFixed(1)}</text>` : ''); x += v; };
+    for (const [k, n, col] of MEAS_SEG) add(Math.max(0, m[k] ?? 0) * (k === 'pic' ? 1 : m.spf), col, n);
+    add(Math.max(0, m.sub) * m.spf, '', 'one more ink substep', true);
+    return `<div style="margin-top:5px">${m.name} <span style="font-weight:400;opacity:.75">· ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms (${Math.round(m.frame / m.budget * 100)}%)${m.spf !== 1 ? ` · ${+m.spf.toFixed(2)} steps per frame` : ''}</span></div>` +
+      `<svg viewBox="0 ${i ? 10 : 0} 300 ${i ? 20 : 30}" style="display:block;width:100%;height:auto">${g}<line x1="${X(m.budget)}" x2="${X(m.budget)}" y1="${i ? 10 : 2}" y2="30" stroke="#ffcf5a" stroke-width="1.5"/>${i ? '' : `<text x="${X(m.budget) - 3}" y="8" text-anchor="end" font-size="7" fill="#ffcf5a">next frame</text>`}</svg>`; };
+  const m = measHist[0];
+  p.innerHTML = `<div>measured (graphics chip, full clock)</div>` + measHist.map(bar).join('') +
+    `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') +
+    `<i style="width:9px;height:9px;border:1px dashed #e8f2ff;box-sizing:border-box;align-self:center"></i><span>one more ink substep would add</span><span style="text-align:right">${f2(m.sub)}</span></div>` +
+    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">ms per step, newest first; ${m.ink} ink, ${m.water} water cells. Medians of 3 rounds; parts are differences of runs, so ±0.02 is noise.</div>` +
+    `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
+  p.querySelector('#mp-again').onclick = measureCost;
+  p.querySelector('#mp-clear').onclick = () => { measHist.length = 0; p.style.display = 'none'; };
+  p.querySelector('#mp-close').onclick = () => { p.style.display = 'none'; };
 }
 function toggleSmall(id, on) { const w = $(id); on = on ?? !(w && w.style.display !== 'none'); if (on) { renderSmall(id); $(id).style.display = ''; } else if (w) w.style.display = 'none'; const b = $(SMALL[id][1]); if (b) b.classList.toggle('on', !!on); }   // hidden, not removed: it keeps its place and its drag handlers
 function renderTune() {
