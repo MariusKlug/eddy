@@ -46,7 +46,8 @@ try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'au
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
 const BUILD = '__BUILD__';
-const VERSION = '__VERSION__';   // the site's release, the same number as the offline cache
+const VERSION = '__VERSION__';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1]; };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
   const ua = navigator.userAgent;
@@ -1970,7 +1971,7 @@ function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || 
 function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
 function freshStart() {   // play as new, like on a new phone; the feedback so far is kept quietly as an earlier round
   archiveRound(); let keep = null; try { keep = LS.getItem('eddy-rounds'); } catch (e) {}
-  try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-build', BUILD.split(' ').pop()); LS.setItem('eddy-build-t', BUILD.slice(0, 16)); } catch (e) {}
+  try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-ver', VER_MINOR); } catch (e) {}
   location.reload();
 }
 function clearFeedback() {   // erase every result and answer, this round and the earlier ones; progress and settings stay
@@ -3748,11 +3749,9 @@ $('noteb').onclick = () => {
 };
 function roundNotice() {   // after an update, returning players choose once: start over to see it all, or carry on
   if (!window.EDDY_LAB) return null;
-  const cur = BUILD.split(' ').pop(), curT = BUILD.slice(0, 16); let r = null, rT = null; try { r = LS.getItem('eddy-build'); rT = LS.getItem('eddy-build-t'); } catch (e) {}
-  if (cur === '__BUILD__') return null;
-  const mark = () => { try { LS.setItem('eddy-build', cur); LS.setItem('eddy-build-t', curT); } catch (e) {} };
-  if (rT && curT < rT) return null;   // an older copy (a stale cache, or offline) never asks, and never counts as seen
-  if (r === cur || curT === rT) { mark(); return null; }
+  let r = null; try { r = LS.getItem('eddy-ver'); } catch (e) {}
+  const mark = () => { try { LS.setItem('eddy-ver', VER_MINOR); } catch (e) {} };
+  if (r && verCmp(VER_MINOR, r) <= 0) return null;   // only a new minor version asks (Marius: minor = saves affected, patch = every dev push); an older copy (a stale cache, or offline) never asks, and never counts as seen
   if (!RETURNING) { mark(); return null; }   // new players just start
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   return { title: 'Eddy was updated', text: window.EDDY_LAB ? "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br>• Improved graphics and a colour picker<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>Start over to see all of it from the first lesson, or keep your progress and carry on." : "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br><br>Start over to see all of it from the first lesson, or keep your progress and carry on.", stack: true,   // what is new since 5.92

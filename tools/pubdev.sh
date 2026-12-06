@@ -1,13 +1,20 @@
 #!/bin/bash
-# Publish the working tree's Lab build to the site's /dev/ (a commit on main), leaving the live Lab alone. This is a push.
+# Dev push: bumps the patch number (unless VERSION was set by hand since the last dev push), pushes the dev branch, and publishes its Lab build to /lab/dev/ on gh-pages. The live Lab stays as it is.
 set -e
 cd "$(dirname "$0")/.."
-tools/mk.sh
-W=../eddy-main   # a worktree of main, so dev's working tree is never switched
-[ -d $W ] || git worktree add $W main
+[ "$(git branch --show-current)" = dev ] || { echo "Dev pushes come from the dev branch."; exit 1; }
+git diff --quiet HEAD || { echo "Commit first: a dev page must name the commit it was built from, or it cannot be released."; exit 1; }
+W=../eddy-pages   # a worktree of gh-pages, so dev's working tree is never switched
+[ -d $W ] || git worktree add $W gh-pages
 git -C $W pull --ff-only
-mkdir -p $W/dev
-cp src/ctrl/dev.html $W/dev/index.html
-git -C $W add dev/index.html
-git -C $W commit -m "Dev build: $(cat src/VERSION), dev $(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo ' + uncommitted')"
-git -C $W push origin main
+V=$(cat src/VERSION)
+if [ "$V" = "$(git -C $W log -1 --format=%s -- lab/dev/index.html | sed -n 's/^Dev build: \([^,]*\),.*/\1/p')" ]; then
+  V=$(echo $V | awk -F. '{print $1"."$2"."$3+1}'); echo $V > src/VERSION; git commit -qm "$V" src/VERSION
+fi
+tools/mk.sh
+git push origin dev
+mkdir -p $W/lab/dev
+cp src/ctrl/deploy.html $W/lab/dev/index.html
+git -C $W add lab/dev/index.html
+git -C $W commit -m "Dev build: $V, dev $(git rev-parse --short HEAD)"
+git -C $W push origin gh-pages
