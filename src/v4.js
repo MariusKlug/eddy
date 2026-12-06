@@ -2047,6 +2047,7 @@ function exportRound(m) {
         if (survey.top) lines.push('Liked most: ' + survey.top + (survey.low ? ', least: ' + survey.low : ''));
         if (survey.look) lines.push('Preferred look: ' + survey.look);
         if (survey.rim) lines.push('Preferred rings: ' + survey.rim);
+        if (survey.swirl) lines.push('Preferred swirls: ' + survey.swirl);
         lines.push(`Colours at the end: ${lookInk.map(h => hueName(h) + ' ' + Math.round(h) + '°').join(' + ')}, contrast ${curveT ? (['low', 'mid', 'high'].find(curveIs) || 'own curve') : lookSoft ? 'low' : 'high'}, glow ${curveT ? curveT.glow.toFixed(2) : '-'} (preferred: ${survey.glowPref || '-'})` + (survey.colBad ? ', disliked: ' + survey.colBad.trim() : '') + (survey.colWhy ? ', why: ' + survey.colWhy.trim() : ''));
         if (survey.easy) lines.push('Easy mix switch: ' + survey.easy);
         if (survey.phone || survey.pc) lines.push(`Plays games on phone: ${survey.phone || '-'}, on computer/console: ${survey.pc || '-'}`);
@@ -2175,7 +2176,7 @@ function openMenu(page) {
     m.querySelector('#set-hand').onclick = e => { hand = hand === 'left' ? 'right' : 'left'; handSet = true; try { LS.setItem('eddy-hand', hand); } catch (x) {} e.currentTarget.querySelector('span').textContent = tr0(hand === 'left' ? 'Left' : 'Right'); };
   }
   if (m.querySelector('#set-rim')) m.querySelector('#set-rim').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); openRim(); };
-  m.querySelector('#set-look').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); };
+  m.querySelector('#set-look').onclick = () => { m.hidden = true; lookOnly = false; document.body.classList.remove('menu-open'); $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); };
   m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
   if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
   m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
@@ -3237,7 +3238,7 @@ function screenHint(key, px, py, text) {
   hintCands.push({ key, px, py, text });
 }
 let edits0 = 0;
-const stuck = () => !(L.look || L.rimpick || L.choose) && (levelTime > 150 || st0().edits - edits0 >= 25);   // never in a level where you only pick something (look, ring style, controls)   // a long time or many changes in this level
+const stuck = () => !(L.look || L.swirl || L.rimpick || L.choose) && (levelTime > 150 || st0().edits - edits0 >= 25);   // never in a level where you only pick something (look, ring style, controls)   // a long time or many changes in this level
 const toolOf = k => tools.find(t => t.type === k);
 const dotAt = (k, fb) => { const t = toolOf(k); if (!t) return fb; const h = aimPos(t); return [h.x, h.y - .8]; };
 const TUT = {
@@ -3763,8 +3764,8 @@ function showSpot() {
   };
   frame();
 }
-let lookAfter = false;
-function startSpot(steps) { spotQ = steps; spotI = 0; spotAfter = lookAfter ? () => { $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); } : L.rimpick ? openRim : steps.helpAfter ? openHelp : null; lookAfter = false; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
+let lookAfter = false, lookOnly = false;   // lookOnly: the look window shows just the swirls row (the swirls lesson)
+function startSpot(steps) { spotQ = steps; spotI = 0; const only = lookAfter === 'swirl'; spotAfter = lookAfter ? () => { lookOnly = only; $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); } : L.rimpick ? openRim : steps.helpAfter ? openHelp : null; lookAfter = false; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
 $('spot').querySelector('.go').onclick = e => { e.stopPropagation(); Snd.tick(4, .5); const st = spotQ[spotI]; if (st && st.onGo) { spotI = spotQ.length; showSpot(); st.onGo(); return; } spotI++; showSpot(); };
 $('spot').querySelector('.skip').onclick = e => { e.stopPropagation(); const st = spotQ[spotI]; spotI = spotQ.length; showSpot(); if (st && st.onSkip) st.onSkip(); };
 $('spot').querySelector('.dim').onclick = () => { const st = spotQ[spotI]; if (CTRL_LAB || (st && st.onGo)) return; spotI++; showSpot(); };   /* a tap anywhere moves on, but a real choice needs a button */   // a tap anywhere moves on
@@ -3788,7 +3789,7 @@ function roundNotice() {   // after an update (Marius, 6 Dec): a new minor versi
   if (!RETURNING) { mark(); return null; }   // new players just start
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
-    text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br>• Improved graphics and a colour picker<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file." };
+    text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving)<br>• Improved graphics and a colour picker<br>• Choose your swirls: realistic or magical<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file." };
   return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: reset, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
 }
@@ -3834,6 +3835,7 @@ function maybeTeach() {
   if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Thank you for testing!', text: 'This is a test of the new Eddy: short lessons, each followed by a few levels to play, about half an hour. At the end, please send me your feedback (menu › Feedback).' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
+  if (L.swirl) q.push({ title: 'Your swirls', text: 'The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.' });
   if (L.spot && !seen.has('spot:' + L.name)) q.push(...L.spot);
   if (CTRL_LAB && L.help && !L.helpLater && !seen.has('spot:' + L.name) && !(L.tut || []).some(s => s.k === 'help')) { q.helpAfter = true; if (!q.length) { markSeen('spot:' + L.name); afterPar(() => setTimeout(() => { if (!spotOn) openHelp(); }, ann ? 400 : 900)); return; } }
   else if (L.help && !L.helpLater && !(L.tut || []).some(s => s.k === 'help') && !seen.has('spot:' + L.name)) { q.push({ el: 'helpb', title: L.helpTitle || 'How it works', text: 'This shows how it works. It opens now, and the <b>?</b> shows it again anytime.' }); q.helpAfter = true; }
@@ -3844,6 +3846,7 @@ function maybeTeach() {
     if (!$('menu').hidden) return;
     markSeen('welcome'); if (window.EDDY_LAB) markSeen('intro2'); markSeen('spot:' + L.name); if (L.hold) markSeen('spot:hold');
     if (lp) { markSeen('lookpick'); lookAfter = true; }
+    if (L.swirl) lookAfter = 'swirl';
     startSpot(q);
   }, ann ? 350 : stepCount < 200 ? launch() : 600));
   return;
@@ -4477,9 +4480,10 @@ function renderLookPanel() {
   const el = $('lookp'), row = (k, label, opts, cur) => `<div class="lrow"><span>${label}</span><div>${opts.map(([v, t]) => `<button data-k="${k}" data-v="${v}" class="${v === cur ? 'on' : ''}">${t}</button>`).join('')}</div></div>`;
   const wheel = `<div class="lrow"><span>Inks</span><div style="align-items:center;gap:10px;flex-wrap:nowrap"><canvas id="lk-wheel" style="position:static;width:132px;height:132px;touch-action:none;display:block;flex-shrink:0"></canvas><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="font-size:11px;opacity:.7;max-width:110px;line-height:1.3">Drag the dots around the ring</span><button data-k="inkdef" data-v="1">Default</button></div></div></div><div class="lrow"><span>Sets</span><div>${INK_PRESETS.map(([n, hs], i) => `<button data-k="inkset" data-v="${i}" class="${hs.every((h, j) => Math.round(lookInk[j]) === h) ? 'on' : ''}" style="padding:4px 7px;display:flex;align-items:center;gap:4px">${hs.map(h => `<i style="width:9px;height:9px;border-radius:50%;display:inline-block;background:rgb(${hsv(h, SAT_INK).map(x => Math.round(x * 255)).join(',')})"></i>`).join('')}<b style="font-weight:500">${n}</b></button>`).join('')}</div></div>`;
   const ctr = curveT ? (['low', 'mid', 'high'].find(curveIs) || '') : lookSoft ? 'low' : 'high', glw = curveT ? (Object.keys(GLOWS).find(k => Math.abs(GLOWS[k] - curveT.glow) < 1e-3) || '') : '';
-  el.innerHTML = wheel + row('contrast', 'Contrast', [['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], ctr) +
+  const swirl = row('swirl', 'Swirls', [['real', 'Realistic'], ['magic', 'Magical']], swirlMagic ? 'magic' : 'real');
+  el.innerHTML = (lookOnly ? swirl : wheel + row('contrast', 'Contrast', [['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], ctr) +
     (curveT ? row('glowlv', 'Glow', [['low', 'Low'], ['mid', 'Mid'], ['high', 'High']], glw) : '') +
-    (row('style', 'Style', [['glow', 'Filled'], ['lines', 'Lines']], lookLines ? 'lines' : 'glow') + row('swirl', 'Swirls', [['real', 'Realistic'], ['magic', 'Magical']], swirlMagic ? 'magic' : 'real') + (CTRL_LAB ? row('rim', 'Rings', RIM_MODES.map(k => [k, RIM_INFO[k][0]]), rimMode) + row('ctrl', 'Controls', [['detailed', 'Detailed'], ['quick', 'Quick']], ctrlPref) : '')).replace(/<\/div><\/div>$/, '</div><button id="lookp-close">Done</button></div>');   // Done sits at the end of the last row
+    row('style', 'Style', [['glow', 'Filled'], ['lines', 'Lines']], lookLines ? 'lines' : 'glow') + swirl + (CTRL_LAB ? row('rim', 'Rings', RIM_MODES.map(k => [k, RIM_INFO[k][0]]), rimMode) + row('ctrl', 'Controls', [['detailed', 'Detailed'], ['quick', 'Quick']], ctrlPref) : '')).replace(/<\/div><\/div>$/, '</div><button id="lookp-close">Done</button></div>');   // Done sits at the end of the last row
   el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k, v = b.dataset.v;
     if (k === 'inkset') { lookInk = INK_PRESETS[+v][1].slice(); try { LS.setItem('eddy-inks2', JSON.stringify(lookInk)); } catch (e) {} setInks(L); renderTools(); }
@@ -4488,12 +4492,12 @@ function renderLookPanel() {
     if (k === 'glowlv') setGlowLv(v);
     if (k === 'rim') { rimMode = v; survey.rim = v; saveSurvey(); try { LS.setItem('eddy-rim', v); } catch (e) {} }
     if (k === 'ctrl') { ctrlPref = v; survey.ctrl = v; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', v); } catch (e) {} }
-    if (k === 'swirl') { swirlMagic = v === 'magic'; try { LS.setItem('eddy-swirl', v); } catch (e) {} }
+    if (k === 'swirl') { swirlMagic = v === 'magic'; survey.swirl = v === 'magic' ? 'magical' : 'realistic'; saveSurvey(); try { LS.setItem('eddy-swirl', v); } catch (e) {} }
     if (k === 'style') { lookLines = v === 'lines'; try { LS.setItem('eddy-look', v); } catch (e) {} lookT0 = performance.now(); }
     markHint('look'); saveStats(); Snd.tick(4, .6); renderLookPanel();
   });
-  el.querySelector('#lookp-close').onclick = () => { el.hidden = true; $('lookb').classList.remove('on'); };
-  inkWheel($('lk-wheel'));
+  el.querySelector('#lookp-close').onclick = () => { el.hidden = true; lookOnly = false; $('lookb').classList.remove('on'); };
+  if (!lookOnly) inkWheel($('lk-wheel'));
 }
 function inkWheel(cv) {   // colour picker: the three inks as dots on one ring of hues; a dot only moves around the ring (hue), never in or out
   const r = devicePixelRatio || 1, S = cv.clientWidth * r; if (!S) return; cv.width = cv.height = S;
@@ -4523,7 +4527,7 @@ function inkWheel(cv) {   // colour picker: the three inks as dots on one ring o
   addEventListener('pointerup', e => { if (!d || e.pointerId !== d.id) return; d = null; if (mv) try { LS.setItem('eddy-lookp-pos', JSON.stringify(off)); } catch (er) {} });
   el.style.touchAction = 'none';
 })();
-$('lookb').onclick = () => { const el = $('lookp'), on = el.hidden; el.hidden = !on; $('lookb').classList.toggle('on', on); if (on) { if ($('tunep')) $('tunep').hidden = true; renderLookPanel(); } markHint('look'); };
+$('lookb').onclick = () => { const el = $('lookp'), on = el.hidden; lookOnly = false; el.hidden = !on; $('lookb').classList.toggle('on', on); if (on) { if ($('tunep')) $('tunep').hidden = true; renderLookPanel(); } markHint('look'); };
 
 let titleTaps = [];
 $('dots').addEventListener('click', () => {
