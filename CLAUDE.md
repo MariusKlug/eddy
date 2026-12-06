@@ -24,9 +24,10 @@ Eddy is Marius's WebGL fluid puzzle game: ink, water, drains, pumps, sorters. Ri
 ## Versions
 
 `major.minor.patch` (6 Dec, Marius; the old 5.92 and 6.12 are 0.5.92 and 0.6.12):
-- patch: every dev push (`pubdev.sh` counts it up).
-- minor: saves are affected. Returning players get "Eddy was updated" (`roundNotice`) once per new minor version; patches never ask. Set it by hand in `src/VERSION` (`0.7.0`) before the dev push, and rewrite the notice's text for that round.
-- major: a big change; 1.0 would be the full game's launch.
+Changed 6 Dec (Marius, like his Skyrim mod versions): `roundNotice` reads the version stored in `<ns>eddy-ver`.
+- patch: every dev push (`pubdev.sh` counts it up). Saves stay compatible. Returning players get "Eddy was updated" once per new version and choose: start over, or keep their progress. On the dev page that means every dev push.
+- minor: saves break. Returning players get the card with one button, "Start the new version", which resets them (`freshStart`; their feedback is kept as an earlier round). Saves from 0.5.92 stored no version and count as older. Set it by hand in `src/VERSION` (`0.7.0`) before the dev push, and rewrite the card's "New:" text for that round.
+- major: a new concept or a whole new part; 1.0 would be the full game's launch.
 
 ## Build
 
