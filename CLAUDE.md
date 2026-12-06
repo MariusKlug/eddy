@@ -122,7 +122,7 @@ Testing a look change on a paused frame: `__eddyPause` stops the picture too, so
   - Two fingers still start a pinch, so in practice it is one stick.
 - **"water" button:** `WATER_ROWS`:
   - Ink rows first (Marius, 6 Dec): ink: unsqueeze (`macn`), ink: substeps (`isub`), swirls mix the ink (`tmix`), colour mixing (`spread`, default 6 px since 0.6.13, was 4)
-  - swirl boost (`curl`) and boost skips cell wiggles (`vcs`)
+  - swirl boost (`curl`) and boost skips cell wiggles (`vcs`). Both are scaled by cells/128 since 0.6.15 (Marius, 6 Dec: same swirls on every grid, only blurrier): the push, which is in cells/s², and the wiggle stencil, which now spans the same world size as at 128 cells. Before, swirl size followed the grid. Measure with the Drains plume (one source, nothing touched, 20 to 40 s) and the velocity spectrum in world wavelength bands: the spin's autocorrelation length only shows the finest scale the grid holds (~0.75 cells without wiggles, ~1.45 with), whatever the boost does.
   - no boost near walls (`cwall`, 0.25 to 2 world units, off by default): `wallFade()` in the vorticity shader scales the boost from 0 at a wall or level shape to full at that distance. Walls are found by sampling the mask 16 ways at 4 distances, level shapes by `dynSd`; finger sticks are left out (`nObs`), so their wake keeps its boost. At 2 the plume beside a wall comes out smoother, with fewer small curls.
   - Removed 6 Dec (Marius: "doesn't feel right"): swirl boost on 2, 4, 8, 16 cells (`curl2`…`curl16`, the boost on mipmaps of `curlT`). 14 on any one size gave similar speeds to the plain boost; all four at 20 ran wild.
   - slows down (`vdiss`), thick (`visc`), pressure memory (`pmem`, default .8)

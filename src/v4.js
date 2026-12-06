@@ -405,9 +405,9 @@ const P = {
         float s=max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.)); r=min(r,mix(1e3,rr,step(.5,s))); } }
       return smoothstep(0.,wd,r); }
     float c0(vec2 q){ return textureLod(uCurl,q,0.).x; }
-    float S(vec2 q){ if(cs<.5) return c0(q); vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y);
+    float S(vec2 q){ if(cs<.01) return c0(q); vec2 ex=vec2(vTex.x*cs,0.), ey=vec2(0.,vTex.y*cs);
       return (4.*c0(q)+2.*(c0(q-ex)+c0(q+ex)+c0(q-ey)+c0(q+ey))+c0(q-ex-ey)+c0(q+ex-ey)+c0(q-ex+ey)+c0(q+ex+ey))/16.; }   /* the swirl boost can follow only swirls bigger than one cell: a spin that flips from cell to cell is noise, and boosting it is what draws the grid of worms */
-    vec2 F(vec2 q){ vec2 ex=vec2(vTex.x,0.), ey=vec2(0.,vTex.y); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
+    vec2 F(vec2 q){ float g=mix(1.,cs,step(.01,cs)); vec2 ex=vec2(vTex.x*g,0.), ey=vec2(0.,vTex.y*g); float L=S(q-ex), R=S(q+ex), T=S(q+ey), B=S(q-ey), C=S(q);
       vec2 f=.5*vec2(abs(T)-abs(B),abs(R)-abs(L)); f/=length(f)+1e-4; f*=curl*C; f.y*=-1.; return f; }
     void main(){ vec2 f=F(vUv);
       if(wd>0.) f*=wallFade();
@@ -1092,7 +1092,9 @@ function step(dt) {
   gl.uniform2f(P.vorticity.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.vorticity.u.uVelocity, vel.read.attach(0));
   gl.uniform1i(P.vorticity.u.uCurl, curlT.attach(1));
-  gl.uniform1f(P.vorticity.u.curl, tune.curl ?? CFG.CURL); gl.uniform1f(P.vorticity.u.cs, tune.vcs ? 1 : 0);
+  // same swirls on every grid (Marius, 6 Dec): the push is in cells/s², so ×cells/128 gives the same push per world unit, and the wiggle stencil spans the same world size as at 128 cells.
+  // Drains plume with skip cell wiggles, 64/96/128/192 cells: water speed was 2.25/1.49/1.16/0.82 world/s with the energy peak moving from 1-2 to .25-.5 world units; now 1.15/1.30/1.16/1.24, peak at .5-1 from 96 up
+  gl.uniform1f(P.vorticity.u.curl, (tune.curl ?? CFG.CURL) * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, tune.vcs ? CFG.SIM / 128 : 0);
   gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
   gl.uniform1f(P.vorticity.u.wd, tune.cwall || 0); if (tune.cwall) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
   blit(vel.write); vel.swap();
