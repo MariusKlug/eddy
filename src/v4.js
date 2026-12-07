@@ -4334,7 +4334,8 @@ const PERF_ROWS = [
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['ipc', 'Ink px per cell', TUNE.ipc, v => dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · quality' : '')],
-  ['gfx', 'Graphics', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
+  ['phys', 'Water detail', ['auto', 5, 4, 3, 2, 1, 0], v => (v === 'auto' ? 'auto · ' : '') + PHYS[v === 'auto' ? phys : v].name],
+  ['gfx', 'Graphics: glow, dots, pixel ratio', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
   ['dpr', 'Pixel ratio', TUNE.dpr, v => (v === null ? 'graphics · ' : '') + 'max ' + dprCap + '× · screen ' + +devicePixelRatio.toFixed(2) + '×']];
@@ -4378,8 +4379,9 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
   ['pmax', 'Fastest water', TUNE.pmax, v => v ? v + ' /s' : 'no limit · default', () => tune.swm !== 'classic' && tune.pshape]];
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
-function tuneVal(k) { return k === 'gfx' ? qPref : tune[k] ?? null; }
+function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
+  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; } try { LS.setItem('eddy-water', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
@@ -4418,10 +4420,11 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelectorAll('input').forEach(inp => {
     const k = inp.dataset.k, r = rows.find(x => x[0] === k);
     const set = () => { setTune(k, r[2][+inp.value]); if (k === 'swm' || k === 'pshape' || k === 'vcs') return renderSmall(id); labels(); };   // other rows belong to the new choice
-    inp.addEventListener(k === 'grid' ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
-    if (k === 'grid') inp.addEventListener('input', () => { p.querySelector('[data-v=grid]').textContent = r[3](r[2][+inp.value]) + ' …'; });
+    const rebuild = k === 'grid' || k === 'phys';
+    inp.addEventListener(rebuild ? 'change' : 'input', set);   // the grid is rebuilt on release, the rest live
+    if (rebuild) inp.addEventListener('input', () => { p.querySelector(`[data-v=${k}]`).textContent = r[3](r[2][+inp.value]) + ' …'; });
   });
-  p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) setTune(k, k === 'gfx' ? 'auto' : null); renderSmall(id); };
+  p.querySelector('#wp-reset').onclick = () => { for (const [k] of rows) setTune(k, k === 'gfx' || k === 'phys' ? 'auto' : null); renderSmall(id); };
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
