@@ -212,7 +212,9 @@ Object.assign(DE, {
 "Swirls": "Wirbel", "Realistic": "Realistisch", "Magical": "Magisch",
 "Your swirls": "Deine Wirbel",
 "Pick your controls, your swirls and your look.": "Wähl deine Steuerung, deine Wirbel und deinen Look.",
-"The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern."
+"The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern.",
+"A better view": "Freie Sicht",
+"Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back.": "Tipp aufs <b>Auge</b>, um die Bedienelemente auszublenden und nur das Wasser zu sehen. Tipp nochmal, um sie zurückzuholen."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -511,7 +513,7 @@ Object.assign(DE, {
 "a few words help a lot": "ein paar Worte helfen sehr",
 "When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30",
 "How did you like these options?": "Wie haben dir diese Optionen gefallen?",
-"Fill the ring with 2 swipes or fewer": "Füll den Ring mit höchstens 2 Wischern",
+"Fill the ring with 3 swipes or fewer": "Füll den Ring mit höchstens 3 Wischern",
 "Go for three stars": "Auf drei Sterne",
 "Hold <b>↺</b> to start the level over and try again. A short tap only takes back your last change.": "Halte <b>↺</b> gedrückt, um das Level neu zu starten und es nochmal zu versuchen. Kurz tippen nimmt nur deine letzte Änderung zurück.",
 "Thank you!": "Danke!",

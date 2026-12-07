@@ -38,10 +38,10 @@ const TIERS = [
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
 // Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
-const PHYS = [{ name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
-const P_HIGH = 2, P_AUTOLOW = 4;   // auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
+const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
+const P_MENU = 3, P_HIGH = 5, P_AUTOLOW = 7;   // the menu tops out at Monster, the ones above are for PCs (tuning window); auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
 let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null, autoLvl = -1, fpsProbe = null, fpsBlind = false;   // each new level tries one step up; a first step down is retried after 10 s of play, a second one on that tank size is not (this session)
-try { const v = LS.getItem('eddy-water'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-water-auto') || '{}'); } catch (e) {}
+try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wq-auto') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.32)
 const sizeKey = () => VW + 'x' + H;
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
@@ -76,9 +76,9 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
-  pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
+  pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   physSettings(phys); if (vel) resizeVelKeep();
@@ -109,7 +109,7 @@ function tierSettings(t) {
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
-{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=4 forces a water quality (testing)
+{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=7 forces a water quality, an index into PHYS (testing)
 physSettings(physPref === 'auto' ? P_HIGH : physPref);   // loadLevel picks the auto tier for the tank size
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
 const INKS = [
@@ -469,7 +469,7 @@ const P = {
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
       for(int i=0;i<8;i++) for(int j=0;j<8;j++) s+=texture(uTexture,o+(vec2(float(i),float(j))+.5)/vec2(128.,256.)).rgb;
       fragColor=vec4(clamp(s/64./4.,0.,1.),1.); }`),   // test only: the board's ink, in 16x32 block averages
-  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec2 relief; uniform float pxK;` + HASH + `
+  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec3 relief; uniform float pxK;` + HASH + `
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
@@ -477,13 +477,14 @@ const P = {
       float l0=length(texture(uTexture,uv-vec2(dyeTexel.x,0.)).rgb), r0=length(texture(uTexture,uv+vec2(dyeTexel.x,0.)).rgb);
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       c*=.8;   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
+      float nr=relief.z>0.?smoothstep(0.,relief.z,1.-texture(uMask,uv).b):1.;   // mask b: 1 at a level shape's rim, 0 from NEAR_REACH on; Relief and Lines amplify the ink's axis-splitting hatch along obstacle staircases
       if(relief.x>0.){   // lit relief (curve panel): height log(1+ink), so thick cores don't swamp the slopes, times relief.y; light from the top left, flat ink stays as it is
         vec3 n=normalize(vec3(log((1.+l0)/(1.+r0)),log((1.+b0)/(1.+t0)),2./(relief.y*pxK))), L=normalize(vec3(-1.,1.,1.4));
-        c*=mix(1.,max(dot(n,L),0.)/L.z,relief.x); }
+        c*=mix(1.,max(dot(n,L),0.)/L.z,relief.x*nr); }
       if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
         float g=length(vec2(r0-l0,t0-b0))*pxK, m=max(c.r,max(c.g,c.b));   // slopes per world distance: a step between bigger pixels is bigger
         vec3 hue=c/max(m,1e-3)*min(m,1.);
-        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look);
+        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look*nr);
       }
       vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
@@ -562,15 +563,16 @@ const tab = (y, t) => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min
 const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stretch (1 = where the curve reaches its top)
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
+const NEAR_REACH = .6;   // world units the mask's b ramp spans around level shapes
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: .2, rl: .5, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style; rl: relief strength
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln', 'rl']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; if (!o.v10) { d.ln = .2; d.rl = .5; } } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec); v10: lines 20% and relief 50% by default (6 Dec)
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: .2, rl: .5, rw: 0, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style; rl: relief strength; rw: Relief and Lines fade in over this distance from obstacles (world units)
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln', 'rl', 'rw']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; if (!o.v10) { d.ln = .2; d.rl = .5; } } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec); v10: lines 20% and relief 50% by default (6 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
 function setContrast(k) { if (!CURVES[k]) return; lookContrast = k; try { LS.setItem('eddy-contrast2', k); } catch (e) {} if (curveT) { curveT.y = curveT.y.map((_, i) => CURVES[k](i / 16)); if (curveT.save) curveT.save(); else setInks(L); } }
 function setGlowLv(k) { if (!GLOWS[k]) return; lookGlow = k; try { LS.setItem('eddy-glowlv', k); } catch (e) {} if (curveT) { curveT.glow = GLOWS[k]; if (curveT.save) curveT.save(); } }
-function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y.map(y => y * curveT.pk)); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); if (prog.u.wtint) gl.uniform1f(prog.u.wtint, curveT ? curveT.wt : 0); if (prog.u.relief) gl.uniform2f(prog.u.relief, curveT ? curveT.rl : 0, 10);   /* height fixed at 10 (Marius, 6 Dec): at 8 barely visible, at 20 the cell pattern shows as ripples */ gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y.map(y => y * curveT.pk)); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); if (prog.u.wtint) gl.uniform1f(prog.u.wtint, curveT ? curveT.wt : 0); if (prog.u.relief) gl.uniform3f(prog.u.relief, curveT ? curveT.rl : 0, 10, curveT ? curveT.rw / NEAR_REACH : 0);   /* height fixed at 10 (Marius, 6 Dec): at 8 barely visible, at 20 the cell pattern shows as ripples */ gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -640,7 +642,7 @@ if (curveT) addEventListener('load', () => {
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';   /* small on purpose: it stays open while playing */
   const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
-  const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05], ['cv-rl', 'Relief', 0, 1, .05]];
+  const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05], ['cv-rl', 'Relief', 0, 1, .05], ['cv-rw', 'Relief & lines fade in from obstacles', 0, .6, .05]];
   const bs = st + ';flex:none;white-space:nowrap';   // the rest matches renderSmall's windows
   box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;touch-action:none;position:relative;padding:5px 6px;width:min(300px,calc(100vw - 16px));overflow:auto;box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
@@ -655,7 +657,7 @@ if (curveT) addEventListener('load', () => {
   grip.onpointerdown = e => { e.stopPropagation(); grip.setPointerCapture(e.pointerId); const sx = e.clientX, sy = e.clientY, w0 = cp.offsetWidth, h0 = cp.offsetHeight;
     grip.onpointermove = m => { cp.style.width = Math.max(160, w0 + sx - m.clientX) + 'px'; cp.style.height = Math.max(60, h0 + m.clientY - sy) + 'px'; C.draw(); };   // the panel hangs from the right edge, so its grip sits bottom left and dragging left widens it
     grip.onpointerup = () => { grip.onpointermove = null; try { LS.setItem('eddy-cv-p-size', JSON.stringify([cp.offsetWidth, cp.offsetHeight])); } catch (er) {} }; };
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, rl: C.rl, v7: 1, v9: 1, v10: 1 })); } catch (e) {} }; const save = C.save;
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, rl: C.rl, rw: C.rw, v7: 1, v9: 1, v10: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return (C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i)) * C.pk; }, at = a => shape(a / C.span);
   curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
@@ -675,7 +677,7 @@ if (curveT) addEventListener('load', () => {
     INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
     $('cv-i').textContent = 'drag graph to draw · yellow line: thickest · bars: pixels per amount · dashed: soft';
     const pct = v => Math.round(v * 100) + '%';   // [slider, its value, shown, default as set by "defaults"]
-    [['cv-sp', Math.log2(C.span), C.span.toFixed(2), spanDef], ['cv-ib', inkB, inkB.toFixed(2), .62], ['cv-wb', inkWB, inkWB.toFixed(2), .35], ['cv-g', C.glow, C.glow.toFixed(2), GLOWS.mid], ['cv-pk', C.pk, pct(C.pk), 1], ['cv-wc', C.wc, pct(C.wc), 1], ['cv-gc', C.gc, pct(C.gc), 1], ['cv-wt', C.wt, pct(C.wt), 0], ['cv-ln', C.ln, pct(C.ln), .2], ['cv-rl', C.rl, pct(C.rl), .5]].forEach(([id, v, t, d]) => {
+    [['cv-sp', Math.log2(C.span), C.span.toFixed(2), spanDef], ['cv-ib', inkB, inkB.toFixed(2), .62], ['cv-wb', inkWB, inkWB.toFixed(2), .35], ['cv-g', C.glow, C.glow.toFixed(2), GLOWS.mid], ['cv-pk', C.pk, pct(C.pk), 1], ['cv-wc', C.wc, pct(C.wc), 1], ['cv-gc', C.gc, pct(C.gc), 1], ['cv-wt', C.wt, pct(C.wt), 0], ['cv-ln', C.ln, pct(C.ln), .2], ['cv-rl', C.rl, pct(C.rl), .5], ['cv-rw', C.rw, C.rw ? C.rw.toFixed(2) + ' u' : 'off', 0]].forEach(([id, v, t, d]) => {
       $(id).value = v; const e = $(id + 'v'); e.textContent = t; e.style.cssText = 'text-align:right;white-space:nowrap;' + (Math.abs((id === 'cv-sp' ? C.span : v) - d) > 1e-3 ? 'color:#ffcf5a' : 'opacity:.75'); });
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
@@ -692,11 +694,11 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = 0; C.ln = .2; C.rl = .5; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = 0; C.ln = .2; C.rl = .5; C.rw = 0; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
-  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); }; $('cv-rl').oninput = e => { C.rl = +e.target.value; save(); C.draw(); };
+  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); }; $('cv-rl').oninput = e => { C.rl = +e.target.value; save(); C.draw(); }; $('cv-rw').oninput = e => { C.rw = +e.target.value; save(); C.draw(); };
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
@@ -844,7 +846,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wq-auto', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -885,7 +887,7 @@ function updateDyn() {
   nObs = nDyn;
   if (tune.swm !== 'classic' && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
     const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
-    dynA.set([q.last.x, q.last.y, tune.prad ?? .4, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
+    dynA.set([q.last.x, q.last.y, tune.prad ?? .5, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
 }
 function setDyn(pr) {
   const u = pr.u;   // set whatever this shader actually uses (unused uniforms are compiled away)
@@ -980,7 +982,10 @@ function buildMask(w, h) {
      plus 2 px for the display's slope taps and filtering, the staircase stays hidden */
   const shown = draw(.71 * (np - 1) + 2.5);
   maskData = draw(0);
-  for (let i = 1; i < maskData.length; i += 4) maskData[i] = shown[i];
+  mctx.fillStyle = '#000'; mctx.fillRect(0, 0, w, h); mctx.globalCompositeOperation = 'lighter'; mctx.fillStyle = mctx.strokeStyle = 'rgb(16,16,16)';
+  for (let k = 1; k <= 16; k++) drawShapes(mctx, sx, sy, h, k / 16 * NEAR_REACH * sx);   // b: how many of 16 growths reach here, a ramp from the shapes' rims out to NEAR_REACH (tank walls left out: straight, no staircase)
+  mctx.globalCompositeOperation = 'source-over'; const near = mctx.getImageData(0, 0, w, h).data;
+  for (let i = 1; i < maskData.length; i += 4) { maskData[i] = shown[i]; maskData[i + 1] = near[i + 1]; }
   if (!maskTex) maskTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, maskTex);
@@ -1094,7 +1099,6 @@ function applyForces() {
   if (tune.swm !== 'classic' && tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
     const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12 * (tune.rout ?? 1);   // 5 was tuned on the old copied ink, which inflated it; carried ink keeps the amount
-    if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
     const w = g.outMix ? g.outMix.map(v => v * 1.6) : g.req ? g.req.map(r => (r[0] + Math.min(r[1], 1)) / 2 * (r[0] > 0 ? 1 : .15)) : [1, 1, 1];
     const wt = (Math.sin(simTime * 1.3 + g.y) + 1.4) / 2.4;
     splatVel(g.x, g.y, .45, Math.cos(a) * 2, Math.sin(a) * 2);
@@ -2211,9 +2215,9 @@ function openMenu(page) {
   m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> Potato -> ... -> Monster -> Auto: from the safest up
-    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
+    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref <= P_MENU ? 'auto' : physPref - 1;
     if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; }
-    try { LS.setItem('eddy-water', physPref); } catch (e) {}
+    try { LS.setItem('eddy-wq', physPref); } catch (e) {}
     perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
@@ -2273,7 +2277,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { const k = sizeKey(); if (li !== autoLvl && autoBySize[k] > P_HIGH) { autoBySize[k]--; try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} } autoLvl = li; fpsProbe = null; physSettings(autoPhys = autoBySize[k] ?? P_HIGH); }   // a restart keeps the step
+    if (physPref === 'auto') { const k = sizeKey(); if (li !== autoLvl && autoBySize[k] > P_HIGH) { autoBySize[k]--; try { LS.setItem('eddy-wq-auto', JSON.stringify(autoBySize)); } catch (e) {} } autoLvl = li; fpsProbe = null; physSettings(autoPhys = autoBySize[k] ?? P_HIGH); }   // a restart keeps the step
     resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
@@ -2285,8 +2289,12 @@ function loadLevel(i) {
   maybeTeach();
   Snd.bell(2, .5);
 }
+function keepMix(g) {   // the colour that filled it comes back out in the celebration (Marius, 3 Dec); a done ring keeps measuring, and in Sorter the other colour reached the left ring later (7 Dec)
+  const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null;
+}
 function goalDone(g) {
   g.done = true; g.fill = 1; g.bloom = 2.2;
+  keepMix(g);
   [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14));
   openGatesFor(goals.indexOf(g));
   if (goals.every(q => q.done) && allLit() && (tutAll() || L.tutAtEnd)) complete();
@@ -2333,7 +2341,7 @@ function complete() {
     $('done').textContent = `${starStr(st)} · next ›`;
     if (L.tutAtEnd) tutEnd(pw, st); else if (L.tut) $('done').classList.toggle('locked', !tutAll());
   } else if (L.tut) {   // a tutorial: done is done, no stars
-    $('done').classList.remove('locked'); $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint);
+    $('done').classList.remove('locked'); $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint); finishSpot();
     if (L.k === 0 && L.tut.some(s => s.k === 'long')) { const g = handGuess(); if (g) { survey.handGuess = g; saveSurvey(); if (!handSet) { hand = g.hand; try { LS.setItem('eddy-hand', hand); } catch (e) {} }
       setTimeout(() => { startSpot([{ title: 'Your hand', text: tr0('Which hand do you play with? The controls are laid out for it. It looks like your <b>' + (hand === 'left' ? 'left' : 'right') + '</b> hand.') + `<div class="handpick"><button data-h="left">${tr0('Left')}</button><button data-h="right">${tr0('Right')}</button></div>` }]);
         const pick = () => { for (const b of document.querySelectorAll('#spot .handpick button')) b.classList.toggle('on', b.dataset.h === hand); };
@@ -2358,7 +2366,7 @@ new MutationObserver(() => { const m = $('menu'), w = m.querySelector('.mwrap'),
   const x = document.createElement('button'); x.className = 'mx'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕'; x.onclick = () => c.click(); w.prepend(x); }).observe($('menu'), { childList: true });
 function openSurvey() {
   if (CTRL_LAB) {
-    const m = $('menu'); m.hidden = false;
+    const m = $('menu'); m.hidden = false; m.scrollTop = 0;
     const LIK = [['Controls', ['Swiping', 'Drains', 'Pumps', 'Quick controls']], ['Rings', ['Plain rings', 'Coloured rings', 'Mixed rings', 'Linked rings']],
       ['Things in the levels', ['Moving parts', 'Thick water', 'Currents', 'Heavy and light ink', 'Paint (ink changes colour)', 'Gates', 'Portals', 'Lanterns']]];
     survey.likert = survey.likert || {};
@@ -2373,7 +2381,7 @@ function openSurvey() {
     m.querySelector('#sv-done').onclick = () => { survey.done = new Date().toISOString(); save(); m.hidden = true; askFinal(); };
     return;
   }
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   const rate = (k, lab) => `<p class="note">${lab}</p><div class="rate" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${(survey[k] || 0) >= n ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   m.innerHTML = `<div class="mwrap survey"><h3>Last questions</h3><p class="note">Your first name or a nickname</p><input id="sv-name" value="${survey.name || ''}"><p class="note">How much do you like… (1 not at all, 5 a lot)</p>
     ${SURVEY_LIKE.map(([k, l]) => rate(k, l)).join('')}
@@ -2574,6 +2582,9 @@ function tutEnd(pw, st) {   // a scored lesson: what the finished run showed
   else if (open && open.k === 'reset') { doneHint = 'Hold ↺ to start the level again.'; setHint(doneHint); }
   else if (open && L.midStop && open.k === L.midStop.step) { doneHint = 'Hold ↺ and try again: full strength first, then turn it down when the water stops.'; setHint(doneHint); }
   else if (open && open.k === 'three') { doneHint = strokeLevel() ? 'Not yet: hold ↺ and try again with fewer swipes.' : 'Now three stars: hold ↺ to start again and turn it down.'; setHint(doneHint); }
+  finishSpot();
+}
+function finishSpot() {
   if (L.finishSpot && !seen.has('spot:fin:' + L.name)) { markSeen('spot:fin:' + L.name); setTimeout(() => { if (!spotOn) { const q = L.finishSpot.map(x => ({ ...x, text: tr0(x.text) })); q.helpAfter = !!L.help;
     if (L.afterHelpSpot) helpThen = () => { if (!spotOn) startSpot(L.afterHelpSpot.map(x => ({ ...x, text: tr0(x.text) }))); };
     startSpot(q); } }, 1300); }
@@ -2734,8 +2745,8 @@ function openHelp(lv) {   // the ?: this lesson's moves as little animations, an
     : here ? `<h3>${tr0(here.helpTitle || 'How it works')}</h3>${here.help.map(([a, c]) => `<div class="hlp"><canvas class="anim" data-a="${a}"></canvas><p>${tr0(typeof c === 'object' ? c[rimMode] || c.target : c)}</p></div>`).join('')}` : `<h3>${tr0('How it works')}</h3>`;
   m.innerHTML = `<div class="mwrap help">${body}
     ${list ? `<p class="note">${tr0(here || things ? 'More topics' : 'Pick a topic')}</p><div class="topics">${list}</div>` : ''}<button class="close">Close</button></div>`;
-  m.hidden = false; m.querySelector('.close').onclick = () => { m.hidden = true; m.innerHTML = ''; };
-  for (const b of m.querySelectorAll('.topic')) b.onclick = () => { if (b.dataset.n === '__things') { openHelp('things'); m.querySelector('.mwrap').scrollTop = 0; return; } const t = LEVELS.find(l => l.name === b.dataset.n); if (t) { openHelp(t); m.querySelector('.mwrap').scrollTop = 0; } };
+  m.hidden = false; m.scrollTop = 0; m.querySelector('.close').onclick = () => { m.hidden = true; m.innerHTML = ''; };   // #menu keeps the last card's scroll otherwise
+  for (const b of m.querySelectorAll('.topic')) b.onclick = () => { if (b.dataset.n === '__things') { openHelp('things'); return; } const t = LEVELS.find(l => l.name === b.dataset.n); if (t) openHelp(t); };
   for (const cv of m.querySelectorAll('canvas.ticon')) thingIcon(cv, cv.dataset.k);
   requestAnimationFrame(() => { for (const cv of m.querySelectorAll('canvas.anim')) playAnim(cv, cv.dataset.a); });
   if (helpThen && !m._helpMo) { const mo = new MutationObserver(() => { if (m.hidden) { mo.disconnect(); m._helpMo = null; const f = helpThen; helpThen = null; if (f) setTimeout(f, 300); } }); m._helpMo = mo; mo.observe(m, { attributes: true, attributeFilter: ['hidden'] }); }
@@ -2813,7 +2824,7 @@ function showThanks() {   // the very end: send the feedback, or start again as 
     <div class="set"><button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button>
     <button id="fin-reset">${tr0('Reset everything')}<span>${tr0('play again from the start, as new')}</span></button></div>
     <details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set"><button id="set-file">${tr0('Save as a file')}<span>${tr0('to send by mail or chat')}</span></button><button id="set-export">${tr0('Copy my feedback')}<span>${tr0('then send it to Marius')}</span></button></div></details><textarea id="export" hidden readonly></textarea></div>`;
-  m.hidden = false; m.onclick = null; bindExport(m);
+  m.hidden = false; m.scrollTop = 0; m.onclick = null; bindExport(m);
   const rb = m.querySelector('#fin-reset');
   rb.onclick = () => { if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.innerHTML = tr0('Tap again to start over') + '<span>' + tr0('your feedback is kept') + '</span>'; return; } freshStart(); };
 }
@@ -2835,7 +2846,7 @@ function askFinalePref(then) {   // both finales solved: which did they like bet
   m.innerHTML = `<div class="mwrap"><h3>${tr0('You finished both finales!')}</h3><p class="note">${tr0('Which one did you like better?')}</p>
     <div class="set choose"><button data-c="tools"><b>${t('p-everything')}</b><span>${tr0('only tools')}</span><i>✓</i></button><button data-c="both"><b>${t('p-everything2')}</b><span>${tr0('tools and swiping')}</span><i>✓</i></button><button data-c="same"><b>${tr0('No preference')}</b><span>${tr0('both the same')}</span><i>✓</i></button></div>
     <p class="note">${tr0('Why? (optional)')}</p><textarea id="f-why">${survey.finaleWhy || ''}</textarea><button class="close">${tr0('Done')}</button></div>`;
-  m.hidden = false; m.onclick = null;
+  m.hidden = false; m.scrollTop = 0; m.onclick = null;
   for (const b of m.querySelectorAll('[data-c]')) b.onclick = () => { survey.finalePref = b.dataset.c; saveSurvey(); for (const x of m.querySelectorAll('[data-c]')) x.classList.toggle('on', x === b); };
   m.querySelector('.close').onclick = () => { survey.finaleWhy = m.querySelector('#f-why').value; saveSurvey(); m.hidden = true; m.innerHTML = ''; then(); };
 }
@@ -2844,7 +2855,7 @@ function chooseControls(then) {   // after both schemes are known: which one to 
   m.innerHTML = `<div class="mwrap"><h3>${tr0('Which controls do you want to keep?')}</h3>
     <div class="set choose"><button data-c="detailed"><b>${tr0('Detailed')}</b><span>${tr0('tap a tool, then the panel under it')}</span><i>✓</i></button><button data-c="quick"><b>${tr0('Quick')}</b><span>${tr0('drag the tool and its dot directly')}</span><i>✓</i></button></div>
     <p class="note">${tr0('You can change this any time: menu › Settings › Controls.')}</p><p class="note">${tr0('Why? (optional)')}</p><textarea id="c-why">${survey.ctrlWhy || ''}</textarea><button class="close">${tr0('Done')}</button></div>`;
-  m.hidden = false;
+  m.hidden = false; m.scrollTop = 0;
   for (const b of m.querySelectorAll('[data-c]')) { b.classList.toggle('on', ctrlPref === b.dataset.c); b.onclick = () => { ctrlPref = b.dataset.c; survey.ctrl = ctrlPref; try { LS.setItem('eddy-ctrl', ctrlPref); } catch (e) {} for (const x of m.querySelectorAll('[data-c]')) x.classList.toggle('on', x === b); }; }
   m.querySelector('.close').onclick = () => { survey.ctrlWhy = m.querySelector('#c-why').value; saveSurvey(); m.hidden = true; m.innerHTML = ''; if (then) then(); };
 }
@@ -3052,7 +3063,7 @@ function up(e) {
   if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.part === 'move') flipCheck(q.tool); if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
-    else if (q.part === 'aim' && q.aimed) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .8) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
+    else if (q.part === 'aim' && q.aimed) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .35) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
     if (q.part === 'body' && q.moved && !q.removed) tutMark('qmove'); if (q.removed) tutMark('qhold'); }
   if (q.mode === 'tool' && q.moved && !q.fresh) st0().edits++;
   if (q.aimed) { aimDrags++; if (aimDrags >= 3) markHint('aim'); if (q.turned) markHint('turn'); if (aimDrags > 6) markHint('strength'); }
@@ -4119,14 +4130,14 @@ const levelCode = l => 'EDDY1:' + btoa(unescape(encodeURIComponent(JSON.stringif
 function shareLevel(l) {
   const code = levelCode(l);
   try { navigator.clipboard.writeText(code); } catch (e) {}
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   m.innerHTML = `<div class="mwrap"><h3>Share "${l.name}"</h3><p class="note">The code is copied. Anyone can paste it under Your levels → Import.</p>
     <textarea readonly>${code}</textarea><button class="close">Close</button></div>`;
   m.querySelector('textarea').onclick = e => e.target.select();
   m.querySelector('.close').onclick = () => { m.hidden = true; };
 }
 function importLevel() {
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   m.innerHTML = `<div class="mwrap"><h3>Import a level</h3><p class="note">Paste a level code that starts with EDDY1:</p>
     <textarea id="imp"></textarea><div class="set"><button id="impgo">Import</button></div><button class="close">Close</button></div>`;
   m.querySelector('.close').onclick = () => { m.hidden = true; };
@@ -4245,7 +4256,7 @@ function simStep() {
         if (L.tut && !tutPre() && goals.some(o => o !== g && o.full)) g.fill = Math.min(g.fill, .9);   // a lesson: one ring full first, so its leaking shows
         if (g.fill >= 1) { g.fill = 1; if (!g.full) { g.full = true; g.bloom = 1.2; Snd.bell(3 + goals.indexOf(g), .45); } }
         else if (g.fill < .9) g.full = false;
-        if (goals.every(q => q.full) && allLit() && (!L.tut || tutPre())) { for (const q of goals) { q.done = true; q.fill = 1; q.bloom = 2.2; } [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14)); if (L.tut) tutMark('fill'); else complete(); }
+        if (goals.every(q => q.full) && allLit() && (!L.tut || tutPre())) { for (const q of goals) { q.done = true; q.fill = 1; q.bloom = 2.2; keepMix(q); } [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14)); if (L.tut) tutMark('fill'); else complete(); }
       } else if (g.fill >= 1) goalDone(g);
     }
     if (anyFill) { fillW += power() * measureAcc; fillN += measureAcc; }
@@ -4267,7 +4278,7 @@ let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perf
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
   tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {}; autoTried = {}; autoRetry = null; fpsProbe = null; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-water', 'auto'); LS.setItem('eddy-water-auto', '{}'); } catch (e) {}
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wq-auto', '{}'); } catch (e) {}
   perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(P_HIGH); applyTier(0, true); applyTune();
 }
 function loop(now) {
@@ -4355,8 +4366,8 @@ const PERF_ROWS = [
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
-  ['ipc', 'Ink px per cell', TUNE.ipc, v => dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · quality' : '')],
-  ['phys', 'Water detail', ['auto', 5, 4, 3, 2, 1, 0], v => (v === 'auto' ? 'auto · ' : '') + PHYS[v === 'auto' ? phys : v].name],
+  ['ipc', 'Ink px per cell', TUNE.ipc, v => (v === null ? 'auto · ' : '') + dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h],
+  ['phys', 'Water detail', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => (v === 'auto' ? 'auto · ' : '') + PHYS[v === 'auto' ? phys : v].name],
   ['gfx', 'Graphics: glow, dots, pixel ratio', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -4396,7 +4407,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
   ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm !== 'classic'],
   ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm !== 'classic' && !tune.pshape],
-  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .4) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && !tune.pshape],
+  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .5) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && !tune.pshape],
   ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
   ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
@@ -4404,7 +4415,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; } try { LS.setItem('eddy-water', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; } try { LS.setItem('eddy-wq', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
