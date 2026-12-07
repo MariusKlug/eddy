@@ -331,7 +331,9 @@ const P = {
      with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
   flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm;
     ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
-    bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p)+.5)/vec2(uN)).r>.5; }
+    /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
+       piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
+    bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p/NP)+.5)/vec2(FN)).r>.5; }
     float fe(ivec2 T, ivec2 e){ return T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y ? 0. : dot(texelFetch(uF,T,0).xy,vec2(e)); }
     /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
        slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
@@ -372,7 +374,7 @@ const P = {
   blendCal: program(`uniform vec4 c; void main(){ fragColor=c; }`),
   tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uMask; uniform vec2 texel; uniform float R; uniform float K; uniform float N;
     float w(vec2 p){ return abs(textureLod(uCurl,p,0.).x); }
-    bool sol(vec2 p){ return texture(uMask,p).r>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1.; }
+    bool sol(vec2 p){ vec2 c=texel*R; return p.x<0. || p.y<0. || p.x>1. || p.y>1. || texture(uMask,(floor(p/c)+.5)*c).r>.5; }   // the water's cells, as in flux
     void main(){ vec4 c=texture(uT,vUv); if(sol(vUv)){ fragColor=c; return; } vec3 acc=vec3(0.); float wc=w(vUv);
       for(int i=0;i<4;i++){ vec2 e=(i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1))*texel, q=vUv+e*R, n=vUv+e;
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
@@ -482,9 +484,9 @@ const P = {
       }
       vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
-      float m=texture(uMask,uv).r; vec2 e=maskTexel*1.5;
-      float gx=texture(uMask,uv+vec2(e.x,0.)).r-texture(uMask,uv-vec2(e.x,0.)).r;
-      float gy=texture(uMask,uv+vec2(0.,e.y)).r-texture(uMask,uv-vec2(0.,e.y)).r;
+      float m=texture(uMask,uv).g; vec2 e=maskTexel*1.5;   // g: the walls grown over the ink's cell staircase
+      float gx=texture(uMask,uv+vec2(e.x,0.)).g-texture(uMask,uv-vec2(e.x,0.)).g;
+      float gy=texture(uMask,uv+vec2(0.,e.y)).g-texture(uMask,uv-vec2(0.,e.y)).g;
       float edge=clamp(length(vec2(gx,gy))*1.2,0.,1.);
       { vec2 ov; float sd=dynSd(uv,ov), px=dyeTexel.x*uW.x*1.3; m=max(m,1.-smoothstep(-px,px,sd)); edge=max(edge,1.-smoothstep(0.,px*2.4,abs(sd))); }
       float grain=hash(floor(uv/maskTexel))*.012;
@@ -516,7 +518,7 @@ const P = {
       p.xy+=v*simTexel*dt*1.06; p.z-=dt;
       { vec3 dr=texture(uDye,p.xy).rgb; float sm=dr.r+dr.g+dr.b; float w=sm>.02?dot(dr,dens)/sm:0.;   // heavy ink: its specks drift down through it, light ink: bubbles drift up and wobble
         p.y-=w*wDrift*dt; if(w<-.25) p.x+=sin(time*3.+p.w*60.)*wDrift*.35*dt; }
-      vec2 ov; bool dead=p.z<0.||p.x<0.||p.y<0.||p.x>1.||p.y>1.||texture(uMask,p.xy).r>.5||dynSd(p.xy,ov)<0.;
+      vec2 ov; bool dead=p.z<0.||p.x<0.||p.y<0.||p.x>1.||p.y>1.||texture(uMask,p.xy).g>.5||dynSd(p.xy,ov)<0.;
       if(dead){ float t=floor(time*7.)+p.w*91.7; p.xy=vec2(hash(vec2(t,p.w*13.1)),hash(vec2(p.w*7.7,t+3.1))); p.z=1.5+hash(vec2(t,p.w))*4.5; }
       fragColor=p; }`)
 };
@@ -941,10 +943,11 @@ function regPath(c, sx, sy, hh, o) {   // obstacle outline on a 2D canvas (mask 
     c.restore();
   } else c.ellipse((o.x + M) * sx, hh - (o.y + M) * sy, o.r * sx, o.r * sy, 0, 0, Math.PI * 2);
 }
-function drawShapes(c, sx, sy, hh) {
+function drawShapes(c, sx, sy, hh, grow) {
   for (const o of L.obs || []) {
     if (isDyn(o) || gateIsOpen(o)) continue;
     c.beginPath(); regPath(c, sx, sy, hh, o); c.fill();
+    if (grow) { c.lineWidth = 2 * grow; c.lineJoin = 'round'; c.stroke(); }
   }
 }
 function drawShapesOld(c, sx, sy, hh) {
@@ -960,20 +963,26 @@ function drawShapesOld(c, sx, sy, hh) {
 }
 function buildMask(w, h) {
   maskCanvas.width = w; maskCanvas.height = h;
-  const sx = w / DW, sy = h / DH;
-  mctx.fillStyle = '#fff'; mctx.fillRect(0, 0, w, h);
-  mctx.fillStyle = '#000';
-  mctx.beginPath();
-  if (mctx.roundRect) mctx.roundRect(M * sx, M * sy, VW * sx, H * sy, 1 * sx); else mctx.rect(M * sx, M * sy, VW * sx, H * sy);   // corners round enough that ink does not get stuck in them (Marius, 5 Dec; was .35)
-  mctx.fill();
-  mctx.fillStyle = '#fff';
-  drawShapes(mctx, sx, sy, h);
-  maskData = mctx.getImageData(0, 0, w, h).data;
+  const sx = w / DW, sy = h / DH, np = w / vel.w;
+  const draw = g => {   // g: grown by that many px
+    mctx.fillStyle = mctx.strokeStyle = '#fff'; mctx.fillRect(0, 0, w, h);
+    mctx.fillStyle = '#000';
+    mctx.beginPath();
+    if (mctx.roundRect) mctx.roundRect(M * sx + g, M * sy + g, VW * sx - 2 * g, H * sy - 2 * g, Math.max(sx - g, 0)); else mctx.rect(M * sx + g, M * sy + g, VW * sx - 2 * g, H * sy - 2 * g);   // corners round enough that ink does not get stuck in them (Marius, 5 Dec; was .35)
+    mctx.fill();
+    mctx.fillStyle = '#fff';
+    drawShapes(mctx, sx, sy, h, g);
+    return mctx.getImageData(0, 0, w, h).data; };
+  /* G: the walls as drawn. The ink's walls are the water's cells (flux), a staircase up to a half-diagonal outside the shape; grown by that,
+     plus 2 px for the display's slope taps and filtering, the staircase stays hidden */
+  const shown = draw(.71 * (np - 1) + 2.5);
+  maskData = draw(0);
+  for (let i = 1; i < maskData.length; i += 4) maskData[i] = shown[i];
   if (!maskTex) maskTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, maskTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, maskCanvas);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, new ImageData(maskData, w, h));
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
