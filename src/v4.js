@@ -330,25 +330,30 @@ const P = {
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
      with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
   flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm;
-    ivec2 FN;
+    ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
     bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p)+.5)/vec2(uN)).r>.5; }
     float fe(ivec2 T, ivec2 e){ return T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y ? 0. : dot(texelFetch(uF,T,0).xy,vec2(e)); }
-    float V(ivec2 p, ivec2 e, int K){   /* water cells per step along e at water-cell edge K, averaged over p's width across e */
-      ivec2 o=e.yx; float kb=dot(vec2(FN)/vec2(uN),vec2(o)), y0=float(p.x*o.x+p.y*o.y)*kb, y1=y0+kb, s=0.;
-      for(int r=int(floor(y0)); r<=int(floor(y1-1e-4)); r++) s+=(min(y1,float(r+1))-max(y0,float(r)))*fe((K-1)*e+r*o,e);
-      if(uSm==0.) return s/kb*dt;
-      /* fast water: the flow between the two nearest cell rows instead. The per-cell average keeps even ink even, but every pixel row of a cell moves alike, so where
-         neighbouring rows move a lot further per step than each other a front gets a step at every cell edge (Around, fast swipes). Interpolating everywhere put a grid
-         into slow plumes (even ink 0.02% -> 0.6%); from .3 to .7 cells per step it leaves the Drains plume (at most .9) unchanged (7 Dec) */
-      float t=y0+.5*kb-.5; int r=int(floor(t)); float a=fe((K-1)*e+r*o,e), b=fe((K-1)*e+(r+1)*o,e);
-      return mix(s/kb, mix(a,b,t-float(r)), smoothstep(.3,.7,max(abs(a),abs(b))*dt))*dt; }
+    /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
+       slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
+       flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec) */
+    float prof(float s, float gm, float gp){ return uSm==0. ? 0. : s*(s<0.?gm:gp)-cK*(gp-gm); }
+    float V(ivec2 p, ivec2 e, int K){   /* water cells per step along e at water-cell edge K, for p's pixel row across e */
+      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; float u=fe((K-1)*e+r*o,e), s=(float(t-r*NP)+.5)/float(NP)-.5;
+      return (u+prof(s,u-fe((K-1)*e+(r-1)*o,e),fe((K-1)*e+(r+1)*o,e)-u))*dt; }
+    float corr(ivec2 p, ivec2 e){   /* along e at the edge below p: cancels what the profiles across the other axis add to or take from each pixel in p's cell */
+      int a=p.x*e.x+p.y*e.y, k=a-a/NP*NP; if(uSm==0. || k==0) return 0.;
+      ivec2 o=e.yx; int j=a/NP, i=(p.x*o.x+p.y*o.y)/NP; float A[2], B[2], s=0., v=0.;
+      for(int n=0;n<2;n++){ ivec2 b=(i+n-1)*o; float u=fe(b+j*e,o); A[n]=u-fe(b+(j-1)*e,o); B[n]=fe(b+(j+1)*e,o)-u; v=max(v,abs(u)); }
+      for(int m=0;m<k;m++){ float q=(float(m)+.5)/float(NP)-.5; s+=prof(q,A[1],B[1])-prof(q,A[0],B[0]); }
+      /* it is constant per cell and holds for moves well under a cell: in fast water it pushed neighbouring cells apart into a checker (Around right after swipes) */
+      return -s/float(NP)*dt*(1.-smoothstep(.3,.7,v*dt)); }
     /* pixels crossing the edge below/left of p per step. The edge is traced back exactly through the flow, which is linear inside each water cell, so the motion
        there is exponential. Straight-line traces (even midpoint) let neighbouring edges overtake each other where a swipe's flow changes by more than a pixel per
        pixel, and the pixel between them lost more ink than it had (down to -130, 5 Dec) */
     float cou(ivec2 p, ivec2 e){ if(sol(p) || sol(p-e)) return 0.;
-      float ka=dot(vec2(FN)/vec2(uN),vec2(e)), X0=float(p.x*e.x+p.y*e.y)*ka, X=X0, T=1.;
-      for(int i=0;i<24;i++){ int K=int(floor(X)); float w=mix(V(p,e,K),V(p,e,K+1),X-float(K)); if(w==0.) break;
-        int A=w>0.?int(ceil(X))-1:K; float wa=V(p,e,A), G=V(p,e,A+1)-wa, D=float(w>0.?A:A+1)-X, q=G*D/w,
+      float ka=dot(vec2(FN)/vec2(uN),vec2(e)), X0=float(p.x*e.x+p.y*e.y)*ka, X=X0, T=1., c=corr(p,e);
+      for(int i=0;i<24;i++){ int K=int(floor(X)); float w=mix(V(p,e,K),V(p,e,K+1),X-float(K))+c; if(w==0.) break;
+        int A=w>0.?int(ceil(X))-1:K; float wa=V(p,e,A)+c, G=V(p,e,A+1)+c-wa, D=float(w>0.?A:A+1)-X, q=G*D/w,
           tb=q<=-1.?1e9:abs(q)<1e-4?-D/w:-log(1.+q)/G;
         if(tb>=T){ float z=G*T; X-=w*T*(abs(z)<1e-4?1.-.5*z:(1.-exp(-z))/z); break; }
         X+=D; T-=tb; }
@@ -360,7 +365,7 @@ const P = {
       if(sol(z)) return sign(c)*F;
       vec4 Q=texelFetch(T,z,0), m=sol(z-e)?Q:texelFetch(T,z-e,0), n=sol(z+e)?Q:texelFetch(T,z+e,0);
       return sign(c)*(F+f*(Q+sign(c)*lim(m,Q,n)*(1.-f)*.5)); }
-    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); vec4 Q=texelFetch(uQ,p,0);
+    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=texelFetch(uQ,p,0);
       if(sol(p)){ fragColor=Q; return; }
       ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
       fragColor=vec4(sr(r.rgb),r.a); }`),
@@ -4359,7 +4364,7 @@ const GAME_ROWS = [
 const WATER_ROWS = [
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['isub', 'Ink: substeps', TUNE.isub, v => (v ?? 1) + (v === null ? ' · default' : '')],
-  ['ifs', 'Ink: smooth fast flow', TUNE.ifs, v => v === false ? 'off' : 'on · default'],
+  ['ifs', 'Ink: smooth flow', TUNE.ifs, v => v === false ? 'off' : 'on · default'],
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 6) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? curlNow()) + (v === null ? ' · default' : '')],
