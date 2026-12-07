@@ -70,9 +70,10 @@ try { Object.assign(tune, JSON.parse(LS.getItem('eddy-tune') || '{}')); } catch 
 for (const k of ['solver', 'push', 'pullK', 'give', 'sharp', 'drainR', 'layers', 'inkfix', 'depth', 'keep', 'resurf', 'deepDrain', 'wind', 'wsize', 'woct', 'wchg', 'wtrav']) delete tune[k];   // solvers and wind, tried and dropped (docs/water.md)
 if (tune.swm === 'paddle') delete tune.swm;   // paddle is the default since 6.11
 // Swirls in the Look panel (Marius, 6 Dec): magical skips cell wiggles and fades the boost out within 2 world units of walls, which keeps the bigger swirls from acting up there; tuning overrides either part
-let swirlMagic = false; try { swirlMagic = LS.getItem('eddy-swirl') === 'magic'; } catch (e) {}
+let swirlMagic = true; try { swirlMagic = LS.getItem('eddy-swirl') !== 'real'; } catch (e) {}   // Magical is the default (Marius, 7 Dec)
+const fadeNow = () => swirlMagic ? .13 : fadeDef;   // Magical's ink wanders off before it arrives at 15% (Marius, 7 Dec)
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? 2 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, .03, .05, .07, .1, .15, .2, .3], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, null, .3, .5, 1], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [0, .25, .5, .75, null, 1.5, 2, 3], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -1072,7 +1073,7 @@ function applyForces() {
     const wt = (Math.sin(simTime * 1.3 + g.y) + 1.4) / 2.4;
     splatVel(g.x, g.y, .45, Math.cos(a) * 2, Math.sin(a) * 2);
     splatDye(g.x + Math.cos(a) * .25, g.y + Math.sin(a) * .25, .3, w.map(v => v * k * wt));
-    g.bloom = Math.max(tune.rmin ?? .2, g.bloom - dt * (tune.rdec ?? .4));
+    g.bloom = Math.max(tune.rmin ?? 1, g.bloom - dt * (tune.rdec ?? .4));
   }
 }
 function sinkList() {
@@ -1196,7 +1197,7 @@ function step(dt) {
     }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     if (on('fade')) {
-    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeNow() : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
     }
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
@@ -2231,7 +2232,7 @@ function loadLevel(i) {
   H = L.h || 20; VW = L.w || 10; setInks(L);
   tools = (L.pre || []).map(t => ({ showP: 0, ...t })); done = false; levelTime = 0; doneHint = ''; fillW = 0; fillN = 0; strokes = 0;
   resetMechanics();
-  if (L.goals) { st0().plays++; act = { at: new Date().toISOString(), ink: inkOv ?? tune.ink ?? inkDef, fade: fadeOv ?? tune.fade ?? fadeDef, ev: [] }; actLog[L.name] = [...(actLog[L.name] || []).slice(-11), act]; actKey = ''; } else act = null;
+  if (L.goals) { st0().plays++; act = { at: new Date().toISOString(), ink: inkOv ?? tune.ink ?? inkDef, fade: fadeOv ?? tune.fade ?? fadeNow(), ev: [] }; actLog[L.name] = [...(actLog[L.name] || []).slice(-11), act]; actKey = ''; } else act = null;
   goals = (L.goals || []).map(g => ({ ...g, req: g.req ? [0, 1, 2].map(k => widen(g.req[k] || [0, 1])) : null, own: relInks(g.req),
     avg: null, fill: 0, done: false, bloom: 0, tot: 0, frac: [0, 0, 0], q: 1, need: null, glow: 0, voice: 0, wasIn: false }));
   if (!(L === tutKeepL && L.tutAtEnd) || labFresh) { tutDone = new Set(); tutT = {}; tutC = {}; }   // restarting a scored lesson keeps its ticked steps (not the Lab's full restart)
@@ -4338,11 +4339,11 @@ const PERF_ROWS = [
   ['dpr', 'Pixel ratio', TUNE.dpr, v => (v === null ? 'graphics · ' : '') + 'max ' + dprCap + '× · screen ' + +devicePixelRatio.toFixed(2) + '×']];
 const GAME_ROWS = [
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
-  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeDef) * 100) + '%/s' + (v === null ? ' · default' : '')],
+  ['fade', 'Ink fading', TUNE.fade, v => Math.round((v ?? fadeNow()) * 100) + '%/s' + (v === null ? ' · default' : '')],
   ['srcv', 'Source push', TUNE.srcv, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
   ['rout', 'Solved ring: ink out', TUNE.rout, v => (v ?? 1) + '×' + (v === null ? ' · default' : '')],
   ['rdec', 'Solved ring: fades', TUNE.rdec, v => (v ?? .4) + '/s' + (v === null ? ' · default' : '')],
-  ['rmin', 'Solved ring: keeps', TUNE.rmin, v => Math.round((v ?? .2) * 100) + '%' + (v === null ? ' · default' : '')]];
+  ['rmin', 'Solved ring: keeps', TUNE.rmin, v => Math.round((v ?? 1) * 100) + '%' + (v === null ? ' · default' : '')]];
 const WATER_ROWS = [
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['isub', 'Ink: substeps', TUNE.isub, v => (v ?? 1) + (v === null ? ' · default' : '')],
