@@ -239,7 +239,7 @@ let macT = null;   // the ink's balanced edge flow: edges, squeeze, balancing
 function ensureMac() {
   if (macT && macT.w === vel.w && macT.h === vel.h) return macT;
   if (macT) { const old = [macT.F.read, macT.F.write, macT.D, macT.P.read, macT.P.write]; for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !old.includes(o)); }
-  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rg, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST) };
+  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rgba, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST) };
   return macT;
 }
 let fluxT = null;   // the carried ink after its first axis, in full precision where the phone can
@@ -314,17 +314,18 @@ const P = {
     void main(){ vec2 C=texture(uVelocity,vUv).xy, o; float sC=S(vUv), u, v;
       if(sC>.5||vR.x>1.||S(vR)>.5) u=(dynSd(vUv,o)<0.||dynSd(vR,o)<0.)?o.x:0.; else u=.5*(C.x+texture(uVelocity,vR).x);
       if(sC>.5||vT.y>1.||S(vT)>.5) v=(dynSd(vUv,o)<0.||dynSd(vT,o)<0.)?o.y:0.; else v=.5*(C.y+texture(uVelocity,vT).y);
-      fragColor=vec4(u,v,0.,1.); }`),
+      float m=texture(uMask,vUv).r;   /* z, w: 1 where the edge is a wall for the ink (P.flux), level shapes excluded: the ink moves with them */
+      fragColor=vec4(u,v,float(m>.5||vR.x>1.||texture(uMask,vR).r>.5),float(m>.5||vT.y>1.||texture(uMask,vT).r>.5)); }`),
   macDiv: program(`uniform sampler2D uF; uniform sampler2D uMask; uniform float aspectRatio; uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
     float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }   /* drains and springs: the water is meant to vanish or appear there */
     void main(){ if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; } vec2 F=texture(uF,vUv).xy;
       float L=vL.x<0.?0.:texture(uF,vL).x, B=vB.y<0.?0.:texture(uF,vB).y;
       fragColor=vec4(F.x-L+F.y-B-srcAt(),0.,0.,1.); }`),
   macCorr: program(`uniform sampler2D uF; uniform sampler2D uP; uniform sampler2D uMask;` + SOLID + `
-    void main(){ vec2 F=texture(uF,vUv).xy; float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
+    void main(){ vec4 F=texture(uF,vUv); float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
       if(!(sC>.5||vR.x>1.||S(vR)>.5)) F.x-=texture(uP,vR).x-C;
       if(!(sC>.5||vT.y>1.||S(vT)>.5)) F.y-=texture(uP,vT).x-C;
-      fragColor=vec4(F,0.,1.); }`),
+      fragColor=F; }`),
   /* ink carried across the pixel edges: whatever leaves one pixel enters its neighbour, so ink is kept exactly, and even ink stays even wherever the edge flow
      neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
@@ -334,18 +335,20 @@ const P = {
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
     bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p/NP)+.5)/vec2(FN)).r>.5; }
-    float fe(ivec2 T, ivec2 e){ return T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y ? 0. : dot(texelFetch(uF,T,0).xy,vec2(e)); }
+    vec2 fe(ivec2 T, ivec2 e){ if(T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
     /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
        slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
-       flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec) */
+       flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec).
+       A wall edge has no profile, and a wall beside an edge leaves its profile flat on that side: a wall edge's profile was cancelled by corr() but blocked by
+       cou(), so every step of an obstacle's staircase squeezed even ink by ~5% per step after swipes (Around, 7 Dec) */
     float prof(float s, float gm, float gp){ return uSm==0. ? 0. : s*(s<0.?gm:gp)-cK*(gp-gm); }
+    vec3 sl(ivec2 T, ivec2 o, ivec2 e){ vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e); return u.y>.5 ? vec3(0.) : vec3(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x); }   // flow, slopes below and above
     float V(ivec2 p, ivec2 e, int K){   /* water cells per step along e at water-cell edge K, for p's pixel row across e */
-      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; float u=fe((K-1)*e+r*o,e), s=(float(t-r*NP)+.5)/float(NP)-.5;
-      return (u+prof(s,u-fe((K-1)*e+(r-1)*o,e),fe((K-1)*e+(r+1)*o,e)-u))*dt; }
+      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; vec3 u=sl((K-1)*e+r*o,o,e); return (u.x+prof((float(t-r*NP)+.5)/float(NP)-.5,u.y,u.z))*dt; }
     float corr(ivec2 p, ivec2 e){   /* along e at the edge below p: cancels what the profiles across the other axis add to or take from each pixel in p's cell */
       int a=p.x*e.x+p.y*e.y, k=a-a/NP*NP; if(uSm==0. || k==0) return 0.;
       ivec2 o=e.yx; int j=a/NP, i=(p.x*o.x+p.y*o.y)/NP; float A[2], B[2], s=0., v=0.;
-      for(int n=0;n<2;n++){ ivec2 b=(i+n-1)*o; float u=fe(b+j*e,o); A[n]=u-fe(b+(j-1)*e,o); B[n]=fe(b+(j+1)*e,o)-u; v=max(v,abs(u)); }
+      for(int n=0;n<2;n++){ vec3 u=sl((i+n-1)*o+j*e,e,o); A[n]=u.y; B[n]=u.z; v=max(v,abs(u.x)); }
       for(int m=0;m<k;m++){ float q=(float(m)+.5)/float(NP)-.5; s+=prof(q,A[1],B[1])-prof(q,A[0],B[0]); }
       /* it is constant per cell and holds for moves well under a cell: in fast water it pushed neighbouring cells apart into a checker (Around right after swipes) */
       return -s/float(NP)*dt*(1.-smoothstep(.3,.7,v*dt)); }
