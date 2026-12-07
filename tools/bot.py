@@ -36,7 +36,8 @@ window.__bot = {
 class Worker:
     async def start(self, pw, tier, ink):
         self.b = await pw.chromium.launch(args=['--use-angle=d3d11', '--enable-gpu', '--disable-gpu-vsync', '--disable-frame-rate-limit'])
-        ctx = await self.b.new_context(viewport={'width': 411, 'height': 860})
+        # pixel ratio 2 gives a phone's 5 ink px per cell; at 1, auto water detail caps it at 3, which weakened Realistic's low drains 3× (7 Dec)
+        ctx = await self.b.new_context(viewport={'width': 411, 'height': 860}, device_scale_factor=float(os.environ.get('EDDY_DPR', 2)))
         await ctx.add_init_script(INIT % (tier, ink, os.environ.get('EDDY_TUNE', '{}')))
         self.pg = await ctx.new_page(); self.errs = []
         self.pg.on('pageerror', lambda e: self.errs.append(str(e)[:200]))
