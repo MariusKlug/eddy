@@ -116,6 +116,10 @@ Near-obstacle fade (curve panel "Relief & lines fade in from obstacles", `rw` 0 
 
 Testing a look change on a paused frame: `__eddyPause` stops the picture too, so call `inkTest.draw()` after changing a slider.
 
+### Quick controls (pumps)
+
+Dragging a pump's dot sets its aim and strength (`t.p` from the distance, .3 to 2 in 5% steps). Tapping the body toggles the strength lock (`t.lock`, golden ring round the body): dragging then only aims. Tapping the dot (no move past 8 px, under 300 ms) toggles the aim lock (`t.alock`, 0.6.31, Marius 7 Dec, golden ring round the dot): dragging then only changes the strength, from the finger's reach along the pump's line. The two locks exclude each other. A long press (850 ms) removes the tool.
+
 ### Tuning UI
 
 - **Tuning panel (wrench, three taps to unlock):** only a hub since 6.06 (Marius, 6 Dec): buttons performance, gameplay, water, swipe, ink & curve tools, all auto. Each topic is a small movable window (`SMALL`: rows, hub button id, name, first place; `renderSmall`; rows with a 5th element show only when it returns true). The hub stays open (6.08). The corner grip resizes a window (stored as `<ns>eddy-<id>-size`; a short window scrolls). Labels wrap and sliders keep at least 80 px: with the label column at its full width, long German labels on Marius's PC squeezed the sliders to nothing. All sliders go through `setTune`; only the performance rows call `applyTune`, the rest is read live. A row's label function may return a number; `val()` wraps it in `String` (until 6.11, "no boost near walls" set to a number made `.replace` throw, which froze the labels and then kept the water window from drawing at all). A stored value missing from its row's list sits at the next step up and the label shows the real value.

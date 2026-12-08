@@ -1509,7 +1509,7 @@ const RING0 = .8, RING_K = .9;   // drains and springs: a strength ring, tighter
 const aimPos = t => { const d = t.type !== 'pump' ? RING0 + (t.p ?? 1) * RING_K : AIM0 + (t.p ?? 1) * AIM_K;
   if (t.type !== 'pump') { const c = fromPx(cw / 2, (topPad + ch - botPad) / 2), a = t.ka ?? Math.atan2(c.y - t.y, c.x - t.x); return { x: t.x + Math.cos(a) * d, y: t.y + Math.sin(a) * d }; }
   return { x: t.x + Math.cos(t.a) * d, y: t.y + Math.sin(t.a) * d }; };
-function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP) {   // a pump in the quick controls: dashed line to its strength dot (also drawn by the card animations)
+function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP, alock) {   // a pump in the quick controls: dashed line to its strength dot (also drawn by the card animations)
     pumpFlow(x, y, a, p, u, t);
     const lx = x + Math.cos(a) * .45 * u, ly = y - Math.sin(a) * .45 * u;
     ctx.save(); ctx.lineCap = 'round';
@@ -1523,9 +1523,10 @@ function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP) {   // a pump in the q
     ctx.fillStyle = 'rgba(6,10,22,.7)'; ctx.strokeStyle = 'rgba(225,242,255,.9)'; ctx.lineWidth = 1.6 * dpr;
     ctx.beginPath(); ctx.arc(x, y, .42 * u, 0, 6.283); ctx.fill(); halo(); ctx.stroke();
     if (lock) lockRing(x, y, .42 * u);   /* the lock belongs to the pump: the ring goes round its body */
+    if (alock) lockRing(hx, hy, dr);   /* the aim lock belongs to the dot */
     { ctx.globalAlpha = Math.max(.7, Math.min(1, showP || 0)); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center';   /* always shown, brighter while you change it */
       ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
-      txt(`${pc(p)}%${lock ? ' locked' : ''}`, x - Math.cos(a) * .95 * u, y + Math.sin(a) * .95 * u); }
+      txt(`${pc(p)}%${lock ? ' locked' : alock ? ' aim locked' : ''}`, x - Math.cos(a) * .95 * u, y + Math.sin(a) * .95 * u); }
     ctx.restore();
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 2.5 * dpr;
     arrow(x, y, a, (.45 + .17 * p) * u, '#f0f8ff', 1);
@@ -1561,7 +1562,7 @@ function drawFeature(f, u, t, fixed) {
       return;
     }
     const h = aimPos(f), [hx, hy] = toPx(h.x, h.y);
-    drawPumpQ(x, y, f.a, p, u, t, hx, hy, f.lock, f.showP);
+    drawPumpQ(x, y, f.a, p, u, t, hx, hy, f.lock, f.showP, f.alock);
     return;
   }
   const inward = f.type === 'drain';
@@ -1982,8 +1983,8 @@ const st0 = () => (stats[L.name] = stats[L.name] || { plays: 0, time: 0, first: 
 let actLog = {}, act = null, actKey = '';
 try { actLog = JSON.parse(LS.getItem('eddy-actlog') || '{}'); } catch (e) {}
 const r2 = v => Math.round(v * 100) / 100;
-const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
-const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : ''})`).join(' ')
+const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}), ...(t.alock ? { alock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
+const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : t.alock ? ' A' : ''})`).join(' ')
   + (strokes ? ` ${strokes} swipes` : '') + (gateOpen.size ? ` gates:${[...gateOpen].length}` : '');
 function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} try { LS.setItem('eddy-actlog', JSON.stringify(actLog)); } catch (e) {} }
 let bestStars = {}, bestPower = {};
@@ -2933,7 +2934,7 @@ ui.addEventListener('pointerdown', e => {
   if (sndPref && !Snd.on) Snd.setOn(true);
   try { ui.setPointerCapture(e.pointerId); } catch (_) {}
   const sx = e.clientX * dpr, sy = e.clientY * dpr, p = fromPx(sx, sy);
-  const q = { sx, sy, start: p, moved: false };
+  const q = { sx, sy, start: p, moved: false, dn: performance.now() };
   ptrs.set(e.pointerId, q);
   if (ptrs.size === 2) { startGesture(); return; }
   if (ptrs.size > 2) return;
@@ -3013,9 +3014,10 @@ ui.addEventListener('pointermove', e => {
       const d = Math.hypot(p.x - t.x, p.y - t.y);
       if (d > .3) {
         delete t.fresh;
-        if (t.type !== 'pump') t.ka = Math.atan2(p.y - t.y, p.x - t.x); else t.a = Math.atan2(p.y - t.y, p.x - t.x);
+        if (t.type !== 'pump') t.ka = Math.atan2(p.y - t.y, p.x - t.x); else if (!t.alock) t.a = Math.atan2(p.y - t.y, p.x - t.x);
         q.aimed = true; if (t.lock) q.turned = true;
-        if (!t.lock) t.p = Math.round(Math.max(.3, Math.min(2, t.type !== 'pump' ? (d - RING0) / RING_K : (d - AIM0) / AIM_K)) * 20) / 20;   // 5% steps
+        const da = t.alock ? (p.x - t.x) * Math.cos(t.a) + (p.y - t.y) * Math.sin(t.a) : d;   // aim locked: only the finger's reach along the pump's line counts
+        if (!t.lock) t.p = Math.round(Math.max(.3, Math.min(2, t.type !== 'pump' ? (d - RING0) / RING_K : (da - AIM0) / AIM_K)) * 20) / 20;   // 5% steps
         { const a = Math.atan2(p.y - t.y, p.x - t.x); if (t.tsA0 === undefined) t.tsA0 = a, t.tsP0 = t.p; t.tsTurn = Math.max(t.tsTurn || 0, Math.abs(Math.atan2(Math.sin(a - t.tsA0), Math.cos(a - t.tsA0)))); if (!t.lock) t.tsPow = Math.max(t.tsPow || 0, Math.abs(t.p - t.tsP0)); if (t.lock) t.tsLockTurn = Math.max(t.tsLockTurn || 0, Math.abs(Math.atan2(Math.sin(a - (t.tsLA0 ??= a)), Math.cos(a - t.tsLA0)))); }
         t.showP = 2;
         if (Math.abs(t.p - (t.pTick || 0)) > .09) { t.pTick = t.p; Snd.tick(Math.round(t.p * 3), .45); }
@@ -3063,7 +3065,7 @@ function up(e) {
   if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.part === 'move') flipCheck(q.tool); if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
-    else if (q.part === 'aim' && q.aimed) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .35) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
+    else if (q.part === 'aim' && q.aimed && !q.tool.alock) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .35) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
     if (q.part === 'body' && q.moved && !q.removed) tutMark('qmove'); if (q.removed) tutMark('qhold'); }
   if (q.mode === 'tool' && q.moved && !q.fresh) st0().edits++;
   if (q.aimed) { aimDrags++; if (aimDrags >= 3) markHint('aim'); if (q.turned) markHint('turn'); if (aimDrags > 6) markHint('strength'); }
@@ -3071,8 +3073,12 @@ function up(e) {
   clearTimeout(q.lp);
   if (q.mode === 'ed') { edUp(q); return; }
   if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'body' && !q.removed) {   // tap: lock or unlock the strength
-    const t = q.tool; t.lock = !t.lock; t.showP = 1.8; if (t.lock) { markHint('lock'); tutMark('qlock'); } else tutMark('qunlock'); Snd.tick(t.lock ? 7 : 3, .6);
+    const t = q.tool; t.lock = !t.lock; t.showP = 1.8; if (t.lock) { delete t.alock; markHint('lock'); tutMark('qlock'); } else tutMark('qunlock'); Snd.tick(t.lock ? 7 : 3, .6);
     dropHint(t.lock ? 'Strength locked: dragging the dot only turns it. Tap again to unlock, long-press to pick it up.' : 'Unlocked.', true);
+  }
+  if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'aim' && q.tool.type === 'pump' && performance.now() - q.dn < 300) {   // tap the dot: lock or unlock the aim (Marius, 7 Dec), the mirror of the strength lock
+    const t = q.tool; t.alock = !t.alock; t.showP = 1.8; if (t.alock) delete t.lock; else delete t.alock; Snd.tick(t.alock ? 7 : 3, .6);
+    dropHint(t.alock ? 'Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.' : 'Unlocked.', true);
   }
   if (q.removed) { st0().edits++; markHint('remove'); }
   if (q.mode === 'tool' && q.moved && q.part === 'body') markHint('move');

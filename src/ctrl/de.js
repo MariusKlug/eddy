@@ -214,7 +214,8 @@ Object.assign(DE, {
 "Pick your controls, your swirls and your look.": "Wähl deine Steuerung, deine Wirbel und deinen Look.",
 "The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern.",
 "A better view": "Freie Sicht",
-"Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back.": "Tipp aufs <b>Auge</b>, um die Bedienelemente auszublenden und nur das Wasser zu sehen. Tipp nochmal, um sie zurückzuholen."
+"Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back.": "Tipp aufs <b>Auge</b>, um die Bedienelemente auszublenden und nur das Wasser zu sehen. Tipp nochmal, um sie zurückzuholen.",
+"Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.": "Richtung gesperrt: Ziehen am Punkt ändert nur die Stärke. Tipp nochmal auf den Punkt zum Entsperren."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -569,3 +570,4 @@ DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. O
 DE_RX.push([/^A bit more: between (\d+) and (\d+), or it can't pull the ink in\.$/, 'Etwas mehr: zwischen $1 und $2, sonst zieht er die Tinte nicht herein.']);
 DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. (Tap the drain and turn it|Use its slider and turn it) down to <b>(\d+)–(\d+)<\/b>: the water waits for you\. The number at the bottom left is your power right now; the bar shows the average that counts\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Stell den Abfluss auf <b>$2–$3</b>: Das Wasser wartet auf dich. Die Zahl unten links ist deine Kraft gerade jetzt; der Balken zeigt den Durchschnitt, der zählt.']);
 DE_RX.push([/^(more|less) (red|orange|gold|yellow|lime|green|teal|cyan|sky|blue|violet|purple|magenta|pink)$/, (s, a, c) => (a === 'more' ? 'mehr ' : 'weniger ') + ({ red: 'Rot', orange: 'Orange', gold: 'Gold', yellow: 'Gelb', lime: 'Hellgrün', green: 'Grün', teal: 'Petrol', cyan: 'Cyan', sky: 'Himmelblau', blue: 'Blau', violet: 'Violett', purple: 'Lila', magenta: 'Magenta', pink: 'Pink' }[c])]);
+DE_RX.push([/^(\d+)% aim locked$/, '$1% Richtung fest']);
