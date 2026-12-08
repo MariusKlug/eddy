@@ -645,7 +645,14 @@ Object.assign(DE, {
 "Swirls": "Wirbel", "Realistic": "Realistisch", "Magical": "Magisch",
 "Your swirls": "Deine Wirbel",
 "Pick your controls, your swirls and your look.": "Wähl deine Steuerung, deine Wirbel und deinen Look.",
-"The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern."
+"The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern.",
+"A better view": "Freie Sicht",
+"Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back.": "Tipp aufs <b>Auge</b>, um die Bedienelemente auszublenden und nur das Wasser zu sehen. Tipp nochmal, um sie zurückzuholen.",
+"Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.": "Richtung gesperrt: Ziehen am Punkt ändert nur die Stärke. Tipp nochmal auf den Punkt zum Entsperren.",
+"Tap the dot to lock the aim": "Tipp auf den Punkt, um die Richtung festzustellen",
+"Drag the dot: now only the strength changes, the aim stays": "Zieh den Punkt: Jetzt ändert sich nur die Stärke, die Richtung bleibt",
+"Tap the dot again to unlock it": "Tipp nochmal auf den Punkt, um sie zu lösen",
+"Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -944,7 +951,7 @@ Object.assign(DE, {
 "a few words help a lot": "ein paar Worte helfen sehr",
 "When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30",
 "How did you like these options?": "Wie haben dir diese Optionen gefallen?",
-"Fill the ring with 2 swipes or fewer": "Füll den Ring mit höchstens 2 Wischern",
+"Fill the ring with 3 swipes or fewer": "Füll den Ring mit höchstens 3 Wischern",
 "Go for three stars": "Auf drei Sterne",
 "Hold <b>↺</b> to start the level over and try again. A short tap only takes back your last change.": "Halte <b>↺</b> gedrückt, um das Level neu zu starten und es nochmal zu versuchen. Kurz tippen nimmt nur deine letzte Änderung zurück.",
 "Thank you!": "Danke!",
@@ -1000,6 +1007,7 @@ DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. O
 DE_RX.push([/^A bit more: between (\d+) and (\d+), or it can't pull the ink in\.$/, 'Etwas mehr: zwischen $1 und $2, sonst zieht er die Tinte nicht herein.']);
 DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. Only the time <b>while the ring fills<\/b> counts, as an average\. (Tap the drain and turn it|Use its slider and turn it) down to <b>(\d+)–(\d+)<\/b>: the water waits for you\. The number at the bottom left is your power right now; the bar shows the average that counts\.$/, 'Bisher volle Stärke: Der Balken ist rot, das ist <b>ein Stern</b>. Nur die Zeit, <b>während sich der Ring füllt</b>, zählt, als Durchschnitt. Stell den Abfluss auf <b>$2–$3</b>: Das Wasser wartet auf dich. Die Zahl unten links ist deine Kraft gerade jetzt; der Balken zeigt den Durchschnitt, der zählt.']);
 DE_RX.push([/^(more|less) (red|orange|gold|yellow|lime|green|teal|cyan|sky|blue|violet|purple|magenta|pink)$/, (s, a, c) => (a === 'more' ? 'mehr ' : 'weniger ') + ({ red: 'Rot', orange: 'Orange', gold: 'Gold', yellow: 'Gelb', lime: 'Hellgrün', green: 'Grün', teal: 'Petrol', cyan: 'Cyan', sky: 'Himmelblau', blue: 'Blau', violet: 'Violett', purple: 'Lila', magenta: 'Magenta', pink: 'Pink' }[c])]);
+DE_RX.push([/^(\d+)% aim locked$/, '$1% Richtung fest']);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
@@ -1324,21 +1332,25 @@ const TIERS = [
   { name: 'Low', BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
-// Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
-const PHYS = [{ name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
-const P_HIGH = 2, P_AUTOLOW = 4;   // auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
-let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null, autoLvl = -1, fpsProbe = null, fpsBlind = false;   // each new level tries one step up; a first step down is retried after 10 s of play, a second one on that tank size is not (this session)
-try { const v = LS.getItem('eddy-water'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-water-auto') || '{}'); } catch (e) {}
+// The menu's fixed tiers; the ones above Monster are for PCs (tuning window).
+const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
+const P_MENU = 3;
+// Auto's own ladder (Marius, 8 Dec): ink px and cells take turns down to Mid at 3 px; then 2 px, then water and frames both at half rate, Low last. Cells count per standard tank, so a step is the same cell size on every level.
+const AUTO = [[144, 5], [144, 4], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
+let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
+try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqa') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS
 const sizeKey = () => VW + 'x' + H;
+const wqNow = () => (physPref === 'auto' ? AUTO : PHYS)[phys];
+const wqName = () => physPref === 'auto' ? AUTO[phys].tag : PHYS[phys].name;
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
-function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || PHYS[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
+function physSettings(p) { const L = physPref === 'auto' ? AUTO : PHYS; phys = p = Math.min(p, L.length - 1); halfRate = !!L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-07 21:20 UTC 87c47ab';
-const VERSION = '0.6.30';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const BUILD = '2026-12-08 06:18 UTC f3d6762';
+const VERSION = '0.6.31';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1363,9 +1375,9 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [3, 4, null, 6], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
-  pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, null, .5, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
+  pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
   if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; } else setStepHzAuto();
   physSettings(phys); if (vel) resizeVelKeep();
@@ -1373,8 +1385,8 @@ function applyTune() {
 }
 function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
 function setStepHzAuto() {
-  let best = Math.min(60, screenHz), bd = 1e9;   // never more water steps than the screen shows
-  for (let k = 1; k <= 4; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
+  const T = halfRate ? 30 : 60; let best = Math.min(T, screenHz), bd = 1e9;   // never more water steps than the screen shows; auto's emergency halves them together with the frames (tierSettings), so each frame still gets exactly one step: 30 steps at 60 fps land unevenly and look choppy
+  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < T * 2 / 3 || r > T * 4 / 3) continue; const d = Math.abs(r - T); if (d < bd - .01) { bd = d; best = r; } }
   stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
 }
 if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; }
@@ -1386,18 +1398,18 @@ function frameDivs() {
   return out;
 }
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
-const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + PHYS[phys].name + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
+const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + wqName() + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
 const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow, dots and pixel ratio one by one (Marius, 6 Dec)
-  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; dprCap = tn.dpr ?? T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
+  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; dprCap = tn.dpr ?? T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
-{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=4 forces a water quality (testing)
-physSettings(physPref === 'auto' ? P_HIGH : physPref);   // loadLevel picks the auto tier for the tank size
+{ const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=7 forces a water quality, an index into PHYS (testing)
+physSettings(physPref === 'auto' ? 0 : physPref);   // loadLevel picks the auto step for the tank size
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
 const INKS = [
   { name: 'blue', rgb: [0.12, 0.52, 1.0] },
@@ -1526,7 +1538,7 @@ let macT = null;   // the ink's balanced edge flow: edges, squeeze, balancing
 function ensureMac() {
   if (macT && macT.w === vel.w && macT.h === vel.h) return macT;
   if (macT) { const old = [macT.F.read, macT.F.write, macT.D, macT.P.read, macT.P.write]; for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !old.includes(o)); }
-  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rg, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST) };
+  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rgba, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST) };
   return macT;
 }
 let fluxT = null;   // the carried ink after its first axis, in full precision where the phone can
@@ -1601,17 +1613,18 @@ const P = {
     void main(){ vec2 C=texture(uVelocity,vUv).xy, o; float sC=S(vUv), u, v;
       if(sC>.5||vR.x>1.||S(vR)>.5) u=(dynSd(vUv,o)<0.||dynSd(vR,o)<0.)?o.x:0.; else u=.5*(C.x+texture(uVelocity,vR).x);
       if(sC>.5||vT.y>1.||S(vT)>.5) v=(dynSd(vUv,o)<0.||dynSd(vT,o)<0.)?o.y:0.; else v=.5*(C.y+texture(uVelocity,vT).y);
-      fragColor=vec4(u,v,0.,1.); }`),
+      float m=texture(uMask,vUv).r;   /* z, w: 1 where the edge is a wall for the ink (P.flux), level shapes excluded: the ink moves with them */
+      fragColor=vec4(u,v,float(m>.5||vR.x>1.||texture(uMask,vR).r>.5),float(m>.5||vT.y>1.||texture(uMask,vT).r>.5)); }`),
   macDiv: program(`uniform sampler2D uF; uniform sampler2D uMask; uniform float aspectRatio; uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
     float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }   /* drains and springs: the water is meant to vanish or appear there */
     void main(){ if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; } vec2 F=texture(uF,vUv).xy;
       float L=vL.x<0.?0.:texture(uF,vL).x, B=vB.y<0.?0.:texture(uF,vB).y;
       fragColor=vec4(F.x-L+F.y-B-srcAt(),0.,0.,1.); }`),
   macCorr: program(`uniform sampler2D uF; uniform sampler2D uP; uniform sampler2D uMask;` + SOLID + `
-    void main(){ vec2 F=texture(uF,vUv).xy; float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
+    void main(){ vec4 F=texture(uF,vUv); float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
       if(!(sC>.5||vR.x>1.||S(vR)>.5)) F.x-=texture(uP,vR).x-C;
       if(!(sC>.5||vT.y>1.||S(vT)>.5)) F.y-=texture(uP,vT).x-C;
-      fragColor=vec4(F,0.,1.); }`),
+      fragColor=F; }`),
   /* ink carried across the pixel edges: whatever leaves one pixel enters its neighbour, so ink is kept exactly, and even ink stays even wherever the edge flow
      neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
@@ -1621,18 +1634,20 @@ const P = {
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
     bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p/NP)+.5)/vec2(FN)).r>.5; }
-    float fe(ivec2 T, ivec2 e){ return T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y ? 0. : dot(texelFetch(uF,T,0).xy,vec2(e)); }
+    vec2 fe(ivec2 T, ivec2 e){ if(T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
     /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
        slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
-       flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec) */
+       flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec).
+       A wall edge has no profile, and a wall beside an edge leaves its profile flat on that side: a wall edge's profile was cancelled by corr() but blocked by
+       cou(), so every step of an obstacle's staircase squeezed even ink by ~5% per step after swipes (Around, 7 Dec) */
     float prof(float s, float gm, float gp){ return uSm==0. ? 0. : s*(s<0.?gm:gp)-cK*(gp-gm); }
+    vec3 sl(ivec2 T, ivec2 o, ivec2 e){ vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e); return u.y>.5 ? vec3(0.) : vec3(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x); }   // flow, slopes below and above
     float V(ivec2 p, ivec2 e, int K){   /* water cells per step along e at water-cell edge K, for p's pixel row across e */
-      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; float u=fe((K-1)*e+r*o,e), s=(float(t-r*NP)+.5)/float(NP)-.5;
-      return (u+prof(s,u-fe((K-1)*e+(r-1)*o,e),fe((K-1)*e+(r+1)*o,e)-u))*dt; }
+      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; vec3 u=sl((K-1)*e+r*o,o,e); return (u.x+prof((float(t-r*NP)+.5)/float(NP)-.5,u.y,u.z))*dt; }
     float corr(ivec2 p, ivec2 e){   /* along e at the edge below p: cancels what the profiles across the other axis add to or take from each pixel in p's cell */
       int a=p.x*e.x+p.y*e.y, k=a-a/NP*NP; if(uSm==0. || k==0) return 0.;
       ivec2 o=e.yx; int j=a/NP, i=(p.x*o.x+p.y*o.y)/NP; float A[2], B[2], s=0., v=0.;
-      for(int n=0;n<2;n++){ ivec2 b=(i+n-1)*o; float u=fe(b+j*e,o); A[n]=u-fe(b+(j-1)*e,o); B[n]=fe(b+(j+1)*e,o)-u; v=max(v,abs(u)); }
+      for(int n=0;n<2;n++){ vec3 u=sl((i+n-1)*o+j*e,e,o); A[n]=u.y; B[n]=u.z; v=max(v,abs(u.x)); }
       for(int m=0;m<k;m++){ float q=(float(m)+.5)/float(NP)-.5; s+=prof(q,A[1],B[1])-prof(q,A[0],B[0]); }
       /* it is constant per cell and holds for moves well under a cell: in fast water it pushed neighbouring cells apart into a checker (Around right after swipes) */
       return -s/float(NP)*dt*(1.-smoothstep(.3,.7,v*dt)); }
@@ -1753,7 +1768,7 @@ const P = {
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
       for(int i=0;i<8;i++) for(int j=0;j<8;j++) s+=texture(uTexture,o+(vec2(float(i),float(j))+.5)/vec2(128.,256.)).rgb;
       fragColor=vec4(clamp(s/64./4.,0.,1.),1.); }`),   // test only: the board's ink, in 16x32 block averages
-  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec2 relief; uniform float pxK;` + HASH + `
+  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec3 relief; uniform float pxK;` + HASH + `
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
@@ -1761,13 +1776,14 @@ const P = {
       float l0=length(texture(uTexture,uv-vec2(dyeTexel.x,0.)).rgb), r0=length(texture(uTexture,uv+vec2(dyeTexel.x,0.)).rgb);
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
       c*=.8;   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
+      float nr=relief.z>0.?smoothstep(0.,relief.z,1.-texture(uMask,uv).b):1.;   // mask b: 1 at a level shape's rim, 0 from NEAR_REACH on; Relief and Lines amplify the ink's axis-splitting hatch along obstacle staircases
       if(relief.x>0.){   // lit relief (curve panel): height log(1+ink), so thick cores don't swamp the slopes, times relief.y; light from the top left, flat ink stays as it is
         vec3 n=normalize(vec3(log((1.+l0)/(1.+r0)),log((1.+b0)/(1.+t0)),2./(relief.y*pxK))), L=normalize(vec3(-1.,1.,1.4));
-        c*=mix(1.,max(dot(n,L),0.)/L.z,relief.x); }
+        c*=mix(1.,max(dot(n,L),0.)/L.z,relief.x*nr); }
       if(look>0.){   // 'lines' look, blended in by look: fronts and folds glow, the body of the ink stays dim
         float g=length(vec2(r0-l0,t0-b0))*pxK, m=max(c.r,max(c.g,c.b));   // slopes per world distance: a step between bigger pixels is bigger
         vec3 hue=c/max(m,1e-3)*min(m,1.);
-        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look);
+        c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look*nr);
       }
       vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
@@ -1846,15 +1862,16 @@ const tab = (y, t) => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min
 const CURVES = {   // Lab contrast settings: curve shapes over 0..1 of the stretch (1 = where the curve reaches its top)
   low: t => 1 - Math.exp(-4.4 * t), mid: t => tab(MID_Y, t), high: t => Math.min(t, 1) };
 const GLOWS = { low: .7, mid: 1.1, high: 1.3 };
+const NEAR_REACH = .6;   // world units the mask's b ramp spans around level shapes
 const curveT = window.EDDY_LAB ? (() => {   /* the Lab's brightness curve and glow (set by Your look), plus a developer panel: the board's ink and brightness numbers, and a hand-drawn curve */
-  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: .2, rl: .5, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style; rl: relief strength
-  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln', 'rl']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; if (!o.v10) { d.ln = .2; d.rl = .5; } } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec); v10: lines 20% and relief 50% by default (6 Dec)
+  const d = { plot: 4, span: spanDef, glow: GLOWS[lookGlow] ?? 1.1, wc: 1, gc: 1, pk: 1, wt: 0, ln: .2, rl: .5, rw: 0, mode: 0 };   // wc, gc: whiteness of dense ink and of glow, 1 = all the way to white; pk: the curve's height; wt: water tint; ln: how far toward the Lines style; rl: relief strength; rw: Relief and Lines fade in over this distance from obstacles (world units)
+  try { const o = JSON.parse(LS.getItem('eddy-curve2') || '{}'); for (const k of ['span', 'y', 'glow', 'wc', 'gc', 'pk', 'wt', 'ln', 'rl', 'rw']) if (o[k] !== undefined) d[k] = o[k]; if (!o.v7) d.y = null; if (!o.v9) d.span = spanDef; if (!o.v10) { d.ln = .2; d.rl = .5; } } catch (e) {}   // v7: the new mid contrast became the default curve; v9: stretch back to 3 with one solver (5 Dec); v10: lines 20% and relief 50% by default (6 Dec)
   if (!d.y || d.y.length !== 17) d.y = Array.from({ length: 17 }, (_, i) => (CURVES[lookContrast] || CURVES.low)(i / 16));
   d.mode = 0; return d; })() : null;
 function curveIs(k) { const f = CURVES[k]; return !!(curveT && f && curveT.y.every((y, i) => Math.abs(y - f(i / 16)) < 1e-3)); }
 function setContrast(k) { if (!CURVES[k]) return; lookContrast = k; try { LS.setItem('eddy-contrast2', k); } catch (e) {} if (curveT) { curveT.y = curveT.y.map((_, i) => CURVES[k](i / 16)); if (curveT.save) curveT.save(); else setInks(L); } }
 function setGlowLv(k) { if (!GLOWS[k]) return; lookGlow = k; try { LS.setItem('eddy-glowlv', k); } catch (e) {} if (curveT) { curveT.glow = GLOWS[k]; if (curveT.save) curveT.save(); } }
-function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y.map(y => y * curveT.pk)); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); if (prog.u.wtint) gl.uniform1f(prog.u.wtint, curveT ? curveT.wt : 0); if (prog.u.relief) gl.uniform2f(prog.u.relief, curveT ? curveT.rl : 0, 10);   /* height fixed at 10 (Marius, 6 Dec): at 8 barely visible, at 20 the cell pattern shows as ripples */ gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
+function setPal(prog) { if (prog.u.toneOn) { gl.uniform1f(prog.u.toneOn, window.EDDY_TONE === 1 || (window.EDDY_LAB && (L && L.glow ? L.glow === 'soft' : lookSoft)) ? 1 : 0); gl.uniform3fv(prog.u.toneP, window.EDDY_TONEP || TONE_P); } if (prog.u.glowK) gl.uniform1f(prog.u.glowK, curveT ? curveT.glow : 1.1); if (prog.u.curveOn) { gl.uniform1f(prog.u.curveOn, curveT ? 1 : 0); if (curveT) { gl.uniform1fv(prog.u.lut, curveT.y.map(y => y * curveT.pk)); gl.uniform1f(prog.u.lutX, curveT.span * (window.EDDY_CTRL ? inkOv ?? tune.ink ?? inkDef : 1)); } } if (prog.u.wcap) gl.uniform2f(prog.u.wcap, curveT ? curveT.wc : 1, curveT ? curveT.gc : 1); if (prog.u.wtint) gl.uniform1f(prog.u.wtint, curveT ? curveT.wt : 0); if (prog.u.relief) gl.uniform3f(prog.u.relief, curveT ? curveT.rl : 0, 10, curveT ? curveT.rw / NEAR_REACH : 0);   /* height fixed at 10 (Marius, 6 Dec): at 8 barely visible, at 20 the cell pattern shows as ripples */ gl.uniform3fv(prog.u.pal0, INKS[0].rgb); gl.uniform3fv(prog.u.pal1, INKS[1].rgb); gl.uniform3fv(prog.u.pal2, INKS[2].rgb); }   // the curve's stretch scales with the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec)
 
 const quadVao = gl.createVertexArray();
 gl.bindVertexArray(quadVao);
@@ -1906,7 +1923,7 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
     { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
-    { name: "c-swipestars", title: "Stars for swipes", par: 2, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "three", text: "Fill the ring with 2 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars."]] }] },
+    { name: "c-swipestars", title: "Stars for swipes", par: 3, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "three", text: "Fill the ring with 3 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars."]] }] },
   { name: "Swipe levels", blurb: "Three levels to play.", levels: [
     { name: "p-around", src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 16.5, r: 1.4 }], obs: [{ t: "c", x: 5, y: 9.5, r: 2.2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, par: 6, title: "Around", play: true },
     { name: "p-paddle", par: 4, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 8, y: 16, r: 1.2 }], obs: [{ t: "r", x: 5, y: 10, w: 7.4, h: 0.45, spin: 0.6 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, title: "Paddle", play: true },
@@ -1915,19 +1932,19 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "c-drains", title: "Drains", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { drain: 1 }, src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], tut: [{ k: "place", text: "Tap the water to place a drain" }, { k: "power", text: "Use the slider under it: set the pull to full, then low, then half" }, { k: "desel", text: "Tap the water beside it: its controls go away" }, { k: "sel", text: "Tap the drain again: its controls come back" }, { k: "move", text: "Drag the arrows handle to move it a good way" }, { k: "bin", text: "Remove it with the bin" }, { k: "undo", text: "Changed your mind? Bring it back: tap ↺ briefly (bottom right)" }], helpTitle: "Drains", help: [["dpull", "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it."], ["ddmove", "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it."]] },
     { name: "c-stars", title: "Stars for power", ctrl: "detailed", par: 1, tutAtEnd: true, obs: [{ t: "r", x: 6.6, y: 10, w: 6.8, h: 0.5 }], tools: { drain: 1 }, goals: [{ x: 6.4, y: 13.2, r: 1.2 }], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 0 }], tut: [{ k: "place", text: "Place the drain right next to the ring, on its right" }, { k: "max", text: "Set it to full strength" }, { k: "wait", text: "Leave it at full strength and wait: the water will stop" }, { k: "lower", text: "Now turn it down to 30–40" }, { k: "three", text: "Fill the ring with three stars" }], finishSpot: [{ el: "pwnum", title: "Power right now", text: "The <b>number</b> is the power your tools use <b>at this moment</b>. It changes as soon as you move a slider." }, { el: "pwbar", title: "The stars", text: "The <b>bar</b> is the <b>average power while the ring filled</b>, and that is what the stars count. A strong start and a weak pull after kept it low." }], helpLater: true, helpTitle: "Stars", help: [["sweak", "A weaker drain uses less power: the score drops and you get more stars."], ["savg", "Only the time while ink fills the ring counts. Before that, the drain costs nothing."], ["smix", "Change the strength while the ring fills, and the score is the average over the whole filling."]], midStop: { fill: 0.1, wait: "wait", step: "lower", low: 0.8, lowMin: 0.6 } }] },
   { name: "Drain levels", blurb: "Three levels with drains, and coloured rings before the last.", levels: [
-    { name: "p-river", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
+    { name: "p-river", par: 1.6, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.5, y: 15.5, r: 1.4 }], cur: [{ type: "pump", x: 1.5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 5, y: 10.5, a: 0, p: 0.4, r: 1 }, { type: "pump", x: 8.5, y: 10.5, a: 0, p: 0.4, r: 1 }], obs: [], tools: { drain: 1 }, title: "River", play: true, spot: [{ t: () => { const c = L.cur[1]; return [c.x, c.y, 1.4]; }, title: "Currents", text: "<b>Currents</b> push the water by themselves. This one runs all the time." }] },
     { name: "p-sediment", par: 1.4, dens: [0, 0, 1], src: [{ x: 5, y: 17.5, dx: 0, dy: -1, ink: 2 }], goals: [{ x: 5, y: 3, r: 1.4 }], obs: [{ t: "r", x: 4.2, y: 10, w: 6.4, h: 0.45 }], tools: { drain: 1 }, title: "Sediment", play: true, spot: [{ t: () => { const s = L.src[0]; return [s.x, s.y - 1, 1.6]; }, title: "Heavy ink", text: "Ink with dark <b>grains</b> in it is heavy and sinks." }] },
     { name: "c-colour", title: "Coloured rings", nopar: true, tools: {  }, obs: [], goals: [{ x: 5, y: 11, r: 1.4, req: [, [0.7, 1]] }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }, { x: 8, y: 4, dx: -1, dy: 0.2, ink: 1 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "wrong", text: "Swipe blue ink into the ring: it does not count" }, { k: "fill", text: "Fill it with pink" }], helpTitle: "Coloured rings", help: [["gcolour", "A coloured ring only fills with its own colour; the coloured part of the rim shows which. The pie inside shows the colours arriving, and its size how much. Other ink still gets eaten, but does not fill it; the word under the ring says what is missing."]] },
     { name: "p-paint", par: 1, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 6.67, y: 16, r: 1.2, req: [null, [0.7, 1]] }], fx: [{ t: "conv", from: 0, to: 1, x: 0.8, y: 8, w: 3, h: 3.5 }], obs: [], tools: { drain: 1 }, title: "Paint", play: true, easy: true, spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, Math.max(f.w, f.h) / 2 + .3]; }, title: "Paint", text: "Ink that passes this box <b>changes colour</b>: blue turns pink." }] }] },
   { name: "Pumps", blurb: "Place a pump, switch it on, aim it, move it.", levels: [
     { name: "c-pumps", title: "Pumps", ctrl: "detailed", nopar: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 1 }], tut: [{ k: "place", text: "Tap the water to place a pump" }, { k: "power", text: "Use the slider under it: set the strength to full, then low, then half" }, { k: "aim", text: "Turn it with the crosshair: once to the right, once to the left" }, { k: "move", text: "Drag the arrows handle to move it a good way" }], helpTitle: "Pumps", help: [["dplace", "A pump pushes water the way it points. It starts switched off."], ["dpower", "Slide the knob under it to make it push. The pale fan shows how far."], ["daim", "Drag the crosshair to turn it."], ["dmove", "Drag the arrows handle to move it."]] },
-    { name: "c-tools", title: "Your tools", nopar: true, obs: [], goals: [], tools: { pump: 2, drain: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0.3, ink: 0 }, { x: 8, y: 16, dx: -1, dy: -0.3, ink: 1 }], spot: [{ el: "tools", title: "Your tools", text: "Down here you see which tools you have and <b>how many are left</b>. Tap one to choose what you place next." }], tut: [{ k: "tool", n: 3, text: "Place all 3 tools: two pumps and a drain" }] }] },
+    { name: "c-tools", title: "Your tools", nopar: true, obs: [], goals: [], tools: { pump: 2, drain: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0.3, ink: 0 }, { x: 8, y: 16, dx: -1, dy: -0.3, ink: 1 }], spot: [{ el: "tools", title: "Your tools", text: "Down here you see which tools you have and <b>how many are left</b>. Tap one to choose what you place next." }], tut: [{ k: "tool", n: 3, text: "Place all 3 tools: two pumps and a drain" }], finishSpot: [{ el: "zen", title: "A better view", text: "Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back." }] }] },
   { name: "Pump levels", blurb: "Three levels with pumps.", levels: [
     { name: "p-sorter", par: 1.4, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 0, cyc: [0, 2], per: 8 }], goals: [{ x: 2, y: 16, r: 1.2, req: [[0.7, 1]] }, { x: 8, y: 16, r: 1.2, req: [null, null, [0.7, 1]] }], obs: [{ t: "r", x: 5, y: 15, w: 0.45, h: 10 }, { t: "r", x: 2.3, y: 12, w: 4.4, h: 0.45, gate: "tap" }, { t: "r", x: 7.7, y: 12, w: 4.4, h: 0.45, gate: "tap" }], cur: [{ type: "drain", x: 8.2, y: 4, p: 0.4 }], tools: { pump: 1 }, title: "Sorter", play: true, spot: [{ t: () => { const o = L.obs[1]; return [o.x, o.y, 2.4]; }, title: "Gates", text: "<b>Tap</b> a gate to open or close it. The source changes colour now and then." }] },
     { name: "p-wormhole", par: 1.7, src: [{ x: 3, y: 7, dx: 0, dy: 1, ink: 0 }, { x: 8, y: 5, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 8, y: 16, r: 1.3 }], cur: [{ type: "drain", x: 1.8, y: 2, p: 0.5, to: 1 }], obs: [{ t: "r", x: 5, y: 10, w: 0.45, h: 20 }], tools: { pump: 2 }, title: "Wormhole", play: true, spot: [{ t: () => { const c = L.cur[0]; return [c.x, c.y, 1.2]; }, title: "Portals", text: "What this grey drain swallows…" }, { t: () => { const q = L.src[1]; return [q.x, q.y, 1.2]; }, title: "Portals", text: "…<b>pours out again</b> here." }] },
     { name: "p-hidden", par: 1.4, src: [{ x: 2, y: 3, dx: 0, dy: 1, ink: 0 }], goals: [{ x: 7.9, y: 3.4, r: 1.1 }], lights: [{ x: 3.4, y: 13 }], fog: [{ x: 5, y: 0.3, w: 4.7, h: 19.4, lamp: 0 }], obs: [{ t: "r", x: 6, y: 4.6, w: 0.45, h: 8.6 }, { t: "r", x: 6.6, y: 8.7, w: 1.6, h: 0.4 }], tools: { pump: 2 }, title: "Hidden Way", play: true, spot: [{ t: () => { const l = L.lights[0]; return [l.x, l.y, 1]; }, title: "Lanterns", text: "A <b>lantern</b>: touch it with ink to light it. Lit lanterns clear the <b>mist</b>, and something is hidden in it." }] }] },
   { name: "Your choices", blurb: "Pick your controls, your swirls and your look.", levels: [
-    { name: "c-quick", title: "Quick controls", ctrl: "quick", nopar: true, choose: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 0 }], tut: [{ k: "qplace", text: "Touch the water and drag: place and aim a pump in one go" }, { k: "qhold", text: "Long-press the pump until the ring at the top closes: it is picked up" }, { k: "qplace2", after: "qhold", text: "Place it again" }, { k: "qdot", text: "Drag its dot: around to aim it, farther out or in to change the strength" }, { k: "qlock", after: "qdot", text: "Tap the pump to lock its strength" }, { k: "qturnL", after: "qlock", text: "Drag the dot around: now it only turns, the strength stays" }, { k: "qunlock", after: "qturnL", text: "Tap the pump again to unlock it" }, { k: "qturnU", after: "qunlock", text: "Drag the dot: now it changes the strength again, as before" }, { k: "qmove", text: "Drag the pump itself to move it" }], helpTitle: "Quick controls", help: [["place", "Touch the water and keep your finger down, then drag: the pump appears and points where you drag. How far you drag sets its strength."], ["hold", "Long-press a pump to pick it up. A ring fills at the top of the screen, where your finger does not cover it; when it closes, the pump is gone."], ["strength", "The dot sets the strength: drag it farther out to push harder."], ["qlock", "Tap a pump to lock its strength (gold ring round the pump). Then dragging the dot only turns it. Tap again to unlock."], ["move", "Drag the pump itself to move it."]] },
+    { name: "c-quick", title: "Quick controls", ctrl: "quick", nopar: true, choose: true, obs: [], goals: [], tools: { pump: 1 }, src: [{ x: 2, y: 3, dx: 1, dy: 0, ink: 0 }], tut: [{ k: "qplace", text: "Touch the water and drag: place and aim a pump in one go" }, { k: "qhold", text: "Long-press the pump until the ring at the top closes: it is picked up" }, { k: "qplace2", after: "qhold", text: "Place it again" }, { k: "qdot", text: "Drag its dot: around to aim it, farther out or in to change the strength" }, { k: "qlock", after: "qdot", text: "Tap the pump to lock its strength" }, { k: "qturnL", after: "qlock", text: "Drag the dot around: now it only turns, the strength stays" }, { k: "qunlock", after: "qturnL", text: "Tap the pump again to unlock it" }, { k: "qturnU", after: "qunlock", text: "Drag the dot: now it changes the strength again, as before" }, { k: "qalock", after: "qturnU", text: "Tap the dot to lock the aim" }, { k: "qpowL", after: "qalock", text: "Drag the dot: now only the strength changes, the aim stays" }, { k: "qaunlock", after: "qpowL", text: "Tap the dot again to unlock it" }, { k: "qmove", text: "Drag the pump itself to move it" }], helpTitle: "Quick controls", help: [["place", "Touch the water and keep your finger down, then drag: the pump appears and points where you drag. How far you drag sets its strength."], ["hold", "Long-press a pump to pick it up. A ring fills at the top of the screen, where your finger does not cover it; when it closes, the pump is gone."], ["strength", "The dot sets the strength: drag it farther out to push harder."], ["qlock", "Tap a pump to lock its strength (gold ring round the pump). Then dragging the dot only turns it. Tap again to unlock."], ["qalock", "Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock."], ["move", "Drag the pump itself to move it."]] },
     { name: "c-swirl", title: "Your swirls", swirl: true, flow: true, nopar: true, tools: {  }, goals: [], obs: [], src: [{ x: 5, y: 3, dx: 0, dy: 1, ink: 2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }] },
     { name: "c-look", title: "Your look", look: true, flow: true, nopar: true, diss: 0.16, tools: {  }, goals: [], src: [{ x: 5, y: 17.6, dx: 0, dy: -1, ink: 0 }, { x: 1.05, y: 10.7, dx: 0.66, dy: 0.75, ink: 1 }, { x: 8.95, y: 10.7, dx: -0.66, dy: 0.75, ink: 2 }], obs: [{ t: "c", x: 5, y: 13.05, r: 0.9 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }] }] },
   { name: "Mixing", blurb: "Rings that want a recipe.", levels: [
@@ -1964,7 +1981,7 @@ if (curveT) addEventListener('load', () => {
   const st = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';   /* small on purpose: it stays open while playing */
   const box = document.createElement('div'); box.setAttribute('translate', 'no'); box.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(96px + env(safe-area-inset-top));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;touch-action:none';
   const presets = [['low', 'contrast low'], ['mid', 'contrast mid'], ['high', 'contrast high']];   // same as the contrast setting in Your look
-  const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05], ['cv-rl', 'Relief', 0, 1, .05]];
+  const sliders = [['cv-sp', 'Stretch', -2, 3, .02], ['cv-ib', 'Ink brightness', .2, 1.2, .02], ['cv-wb', 'Whiteness counts', 0, 5, .05], ['cv-g', 'Glow', 0, 2.5, .05], ['cv-pk', 'Peak', .3, 1, .05], ['cv-wc', 'Ink gets white', 0, 1, .05], ['cv-gc', 'Glow gets white', 0, 1, .05], ['cv-wt', 'Water tint', 0, 1, .05], ['cv-ln', 'Lines', 0, 1, .05], ['cv-rl', 'Relief', 0, 1, .05], ['cv-rw', 'Relief & lines fade in from obstacles', 0, .6, .05]];
   const bs = st + ';flex:none;white-space:nowrap';   // the rest matches renderSmall's windows
   box.innerHTML = `<button id="cv-tog" style="${st};pointer-events:auto;text-align:right;padding:3px 7px"></button><div id="cv-p" hidden style="${st};pointer-events:auto;touch-action:none;position:relative;padding:5px 6px;width:min(300px,calc(100vw - 16px));overflow:auto;box-sizing:border-box">
     <canvas id="cv-c" style="position:static;width:100%;height:96px;touch-action:none;display:block"></canvas><canvas id="cv-s" style="position:static;width:100%;height:15px;display:block;margin-top:3px"></canvas>
@@ -1979,7 +1996,7 @@ if (curveT) addEventListener('load', () => {
   grip.onpointerdown = e => { e.stopPropagation(); grip.setPointerCapture(e.pointerId); const sx = e.clientX, sy = e.clientY, w0 = cp.offsetWidth, h0 = cp.offsetHeight;
     grip.onpointermove = m => { cp.style.width = Math.max(160, w0 + sx - m.clientX) + 'px'; cp.style.height = Math.max(60, h0 + m.clientY - sy) + 'px'; C.draw(); };   // the panel hangs from the right edge, so its grip sits bottom left and dragging left widens it
     grip.onpointerup = () => { grip.onpointermove = null; try { LS.setItem('eddy-cv-p-size', JSON.stringify([cp.offsetWidth, cp.offsetHeight])); } catch (er) {} }; };
-  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, rl: C.rl, v7: 1, v9: 1, v10: 1 })); } catch (e) {} }; const save = C.save;
+  const C = curveT, cv = $('cv-c'), sv = $('cv-s'); C.save = () => { setInks(L); try { LS.setItem('eddy-curve2', JSON.stringify({ span: C.span, y: C.y, glow: C.glow, wc: C.wc, gc: C.gc, pk: C.pk, wt: C.wt, ln: C.ln, rl: C.rl, rw: C.rw, v7: 1, v9: 1, v10: 1 })); } catch (e) {} }; const save = C.save;
   const shape = t => { const u = Math.max(0, Math.min(1, t)) * 16, i = Math.min(15, Math.floor(u)); return (C.y[i] + (C.y[i + 1] - C.y[i]) * (u - i)) * C.pk; }, at = a => shape(a / C.span);
   curveNow = () => c => { const m = Math.max(...c), t = at(m * C.span); return c.map(x => Math.min(at(x * C.span), m > 0 ? t * (x / m + (1 - x / m) * C.wc) : 0)); };   // thick patch = the curve's ceiling (stretch); the same whiteness cap as tone()
   const nums = () => C.ink === undefined ? 'measuring…' : `ink ${C.ink.toFixed(1)} · max ${C.max.toFixed(2)}<br>light ${C.light.toFixed(1)} (${(C.light / C.area * 100).toFixed(1)}% lit)`;
@@ -1999,7 +2016,7 @@ if (curveT) addEventListener('load', () => {
     INKS.forEach((k, j) => { for (let i = 0; i < 96; i++) { const x = (i + .5) / 96 * X, c = curveNow()(k.rgb.map(v => v * x)).map(v => Math.round(255 * Math.min(1, v))); q.fillStyle = `rgb(${c})`; q.fillRect(i / 96 * sw, j * bh, sw / 96 + 1, bh - r); } });
     $('cv-i').textContent = 'drag graph to draw · yellow line: thickest · bars: pixels per amount · dashed: soft';
     const pct = v => Math.round(v * 100) + '%';   // [slider, its value, shown, default as set by "defaults"]
-    [['cv-sp', Math.log2(C.span), C.span.toFixed(2), spanDef], ['cv-ib', inkB, inkB.toFixed(2), .62], ['cv-wb', inkWB, inkWB.toFixed(2), .35], ['cv-g', C.glow, C.glow.toFixed(2), GLOWS.mid], ['cv-pk', C.pk, pct(C.pk), 1], ['cv-wc', C.wc, pct(C.wc), 1], ['cv-gc', C.gc, pct(C.gc), 1], ['cv-wt', C.wt, pct(C.wt), 0], ['cv-ln', C.ln, pct(C.ln), .2], ['cv-rl', C.rl, pct(C.rl), .5]].forEach(([id, v, t, d]) => {
+    [['cv-sp', Math.log2(C.span), C.span.toFixed(2), spanDef], ['cv-ib', inkB, inkB.toFixed(2), .62], ['cv-wb', inkWB, inkWB.toFixed(2), .35], ['cv-g', C.glow, C.glow.toFixed(2), GLOWS.mid], ['cv-pk', C.pk, pct(C.pk), 1], ['cv-wc', C.wc, pct(C.wc), 1], ['cv-gc', C.gc, pct(C.gc), 1], ['cv-wt', C.wt, pct(C.wt), 0], ['cv-ln', C.ln, pct(C.ln), .2], ['cv-rl', C.rl, pct(C.rl), .5], ['cv-rw', C.rw, C.rw ? C.rw.toFixed(2) + ' u' : 'off', 0]].forEach(([id, v, t, d]) => {
       $(id).value = v; const e = $(id + 'v'); e.textContent = t; e.style.cssText = 'text-align:right;white-space:nowrap;' + (Math.abs((id === 'cv-sp' ? C.span : v) - d) > 1e-3 ? 'color:#ffcf5a' : 'opacity:.75'); });
     box.querySelectorAll('[data-c]').forEach(b => b.style.borderColor = curveIs(b.dataset.c) ? '#ffcf5a' : 'rgba(190,225,255,.5)');
   };
@@ -2016,11 +2033,11 @@ if (curveT) addEventListener('load', () => {
   C.show = m => { C.mode = m; setInks(L); box.style.display = m ? 'flex' : 'none'; $('cv-p').hidden = m !== 2; C.draw(); };   // 0 hidden, 1 numbers only, 2 numbers and curve panel; opened from the developer settings
   $('cv-tog').onclick = () => C.show(C.mode === 1 ? 2 : 1); $('cv-x').onclick = () => C.show(0);
   $('cv-rs').onclick = () => {   // back to the defaults: mid contrast, stretch 3, ink brightness 0.62, whiteness counts 0.35, mid glow
-    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = 0; C.ln = .2; C.rl = .5; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
+    C.span = spanDef; C.wc = C.gc = C.pk = 1; C.wt = 0; C.ln = .2; C.rl = .5; C.rw = 0; inkB = .62; inkWB = .35; try { LS.setItem('eddy-inkb2', inkB); LS.setItem('eddy-inkwb2', inkWB); } catch (e) {} setGlowLv('mid'); setContrast('mid'); C.draw(); };
   box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { setContrast(b.dataset.c); C.draw(); });
   $('cv-sp').oninput = e => { C.span = 2 ** +e.target.value; save(); C.draw(); };
   $('cv-g').oninput = e => { C.glow = +e.target.value; save(); C.draw(); };
-  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); }; $('cv-rl').oninput = e => { C.rl = +e.target.value; save(); C.draw(); };
+  $('cv-wc').oninput = e => { C.wc = +e.target.value; save(); C.draw(); }; $('cv-gc').oninput = e => { C.gc = +e.target.value; save(); C.draw(); }; $('cv-pk').oninput = e => { C.pk = +e.target.value; save(); C.draw(); }; $('cv-wt').oninput = e => { C.wt = +e.target.value; save(); C.draw(); }; $('cv-ln').oninput = e => { C.ln = +e.target.value; save(); C.draw(); }; $('cv-rl').oninput = e => { C.rl = +e.target.value; save(); C.draw(); }; $('cv-rw').oninput = e => { C.rw = +e.target.value; save(); C.draw(); };
   $('cv-wb').oninput = e => { inkWB = +e.target.value; try { LS.setItem('eddy-inkwb2', inkWB); } catch (er) {} setInks(L); C.draw(); }; $('cv-ib').oninput = e => { inkB = +e.target.value; try { LS.setItem('eddy-inkb2', inkB); } catch (er) {} setInks(L); C.draw(); };
   C.draw();
 });
@@ -2134,7 +2151,7 @@ function clampCam() {
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
 // on auto, the ink is no finer than the screen shows the level at its usual zoom, so a zoomed-out level (Everything: ~3 screen px per cell) loses ink detail before water detail (Marius, 6 Dec)
-const inkPx = simW => tune.ipc || (physPref === 'auto' && cam.fit ? Math.min(PHYS[phys].px, Math.max(3, Math.round(cam.fit * DW / simW))) : PHYS[phys].px);
+const inkPx = simW => { const px = wqNow().px; return tune.ipc || (physPref === 'auto' && cam.fit ? Math.min(px, Math.max(Math.min(3, px), Math.round(cam.fit * DW / simW))) : px); };
 function simDims() {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
@@ -2162,7 +2179,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqa', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -2203,7 +2220,7 @@ function updateDyn() {
   nObs = nDyn;
   if (tune.swm !== 'classic' && !tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out && nDyn < 8) {   // the finger as a stick: a moving disc like the shapes above, so the water flows around it instead of being dragged along
     const v = performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0], i = nDyn * 4;   // no finger event for 60 ms: the finger stands
-    dynA.set([q.last.x, q.last.y, tune.prad ?? .4, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
+    dynA.set([q.last.x, q.last.y, tune.prad ?? .5, -1], i); dynB.set([0, 0, v[0], v[1]], i); nDyn++; }
 }
 function setDyn(pr) {
   const u = pr.u;   // set whatever this shader actually uses (unused uniforms are compiled away)
@@ -2298,7 +2315,10 @@ function buildMask(w, h) {
      plus 2 px for the display's slope taps and filtering, the staircase stays hidden */
   const shown = draw(.71 * (np - 1) + 2.5);
   maskData = draw(0);
-  for (let i = 1; i < maskData.length; i += 4) maskData[i] = shown[i];
+  mctx.fillStyle = '#000'; mctx.fillRect(0, 0, w, h); mctx.globalCompositeOperation = 'lighter'; mctx.fillStyle = mctx.strokeStyle = 'rgb(16,16,16)';
+  for (let k = 1; k <= 16; k++) drawShapes(mctx, sx, sy, h, k / 16 * NEAR_REACH * sx);   // b: how many of 16 growths reach here, a ramp from the shapes' rims out to NEAR_REACH (tank walls left out: straight, no staircase)
+  mctx.globalCompositeOperation = 'source-over'; const near = mctx.getImageData(0, 0, w, h).data;
+  for (let i = 1; i < maskData.length; i += 4) { maskData[i] = shown[i]; maskData[i + 1] = near[i + 1]; }
   if (!maskTex) maskTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, maskTex);
@@ -2390,7 +2410,6 @@ function applyForces() {
   if (tune.swm !== 'classic' && tune.pshape) for (const q of ptrs.values()) if (q.mode === 'swipe' && !q.out) paddle(q);
   if (done) for (const g of goals) if (g.bloom > 0) {   // celebration swirls only once the whole level is solved
     const a = simTime * 1.7 + g.x, k = Math.min(1, g.bloom) * dt * 12 * (tune.rout ?? 1);   // 5 was tuned on the old copied ink, which inflated it; carried ink keeps the amount
-    if (g.outMix === undefined) { const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null; }   // the colour that went in comes back out (Marius, 3 Dec)
     const w = g.outMix ? g.outMix.map(v => v * 1.6) : g.req ? g.req.map(r => (r[0] + Math.min(r[1], 1)) / 2 * (r[0] > 0 ? 1 : .15)) : [1, 1, 1];
     const wt = (Math.sin(simTime * 1.3 + g.y) + 1.4) / 2.4;
     splatVel(g.x, g.y, .45, Math.cos(a) * 2, Math.sin(a) * 2);
@@ -2801,7 +2820,7 @@ const RING0 = .8, RING_K = .9;   // drains and springs: a strength ring, tighter
 const aimPos = t => { const d = t.type !== 'pump' ? RING0 + (t.p ?? 1) * RING_K : AIM0 + (t.p ?? 1) * AIM_K;
   if (t.type !== 'pump') { const c = fromPx(cw / 2, (topPad + ch - botPad) / 2), a = t.ka ?? Math.atan2(c.y - t.y, c.x - t.x); return { x: t.x + Math.cos(a) * d, y: t.y + Math.sin(a) * d }; }
   return { x: t.x + Math.cos(t.a) * d, y: t.y + Math.sin(t.a) * d }; };
-function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP) {   // a pump in the quick controls: dashed line to its strength dot (also drawn by the card animations)
+function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP, alock) {   // a pump in the quick controls: dashed line to its strength dot (also drawn by the card animations)
     pumpFlow(x, y, a, p, u, t);
     const lx = x + Math.cos(a) * .45 * u, ly = y - Math.sin(a) * .45 * u;
     ctx.save(); ctx.lineCap = 'round';
@@ -2815,9 +2834,10 @@ function drawPumpQ(x, y, a, p, u, t, hx, hy, lock, showP) {   // a pump in the q
     ctx.fillStyle = 'rgba(6,10,22,.7)'; ctx.strokeStyle = 'rgba(225,242,255,.9)'; ctx.lineWidth = 1.6 * dpr;
     ctx.beginPath(); ctx.arc(x, y, .42 * u, 0, 6.283); ctx.fill(); halo(); ctx.stroke();
     if (lock) lockRing(x, y, .42 * u);   /* the lock belongs to the pump: the ring goes round its body */
+    if (alock) lockRing(hx, hy, dr);   /* the aim lock belongs to the dot */
     { ctx.globalAlpha = Math.max(.7, Math.min(1, showP || 0)); ctx.font = `600 ${12 * dpr}px Outfit, sans-serif`; ctx.textAlign = 'center';   /* always shown, brighter while you change it */
       ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
-      txt(`${pc(p)}%${lock ? ' locked' : ''}`, x - Math.cos(a) * .95 * u, y + Math.sin(a) * .95 * u); }
+      txt(`${pc(p)}%${lock ? ' locked' : alock ? ' aim locked' : ''}`, x - Math.cos(a) * .95 * u, y + Math.sin(a) * .95 * u); }
     ctx.restore();
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 2.5 * dpr;
     arrow(x, y, a, (.45 + .17 * p) * u, '#f0f8ff', 1);
@@ -2853,7 +2873,7 @@ function drawFeature(f, u, t, fixed) {
       return;
     }
     const h = aimPos(f), [hx, hy] = toPx(h.x, h.y);
-    drawPumpQ(x, y, f.a, p, u, t, hx, hy, f.lock, f.showP);
+    drawPumpQ(x, y, f.a, p, u, t, hx, hy, f.lock, f.showP, f.alock);
     return;
   }
   const inward = f.type === 'drain';
@@ -3274,8 +3294,8 @@ const st0 = () => (stats[L.name] = stats[L.name] || { plays: 0, time: 0, first: 
 let actLog = {}, act = null, actKey = '';
 try { actLog = JSON.parse(LS.getItem('eddy-actlog') || '{}'); } catch (e) {}
 const r2 = v => Math.round(v * 100) / 100;
-const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
-const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : ''})`).join(' ')
+const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}), ...(t.alock ? { alock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
+const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : t.alock ? ' A' : ''})`).join(' ')
   + (strokes ? ` ${strokes} swipes` : '') + (gateOpen.size ? ` gates:${[...gateOpen].length}` : '');
 function saveStats() { try { LS.setItem('eddy5-stats', JSON.stringify(stats)); LS.setItem('eddy-looktime', JSON.stringify(lookTime)); } catch (e) {} try { LS.setItem('eddy-actlog', JSON.stringify(actLog)); } catch (e) {} }
 let bestStars = {}, bestPower = {};
@@ -3334,7 +3354,7 @@ function clearFeedback() {   // erase every result and answer, this round and th
 }
 function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
+    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${wqName()}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
@@ -3344,6 +3364,7 @@ function exportRound(m) {
       for (const r of S.skips || []) lines.push(`   ${r.dir === 'back' ? 'went back' : 'skipped'} ${new Date(r.at).toLocaleString()} after ${r.t}s${r.setup ? ' | set up: ' + r.setup : ''} | ${r.set}`);
       for (const r of S.runs || []) lines.push(`   solved ${new Date(r.at).toLocaleString()} in ${r.t}s, build ${r.build} | ${r.set} | ${r.perf}`);
       if (S.note && S.note.trim()) lines.push('   comment: ' + S.note.trim().replace(/\s*\n\s*/g, ' / '));
+      if (S.wq) lines.push('   water detail (auto): ' + S.wq.join(', '));
       if (S.tutT) lines.push('   steps: ' + Object.entries(S.tutT).map(([k, v]) => `${k} ${fmt(v)}`).join(', '));
     }));
     if (CTRL_LAB) {
@@ -3430,7 +3451,7 @@ function openMenu(page) {
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
+      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + AUTO[phys].name : PHYS[physPref].name}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
@@ -3507,9 +3528,9 @@ function openMenu(page) {
   m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> Potato -> ... -> Monster -> Auto: from the safest up
-    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
-    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; }
-    try { LS.setItem('eddy-water', physPref); } catch (e) {}
+    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref <= P_MENU ? 'auto' : physPref - 1;
+    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; }
+    try { LS.setItem('eddy-wq', physPref); } catch (e) {}
     perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
@@ -3569,7 +3590,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { const k = sizeKey(); if (li !== autoLvl && autoBySize[k] > P_HIGH) { autoBySize[k]--; try { LS.setItem('eddy-water-auto', JSON.stringify(autoBySize)); } catch (e) {} } autoLvl = li; fpsProbe = null; physSettings(autoPhys = autoBySize[k] ?? P_HIGH); }   // a restart keeps the step
+    if (physPref === 'auto') { fpsProbe = heal = null; physSettings(autoPhys = autoBySize[sizeKey()] ?? 0); setStepHz(); }   // good time carries over, so healing goes on across short levels
     resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
@@ -3581,8 +3602,12 @@ function loadLevel(i) {
   maybeTeach();
   Snd.bell(2, .5);
 }
+function keepMix(g) {   // the colour that filled it comes back out in the celebration (Marius, 3 Dec); a done ring keeps measuring, and in Sorter the other colour reached the left ring later (7 Dec)
+  const f = g.frac || [], t = f.reduce((x, y) => x + (y || 0), 0); g.outMix = t > .01 ? [0, 1, 2].map(i => (f[i] || 0) / t) : null;
+}
 function goalDone(g) {
   g.done = true; g.fill = 1; g.bloom = 2.2;
+  keepMix(g);
   [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14));
   openGatesFor(goals.indexOf(g));
   if (goals.every(q => q.done) && allLit() && (tutAll() || L.tutAtEnd)) complete();
@@ -3629,7 +3654,7 @@ function complete() {
     $('done').textContent = `${starStr(st)} · next ›`;
     if (L.tutAtEnd) tutEnd(pw, st); else if (L.tut) $('done').classList.toggle('locked', !tutAll());
   } else if (L.tut) {   // a tutorial: done is done, no stars
-    $('done').classList.remove('locked'); $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint);
+    $('done').classList.remove('locked'); $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint); finishSpot();
     if (L.k === 0 && L.tut.some(s => s.k === 'long')) { const g = handGuess(); if (g) { survey.handGuess = g; saveSurvey(); if (!handSet) { hand = g.hand; try { LS.setItem('eddy-hand', hand); } catch (e) {} }
       setTimeout(() => { startSpot([{ title: 'Your hand', text: tr0('Which hand do you play with? The controls are laid out for it. It looks like your <b>' + (hand === 'left' ? 'left' : 'right') + '</b> hand.') + `<div class="handpick"><button data-h="left">${tr0('Left')}</button><button data-h="right">${tr0('Right')}</button></div>` }]);
         const pick = () => { for (const b of document.querySelectorAll('#spot .handpick button')) b.classList.toggle('on', b.dataset.h === hand); };
@@ -3654,7 +3679,7 @@ new MutationObserver(() => { const m = $('menu'), w = m.querySelector('.mwrap'),
   const x = document.createElement('button'); x.className = 'mx'; x.setAttribute('aria-label', 'Close'); x.textContent = '✕'; x.onclick = () => c.click(); w.prepend(x); }).observe($('menu'), { childList: true });
 function openSurvey() {
   if (CTRL_LAB) {
-    const m = $('menu'); m.hidden = false;
+    const m = $('menu'); m.hidden = false; m.scrollTop = 0;
     const LIK = [['Controls', ['Swiping', 'Drains', 'Pumps', 'Quick controls']], ['Rings', ['Plain rings', 'Coloured rings', 'Mixed rings', 'Linked rings']],
       ['Things in the levels', ['Moving parts', 'Thick water', 'Currents', 'Heavy and light ink', 'Paint (ink changes colour)', 'Gates', 'Portals', 'Lanterns']]];
     survey.likert = survey.likert || {};
@@ -3669,7 +3694,7 @@ function openSurvey() {
     m.querySelector('#sv-done').onclick = () => { survey.done = new Date().toISOString(); save(); m.hidden = true; askFinal(); };
     return;
   }
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   const rate = (k, lab) => `<p class="note">${lab}</p><div class="rate" data-k="${k}">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${(survey[k] || 0) >= n ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   m.innerHTML = `<div class="mwrap survey"><h3>Last questions</h3><p class="note">Your first name or a nickname</p><input id="sv-name" value="${survey.name || ''}"><p class="note">How much do you like… (1 not at all, 5 a lot)</p>
     ${SURVEY_LIKE.map(([k, l]) => rate(k, l)).join('')}
@@ -3870,6 +3895,9 @@ function tutEnd(pw, st) {   // a scored lesson: what the finished run showed
   else if (open && open.k === 'reset') { doneHint = 'Hold ↺ to start the level again.'; setHint(doneHint); }
   else if (open && L.midStop && open.k === L.midStop.step) { doneHint = 'Hold ↺ and try again: full strength first, then turn it down when the water stops.'; setHint(doneHint); }
   else if (open && open.k === 'three') { doneHint = strokeLevel() ? 'Not yet: hold ↺ and try again with fewer swipes.' : 'Now three stars: hold ↺ to start again and turn it down.'; setHint(doneHint); }
+  finishSpot();
+}
+function finishSpot() {
   if (L.finishSpot && !seen.has('spot:fin:' + L.name)) { markSeen('spot:fin:' + L.name); setTimeout(() => { if (!spotOn) { const q = L.finishSpot.map(x => ({ ...x, text: tr0(x.text) })); q.helpAfter = !!L.help;
     if (L.afterHelpSpot) helpThen = () => { if (!spotOn) startSpot(L.afterHelpSpot.map(x => ({ ...x, text: tr0(x.text) }))); };
     startSpot(q); } }, 1300); }
@@ -4030,8 +4058,8 @@ function openHelp(lv) {   // the ?: this lesson's moves as little animations, an
     : here ? `<h3>${tr0(here.helpTitle || 'How it works')}</h3>${here.help.map(([a, c]) => `<div class="hlp"><canvas class="anim" data-a="${a}"></canvas><p>${tr0(typeof c === 'object' ? c[rimMode] || c.target : c)}</p></div>`).join('')}` : `<h3>${tr0('How it works')}</h3>`;
   m.innerHTML = `<div class="mwrap help">${body}
     ${list ? `<p class="note">${tr0(here || things ? 'More topics' : 'Pick a topic')}</p><div class="topics">${list}</div>` : ''}<button class="close">Close</button></div>`;
-  m.hidden = false; m.querySelector('.close').onclick = () => { m.hidden = true; m.innerHTML = ''; };
-  for (const b of m.querySelectorAll('.topic')) b.onclick = () => { if (b.dataset.n === '__things') { openHelp('things'); m.querySelector('.mwrap').scrollTop = 0; return; } const t = LEVELS.find(l => l.name === b.dataset.n); if (t) { openHelp(t); m.querySelector('.mwrap').scrollTop = 0; } };
+  m.hidden = false; m.scrollTop = 0; m.querySelector('.close').onclick = () => { m.hidden = true; m.innerHTML = ''; };   // #menu keeps the last card's scroll otherwise
+  for (const b of m.querySelectorAll('.topic')) b.onclick = () => { if (b.dataset.n === '__things') { openHelp('things'); return; } const t = LEVELS.find(l => l.name === b.dataset.n); if (t) openHelp(t); };
   for (const cv of m.querySelectorAll('canvas.ticon')) thingIcon(cv, cv.dataset.k);
   requestAnimationFrame(() => { for (const cv of m.querySelectorAll('canvas.anim')) playAnim(cv, cv.dataset.a); });
   if (helpThen && !m._helpMo) { const mo = new MutationObserver(() => { if (m.hidden) { mo.disconnect(); m._helpMo = null; const f = helpThen; helpThen = null; if (f) setTimeout(f, 300); } }); m._helpMo = mo; mo.observe(m, { attributes: true, attributeFilter: ['hidden'] }); }
@@ -4109,7 +4137,7 @@ function showThanks() {   // the very end: send the feedback, or start again as 
     <div class="set"><button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button>
     <button id="fin-reset">${tr0('Reset everything')}<span>${tr0('play again from the start, as new')}</span></button></div>
     <details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set"><button id="set-file">${tr0('Save as a file')}<span>${tr0('to send by mail or chat')}</span></button><button id="set-export">${tr0('Copy my feedback')}<span>${tr0('then send it to Marius')}</span></button></div></details><textarea id="export" hidden readonly></textarea></div>`;
-  m.hidden = false; m.onclick = null; bindExport(m);
+  m.hidden = false; m.scrollTop = 0; m.onclick = null; bindExport(m);
   const rb = m.querySelector('#fin-reset');
   rb.onclick = () => { if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.innerHTML = tr0('Tap again to start over') + '<span>' + tr0('your feedback is kept') + '</span>'; return; } freshStart(); };
 }
@@ -4131,7 +4159,7 @@ function askFinalePref(then) {   // both finales solved: which did they like bet
   m.innerHTML = `<div class="mwrap"><h3>${tr0('You finished both finales!')}</h3><p class="note">${tr0('Which one did you like better?')}</p>
     <div class="set choose"><button data-c="tools"><b>${t('p-everything')}</b><span>${tr0('only tools')}</span><i>✓</i></button><button data-c="both"><b>${t('p-everything2')}</b><span>${tr0('tools and swiping')}</span><i>✓</i></button><button data-c="same"><b>${tr0('No preference')}</b><span>${tr0('both the same')}</span><i>✓</i></button></div>
     <p class="note">${tr0('Why? (optional)')}</p><textarea id="f-why">${survey.finaleWhy || ''}</textarea><button class="close">${tr0('Done')}</button></div>`;
-  m.hidden = false; m.onclick = null;
+  m.hidden = false; m.scrollTop = 0; m.onclick = null;
   for (const b of m.querySelectorAll('[data-c]')) b.onclick = () => { survey.finalePref = b.dataset.c; saveSurvey(); for (const x of m.querySelectorAll('[data-c]')) x.classList.toggle('on', x === b); };
   m.querySelector('.close').onclick = () => { survey.finaleWhy = m.querySelector('#f-why').value; saveSurvey(); m.hidden = true; m.innerHTML = ''; then(); };
 }
@@ -4140,7 +4168,7 @@ function chooseControls(then) {   // after both schemes are known: which one to 
   m.innerHTML = `<div class="mwrap"><h3>${tr0('Which controls do you want to keep?')}</h3>
     <div class="set choose"><button data-c="detailed"><b>${tr0('Detailed')}</b><span>${tr0('tap a tool, then the panel under it')}</span><i>✓</i></button><button data-c="quick"><b>${tr0('Quick')}</b><span>${tr0('drag the tool and its dot directly')}</span><i>✓</i></button></div>
     <p class="note">${tr0('You can change this any time: menu › Settings › Controls.')}</p><p class="note">${tr0('Why? (optional)')}</p><textarea id="c-why">${survey.ctrlWhy || ''}</textarea><button class="close">${tr0('Done')}</button></div>`;
-  m.hidden = false;
+  m.hidden = false; m.scrollTop = 0;
   for (const b of m.querySelectorAll('[data-c]')) { b.classList.toggle('on', ctrlPref === b.dataset.c); b.onclick = () => { ctrlPref = b.dataset.c; survey.ctrl = ctrlPref; try { LS.setItem('eddy-ctrl', ctrlPref); } catch (e) {} for (const x of m.querySelectorAll('[data-c]')) x.classList.toggle('on', x === b); }; }
   m.querySelector('.close').onclick = () => { survey.ctrlWhy = m.querySelector('#c-why').value; saveSurvey(); m.hidden = true; m.innerHTML = ''; if (then) then(); };
 }
@@ -4218,7 +4246,7 @@ ui.addEventListener('pointerdown', e => {
   if (sndPref && !Snd.on) Snd.setOn(true);
   try { ui.setPointerCapture(e.pointerId); } catch (_) {}
   const sx = e.clientX * dpr, sy = e.clientY * dpr, p = fromPx(sx, sy);
-  const q = { sx, sy, start: p, moved: false };
+  const q = { sx, sy, start: p, moved: false, dn: performance.now() };
   ptrs.set(e.pointerId, q);
   if (ptrs.size === 2) { startGesture(); return; }
   if (ptrs.size > 2) return;
@@ -4298,10 +4326,11 @@ ui.addEventListener('pointermove', e => {
       const d = Math.hypot(p.x - t.x, p.y - t.y);
       if (d > .3) {
         delete t.fresh;
-        if (t.type !== 'pump') t.ka = Math.atan2(p.y - t.y, p.x - t.x); else t.a = Math.atan2(p.y - t.y, p.x - t.x);
+        if (t.type !== 'pump') t.ka = Math.atan2(p.y - t.y, p.x - t.x); else if (!t.alock) t.a = Math.atan2(p.y - t.y, p.x - t.x);
         q.aimed = true; if (t.lock) q.turned = true;
-        if (!t.lock) t.p = Math.round(Math.max(.3, Math.min(2, t.type !== 'pump' ? (d - RING0) / RING_K : (d - AIM0) / AIM_K)) * 20) / 20;   // 5% steps
-        { const a = Math.atan2(p.y - t.y, p.x - t.x); if (t.tsA0 === undefined) t.tsA0 = a, t.tsP0 = t.p; t.tsTurn = Math.max(t.tsTurn || 0, Math.abs(Math.atan2(Math.sin(a - t.tsA0), Math.cos(a - t.tsA0)))); if (!t.lock) t.tsPow = Math.max(t.tsPow || 0, Math.abs(t.p - t.tsP0)); if (t.lock) t.tsLockTurn = Math.max(t.tsLockTurn || 0, Math.abs(Math.atan2(Math.sin(a - (t.tsLA0 ??= a)), Math.cos(a - t.tsLA0)))); }
+        const da = t.alock ? (p.x - t.x) * Math.cos(t.a) + (p.y - t.y) * Math.sin(t.a) : d;   // aim locked: only the finger's reach along the pump's line counts
+        if (!t.lock) t.p = Math.round(Math.max(.3, Math.min(2, t.type !== 'pump' ? (d - RING0) / RING_K : (da - AIM0) / AIM_K)) * 20) / 20;   // 5% steps
+        { const a = Math.atan2(p.y - t.y, p.x - t.x); if (t.tsA0 === undefined) t.tsA0 = a, t.tsP0 = t.p; t.tsTurn = Math.max(t.tsTurn || 0, Math.abs(Math.atan2(Math.sin(a - t.tsA0), Math.cos(a - t.tsA0)))); if (!t.lock) t.tsPow = Math.max(t.tsPow || 0, Math.abs(t.p - t.tsP0)); if (t.lock) t.tsLockTurn = Math.max(t.tsLockTurn || 0, Math.abs(Math.atan2(Math.sin(a - (t.tsLA0 ??= a)), Math.cos(a - t.tsLA0)))); if (t.alock) t.tsALPow = Math.max(t.tsALPow || 0, Math.abs(t.p - (t.tsALP0 ??= t.p))); }
         t.showP = 2;
         if (Math.abs(t.p - (t.pTick || 0)) > .09) { t.pTick = t.p; Snd.tick(Math.round(t.p * 3), .45); }
         else if (Math.abs(t.a - (t.aTick || 0)) > .4) { t.aTick = t.a; Snd.tick(3, .3); }
@@ -4348,7 +4377,8 @@ function up(e) {
   if (q.mode === 'ctl' && q.moved) { st0().edits++; if (q.part === 'move') flipCheck(q.tool); if (q.didPower) tutMark('power'); if (q.tool && (q.tool.p ?? 1) >= 1.95) tutMark('max'); if (q.didAim) tutMark('aim'); if (q.didMove) tutMark('move'); }
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
-    else if (q.part === 'aim' && q.aimed) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .8) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
+    else if (q.part === 'aim' && q.aimed && !q.tool.alock) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .35) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
+    else if (q.part === 'aim' && q.aimed && (q.tool.tsALPow || 0) > .3) tutMark('qpowL');
     if (q.part === 'body' && q.moved && !q.removed) tutMark('qmove'); if (q.removed) tutMark('qhold'); }
   if (q.mode === 'tool' && q.moved && !q.fresh) st0().edits++;
   if (q.aimed) { aimDrags++; if (aimDrags >= 3) markHint('aim'); if (q.turned) markHint('turn'); if (aimDrags > 6) markHint('strength'); }
@@ -4356,8 +4386,12 @@ function up(e) {
   clearTimeout(q.lp);
   if (q.mode === 'ed') { edUp(q); return; }
   if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'body' && !q.removed) {   // tap: lock or unlock the strength
-    const t = q.tool; t.lock = !t.lock; t.showP = 1.8; if (t.lock) { markHint('lock'); tutMark('qlock'); } else tutMark('qunlock'); Snd.tick(t.lock ? 7 : 3, .6);
+    const t = q.tool; t.lock = !t.lock; t.showP = 1.8; if (t.lock) { delete t.alock; markHint('lock'); tutMark('qlock'); } else tutMark('qunlock'); Snd.tick(t.lock ? 7 : 3, .6);
     dropHint(t.lock ? 'Strength locked: dragging the dot only turns it. Tap again to unlock, long-press to pick it up.' : 'Unlocked.', true);
+  }
+  if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'aim' && q.tool.type === 'pump' && performance.now() - q.dn < 300) {   // tap the dot: lock or unlock the aim (Marius, 7 Dec), the mirror of the strength lock
+    const t = q.tool; t.alock = !t.alock; t.showP = 1.8; if (t.alock) { delete t.lock; tutMark('qalock'); } else { delete t.alock; tutMark('qaunlock'); } Snd.tick(t.alock ? 7 : 3, .6);
+    dropHint(t.alock ? 'Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.' : 'Unlocked.', true);
   }
   if (q.removed) { st0().edits++; markHint('remove'); }
   if (q.mode === 'tool' && q.moved && q.part === 'body') markHint('move');
@@ -4925,7 +4959,7 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
   }
   return null;
 }
-const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'place', 'strength', 'move', 'hold', 'qlock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
+const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'place', 'strength', 'move', 'hold', 'qlock', 'qalock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
 function toolAnim(kind, T, W, H) {   // draws one frame and returns where the finger is: [x, y, visible, pressed]
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => ease((t - a) / (b - a));
   if (GOAL_ANIMS[kind]) return goalAnim(kind, T, W, H);
@@ -4967,6 +5001,11 @@ function toolAnim(kind, T, W, H) {   // draws one frame and returns where the fi
     const t = T % 5, lock = t > .8, a = t < 1.6 ? .3 : .3 + .8 * Math.sin(seg(t, 1.8, 4.2) * 3.14), x = 50, y = 85, [hx, hy] = dotAt(x, y, a, 1);
     drawPumpQ(x, y, a, 1, u, T, hx, hy, lock, 1);
     return t < 1.2 ? [x, y, t > .3 ? 1 : 0, t > .5 && t < .9 ? 1 : 0] : [hx, hy, t > 1.5 && t < 4.4 ? 1 : 0, 1];
+  }
+  if (kind === 'qalock') {   // tap the dot: the aim locks (gold ring round the dot); dragging the dot then only changes the strength
+    const t = T % 5, alock = t > .8, p = t < 1.6 ? 1 : 1 + .8 * Math.sin(seg(t, 1.8, 4.2) * 6.283), x = 90, y = 85, [hx, hy] = dotAt(x, y, .4, p);
+    drawPumpQ(x, y, .4, p, u, T, hx, hy, false, 1, alock);
+    return [hx, hy, t > .3 && t < 4.4 ? 1 : 0, (t > .5 && t < .9) || (t > 1.5 && t < 4.4) ? 1 : 0];
   }
   return null;
 }
@@ -5415,14 +5454,14 @@ const levelCode = l => 'EDDY1:' + btoa(unescape(encodeURIComponent(JSON.stringif
 function shareLevel(l) {
   const code = levelCode(l);
   try { navigator.clipboard.writeText(code); } catch (e) {}
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   m.innerHTML = `<div class="mwrap"><h3>Share "${l.name}"</h3><p class="note">The code is copied. Anyone can paste it under Your levels → Import.</p>
     <textarea readonly>${code}</textarea><button class="close">Close</button></div>`;
   m.querySelector('textarea').onclick = e => e.target.select();
   m.querySelector('.close').onclick = () => { m.hidden = true; };
 }
 function importLevel() {
-  const m = $('menu'); m.hidden = false;
+  const m = $('menu'); m.hidden = false; m.scrollTop = 0;
   m.innerHTML = `<div class="mwrap"><h3>Import a level</h3><p class="note">Paste a level code that starts with EDDY1:</p>
     <textarea id="imp"></textarea><div class="set"><button id="impgo">Import</button></div><button class="close">Close</button></div>`;
   m.querySelector('.close').onclick = () => { m.hidden = true; };
@@ -5541,7 +5580,7 @@ function simStep() {
         if (L.tut && !tutPre() && goals.some(o => o !== g && o.full)) g.fill = Math.min(g.fill, .9);   // a lesson: one ring full first, so its leaking shows
         if (g.fill >= 1) { g.fill = 1; if (!g.full) { g.full = true; g.bloom = 1.2; Snd.bell(3 + goals.indexOf(g), .45); } }
         else if (g.fill < .9) g.full = false;
-        if (goals.every(q => q.full) && allLit() && (!L.tut || tutPre())) { for (const q of goals) { q.done = true; q.fill = 1; q.bloom = 2.2; } [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14)); if (L.tut) tutMark('fill'); else complete(); }
+        if (goals.every(q => q.full) && allLit() && (!L.tut || tutPre())) { for (const q of goals) { q.done = true; q.fill = 1; q.bloom = 2.2; keepMix(q); } [0, 2, 4].forEach((n, k) => Snd.pluck(n + 2, .7, k * .14)); if (L.tut) tutMark('fill'); else complete(); }
       } else if (g.fill >= 1) goalDone(g);
     }
     if (anyFill) { fillW += power() * measureAcc; fillN += measureAcc; }
@@ -5562,9 +5601,9 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {}; autoTried = {}; autoRetry = null; fpsProbe = null; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-water', 'auto'); LS.setItem('eddy-water-auto', '{}'); } catch (e) {}
-  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(P_HIGH); applyTier(0, true); applyTune();
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqa', '{}'); } catch (e) {}
+  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -5579,15 +5618,18 @@ function loop(now) {
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
-    if (autoRetry && autoRetry.k === sizeKey() && (autoRetry.t -= real) <= 0) { autoPhys = autoBySize[autoRetry.k] = autoRetry.p; autoRetry = null; applyPhys(autoPhys); perfT = perfN = perfBad = 0; perfSteps0 = stepCount; }
+    const wqLog = s => { const S = st0(); (S.wq = (S.wq || []).slice(-11)).push(`${Math.round(levelTime)}s ${s}`); };   // the feedback shows whether and when auto lowered the water detail (Marius, 8 Dec: struggled on Long Way Down, never saw a step down)
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
       const behind = sps < stepHz * .92, slow = !fpsBlind && fps < target * .85;   // water in slow motion / frames below target
-      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { const k = sizeKey(); fpsBlind = true; autoRetry = null; delete autoTried[k + fpsProbe.p]; autoPhys = autoBySize[k] = fpsProbe.p; applyPhys(autoPhys); } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      const go = (p, why) => { wqLog(`${AUTO[phys].tag} to ${AUTO[p].tag}, ${why}`); autoPhys = autoBySize[sizeKey()] = p; applyPhys(p); goodT = 0; };
+      if (heal && (heal.t += perfT) > 20) heal = null;   // a step up that held 20 s worked
+      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
       else {
-        perfBad = behind || slow ? perfBad + 1 : 0;
-        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { const k = sizeKey(); if (!autoTried[k + phys]) { autoTried[k + phys] = 1; autoRetry = { k, p: phys, t: 10 }; } if (!behind) fpsProbe = { fps, p: phys, n: 2 }; autoPhys = autoBySize[k] = phys + 1; applyPhys(autoPhys); } }
+        perfBad = behind || slow ? perfBad + 1 : 0; goodT = perfBad ? 0 : goodT + perfT;
+        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (heal) { healWait *= 2; heal = null; } if (phys < AUTO.length - 1) { if (!behind) fpsProbe = { fps, p: phys, n: 2 }; go(phys + 1, behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps`); } }
+        else if (phys > 0 && goodT >= healWait) { const w = goodT; go(phys - 1, `${Math.round(w)} s good`); heal = { t: 0 }; }
       }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
@@ -5636,7 +5678,7 @@ function perfTick(lt, real) {
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
       `ink ${dye.w}x${dye.h}  water cells ${vel.w}x${vel.h} (cell ${cellLabel(CFG.SIM).split(' ')[0]})\n` +
-      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : PHYS[phys].name + (physPref === 'auto' ? ' (auto)' : '')}\n` +
+      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : wqName() + (physPref === 'auto' ? ' (auto)' : '')}\n` +
       `${devLine()}\n` +
       `frame cap ${fpsCap ? +fpsCap.toFixed(1) + ' fps' : 'none'}${tune.fps !== null ? ' (tuned)' : ''}  steps ${stepHz}/s${tune.steps ? ' (tuned)' : ''}`;
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0; pGW = pGR = pCW = pCR = pNW = pCF = pGN = pGF = 0;
@@ -5651,8 +5693,8 @@ const PERF_ROWS = [
   ['steps', 'Water steps/s', TUNE.steps, v => v === null ? 'auto · ' + stepHz : v + ' /s'],
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
-  ['ipc', 'Ink px per cell', TUNE.ipc, v => dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h + (v === null ? ' · quality' : '')],
-  ['phys', 'Water detail', ['auto', 5, 4, 3, 2, 1, 0], v => (v === 'auto' ? 'auto · ' : '') + PHYS[v === 'auto' ? phys : v].name],
+  ['ipc', 'Ink px per cell', TUNE.ipc, v => (v === null ? 'auto · ' : '') + dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h],
+  ['phys', 'Water detail', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => v === 'auto' ? 'auto · ' + wqName() : PHYS[v].name],
   ['gfx', 'Graphics: glow, dots, pixel ratio', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -5692,7 +5734,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
   ['swmin', 'Slow drag pushes', TUNE.swmin, v => Math.round((v ?? .15) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm === 'classic'],
   ['pshape', 'Paddle', TUNE.pshape, v => v ? 'line' : 'stick · default', () => tune.swm !== 'classic'],
   ['pshow', 'Show stick', TUNE.pshow, v => v ? 'on' : 'off · default', () => tune.swm !== 'classic' && !tune.pshape],
-  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .4) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && !tune.pshape],
+  ['prad', 'Stick radius', TUNE.prad, v => (v ?? .5) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && !tune.pshape],
   ['pwid', 'Line width', TUNE.pwid, v => (v ?? 2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
   ['pthk', 'Line thickness', TUNE.pthk, v => (v ?? .2) + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
   ['pgrip', 'Grip', TUNE.pgrip, v => Math.round((v ?? .5) * 100) + '%' + (v === null ? ' · default' : ''), () => tune.swm !== 'classic' && tune.pshape],
@@ -5700,7 +5742,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; } try { LS.setItem('eddy-water', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-wq', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
