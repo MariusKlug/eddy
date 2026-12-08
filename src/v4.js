@@ -37,16 +37,15 @@ const TIERS = [
   { name: 'Low', BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
-// The menu's fixed tiers; the ones above Monster are for PCs (tuning window).
-const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
-const P_MENU = 3;
-// Auto's own ladder (Marius, 8 Dec): ink px and cells take turns down to Mid at 3 px; then 2 px, then water and frames both at half rate, Low last. Cells count per standard tank, so a step is the same cell size on every level.
-const AUTO = [[128, 5], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
+// One list for the menu's Quality and auto (Marius, 8 Dec: the two must match). Auto's ladder starts at High 5px and never goes above it: ink px and cells take turns down to Mid at 3 px,
+// then 2 px, then water and frames both at half rate, Low last. Above it the menu goes up to Monster; the rest is for PCs (tuning window). Cells count per standard tank, so a step is the same cell size on every level.
+const PHYS = [['Absurd', 256, 6], ['Extreme', 224, 6], ['Ultra', 192, 6], ['Monster', 160, 6], ['Very high', 144, 6], ['High', 128, 5], ['High', 128, 4], ['High', 128, 3], ['Mid', 112, 3], ['Mid', 112, 2], ['Mid', 112, 2, 1], ['Low', 96, 2, 1]].map(([name, SIM, px, half]) => ({ tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }));
+const P_MENU = 3, AUTO = PHYS.slice(5);
 let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
-try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqh') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS; eddy-wqa into the ladder that started at 144 cells
+try { const v = LS.getItem('eddy-ql') ?? (o => o !== null && o !== 'auto' && +o <= 5 ? o : null)(LS.getItem('eddy-wq')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqh') || '{}'); } catch (e) {}   // eddy-wq indexed the older list (0.6.34: the same down to High 5px, then Mid 4px, Low 3px, Potato), so a pick below High goes back to auto
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => (physPref === 'auto' ? AUTO : PHYS)[phys];
-const wqName = () => physPref === 'auto' ? AUTO[phys].tag : PHYS[phys].name;
+const wqName = () => wqNow().tag;
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
 function physSettings(p) { const L = physPref === 'auto' ? AUTO : PHYS; phys = p = Math.min(p, L.length - 1); halfRate = !!L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
@@ -2143,7 +2142,7 @@ function openMenu(page) {
       <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, send to Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
-      <button data-go="settings">Settings<span>look, sound, graphics, water detail</span></button>
+      <button data-go="settings">Settings<span>look, sound, graphics, quality</span></button>
       <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div><div class="ver">Version ${VERSION} · build ${BUILD}</div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
@@ -2159,7 +2158,7 @@ function openMenu(page) {
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + AUTO[phys].name : PHYS[physPref].name}</span></button>
+      <button id="set-phys">Quality<span>${physPref === 'auto' ? 'Auto · ' : ''}${wqName()}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
@@ -2235,10 +2234,10 @@ function openMenu(page) {
     try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
   m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
-  m.querySelector('#set-phys').onclick = () => {   // Auto -> Potato -> ... -> Monster -> Auto: from the safest up
+  m.querySelector('#set-phys').onclick = () => {   // Auto -> Low 2px 30fps -> ... -> Monster -> Auto: from the safest up
     physPref = physPref === 'auto' ? PHYS.length - 1 : physPref <= P_MENU ? 'auto' : physPref - 1;
     if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; }
-    try { LS.setItem('eddy-wq', physPref); } catch (e) {}
+    try { LS.setItem('eddy-ql', physPref); } catch (e) {}
     perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
@@ -4282,8 +4281,8 @@ function simStep() {
       const leak = g.leak !== undefined ? g.leak : CFG.LEAK;
       const f0 = g.fill;
       g.fill = Math.max(0, g.fill + (Math.min(gain / (g.cap || 1), leak + (g.rate || CFG.RATE)) - leak) * measureAcc);
-      if (L.tut && strokes <= L.par && L.tut.some(s => s.k === 'more') && !tutDone.has('more')) g.fill = Math.min(g.fill, .9);   // "more than par swipes" first: filled with 4, the steps broke (Marius, 8 Dec)
       if (L.tut && !L.hold && !L.tutAtEnd && !tutPre()) g.fill = Math.min(g.fill, .9);
+      if (L.tut && strokes <= L.par && L.tut.some(s => s.k === 'more') && !tutDone.has('more')) g.fill = Math.min(g.fill, .9);   // "more than par swipes" first: filled with 4, the steps broke (Marius, 8 Dec)
       if (L.showcase) g.fill = Math.min(g.fill, .9);   // a showcase never finishes: its rings stay on show   // a lesson ring waits for the earlier steps before it can finish
       if (g.fill > f0) { anyFill = true; lastFillT = levelTime; }
       if (L.hold) {   // pools must all be full at the same moment; a full pool keeps leaking until then
@@ -4312,7 +4311,7 @@ let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perf
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
   tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqh', '{}'); } catch (e) {}
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-ql', 'auto'); LS.setItem('eddy-wqh', '{}'); } catch (e) {}
   perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
@@ -4405,7 +4404,7 @@ const PERF_ROWS = [
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['ipc', 'Ink px per cell', TUNE.ipc, v => (v === null ? 'auto · ' : '') + dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h],
-  ['phys', 'Water detail', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => v === 'auto' ? 'auto · ' + wqName() : PHYS[v].name],
+  ['phys', 'Quality', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => v === 'auto' ? 'auto · ' + wqName() : PHYS[v].tag],
   ['gfx', 'Graphics: glow, dots, pixel ratio', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -4454,7 +4453,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-wq', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-ql', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live

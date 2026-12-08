@@ -221,7 +221,8 @@ Object.assign(DE, {
 "Tap the dot to lock the aim": "Tipp auf den Punkt, um die Richtung festzustellen",
 "Drag the dot: now only the strength changes, the aim stays": "Zieh den Punkt: Jetzt ändert sich nur die Stärke, die Richtung bleibt",
 "Tap the dot again to unlock it": "Tipp nochmal auf den Punkt, um sie zu lösen",
-"Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder."
+"Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder.",
+"Quality": "Qualität", "look, sound, graphics, quality": "Look, Ton, Grafik, Qualität"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
