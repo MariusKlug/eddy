@@ -80,7 +80,7 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -334,7 +334,7 @@ const P = {
      neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
      with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
-  flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm;
+  flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
     ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
@@ -368,13 +368,14 @@ const P = {
         X+=D; T-=tb; }
       return (X0-X)/ka; }
     vec4 lim(vec4 m, vec4 z, vec4 n){ vec4 a=z-m, b=n-z; return step(0.,a*b)*sign(a)*min(abs(a+b)*.5,2.*min(abs(a),abs(b))); }
+    vec4 tq(sampler2D T, ivec2 z){ vec4 v=texelFetch(T,z,0); if(uW==1) v.a=1.; return v; }   // the step's first pass carries even water in alpha (kscale)
     vec4 flux(sampler2D T, ivec2 p, ivec2 e, float c){ if(c==0.) return vec4(0.);   /* the ink that crosses that edge in one step: whole pixels upstream, then a slice of the next with its slope (limited, so no new peaks); a wall ends the reach */
       ivec2 d=c>0.?-e:e, z=c>0.?p-e:p; float a=abs(c), f=fract(a); vec4 F=vec4(0.);
-      for(int i=0;i<64;i++){ if(float(i)>=floor(a)) break;   /* swipes move the water up to 44 pixels per step (measured); 8 held the ink back */ if(sol(z)) return sign(c)*F; F+=texelFetch(T,z,0); z+=d; }
+      for(int i=0;i<64;i++){ if(float(i)>=floor(a)) break;   /* swipes move the water up to 44 pixels per step (measured); 8 held the ink back */ if(sol(z)) return sign(c)*F; F+=tq(T,z); z+=d; }
       if(sol(z)) return sign(c)*F;
-      vec4 Q=texelFetch(T,z,0), m=sol(z-e)?Q:texelFetch(T,z-e,0), n=sol(z+e)?Q:texelFetch(T,z+e,0);
+      vec4 Q=tq(T,z), m=sol(z-e)?Q:tq(T,z-e), n=sol(z+e)?Q:tq(T,z+e);
       return sign(c)*(F+f*(Q+sign(c)*lim(m,Q,n)*(1.-f)*.5)); }
-    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=texelFetch(uQ,p,0);
+    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=tq(uQ,p);
       if(sol(p)){ fragColor=Q; return; }
       ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
       fragColor=vec4(sr(r.rgb),r.a); }`),
@@ -387,8 +388,14 @@ const P = {
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
         if(!sol(n)) acc+=min(.1*min(N,1.),K*1.5*N*(wc+w(n)))*(texture(uT,n).rgb-c.rgb); }   /* N: a trade spreads ink by share × distance², so with bigger pixels a smaller share keeps the world spread; and with the next pixel: trading only one cell away never touches a pattern that repeats every cell, and the carried ink leaves one at the cell edges (one axis at a time), which then was all the detail left in a mixed eddy */
       fragColor=vec4(sr(c.rgb+acc),c.a); }`),   /* swirling water mixes the ink: where the water spins fast, ink trades with its neighbours (one water cell away) in both directions alike, so the amount stays exact while eddies fill in and colours blend; all shares add up to at most 1, so ink never goes negative */
-  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn;
+  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn; uniform int uWc;
     void main(){ vec4 r=texture(uT,vUv);
+      if(uWc>0){ ivec2 p=ivec2(gl_FragCoord.xy), S=textureSize(uT,0); int h=uWc/2; float s=0., w=0.;
+        for(int j=-h;j<=h;j++) for(int i=-h;i<=h;i++){ float k=(uWc%2==0&&abs(i)==h?.5:1.)*(uWc%2==0&&abs(j)==h?.5:1.); s+=k*texelFetch(uT,clamp(p+ivec2(i,j),ivec2(0),S-1),0).a; w+=k; }
+        if(r.a>1e-3) r.rgb*=s/w/r.a; }
+      /* the ink is carried one axis at a time, and the first pass's squeeze jumps at the other axis's cell edges, so the second pass leaves a pattern
+         repeating every water cell (hatching in fast swirls, squares in the ring's celebration). Even water carried along in alpha gets the same error;
+         its mean over one cell keeps the real squeeze, so ink × that mean / the water removes the pattern. Even ink, Around: 0.91% → 0.20% (8 Dec) */
       r/=1.+diss*dt;
       float q=0.; for(int i=0;i<12;i++){ if(i>=nDrn) break; vec2 p=vUv-drn[i].xy; p.x*=aspectRatio; q+=max(-drn[i].w*exp(-dot(p,p)/drn[i].z),0.); } r/=1.+q*dt;   // a drain or a ring's pull takes the ink in the water it swallows
       for(int i=0;i<12;i++){ if(i>=nSinks) break; vec2 p=vUv-sinks[i].xy; p.x*=aspectRatio;
@@ -1226,12 +1233,12 @@ function step(dt) {
     const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
     const ns = tune.isub ?? 1; gl.uniform2i(P.flux.u.uN, f.w, f.h); gl.uniform1f(P.flux.u.dt, dt / ns); gl.uniform1f(P.flux.u.uSm, tune.ifs === false ? 0 : 1);
     for (let s = 0; s < ns; s++) {   /* splitting into axes errs by how far the water moves per step: fast swirl cores got dark stars and bands along the cell edges (6 Dec) */
-      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); blit(f.A);
-      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); blit(dye.write); dye.swap(); }
+      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); gl.uniform1i(P.flux.u.uW, s === 0 && tune.iwc !== false ? 1 : 0); blit(f.A);
+      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); gl.uniform1i(P.flux.u.uW, 0); blit(dye.write); dye.swap(); }
     }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     if (on('fade')) {
-    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1i(P.kscale.u.uWc, tune.iwc !== false && on('carry') ? Math.round(dye.read.w / vel.read.w) : 0); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
     }
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
@@ -4416,6 +4423,7 @@ const WATER_ROWS = [
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['isub', 'Ink: substeps', TUNE.isub, v => (v ?? 1) + (v === null ? ' · default' : '')],
   ['ifs', 'Ink: smooth flow', TUNE.ifs, v => v === false ? 'off' : 'on · default'],
+  ['iwc', 'Ink: even out cell pattern', TUNE.iwc, v => v === false ? 'off' : 'on · default'],
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 6) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? curlNow()) + (v === null ? ' · default' : '')],
