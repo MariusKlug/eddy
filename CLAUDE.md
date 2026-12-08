@@ -108,6 +108,21 @@ Drains and ring pulls behave like the original: no local compensation, and they 
 - **Walls (0.6.30):** the ink's walls are the water's cells (`sol()` in `flux` and `tmix` samples the mask at the cell centre, like the water's `S()`). Until 0.6.29 the ink used the pixel mask: pixels open in a cell the water calls solid got no flow and held stuck or empty dots, and the cells' staircase flow piled ink against the smooth pixel rim, so obstacles showed cell-sized squares in fast flow and when surrounded by ink (Marius, 7 Dec). The mask's G channel holds the walls as drawn, grown by .71 × (px per cell − 1) + 2.5 ink px (the staircase's reach plus the display's slope taps; ~.09 world units on High, ~.15 on Low), used by the display and the dots. R stays exact for the water and `solidAt`.
 - **Corners:** the tank's corners are rounded to 1 world unit (was .35) in `buildMask`, so less ink gets stuck (Marius, 5 Dec).
 
+### Step structure (perf audit, 8 Dec)
+
+- `cellT` (cells-sized RGBA8): r solid and g wall flag (the mask at each cell's centre) and b the swirl boost's wall reach, baked by `bakeCell` once per mask; a the moving shapes and finger sticks, written by `P.cellDyn` once per step (colour mask a only). The cell passes and `sol()` read it instead of the ink-sized mask or `dynSd`.
+- Ink carry: `P.flux` writes each pixel edge's ink into `fluxT.E`, `P.fluxU` adds and subtracts it, so every edge is traced once.
+- Pressure start: the `uPs` uniform scales the old pressure in the first Jacobi pass (.8 water, 0 unsqueeze) instead of a separate pass and clears.
+- Splats and forces are queued (`dyeQ`, `velQ`, 16 per pass) and drawn in one pass each by `flushDye`/`flushVel` at the end of `applyForces`; `paddle()` flushes the water first. Not bit-exact: the water no longer rounds to half floats between ops.
+- Perf window row "Discard old pixels per pass" (`tune.inv`, off): `invalidateFramebuffer` before each pass, for tiled phone GPUs. Desktop (ANGLE D3D11) whole step .177 → .272 ms; phones unmeasured.
+- Tried and dropped (bit-exact, no measurable change): skipping `tmix`'s cell reads for neighbours in the same cell, and caching the cell along the carry's walk. `kscale`'s 25 alpha taps cost nothing measurable either (even out cell pattern on vs off). Reads of small cached textures are nearly free; the cost is in ink-sized reads and passes.
+- S24+ per step before 0.6.34 (Marius's measure): solver 2.56, unsqueeze .85, carry 7.08, fade .27, swirls mix .81, colour mix .36, dots .16, picture 1.68 ms. An ink-sized pass costs ~.2 to .27 ms there, a cell pass ~.08.
+- Checks: `eq` runs (240 scripted steps, ink and water read back) against a build saved before the change; bit-exact means max diff 0. SwiftShader shows pass and read-count savings (shape bake: Everything solver 102 → 21 ms) but not cache effects, and its noise is ±15%.
+
+### Power meter (tools levels)
+
+The number left of the star bar is the score (the average power while ink fills the ring, "–" before), always what the bar shows. The power right now is a hook (triangle plus a line through the bar, `#pwnow`, 16 px wide so the tutorial spot can target it) in the colour of the zone it would score if kept up, without a number (B2, Marius 8 Dec: one number only; revisit if players ask for the number). It jumps to each new value (the meter's HTML is rebuilt). The Stars help opens with the `snow` animation of it; "While you play" and Stars for power's finish spot explain it. Swipe levels are unchanged.
+
 ### Look defaults
 
 Constants `inkDef`, `fadeDef`, `spanDef`, `mixDef` (Marius, 4 Dec): 1× ink, curve stretch 3, swirl mixing on; 15%/s fade since 6.11 (was 7%, Marius 6 Dec) in both swirl modes (0.6.23 had 13% for Magical; Marius 7 Dec: more fade only means less ink on the board, keep it constant and balance the drains and pumps instead). Adjustable by hand. All bot results and level checks below were made at fade 7% with classic swipes. In the Lab, `setPal` multiplies the stretch by the ink setting, so more ink fills faster but looks the same (Marius, 5 Dec). The stored curve carries a `v9` flag; bump it to push a new default stretch onto saved curves.
