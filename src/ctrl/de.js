@@ -215,7 +215,11 @@ Object.assign(DE, {
 "The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.": "Das Wasser kann auf zwei Arten wirbeln. <b>Realistisch</b> verhält sich wie echtes Wasser. <b>Magisch</b> lässt größere Wirbel wachsen, die die Tinte länger halten. Wisch durchs Wasser, probier beide aus und behalte, was dir gefällt. Mit dem Look-Knopf kannst du es jederzeit ändern.",
 "A better view": "Freie Sicht",
 "Tap the <b>eye</b> to hide the controls and see only the water. Tap it again to bring them back.": "Tipp aufs <b>Auge</b>, um die Bedienelemente auszublenden und nur das Wasser zu sehen. Tipp nochmal, um sie zurückzuholen.",
-"Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.": "Richtung gesperrt: Ziehen am Punkt ändert nur die Stärke. Tipp nochmal auf den Punkt zum Entsperren."
+"Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.": "Richtung gesperrt: Ziehen am Punkt ändert nur die Stärke. Tipp nochmal auf den Punkt zum Entsperren.",
+"Tap the dot to lock the aim": "Tipp auf den Punkt, um die Richtung festzustellen",
+"Drag the dot: now only the strength changes, the aim stays": "Zieh den Punkt: Jetzt ändert sich nur die Stärke, die Richtung bleibt",
+"Tap the dot again to unlock it": "Tipp nochmal auf den Punkt, um sie zu lösen",
+"Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

@@ -3018,7 +3018,7 @@ ui.addEventListener('pointermove', e => {
         q.aimed = true; if (t.lock) q.turned = true;
         const da = t.alock ? (p.x - t.x) * Math.cos(t.a) + (p.y - t.y) * Math.sin(t.a) : d;   // aim locked: only the finger's reach along the pump's line counts
         if (!t.lock) t.p = Math.round(Math.max(.3, Math.min(2, t.type !== 'pump' ? (d - RING0) / RING_K : (da - AIM0) / AIM_K)) * 20) / 20;   // 5% steps
-        { const a = Math.atan2(p.y - t.y, p.x - t.x); if (t.tsA0 === undefined) t.tsA0 = a, t.tsP0 = t.p; t.tsTurn = Math.max(t.tsTurn || 0, Math.abs(Math.atan2(Math.sin(a - t.tsA0), Math.cos(a - t.tsA0)))); if (!t.lock) t.tsPow = Math.max(t.tsPow || 0, Math.abs(t.p - t.tsP0)); if (t.lock) t.tsLockTurn = Math.max(t.tsLockTurn || 0, Math.abs(Math.atan2(Math.sin(a - (t.tsLA0 ??= a)), Math.cos(a - t.tsLA0)))); }
+        { const a = Math.atan2(p.y - t.y, p.x - t.x); if (t.tsA0 === undefined) t.tsA0 = a, t.tsP0 = t.p; t.tsTurn = Math.max(t.tsTurn || 0, Math.abs(Math.atan2(Math.sin(a - t.tsA0), Math.cos(a - t.tsA0)))); if (!t.lock) t.tsPow = Math.max(t.tsPow || 0, Math.abs(t.p - t.tsP0)); if (t.lock) t.tsLockTurn = Math.max(t.tsLockTurn || 0, Math.abs(Math.atan2(Math.sin(a - (t.tsLA0 ??= a)), Math.cos(a - t.tsLA0)))); if (t.alock) t.tsALPow = Math.max(t.tsALPow || 0, Math.abs(t.p - (t.tsALP0 ??= t.p))); }
         t.showP = 2;
         if (Math.abs(t.p - (t.pTick || 0)) > .09) { t.pTick = t.p; Snd.tick(Math.round(t.p * 3), .45); }
         else if (Math.abs(t.a - (t.aTick || 0)) > .4) { t.aTick = t.a; Snd.tick(3, .3); }
@@ -3066,6 +3066,7 @@ function up(e) {
   if (q.mode === 'tool') {
     if (q.fresh) tutMark('qplace2'); if (q.fresh && q.aimed) tutMark('qplace');
     else if (q.part === 'aim' && q.aimed && !q.tool.alock) { const t = q.tool; if (t.lock) { if ((t.tsLockTurn || 0) > .35) tutMark('qturnL'); } else { tutMark('qturnU'); if ((t.tsTurn || 0) > .8 && (t.tsPow || 0) > .5) tutMark('qdot'); } }   // qdot: turned it and changed its strength, in one drag or several
+    else if (q.part === 'aim' && q.aimed && (q.tool.tsALPow || 0) > .3) tutMark('qpowL');
     if (q.part === 'body' && q.moved && !q.removed) tutMark('qmove'); if (q.removed) tutMark('qhold'); }
   if (q.mode === 'tool' && q.moved && !q.fresh) st0().edits++;
   if (q.aimed) { aimDrags++; if (aimDrags >= 3) markHint('aim'); if (q.turned) markHint('turn'); if (aimDrags > 6) markHint('strength'); }
@@ -3077,7 +3078,7 @@ function up(e) {
     dropHint(t.lock ? 'Strength locked: dragging the dot only turns it. Tap again to unlock, long-press to pick it up.' : 'Unlocked.', true);
   }
   if (q.mode === 'tool' && !q.moved && !q.fresh && q.part === 'aim' && q.tool.type === 'pump' && performance.now() - q.dn < 300) {   // tap the dot: lock or unlock the aim (Marius, 7 Dec), the mirror of the strength lock
-    const t = q.tool; t.alock = !t.alock; t.showP = 1.8; if (t.alock) delete t.lock; else delete t.alock; Snd.tick(t.alock ? 7 : 3, .6);
+    const t = q.tool; t.alock = !t.alock; t.showP = 1.8; if (t.alock) { delete t.lock; tutMark('qalock'); } else { delete t.alock; tutMark('qaunlock'); } Snd.tick(t.alock ? 7 : 3, .6);
     dropHint(t.alock ? 'Aim locked: dragging the dot only changes the strength. Tap the dot again to unlock.' : 'Unlocked.', true);
   }
   if (q.removed) { st0().edits++; markHint('remove'); }
@@ -3646,7 +3647,7 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
   }
   return null;
 }
-const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'place', 'strength', 'move', 'hold', 'qlock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
+const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'place', 'strength', 'move', 'hold', 'qlock', 'qalock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
 function toolAnim(kind, T, W, H) {   // draws one frame and returns where the finger is: [x, y, visible, pressed]
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => ease((t - a) / (b - a));
   if (GOAL_ANIMS[kind]) return goalAnim(kind, T, W, H);
@@ -3688,6 +3689,11 @@ function toolAnim(kind, T, W, H) {   // draws one frame and returns where the fi
     const t = T % 5, lock = t > .8, a = t < 1.6 ? .3 : .3 + .8 * Math.sin(seg(t, 1.8, 4.2) * 3.14), x = 50, y = 85, [hx, hy] = dotAt(x, y, a, 1);
     drawPumpQ(x, y, a, 1, u, T, hx, hy, lock, 1);
     return t < 1.2 ? [x, y, t > .3 ? 1 : 0, t > .5 && t < .9 ? 1 : 0] : [hx, hy, t > 1.5 && t < 4.4 ? 1 : 0, 1];
+  }
+  if (kind === 'qalock') {   // tap the dot: the aim locks (gold ring round the dot); dragging the dot then only changes the strength
+    const t = T % 5, alock = t > .8, p = t < 1.6 ? 1 : 1 + .8 * Math.sin(seg(t, 1.8, 4.2) * 6.283), x = 90, y = 85, [hx, hy] = dotAt(x, y, .4, p);
+    drawPumpQ(x, y, .4, p, u, T, hx, hy, false, 1, alock);
+    return [hx, hy, t > .3 && t < 4.4 ? 1 : 0, (t > .5 && t < .9) || (t > 1.5 && t < 4.4) ? 1 : 0];
   }
   return null;
 }
