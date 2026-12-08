@@ -249,8 +249,8 @@ function ensureMac() {
 let fluxT = null;   // the carried ink after its first axis, in full precision where the phone can
 function ensureFlux() {
   const w = dye.read.w, h = dye.read.h; if (fluxT && fluxT.w === w && fluxT.h === h) return fluxT;
-  if (fluxT) { gl.deleteTexture(fluxT.A.tex); gl.deleteFramebuffer(fluxT.A.fbo); allTargets = allTargets.filter(o => o !== fluxT.A); }
-  fluxT = { w, h, A: fbo(w, h, [PFMT[0], PFMT[1]], PFMT[2], gl.NEAREST) };
+  if (fluxT) for (const o of [fluxT.A, fluxT.E]) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); allTargets = allTargets.filter(x => x !== o); }
+  fluxT = { w, h, A: fbo(w, h, [PFMT[0], PFMT[1]], PFMT[2], gl.NEAREST), E: fbo(w, h, [PFMT[0], PFMT[1]], PFMT[2], gl.NEAREST) };   // E: each pixel edge's ink (P.flux)
   return fluxT;
 }
 let HALF_TR = -1;   /* 1 if this phone's half-precision writes cut towards zero (see SR). Measured once: write 1 + 0.75 of a rounding step, read back */
@@ -280,7 +280,7 @@ float dynSd(vec2 uv, out vec2 ov){ ov=vec2(0.); float best=1e3; if(nDyn==0) retu
     if(sd<best){ best=sd; ov=(vec2(-dB[i].y*d.y,dB[i].y*d.x)+dB[i].zw)*kC; } }
   return best; }
 `;
-const SOLID = DYN + `float S(vec2 uv){ vec2 o; return max(step(.5, texture(uMask, uv).r), step(dynSd(uv,o),0.)); }\n`;
+const SOLID = DYN + `uniform sampler2D uCell; float S(vec2 uv){ vec2 o; return max(texture(uCell,uv).r, step(dynSd(uv,o),0.)); }\n`;   // uCell: bakeCell
 // region effects (filters, converters, thick water): rects (w>=0) or circles (w<0), in world units
 const FX = `uniform vec4 fA[8]; uniform vec4 fB[8]; uniform int nF; uniform float dt;
 float inR(vec2 w,int i){ vec2 d=w-fA[i].xy; if(fA[i].w<0.) return 1.-smoothstep(fA[i].z-.12,fA[i].z,length(d));
@@ -300,51 +300,12 @@ const CAM = `uniform vec2 uScreen; uniform vec4 uCam; uniform vec3 uDom;
 vec2 worldUv(vec2 sUv){ float px=sUv.x*uScreen.x; float pyTop=(1.-sUv.y)*uScreen.y;
   float x=uCam.x+(px-uScreen.x*.5)/uCam.z; float y=uCam.y-(pyTop-uCam.w)/uCam.z;
   return vec2((x+uDom.x)/uDom.y,(y+uDom.x)/uDom.z); }\n`;
-try { const di = gl.getExtension('WEBGL_debug_renderer_info'); DEVICE.gpu = (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''; DEVICE.gpu = DEVICE.gpu.replace(/^ANGLE \((.*)\)$/, '$1').replace(/\s*\(TM\)/g, '').slice(0, 60); } catch (e) {}
-const P = {
-  spread: program(`uniform sampler2D uTexture; uniform vec2 texel; uniform float k; uniform float r;
-    vec3 at(vec2 o){ return texture(uTexture,vUv+o*texel*r).rgb; }
-    void main(){ vec3 c=texture(uTexture,vUv).rgb, n=c+at(vec2(1,0))+at(vec2(-1,0))+at(vec2(0,1))+at(vec2(0,-1))+at(vec2(.7071,.7071))+at(vec2(-.7071,.7071))+at(vec2(.7071,-.7071))+at(vec2(-.7071,-.7071));
-      float a=c.r+c.g+c.b, b=n.r+n.g+n.b;
-      if(a<1e-5||b<1e-5){ fragColor=vec4(c,1.); return; }
-      fragColor = vec4(sr(a*mix(c/a,n/b,k)),1.); }`),   // only the colour blends with the ink around it: every spot keeps its own amount, so the swirls stay sharp   // ink spreads a little into its neighbours: thin stripes of two colours blend, big swirls stay
-  visc: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float k;
-    vec2 at(vec2 p){ return texture(uMask,p).r>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1. ? vec2(0.) : texture(uVelocity,p).xy; }
-    void main(){ vec2 v=texture(uVelocity,vUv).xy; fragColor=vec4(mix(v,.25*(at(vL)+at(vR)+at(vT)+at(vB)),k),0.,1.); }`),   /* viscosity: each cell's speed moves towards its neighbours' (walls count as still), so small eddies and sharp shears die first */
-  /* the ink's own flow, on the edges between the water's cells. Blending the water's speeds between two cells lets the ink feel a squeeze
-     the pressure step never sees (it measures across two cells): two cells pushing towards each other pile ink up in the gap between them.
-     Here each edge gets the average of its two cells, then a few balancing passes remove exactly that close-range squeeze; wide flows are left as the water has them */
-  macF: program(`uniform sampler2D uVelocity; uniform sampler2D uMask;` + SOLID + `
-    void main(){ vec2 C=texture(uVelocity,vUv).xy, o; float sC=S(vUv), u, v;
-      if(sC>.5||vR.x>1.||S(vR)>.5) u=(dynSd(vUv,o)<0.||dynSd(vR,o)<0.)?o.x:0.; else u=.5*(C.x+texture(uVelocity,vR).x);
-      if(sC>.5||vT.y>1.||S(vT)>.5) v=(dynSd(vUv,o)<0.||dynSd(vT,o)<0.)?o.y:0.; else v=.5*(C.y+texture(uVelocity,vT).y);
-      float m=texture(uMask,vUv).r;   /* z, w: 1 where the edge is a wall for the ink (P.flux), level shapes excluded: the ink moves with them */
-      fragColor=vec4(u,v,float(m>.5||vR.x>1.||texture(uMask,vR).r>.5),float(m>.5||vT.y>1.||texture(uMask,vT).r>.5)); }`),
-  macDiv: program(`uniform sampler2D uF; uniform sampler2D uMask; uniform float aspectRatio; uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
-    float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }   /* drains and springs: the water is meant to vanish or appear there */
-    void main(){ if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; } vec2 F=texture(uF,vUv).xy;
-      float L=vL.x<0.?0.:texture(uF,vL).x, B=vB.y<0.?0.:texture(uF,vB).y;
-      fragColor=vec4(F.x-L+F.y-B-srcAt(),0.,0.,1.); }`),
-  macCorr: program(`uniform sampler2D uF; uniform sampler2D uP; uniform sampler2D uMask;` + SOLID + `
-    void main(){ vec4 F=texture(uF,vUv); float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
-      if(!(sC>.5||vR.x>1.||S(vR)>.5)) F.x-=texture(uP,vR).x-C;
-      if(!(sC>.5||vT.y>1.||S(vT)>.5)) F.y-=texture(uP,vT).x-C;
-      fragColor=F; }`),
-  /* ink carried across the pixel edges: whatever leaves one pixel enters its neighbour, so ink is kept exactly, and even ink stays even wherever the edge flow
-     neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
-     and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
-     with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
-  /* each water edge's flow and the slopes of the profile across its axis, once per step: computed per ink pixel they were 3 edge-flow reads per V() and 6 per
-     corr(), and the ink carry cost 5.8 to 7.1 ms per step on the S24+ at 640x1240 (8 Dec; 0.6.14 had ~1.45 ms) */
-  slope: program(`uniform sampler2D uF; uniform int ax;
-    vec2 fe(ivec2 T, ivec2 e){ ivec2 N=textureSize(uF,0); if(T.x<0 || T.y<0 || T.x>=N.x || T.y>=N.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
-    void main(){ ivec2 T=ivec2(gl_FragCoord.xy), e=ax==0?ivec2(1,0):ivec2(0,1), o=e.yx; vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e);
-      fragColor=u.y>.5 ? vec4(0.) : vec4(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x,0.); }`),   // flow, slopes below and above
-  flux: program(`uniform sampler2D uQ; uniform sampler2D uS; uniform sampler2D uSo; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
+// the ink carry (P.flux, P.fluxU)
+const FLUX = `uniform sampler2D uQ; uniform sampler2D uS; uniform sampler2D uSo; uniform sampler2D uCell; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
     ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
-    bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p/NP)+.5)/vec2(FN)).r>.5; }
+    bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texelFetch(uCell,p/NP,0).g>.5; }
     /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
        slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
        flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec).
@@ -380,14 +341,64 @@ const P = {
       if(sol(z)) return sign(c)*F;
       vec4 Q=tq(T,z), m=sol(z-e)?Q:tq(T,z-e), n=sol(z+e)?Q:tq(T,z+e);
       return sign(c)*(F+f*(Q+sign(c)*lim(m,Q,n)*(1.-f)*.5)); }
-    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uS,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=tq(uQ,p);
+    void fluxInit(){ FN=textureSize(uS,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); }
+`;
+try { const di = gl.getExtension('WEBGL_debug_renderer_info'); DEVICE.gpu = (di ? gl.getParameter(di.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) || ''; DEVICE.gpu = DEVICE.gpu.replace(/^ANGLE \((.*)\)$/, '$1').replace(/\s*\(TM\)/g, '').slice(0, 60); } catch (e) {}
+const P = {
+  spread: program(`uniform sampler2D uTexture; uniform vec2 texel; uniform float k; uniform float r;
+    vec3 at(vec2 o){ return texture(uTexture,vUv+o*texel*r).rgb; }
+    void main(){ vec3 c=texture(uTexture,vUv).rgb, n=c+at(vec2(1,0))+at(vec2(-1,0))+at(vec2(0,1))+at(vec2(0,-1))+at(vec2(.7071,.7071))+at(vec2(-.7071,.7071))+at(vec2(.7071,-.7071))+at(vec2(-.7071,-.7071));
+      float a=c.r+c.g+c.b, b=n.r+n.g+n.b;
+      if(a<1e-5||b<1e-5){ fragColor=vec4(c,1.); return; }
+      fragColor = vec4(sr(a*mix(c/a,n/b,k)),1.); }`),   // only the colour blends with the ink around it: every spot keeps its own amount, so the swirls stay sharp   // ink spreads a little into its neighbours: thin stripes of two colours blend, big swirls stay
+  visc: program(`uniform sampler2D uVelocity; uniform sampler2D uCell; uniform float k;
+    vec2 at(vec2 p){ return texture(uCell,p).g>.5 || p.x<0. || p.y<0. || p.x>1. || p.y>1. ? vec2(0.) : texture(uVelocity,p).xy; }
+    void main(){ vec2 v=texture(uVelocity,vUv).xy; fragColor=vec4(mix(v,.25*(at(vL)+at(vR)+at(vT)+at(vB)),k),0.,1.); }`),   /* viscosity: each cell's speed moves towards its neighbours' (walls count as still), so small eddies and sharp shears die first */
+  /* the ink's own flow, on the edges between the water's cells. Blending the water's speeds between two cells lets the ink feel a squeeze
+     the pressure step never sees (it measures across two cells): two cells pushing towards each other pile ink up in the gap between them.
+     Here each edge gets the average of its two cells, then a few balancing passes remove exactly that close-range squeeze; wide flows are left as the water has them */
+  macF: program(`uniform sampler2D uVelocity;` + SOLID + `
+    void main(){ vec2 C=texture(uVelocity,vUv).xy, o; float sC=S(vUv), u, v;
+      if(sC>.5||vR.x>1.||S(vR)>.5) u=(dynSd(vUv,o)<0.||dynSd(vR,o)<0.)?o.x:0.; else u=.5*(C.x+texture(uVelocity,vR).x);
+      if(sC>.5||vT.y>1.||S(vT)>.5) v=(dynSd(vUv,o)<0.||dynSd(vT,o)<0.)?o.y:0.; else v=.5*(C.y+texture(uVelocity,vT).y);
+      float m=texture(uCell,vUv).g;   /* z, w: 1 where the edge is a wall for the ink (P.flux), level shapes excluded: the ink moves with them */
+      fragColor=vec4(u,v,float(m>.5||vR.x>1.||texture(uCell,vR).g>.5),float(m>.5||vT.y>1.||texture(uCell,vT).g>.5)); }`),
+  macDiv: program(`uniform sampler2D uF; uniform float aspectRatio; uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
+    float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }   /* drains and springs: the water is meant to vanish or appear there */
+    void main(){ if(S(vUv)>.5){ fragColor=vec4(0.,0.,0.,1.); return; } vec2 F=texture(uF,vUv).xy;
+      float L=vL.x<0.?0.:texture(uF,vL).x, B=vB.y<0.?0.:texture(uF,vB).y;
+      fragColor=vec4(F.x-L+F.y-B-srcAt(),0.,0.,1.); }`),
+  macCorr: program(`uniform sampler2D uF; uniform sampler2D uP;` + SOLID + `
+    void main(){ vec4 F=texture(uF,vUv); float C=texture(uP,vUv).x; vec2 o; float sC=S(vUv);
+      if(!(sC>.5||vR.x>1.||S(vR)>.5)) F.x-=texture(uP,vR).x-C;
+      if(!(sC>.5||vT.y>1.||S(vT)>.5)) F.y-=texture(uP,vT).x-C;
+      fragColor=F; }`),
+  /* ink carried across the pixel edges: whatever leaves one pixel enters its neighbour, so ink is kept exactly, and even ink stays even wherever the edge flow
+     neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
+     and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
+     with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
+  /* each water edge's flow and the slopes of the profile across its axis, once per step: computed per ink pixel they were 3 edge-flow reads per V() and 6 per
+     corr(), and the ink carry cost 5.8 to 7.1 ms per step on the S24+ at 640x1240 (8 Dec; 0.6.14 had ~1.45 ms) */
+  slope: program(`uniform sampler2D uF; uniform int ax;
+    vec2 fe(ivec2 T, ivec2 e){ ivec2 N=textureSize(uF,0); if(T.x<0 || T.y<0 || T.x>=N.x || T.y>=N.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
+    void main(){ ivec2 T=ivec2(gl_FragCoord.xy), e=ax==0?ivec2(1,0):ivec2(0,1), o=e.yx; vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e);
+      fragColor=u.y>.5 ? vec4(0.) : vec4(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x,0.); }`),   // flow, slopes below and above
+  flux: program(FLUX + `void main(){ ivec2 p=ivec2(gl_FragCoord.xy); fluxInit(); ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); fragColor=flux(uQ,p,e,cou(p,e)); }`),
+  fluxU: program(FLUX + `uniform sampler2D uE;   /* each edge's ink from P.flux: computed per pixel, every edge was traced twice, once for each pixel beside it */
+    vec4 E(ivec2 q){ return q.x>=uN.x || q.y>=uN.y ? vec4(0.) : texelFetch(uE,q,0); }
+    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); fluxInit(); vec4 Q=tq(uQ,p);
       if(sol(p)){ fragColor=Q; return; }
-      ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
+      ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+E(p)-E(p+e);
       fragColor=vec4(sr(r.rgb),r.a); }`),
   blendCal: program(`uniform vec4 c; void main(){ fragColor=c; }`),
-  tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uMask; uniform vec2 texel; uniform float R; uniform float K; uniform float N;
+  cellMask: program(`uniform sampler2D uMask; uniform vec3 uW; uniform float wd;   // bakeCell; b: P.vorticity's wall reach
+    void main(){ float r=texture(uMask,vUv).r, n=0.;
+      for(int k=4;k>=1;k--){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
+        if(max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.))>=.5) n=float(k); } }
+      fragColor=vec4(step(.5,r),float(r>.5),n*.25,1.); }`),
+  tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uCell; uniform vec2 texel; uniform float R; uniform float K; uniform float N;
     float w(vec2 p){ return abs(textureLod(uCurl,p,0.).x); }
-    bool sol(vec2 p){ vec2 c=texel*R; return p.x<0. || p.y<0. || p.x>1. || p.y>1. || texture(uMask,(floor(p/c)+.5)*c).r>.5; }   // the water's cells, as in flux
+    bool sol(vec2 p){ vec2 c=texel*R; return p.x<0. || p.y<0. || p.x>1. || p.y>1. || texture(uCell,(floor(p/c)+.5)*c).g>.5; }   // the water's cells, as in flux
     void main(){ vec4 c=texture(uT,vUv); if(sol(vUv)){ fragColor=c; return; } vec3 acc=vec3(0.); float wc=w(vUv);
       for(int i=0;i<4;i++){ vec2 e=(i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1))*texel, q=vUv+e*R, n=vUv+e;
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
@@ -423,7 +434,7 @@ const P = {
   advect: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform vec2 simTexel; uniform float dt; uniform float dissipation;
     void main(){ vec2 v=texture(uVelocity, vUv-dt*texture(uVelocity,vUv).xy*simTexel).xy/(1.+dissipation*dt);   // the water carries its own speed (the ink is carried, see P.flux)
       fragColor=vec4(v*(1.-smoothstep(.35,.65,texture(uMask,vUv).r)),0.,1.); }`),
-  divergence: program(`uniform sampler2D uVelocity; uniform sampler2D uMask; uniform float aspectRatio;
+  divergence: program(`uniform sampler2D uVelocity; uniform float aspectRatio;
     uniform vec4 dsrc[12]; uniform int nD;` + SOLID + `
     float srcAt(){ float src=0.; for(int i=0;i<12;i++){ if(i>=nD) break; vec2 p=vUv-dsrc[i].xy; p.x*=aspectRatio; src+=dsrc[i].w*exp(-dot(p,p)/dsrc[i].z); } return src; }
     void main(){ vec2 o;
@@ -444,10 +455,9 @@ const P = {
       fragColor=vec4(s/w0,0.,0.,1.); }`),
   mref: program(`uniform sampler2D uT;   // "measure"'s fixed test drawing: its time tracks the chip's clock, whatever the settings
     void main(){ vec4 c=texture(uT,vUv); float s=c.x; for(int i=0;i<128;i++) s=sin(s*1.3+vUv.x*float(i)); fragColor=c+vec4(s,0.,0.,0.); }`),
-  vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uMask; uniform float curl; uniform float dt; uniform float cs; uniform float gs; uniform float wd;
-    float wallFade(){ vec2 o; float r=min(dynSd(vUv,o),wd);   /* boost fades from none at a wall or level shape to full at distance wd (world units): walls found by looking 16 ways at 4 distances */
-      for(int k=1;k<=4;k++){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
-        float s=max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.)); r=min(r,mix(1e3,rr,step(.5,s))); } }
+  vorticity: program(DYN + `uniform vec2 vTex; uniform sampler2D uVelocity; uniform sampler2D uCurl; uniform sampler2D uCell; uniform float curl; uniform float dt; uniform float cs; uniform float gs; uniform float wd;
+    float wallFade(){ vec2 o; float r=min(dynSd(vUv,o),wd), k=floor(texture(uCell,vUv).b*4.+.5);   /* boost fades from none at a wall or level shape to full at distance wd (world units): walls found by looking 16 ways at 4 distances, baked (bakeCell) */
+      if(k>0.) r=min(r,wd*k*.25);
       return smoothstep(0.,wd,r); }
     float c0(vec2 q){ return textureLod(uCurl,q,0.).x; }
     float S(vec2 q){ if(cs<.01) return c0(q); vec2 ex=vec2(vTex.x*cs,0.), ey=vec2(0.,vTex.y*cs);
@@ -457,7 +467,7 @@ const P = {
     void main(){ vec2 f=F(vUv);
       if(wd>0.) f*=wallFade();
       vec2 v=texture(uVelocity,vUv).xy+f*dt; fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
-  pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform sampler2D uMask; uniform float uKeep;` + SOLID + `
+  pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform float uKeep;` + SOLID + `
     void main(){ float C=texture(uPressure,vUv).x;
       float L=texture(uPressure,vL).x; float R=texture(uPressure,vR).x; float T=texture(uPressure,vT).x; float B=texture(uPressure,vB).x;
       if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
@@ -1006,7 +1016,7 @@ function buildMask(w, h) {
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, maskTex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, new ImageData(maskData, w, h));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, new ImageData(maskData, w, h)); cellOk = false;
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -1019,6 +1029,16 @@ function solidAt(x, y) {
   return maskData[(my * maskCanvas.width + mx) * 4] > 100;
 }
 function bindMask(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TEXTURE_2D, maskTex); return id; }
+/* the mask read at each water cell's centre, baked once per mask: the ~45 cell passes per step (solver, unsqueeze, ink walls) read the ink-sized mask
+   5 ink px apart, which the phone's texture cache handles badly. r: step(.5, mask) for S(), g: mask > .5 */
+let cellT = null, cellOk = false, cellWd = -1;
+function bakeCell() {
+  if (cwallW() !== cellWd) { cellWd = cwallW(); cellOk = false; }
+  if (cellT && (cellT.w !== vel.w || cellT.h !== vel.h || !allTargets.includes(cellT))) { if (allTargets.includes(cellT)) { gl.deleteTexture(cellT.tex); gl.deleteFramebuffer(cellT.fbo); allTargets = allTargets.filter(o => o !== cellT); } cellT = null; }
+  if (!cellT) { cellT = fbo(vel.w, vel.h, [gl.RGBA8, gl.RGBA], gl.UNSIGNED_BYTE, gl.NEAREST); cellOk = false; }
+  if (!cellOk) { P.cellMask.bind(); gl.uniform1i(P.cellMask.u.uMask, bindMask(0)); setDyn(P.cellMask); gl.uniform1f(P.cellMask.u.wd, cellWd); blit(cellT); cellOk = true; }
+}
+const bindCell = id => cellT.attach(id);
 
 // ================================================================ sim ops
 function splatTo(target, x, y, r, c0, c1, c2) {
@@ -1141,7 +1161,7 @@ let measPart = null;   // "measure" times one part of the step alone
 function step(dt) {
   const on = k => !measPart || measPart === k;
   gl.disable(gl.BLEND);
-  updateDyn();
+  updateDyn(); bakeCell();
   const sr = vel, dl = divList();
   if (on('solver')) {
   P.curl.bind();
@@ -1165,7 +1185,7 @@ function step(dt) {
   // Drains plume with skip cell wiggles, 64/96/128/192 cells: water speed was 2.25/1.49/1.16/0.82 world/s with the energy peak moving from 1-2 to .25-.5 world units; now 1.15/1.30/1.16/1.24, peak at .5-1 from 96 up
   gl.uniform1f(P.vorticity.u.curl, curlNow() * CFG.SIM / 128); gl.uniform1f(P.vorticity.u.cs, vcs && !vsz ? k128 : 0);
   gl.uniform1f(P.vorticity.u.dt, dt); gl.uniform2f(P.vorticity.u.vTex, vel.read.tx, vel.read.ty);
-  gl.uniform1f(P.vorticity.u.wd, wd); if (wd) { gl.uniform1i(P.vorticity.u.uMask, bindMask(2)); setDyn(P.vorticity); }
+  gl.uniform1f(P.vorticity.u.wd, wd); if (wd) { gl.uniform1i(P.vorticity.u.uCell, bindCell(2)); setDyn(P.vorticity); }
   blit(vel.write); vel.swap();
 
   if (fxVelOn) {   // thick water and density
@@ -1177,13 +1197,13 @@ function step(dt) {
   }
 
   if (tune.visc) {   // Lab water window; the value is the share per 1/60 s step
-    P.visc.bind(); gl.uniform2f(P.visc.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.visc.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.visc.u.uMask, bindMask(1));
+    P.visc.bind(); gl.uniform2f(P.visc.u.texelSize, sr.tx, sr.ty); gl.uniform1i(P.visc.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.visc.u.uCell, bindCell(1));
     gl.uniform1f(P.visc.u.k, 1 - Math.pow(1 - tune.visc, dt * 60)); blit(vel.write); vel.swap();
   }
   P.divergence.bind();
   gl.uniform2f(P.divergence.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.divergence.u.uVelocity, vel.read.attach(0));
-  gl.uniform1i(P.divergence.u.uMask, bindMask(1)); setDyn(P.divergence);
+  gl.uniform1i(P.divergence.u.uCell, bindCell(1)); setDyn(P.divergence);
   gl.uniform1f(P.divergence.u.aspectRatio, aspect);
   gl.uniform1i(P.divergence.u.nD, dl.length / 4);
   if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl));
@@ -1197,7 +1217,7 @@ function step(dt) {
   P.pressure.bind(); gl.uniform1f(P.pressure.u.uKeep, 0);
   gl.uniform2f(P.pressure.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.pressure.u.uDivergence, div.attach(0));
-  gl.uniform1i(P.pressure.u.uMask, bindMask(2)); setDyn(P.pressure);
+  gl.uniform1i(P.pressure.u.uCell, bindCell(2)); setDyn(P.pressure);
   for (let i = 0; i < CFG.PRESSURE_IT; i++) {
     gl.uniform1i(P.pressure.u.uPressure, press.read.attach(1));
     blit(press.write); press.swap();
@@ -1207,7 +1227,7 @@ function step(dt) {
   gl.uniform2f(P.gradient.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.gradient.u.uPressure, press.read.attach(0));
   gl.uniform1i(P.gradient.u.uVelocity, vel.read.attach(1));
-  gl.uniform1i(P.gradient.u.uMask, bindMask(2)); setDyn(P.gradient);
+  gl.uniform1i(P.gradient.u.uMask, bindMask(2)); gl.uniform1i(P.gradient.u.uCell, bindCell(3)); setDyn(P.gradient);
   blit(vel.write); vel.swap();
   if (inkTest.cap) { inkTest.capOut = inkTest.velStats(); inkTest.cap = false; }
 
@@ -1223,26 +1243,27 @@ function step(dt) {
 
   {   // the ink is carried across the pixel edges, then drains, rings and fading
     const mN = MAC_N(), m = ensureMac();   // the ink's edge flow from this step's water, balanced by mN passes
-    if (on('carry')) { P.macF.bind(); gl.uniform2f(P.macF.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macF.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.macF.u.uMask, bindMask(1)); setDyn(P.macF); blit(m.F.write); m.F.swap(); }
+    if (on('carry')) { P.macF.bind(); gl.uniform2f(P.macF.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macF.u.uVelocity, vel.read.attach(0)); gl.uniform1i(P.macF.u.uCell, bindCell(1)); setDyn(P.macF); blit(m.F.write); m.F.swap(); }
     if (mN && on('unsq')) {
-      P.macDiv.bind(); gl.uniform2f(P.macDiv.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macDiv.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macDiv.u.uMask, bindMask(1)); setDyn(P.macDiv); gl.uniform1f(P.macDiv.u.aspectRatio, aspect);
+      P.macDiv.bind(); gl.uniform2f(P.macDiv.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macDiv.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macDiv.u.uCell, bindCell(1)); setDyn(P.macDiv); gl.uniform1f(P.macDiv.u.aspectRatio, aspect);
       gl.uniform1i(P.macDiv.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.macDiv.u.dsrc, new Float32Array(dl)); blit(m.D);
       if (!inkTest.macWarm) for (const d of [m.P.read, m.P.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }   // fresh each step: only close-range squeeze is balanced, wide flows stay as the water has them
-      P.pressure.bind(); gl.uniform1i(P.pressure.u.uDivergence, m.D.attach(0)); gl.uniform2f(P.pressure.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.pressure.u.uMask, bindMask(1)); setDyn(P.pressure); gl.uniform1f(P.pressure.u.uKeep, .2);   // plain Jacobi never removes a checkerboard squeeze (factor -1 per pass); weighted .8 it shrinks by .6 per pass
+      P.pressure.bind(); gl.uniform1i(P.pressure.u.uDivergence, m.D.attach(0)); gl.uniform2f(P.pressure.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.pressure.u.uCell, bindCell(1)); setDyn(P.pressure); gl.uniform1f(P.pressure.u.uKeep, .2);   // plain Jacobi never removes a checkerboard squeeze (factor -1 per pass); weighted .8 it shrinks by .6 per pass
       for (let i = 0; i < mN; i++) { gl.uniform1i(P.pressure.u.uPressure, m.P.read.attach(2)); blit(m.P.write); m.P.swap(); }
-      P.macCorr.bind(); gl.uniform2f(P.macCorr.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macCorr.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macCorr.u.uP, m.P.read.attach(1)); gl.uniform1i(P.macCorr.u.uMask, bindMask(2)); setDyn(P.macCorr); blit(m.F.write); m.F.swap();
+      P.macCorr.bind(); gl.uniform2f(P.macCorr.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macCorr.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macCorr.u.uP, m.P.read.attach(1)); gl.uniform1i(P.macCorr.u.uCell, bindCell(2)); setDyn(P.macCorr); blit(m.F.write); m.F.swap();
     }
     /*TEST*/const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;/*/TEST*/
     if (on('carry')) {
     P.slope.bind(); gl.uniform1i(P.slope.u.uF, m.F.read.attach(0)); for (const x of [0, 1]) { gl.uniform1i(P.slope.u.ax, x); blit(m.S[x]); }
     const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
-    const f = ensureFlux(); P.flux.bind(); gl.uniform1i(P.flux.u.uMask, bindMask(1)); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2));
-    const ns = tune.isub ?? 1; gl.uniform2i(P.flux.u.uN, f.w, f.h); gl.uniform1f(P.flux.u.dt, dt / ns); gl.uniform1f(P.flux.u.uSm, tune.ifs === false ? 0 : 1);
+    const f = ensureFlux(), ns = tune.isub ?? 1;
+    for (const p of [P.flux, P.fluxU]) { p.bind(); gl.uniform1i(p.u.uCell, bindCell(1)); gl.uniform2i(p.u.uN, f.w, f.h); gl.uniform1f(p.u.dt, dt / ns); gl.uniform1f(p.u.uSm, tune.ifs === false ? 0 : 1); }
+    const pass = (src, x, w, out) => {   // one axis: each pixel edge's ink into E, then each pixel gains what crosses its lower edge and loses what crosses its upper one
+      for (const p of [P.flux, P.fluxU]) { p.bind(); gl.uniform1i(p.u.uQ, src.attach(2)); gl.uniform1i(p.u.ax, x); gl.uniform1i(p.u.uW, w); gl.uniform1i(p.u.uS, m.S[x].attach(4)); gl.uniform1i(p.u.uSo, m.S[1 - x].attach(5));
+        if (p === P.flux) blit(f.E); else { gl.uniform1i(p.u.uE, f.E.attach(3)); if (out === f.A) gl.uniform1f(p.u.uSR, 0); else srOn(p, 4); blit(out); } } };
     for (let s = 0; s < ns; s++) {   /* splitting into axes errs by how far the water moves per step: fast swirl cores got dark stars and bands along the cell edges (6 Dec) */
-      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); gl.uniform1i(P.flux.u.uW, s === 0 && tune.iwc !== false ? 1 : 0);
-      gl.uniform1i(P.flux.u.uS, m.S[a].attach(4)); gl.uniform1i(P.flux.u.uSo, m.S[1 - a].attach(5)); blit(f.A);
-      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); gl.uniform1i(P.flux.u.uW, 0);
-      gl.uniform1i(P.flux.u.uS, m.S[1 - a].attach(4)); gl.uniform1i(P.flux.u.uSo, m.S[a].attach(5)); blit(dye.write); dye.swap(); }
+      pass(dye.read, a, s === 0 && tune.iwc !== false ? 1 : 0, f.A);
+      pass(f.A, 1 - a, 0, dye.write); dye.swap(); }
     }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     if (on('fade')) {
@@ -1251,7 +1272,7 @@ function step(dt) {
     }
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
   }
-  const tm = on('mix') ? tune.tmix ?? mixDef : 0; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uMask, bindMask(2));   // strength = rounds per step
+  const tm = on('mix') ? tune.tmix ?? mixDef : 0; for (let r = 0; r < tm; r++) { P.tmix.bind(); srOn(P.tmix, 5 + r); gl.uniform1i(P.tmix.u.uT, dye.read.attach(0)); gl.uniform1i(P.tmix.u.uCurl, curlT.attach(1)); gl.uniform1i(P.tmix.u.uCell, bindCell(2));   // strength = rounds per step
     gl.uniform2f(P.tmix.u.texel, dye.tx, dye.ty); gl.uniform1f(P.tmix.u.R, Math.max(1, Math.round(dye.read.w / vel.read.w))); gl.uniform1f(P.tmix.u.K, .3 * dt); gl.uniform1f(P.tmix.u.N, pxK() ** 2); blit(dye.write); dye.swap(); }
   const inkSpread = inkSpreadN(); if (inkSpread > 0 && on('cmix')) { P.spread.bind(); srOn(P.spread, 6); gl.uniform1i(P.spread.u.uTexture, dye.read.attach(0)); gl.uniform2f(P.spread.u.texel, dye.tx, dye.ty); gl.uniform1f(P.spread.u.k, .2); gl.uniform1f(P.spread.u.r, inkSpread * pxK()); blit(dye.write); dye.swap(); }
   if (fxDyeOn && on('fade')) {   // colour filters and converters
