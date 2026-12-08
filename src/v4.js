@@ -280,7 +280,7 @@ float dynSd(vec2 uv, out vec2 ov){ ov=vec2(0.); float best=1e3; if(nDyn==0) retu
     if(sd<best){ best=sd; ov=(vec2(-dB[i].y*d.y,dB[i].y*d.x)+dB[i].zw)*kC; } }
   return best; }
 `;
-const SOLID = DYN + `uniform sampler2D uCell; float S(vec2 uv){ vec2 o; return max(texture(uCell,uv).r, step(dynSd(uv,o),0.)); }\n`;   // uCell: bakeCell
+const SOLID = DYN + `uniform sampler2D uCell; float S(vec2 uv){ vec4 c=texture(uCell,uv); return max(c.r,c.a); }\n`;   // uCell: bakeCell
 // region effects (filters, converters, thick water): rects (w>=0) or circles (w<0), in world units
 const FX = `uniform vec4 fA[8]; uniform vec4 fB[8]; uniform int nF; uniform float dt;
 float inR(vec2 w,int i){ vec2 d=w-fA[i].xy; if(fA[i].w<0.) return 1.-smoothstep(fA[i].z-.12,fA[i].z,length(d));
@@ -395,7 +395,8 @@ const P = {
     void main(){ float r=texture(uMask,vUv).r, n=0.;
       for(int k=4;k>=1;k--){ float rr=wd*float(k)*.25; for(int i=0;i<16;i++){ float a=float(i)*.3926991; vec2 q=vUv+vec2(cos(a)/uW.x,sin(a)/uW.y)*rr;
         if(max(texture(uMask,q).r,float(q.x<0.||q.y<0.||q.x>1.||q.y>1.))>=.5) n=float(k); } }
-      fragColor=vec4(step(.5,r),float(r>.5),n*.25,1.); }`),
+      fragColor=vec4(step(.5,r),float(r>.5),n*.25,0.); }`),
+  cellDyn: program(DYN + `void main(){ vec2 o; fragColor=vec4(0.,0.,0.,step(dynSd(vUv,o),0.)); }`),   // bakeCell: the moving shapes and finger sticks, into a only
   tmix: program(`uniform sampler2D uT; uniform sampler2D uCurl; uniform sampler2D uCell; uniform vec2 texel; uniform float R; uniform float K; uniform float N;
     float w(vec2 p){ return abs(textureLod(uCurl,p,0.).x); }
     bool sol(vec2 p){ vec2 c=texel*R; return p.x<0. || p.y<0. || p.x>1. || p.y>1. || texture(uCell,(floor(p/c)+.5)*c).g>.5; }   // the water's cells, as in flux
@@ -476,7 +477,7 @@ const P = {
     void main(){ float C=texture(uPressure,vUv).x;
       float L=texture(uPressure,vL).x; float R=texture(uPressure,vR).x; float T=texture(uPressure,vT).x; float B=texture(uPressure,vB).x;
       if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
-      vec2 v=texture(uVelocity,vUv).xy-vec2(R-L,T-B); v*=1.-smoothstep(.35,.65,texture(uMask,vUv).r); vec2 ov; if(dynSd(vUv,ov)<0.) v=ov;
+      vec2 v=texture(uVelocity,vUv).xy-vec2(R-L,T-B); v*=1.-smoothstep(.35,.65,texture(uMask,vUv).r); vec2 ov; if(texture(uCell,vUv).a>.5 && dynSd(vUv,ov)<0.) v=ov;
       fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
   prefilter: program(INK + `uniform sampler2D uTexture; uniform vec3 curve; uniform float threshold;
     void main(){ vec3 c=ink(texture(uTexture,vUv).rgb); float br=max(c.r,max(c.g,c.b));
@@ -1031,12 +1032,14 @@ function solidAt(x, y) {
 function bindMask(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TEXTURE_2D, maskTex); return id; }
 /* the mask read at each water cell's centre, baked once per mask: the ~45 cell passes per step (solver, unsqueeze, ink walls) read the ink-sized mask
    5 ink px apart, which the phone's texture cache handles badly. r: step(.5, mask) for S(), g: mask > .5 */
-let cellT = null, cellOk = false, cellWd = -1;
+let cellT = null, cellOk = false, cellWd = -1, cellDyn = false;
 function bakeCell() {
   if (cwallW() !== cellWd) { cellWd = cwallW(); cellOk = false; }
   if (cellT && (cellT.w !== vel.w || cellT.h !== vel.h || !allTargets.includes(cellT))) { if (allTargets.includes(cellT)) { gl.deleteTexture(cellT.tex); gl.deleteFramebuffer(cellT.fbo); allTargets = allTargets.filter(o => o !== cellT); } cellT = null; }
   if (!cellT) { cellT = fbo(vel.w, vel.h, [gl.RGBA8, gl.RGBA], gl.UNSIGNED_BYTE, gl.NEAREST); cellOk = false; }
-  if (!cellOk) { P.cellMask.bind(); gl.uniform1i(P.cellMask.u.uMask, bindMask(0)); setDyn(P.cellMask); gl.uniform1f(P.cellMask.u.wd, cellWd); blit(cellT); cellOk = true; }
+  if (!cellOk) { P.cellMask.bind(); gl.uniform1i(P.cellMask.u.uMask, bindMask(0)); setDyn(P.cellMask); gl.uniform1f(P.cellMask.u.wd, cellWd); blit(cellT); cellOk = true; cellDyn = false; }
+  if (nDyn || cellDyn) {   /* a: the moving shapes, every step: S() read them through dynSd at 4 neighbours in every solver pass, +13% solver time per shape (desktop), and every swiping finger is one */
+    gl.colorMask(false, false, false, true); P.cellDyn.bind(); setDyn(P.cellDyn); blit(cellT); gl.colorMask(true, true, true, true); cellDyn = nDyn > 0; }
 }
 const bindCell = id => cellT.attach(id);
 
