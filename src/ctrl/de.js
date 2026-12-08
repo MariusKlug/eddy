@@ -487,7 +487,6 @@ Object.assign(DE, {
 "hard to hit the mix? the easy mix has wider bands, one star at most": "Mischung schwer zu treffen? Die leichte Mischung hat breitere Bereiche, höchstens ein Stern",
 "stuck? › skips ahead, ‹ goes back": "festgefahren? › springt weiter, ‹ geht zurück",
 "Changed your mind? Bring it back: tap ↺ briefly (bottom right)": "Doch anders überlegt? Hol ihn zurück: tipp kurz auf ↺ (unten rechts)",
-"too many swipes? hold ↺ to start over": "zu viele Wischer? ↺ halten, um neu zu starten",
 "that made it worse? tap ↺ to undo the last change": "das war schlechter? tipp auf ↺, um die letzte Änderung zurückzunehmen",
 "Full strength filled the ring, but the bar shows the price: <b>one star</b>. Start again and use a weaker pull for three.": "Volle Stärke hat den Ring gefüllt, aber der Balken zeigt den Preis: <b>ein Stern</b>. Fang neu an und nimm einen schwächeren Sog für drei.",
 "When the water stops: tap the drain and turn it down to 20 or less": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20 oder weniger",

@@ -3381,7 +3381,6 @@ function midStopCheck() {
 }   // the rings' fill at the last change, to notice a change that made things worse
 function ctrlNudges() {   // a tip only when play shows something was missed: once each, and never during a lesson
   if (done || spotOn || parOn) return;
-  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar && !(L.tut || []).some(s => s.k === 'reset')) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson, unless it has its own restart step (Swiping 3 asks for too many swipes first)
   if (editMark && undoStack.length && levelTime - editMark.t > 2 && levelTime - editMark.t < 8 && goals.some((g, i) => !g.full && editMark.f[i] > .15 && g.fill < editMark.f[i] - .08)) pointAt($('wash'), 'undo', 'that made it worse? tap ↺ to undo the last change');
   if (!tutAll()) return;
   const tried = st0().edits - edits0 >= 1 || strokes > 0;
@@ -4283,6 +4282,7 @@ function simStep() {
       const leak = g.leak !== undefined ? g.leak : CFG.LEAK;
       const f0 = g.fill;
       g.fill = Math.max(0, g.fill + (Math.min(gain / (g.cap || 1), leak + (g.rate || CFG.RATE)) - leak) * measureAcc);
+      if (L.tut && strokes <= L.par && L.tut.some(s => s.k === 'more') && !tutDone.has('more')) g.fill = Math.min(g.fill, .9);   // "more than par swipes" first: filled with 4, the steps broke (Marius, 8 Dec)
       if (L.tut && !L.hold && !L.tutAtEnd && !tutPre()) g.fill = Math.min(g.fill, .9);
       if (L.showcase) g.fill = Math.min(g.fill, .9);   // a showcase never finishes: its rings stay on show   // a lesson ring waits for the earlier steps before it can finish
       if (g.fill > f0) { anyFill = true; lastFillT = levelTime; }
