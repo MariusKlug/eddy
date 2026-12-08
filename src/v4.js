@@ -4233,11 +4233,11 @@ async function measureCost() {   // the performance window's "measure": each par
   if (measBusy) return;
   if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
   const N = 20, R = 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), all: () => { applyForces(); step(CFG.DT); },
+  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic' && k !== 'glow'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), glow: bloom, all: () => { applyForces(); step(CFG.DT); },
     ref: () => { P.mref.bind(); gl.uniform1i(P.mref.u.uT, measRef[0].attach(0)); blit(measRef[1]); } };
   const warm = () => { const t = performance.now(); while (performance.now() - t < 100) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.1 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that)
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
-  const K = ['wait', 'ref', 'src', ...parts, 'pic', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
+  const K = ['wait', 'ref', 'src', ...parts, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
   const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${dye.w / vel.w} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
     vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`, `discard ${tune.inv ? 'on' : 'off'}`] };   // the settings that change the cost; the history labels each entry by the ones that differ
   run('all');
@@ -4527,7 +4527,7 @@ function renderSmall(id) {   // small and movable like the ink window: it stays 
   p.querySelector('#wp-close').onclick = () => toggleSmall(id, false);
   if (id === 'perfp') { p.querySelector('#wp-meas').onclick = measureCost; p.querySelector('#wp-ovl').onclick = () => { setPerf(!perfOn); renderSmall(id); }; }
 }
-const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['solver', 'water solver', '#5b9bef'], ['unsq', 'unsqueeze', '#3cc0b5'], ['carry', 'ink carry (all substeps)', '#6cc46a'], ['fade', 'drains, rings, fading', '#e07a5f'], ['mix', 'swirls mix', '#e36fa6'], ['cmix', 'colour mixing', '#9a7ee6'], ['dots', 'dots', '#a3d9f5'], ['pic', 'picture', '#e8b03e']];
+const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['solver', 'water solver', '#5b9bef'], ['unsq', 'unsqueeze', '#3cc0b5'], ['carry', 'ink carry (all substeps)', '#6cc46a'], ['fade', 'drains, rings, fading', '#e07a5f'], ['mix', 'swirls mix', '#e36fa6'], ['cmix', 'colour mixing', '#9a7ee6'], ['dots', 'dots', '#a3d9f5'], ['pic', 'picture', '#e8b03e'], ['glow', 'of it glow', '#f6dc9a']];   // glow: its 7 small passes, timed alone; desktop 2/3 of the picture, phone unmeasured (8 Dec)
 function showMeas() {   // the "measure" results, oldest first, as frames on one scale: graphics chip time per frame against the frame's budget
   const p = floatWin('measp', 140), bs = winSt + ';flex:none;white-space:nowrap', f2 = v => v === null ? 'off' : (Math.round(v * 100) / 100 || 0).toFixed(2);
   p.style.display = ''; p.style.width = 'min(340px,calc(100vw - 16px))'; p.style.maxHeight = 'calc(100vh - 110px)';
@@ -4536,7 +4536,7 @@ function showMeas() {   // the "measure" results, oldest first, as frames on one
   const diff = measHist[0].set.map((s, j) => measHist.some(m => m.set[j] !== s));   // a slider swept one step per measure: its label is all that shows
   if (diff[1]) diff[2] = diff[3] = false; if (diff[4]) diff[3] = false;   // passes and ink size follow the cells, ink size the px per cell
   const row = (m, i) => { let x = 0, g = ''; const add = (v, col, k) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="0" width="${w}" height="10" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>`; x += v; };
-    for (const [k, n, col] of MEAS_SEG) add((m[k] ?? 0) * (k === 'pic' ? 1 : m.spf * m.all / m.step), col, n);   // the parts in proportion, summing to the whole step
+    for (const [k, n, col] of MEAS_SEG) add(k === 'pic' ? m.pic - (m.glow ?? 0) : k === 'glow' ? m.glow ?? 0 : (m[k] ?? 0) * m.spf * m.all / m.step, col, n);   // the parts in proportion, summing to the whole step
     const lab = m.set.filter((s, j) => diff[j]).join(' · ') || `#${i + 1}`;
     return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.set.join(' · ')}">${lab}</span>` +
       `<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="width:100%;height:10px;align-self:center"><title>frame ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms</title>${g}${m.budget < span ? `<rect x="${X(m.budget) - 1}" y="0" width="2" height="10" fill="#ffcf5a"/>` : ''}</svg>` +
