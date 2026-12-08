@@ -2052,8 +2052,8 @@ function buildExport(m) {   // the feedback file: this round, then every earlier
 }
 function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || S.time)) || Object.keys(survey).length || Object.keys(ratings).length; }
 function archiveRound() { if (!hasFeedback()) return; const a = oldRounds(); a.push(exportRound({ querySelector: () => null })); try { LS.setItem('eddy-rounds', JSON.stringify(a)); } catch (e) {} }
-function freshStart() {   // play as new, like on a new phone; the feedback so far is kept quietly as an earlier round
-  archiveRound(); let keep = null; try { keep = LS.getItem('eddy-rounds'); } catch (e) {}
+function freshStart(lang) {   // play as new, like on a new phone; the feedback so far is kept quietly as an earlier round
+  archiveRound(); let keep = null; try { keep = LS.getItem('eddy-rounds'); if (lang) localStorage.removeItem('eddy-lang'); } catch (e) {}   // lang: "Reset everything" asks the language again (Marius, 8 Dec); the update card's start over keeps it
   try { Object.keys(localStorage).filter(k => k.startsWith(NS)).forEach(k => localStorage.removeItem(k)); if (keep) LS.setItem('eddy-rounds', keep); LS.setItem('eddy-ver', VERSION); } catch (e) {}
   location.reload();
 }
@@ -2250,7 +2250,7 @@ function openMenu(page) {
   const rb = m.querySelector('.reset'), fb = m.querySelector('.fbclear');
   if (rb) rb.onclick = () => {   // two taps, so it can't happen by accident
     if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.textContent = tr0('Tap again to start over: progress, stars and settings'); return; }
-    freshStart();
+    freshStart(true);
   };
   if (fb) fb.onclick = () => {
     if (!fb.dataset.armed) { fb.dataset.armed = 1; fb.textContent = tr0('Tap again to erase all results and answers, also from earlier rounds'); return; }
@@ -2840,7 +2840,7 @@ function showThanks() {   // the very end: send the feedback, or start again as 
     <details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set"><button id="set-file">${tr0('Save as a file')}<span>${tr0('to send by mail or chat')}</span></button><button id="set-export">${tr0('Copy my feedback')}<span>${tr0('then send it to Marius')}</span></button></div></details><textarea id="export" hidden readonly></textarea></div>`;
   m.hidden = false; m.scrollTop = 0; m.onclick = null; bindExport(m);
   const rb = m.querySelector('#fin-reset');
-  rb.onclick = () => { if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.innerHTML = tr0('Tap again to start over') + '<span>' + tr0('your feedback is kept') + '</span>'; return; } freshStart(); };
+  rb.onclick = () => { if (!rb.dataset.armed) { rb.dataset.armed = 1; rb.innerHTML = tr0('Tap again to start over') + '<span>' + tr0('your feedback is kept') + '</span>'; return; } freshStart(true); };
 }
 function askLevel(name, then, opts) {   // opts: a level where you pick a style, so ask about the options   // after a play level: bad, okay or good, one tap
   const el = $('teach');
