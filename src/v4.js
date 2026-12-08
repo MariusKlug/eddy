@@ -3582,7 +3582,7 @@ function spotTarget(st) {   // -> [cx, cy, R] in CSS px, or null for a card with
 
 // ================================================================ little looping animations on spotlight cards: one gesture and what it does, so it is not only words
 let animRun = 0;
-const GOAL_ANIMS = { gfill: 6, gcolour: 7, gpie: 9, glinked: 14, sweak: 16, savg: 11, smix: 15, sswipe: 8 }, goalAnimS = {};
+const GOAL_ANIMS = { gfill: 6, gcolour: 7, gpie: 9, glinked: 14, sweak: 16, savg: 11, smix: 15, snow: 14, sswipe: 8 }, goalAnimS = {};
 function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code; returns where a swiping finger is, or nothing
   const per = GOAL_ANIMS[kind], t = T % per, cyc = Math.floor(T / per), u = 20, sw = (x0, x1) => [x0 + (x1 - x0) * ((T * 1.6) % 1), 0];
   const S = goalAnimS[kind] && goalAnimS[kind].cyc === cyc ? goalAnimS[kind] : (goalAnimS[kind] = { cyc, last: t, gs: null });
@@ -3617,10 +3617,10 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     drawGoalAt(g, x, y, g.r * u, u, T);
     return null;
   }
-  const stripC = (x, y, w, h, P, v, icon) => {   // the star bar as it looks in play (bottom left there): rating/most for three, then the zones
-    const P2 = Math.round(P * 1.5), max = P * 2, zone = v <= P ? 0 : v <= P2 ? 1 : 2, C = ['159,230,168', '255,192,112', '255,138,138'];
-    ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '600 13px Outfit, sans-serif'; ctx.fillStyle = `rgb(${C[zone]})`;
-    const a = icon + ' ' + v; ctx.fillText(a, x, y + h / 2); const aw = ctx.measureText(a).width; ctx.globalAlpha = .5; ctx.fillText('/' + P, x + aw, y + h / 2); ctx.globalAlpha = 1;
+  const stripC = (x, y, w, h, P, v, icon, now) => {   // the star bar as it looks in play (bottom left there): rating/most for three, then the zones; with now, the ⚡ pointer above it (tools)
+    const P2 = Math.round(P * 1.5), max = P * 2, Zf = q => q <= P ? 0 : q <= P2 ? 1 : 2, zone = Zf(v), C = ['159,230,168', '255,192,112', '255,138,138'];
+    ctx.save(); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = '600 13px Outfit, sans-serif'; ctx.fillStyle = v === null ? 'rgba(232,236,246,.45)' : `rgb(${C[zone]})`;
+    const a = now === undefined ? icon + ' ' + v : v ?? '–'; ctx.fillText(a, x, y + h / 2); const aw = ctx.measureText(a).width; ctx.globalAlpha = .5; ctx.fillText('/' + P, x + aw, y + h / 2); ctx.globalAlpha = 1;
     const sx = x + 62, sw = w - 62, r = h / 2, X = q => sx + sw * Math.min(1, q / max), pill = () => { ctx.beginPath(); ctx.arc(sx + r, y + r, r, Math.PI / 2, Math.PI * 1.5); ctx.arc(sx + sw - r, y + r, r, -Math.PI / 2, Math.PI / 2); ctx.closePath(); };
     ctx.save(); pill(); ctx.clip();
     [[sx, X(P), 0], [X(P), X(P2), 1], [X(P2), sx + sw, 2]].forEach(([a, b, i]) => { ctx.fillStyle = `rgba(${C[i]},.075)`; ctx.fillRect(a, y, b - a, h); });
@@ -3628,9 +3628,11 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(X(P), y, 1, h); ctx.fillRect(X(P2), y, 1, h);
     ctx.restore(); pill(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.textAlign = 'center'; ctx.font = '9px Outfit, sans-serif';
-    [[sx, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), sx + sw, '★']].forEach(([a, b, st], i) => { ctx.fillStyle = i === zone ? '#ffd77a' : 'rgba(255,215,122,.38)'; ctx.fillText(st, (a + b) / 2, y + h / 2 + 1); });
+    [[sx, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), sx + sw, '★']].forEach(([a, b, st], i) => { ctx.fillStyle = i === zone && v !== null ? '#ffd77a' : 'rgba(255,215,122,.38)'; ctx.fillText(st, (a + b) / 2, y + h / 2 + 1); });
+    if (now !== undefined) { const px = X(now); ctx.fillStyle = `rgb(${C[Zf(now)]})`; ctx.font = '600 11px Outfit, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillText('⚡' + now, px, y - 6);
+      ctx.beginPath(); ctx.moveTo(px - 4, y - 5); ctx.lineTo(px + 4, y - 5); ctx.lineTo(px, y - 1); ctx.fill(); }
     ctx.restore(); };
-  const meterM = (x, y, w, sc, nowP, par) => stripC(x, y - 12, w + 12, 22, pc(par), pc(sc === null ? nowP : sc), '⚡');
+  const meterM = (x, y, w, sc, nowP, par) => stripC(x, y - 12, w + 12, 22, pc(par), sc === null ? null : pc(sc), '⚡', pc(nowP));
   const parL = 1, seg = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   if (kind === 'sswipe') {   // swipe levels: every swipe counts; at or under par, three stars
     const P = 3, zx = 14, zy = 22, zw = W - 28, zh = 58, rx = W - 44, ry = 46, sx = 30, sy = 46, at = [.5, 2.1, 3.7], n = at.filter(a => t > a + .9).length;
@@ -3649,12 +3651,13 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     const m = seg(t, at[k], at[k] + .8), fx0 = sx + (rx - 20 - sx) * k / 3 - 14;
     return [fx0 + (rx - sx) / 3 * m, sy + 16 - 8 * Math.sin(m * 3.1), 1, 1];
   }
-  if (kind === 'sweak' || kind === 'savg' || kind === 'smix') {   // stars: power counts only while the ring fills, as an average; a weaker drain scores lower
+  if (kind === 'sweak' || kind === 'savg' || kind === 'smix' || kind === 'snow') {   // stars: power counts only while the ring fills, as an average; a weaker drain scores lower; snow: the pointer follows the slider at once, the number only slowly
     const sx = 22, sy = 34, rx = W * .42, ry = 34, dx = W - 74, dy = 34, half = kind === 'sweak' ? per / 2 : per, tt = t % half, run = Math.floor(t / half);
     if (!S.g || S.run !== run) S.g = Object.assign(ring({ fill: 0, inks: [0], frac: [1, 0, 0], r: .9 }), { w: 0, n: 0, front: 0, ph: 0 }), S.run = run;
     const g = S.g;
     const p = kind === 'sweak' ? (run === 0 ? 2 : (tt < .8 ? 2 : 2 - 1.3 * seg(tt, .8, 1.6)))   // first run at full pull, second run turned down
       : kind === 'savg' ? (g.front < .75 ? 2 : 2 - 1.3 * seg(g.front, .75, 1))   // full while the ink travels, turned down as it arrives
+      : kind === 'snow' ? 1.1 + .8 * Math.sin(t * 1.3)
       : (g.fill < .45 ? .6 : .6 + 1.4 * seg(g.fill, .45, .6));   // gentle, then turned up halfway through the filling
     const spd = .25 + .35 * p; g.ph += dt * spd; g.front = Math.min(1, g.front + dt * spd * .4);
     const filling = g.front >= 1 && g.fill < 1;
@@ -3663,7 +3666,7 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     stream(sx + 6, sy, rx - 16, ry, 0, g.fill < 1 ? 1 : 0, g.ph, g.front); stream(rx + 16, ry, dx - 14, dy, 0, filling ? .35 : 0, g.ph);
     drawGoalAt(g, rx, ry, 18, 20, T); drawDrainAt(dx, dy, p, 24, T, false); const pg = panelGeoAt(dx, dy, 24, W, H); drawPanelShape(pg, p);
     const sc = g.n > .02 ? g.w / g.n : null; meterM(10, 92, 120, sc, p, parL);
-    const knob = pg.s0 + (pg.s1 - pg.s0) * p / 2, moving = kind === 'sweak' ? run === 1 && tt > .5 && tt < 1.9 : kind === 'savg' ? g.front > .65 && g.front < 1 : g.fill > .38 && g.fill < .66;
+    const knob = pg.s0 + (pg.s1 - pg.s0) * p / 2, moving = kind === 'sweak' ? run === 1 && tt > .5 && tt < 1.9 : kind === 'savg' ? g.front > .65 && g.front < 1 : kind === 'snow' ? g.fill < 1 : g.fill > .38 && g.fill < .66;
     return moving ? [knob, pg.cy, 1, 1] : null;
   }
   if (kind === 'glinked') {   // linked rings keep leaking until both are full at the same time
@@ -3680,7 +3683,7 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
   }
   return null;
 }
-const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'place', 'strength', 'move', 'hold', 'qlock', 'qalock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
+const TOOL_ANIMS = new Set(['sswipe', 'gfill', 'gcolour', 'gpie', 'glinked', 'sweak', 'savg', 'smix', 'snow', 'place', 'strength', 'move', 'hold', 'qlock', 'qalock', 'dplace', 'dpower', 'daim', 'dmove', 'dbin', 'dpull', 'ddmove']);
 function toolAnim(kind, T, W, H) {   // draws one frame and returns where the finger is: [x, y, visible, pressed]
   const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x), seg = (t, a, b) => ease((t - a) / (b - a));
   if (GOAL_ANIMS[kind]) return goalAnim(kind, T, W, H);
@@ -3900,7 +3903,7 @@ function parFirstSteps() {   // the first time a level gives stars: what they me
     spotAfter = () => { parFirst = false; }; return; }   // the start card stays; a tap starts the level as always
   startSpot([{ el: 'parS', bare: true, title: 'Stars', text: sw ? `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: <b>1–${P} swipes</b> give three.` : `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: power <b>0–${P}</b> gives three.` }]);
   spotAfter = () => { setTimeout(() => {
-    startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your power</b> while ink fills the ring, and after the slash the most for three stars. Stay in the green.' }]);
+    startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your score</b>, the average power while ink fills the ring, and after the slash the most for three stars. The <b>⚡ pointer</b> shows the power right now. Stay in the green.' }]);
     spotAfter = () => { parFirst = false; };   // the start card stays; a tap starts the level as always
   }, 300); };
 }
