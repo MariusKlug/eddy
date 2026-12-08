@@ -2472,7 +2472,7 @@ function undo() {
   const o = JSON.parse(s0); tools = o.t; gateOpen.clear(); (L.obs || []).forEach((ob, i) => { if (o.g[i]) gateOpen.add(ob); });
   buildMask(maskCanvas.width, maskCanvas.height); renderTools(); Snd.tick(2, .6); st0().edits++; markHint('undo'); sel = null; tutMark('undo');
 }
-$('wash').onpointerdown = e => { e.preventDefault(); clearTimeout(washT); washT = setTimeout(() => { washT = null; Snd.tick(5, .5); askRestart(); }, 650); };
+$('wash').onpointerdown = e => { e.preventDefault(); clearTimeout(washT); washT = setTimeout(() => { washT = null; Snd.tick(5, .5); loadLevel(li); tutMark('reset'); markHint('restart'); Snd.bell(1, .5); }, 650); };   // the hold is the safeguard, no "Start again?" card (Marius, 8 Dec); only the water and the tools reset, no start or intro cards
 $('wash').onpointerup = () => { if (washT) { clearTimeout(washT); washT = null; undo(); } };
 $('wash').onpointerleave = () => { clearTimeout(washT); washT = null; };
 $('wash').setAttribute('aria-label', 'Undo, hold to restart');
@@ -2587,10 +2587,12 @@ function tutMark(k) {   // a tutorial step was done once more; some steps want d
 const tutAll = () => !L.tut || L.tut.every(s => tutDone.has(s.k));
 function tutEnd(pw, st) {   // a scored lesson: what the finished run showed
   if (pw >= 1.8) for (const k of ['place', 'max', 'desel', 'full']) tutMark(k);
+  if (strokeLevel() && pw > L.par) tutMark('more');
   if (st === 3 && (tutDone.has('reset') || !L.tut.some(s => s.k === 'reset')) && (!L.midStop || tutDone.has(L.midStop.step))) tutMark('three');
   const open = L.tut.find(s => !tutDone.has(s.k));
   $('done').classList.toggle('locked', !tutAll()); if (tutAll()) { $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint); }
   else if (open && open.k === 'full') { doneHint = 'Set it to full strength first, then fill the ring. Hold ↺ to start again.'; setHint(doneHint); }
+  else if (open && open.k === 'more') { doneHint = 'Hold ↺ and fill it again, this time with more swipes.'; setHint(doneHint); }
   else if (open && open.k === 'reset') { doneHint = 'Hold ↺ to start the level again.'; setHint(doneHint); }
   else if (open && L.midStop && open.k === L.midStop.step) { doneHint = 'Hold ↺ and try again: full strength first, then turn it down when the water stops.'; setHint(doneHint); }
   else if (open && open.k === 'three') { doneHint = strokeLevel() ? 'Not yet: hold ↺ and try again with fewer swipes.' : 'Now three stars: hold ↺ to start again and turn it down.'; setHint(doneHint); }
@@ -2644,7 +2646,7 @@ function renderTut() {
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
   const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
   const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
-  const wb = $('wash'); if (wb) wb.classList.toggle('qring', !!(open[0] && open[0].k === 'undo'));   // the step asks for ↺: ring it, like the ? at the start
+  const wb = $('wash'); if (wb) wb.classList.toggle('qring', !!(open[0] && (open[0].k === 'undo' || open[0].k === 'reset')));   // the step asks for ↺: ring it, like the ? at the start
   if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
@@ -2779,15 +2781,6 @@ function askClear(name, then) {   // after a controls tutorial: just how clear i
   bindLikert(el, (k, n) => { v = n; ok.textContent = tr0('Done'); });
   ok.onclick = () => { st0().note = box.value.trim(); saveStats(); if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
   el.hidden = false;
-}
-function askRestart() {   // holding ↺ asks once more, so a level is never wiped by accident
-  const el = $('teach'); el.querySelector('h3').textContent = tr0('Start again?');
-  el.querySelector('.tx').innerHTML = `<p>${tr0('This clears the level and starts it over.')}</p><div class="rate three"><button data-k="no">${tr0('Cancel')}</button><button data-k="yes">${tr0('Start again')}</button></div>`;
-  const ok = el.querySelector('.card > button'); ok.style.display = 'none';
-  const fin = yes => { el.hidden = true; ok.style.display = ''; ok.onclick = () => { Snd.tick(4, .5); showTeach(); };
-    // a restart only resets the water and the tools: no start card, no intro cards again (the contextual tips still catch anyone stuck)
-    if (yes) { loadLevel(li); tutMark('reset'); 0; markHint('restart'); Snd.bell(1, .5); } };
-  el.querySelector('[data-k=no]').onclick = () => fin(false); el.querySelector('[data-k=yes]').onclick = () => fin(true); el.hidden = false;
 }
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe9ZQCdSYjcBxS0gzLnL5TlWlsc8Cij8-atTA41cwp1nV-OCg/formResponse', FORM_FIELD = 'entry.1372316756';   // Marius's feedback form
 function bindExport(m) {   // the send, copy and save buttons for the feedback, wherever they sit
@@ -3379,7 +3372,7 @@ function midStopCheck() {
 }   // the rings' fill at the last change, to notice a change that made things worse
 function ctrlNudges() {   // a tip only when play shows something was missed: once each, and never during a lesson
   if (done || spotOn || parOn) return;
-  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson: this is how restarting is learnt
+  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar && !(L.tut || []).some(s => s.k === 'reset')) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson, unless it has its own restart step (Swiping 3 asks for too many swipes first)
   if (editMark && undoStack.length && levelTime - editMark.t > 2 && levelTime - editMark.t < 8 && goals.some((g, i) => !g.full && editMark.f[i] > .15 && g.fill < editMark.f[i] - .08)) pointAt($('wash'), 'undo', 'that made it worse? tap ↺ to undo the last change');
   if (!tutAll()) return;
   const tried = st0().edits - edits0 >= 1 || strokes > 0;
