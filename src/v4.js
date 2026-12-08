@@ -2059,8 +2059,8 @@ function updatePower() {   // the meter: the rating so far over the most for thr
   const nTools = Object.values(L.tools || {}).reduce((a, b) => a + (+b || 0), 0), most = sw ? Math.max(99, 2 * P) : Math.max(2 * P, pc(2 * Math.max(1, nTools))), Z = ['ok', 'mid', 'hi'];   // the number gets a slot as wide as its largest value, so the icon never shifts
   const num = `<b id="pwnum" class="${v === null ? 'wait' : Z[zone]}"><u style="min-width:${String(most).length}ch">${v ?? '–'}</u><i>/${P}</i></b>`;
   /* tools: the number is the score, always what the bar shows (Marius, 8 Dec: a number for the power right now beside a bar of the average read as the score).
-     The power right now is the ⚡ pointer, in the colour of the zone it would score if kept up */
-  el.innerHTML = sw ? num + stripHTML(v, false, 'pwbar') : num + `<span class="pwt">${stripHTML(v, false, 'pwbar')}<i id="pwnow" class="mark ${Z[zoneOf(now)]}" style="left:${Math.min(100, now / starCuts().max * 100)}%">⚡${now}</i></span>`;
+     The power right now is the pointer, a hook through the bar without a number (Marius, 8 Dec: one number only), in the colour of the zone it would score if kept up */
+  el.innerHTML = sw ? num + stripHTML(v, false, 'pwbar') : num + `<span class="pwt">${stripHTML(v, false, 'pwbar')}<i id="pwnow" class="hook ${Z[zoneOf(now)]}" style="left:${Math.min(100, now / starCuts().max * 100)}%"></i></span>`;
 }
 const isMixGoal = g => !!g.req && g.req.filter(r => r && r[0] > 0).length >= 2;   // a ring that wants two colours or more: only then is easy mix any use
 const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
@@ -3628,8 +3628,8 @@ function goalAnim(kind, T, W, H) {   // the rings, drawn by the game's own code;
     ctx.restore(); pill(); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.textAlign = 'center'; ctx.font = '9px Outfit, sans-serif';
     [[sx, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), sx + sw, '★']].forEach(([a, b, st], i) => { ctx.fillStyle = i === zone && v !== null ? '#ffd77a' : 'rgba(255,215,122,.38)'; ctx.fillText(st, (a + b) / 2, y + h / 2 + 1); });
-    if (now !== undefined) { const px = X(now); ctx.fillStyle = `rgb(${C[Zf(now)]})`; ctx.font = '600 11px Outfit, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.fillText('⚡' + now, px, y - 6);
-      ctx.beginPath(); ctx.moveTo(px - 4, y - 5); ctx.lineTo(px + 4, y - 5); ctx.lineTo(px, y - 1); ctx.fill(); }
+    if (now !== undefined) { const px = X(now); ctx.fillStyle = `rgb(${C[Zf(now)]})`; ctx.shadowColor = '#000'; ctx.shadowBlur = 3;
+      ctx.beginPath(); ctx.moveTo(px - 6, y - 10); ctx.lineTo(px + 6, y - 10); ctx.lineTo(px, y - 2); ctx.fill(); ctx.fillRect(px - 1.1, y - 3, 2.2, h + 5); }
     ctx.restore(); };
   const meterM = (x, y, w, sc, nowP, par) => stripC(x, y - 12, w + 12, 22, pc(par), sc === null ? null : pc(sc), '⚡', pc(nowP));
   const parL = 1, seg = (x, a, b) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -3902,7 +3902,7 @@ function parFirstSteps() {   // the first time a level gives stars: what they me
     spotAfter = () => { parFirst = false; }; return; }   // the start card stays; a tap starts the level as always
   startSpot([{ el: 'parS', bare: true, title: 'Stars', text: sw ? `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: <b>1–${P} swipes</b> give three.` : `Stars show <b>how well</b> you solved a level: one star is solved, three is the best. Each level shows its rule when it starts. Here: power <b>0–${P}</b> gives three.` }]);
   spotAfter = () => { setTimeout(() => {
-    startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your score</b>, the average power while ink fills the ring, and after the slash the most for three stars. The <b>⚡ pointer</b> shows the power right now. Stay in the green.' }]);
+    startSpot([{ el: 'pw', title: 'While you play', text: sw ? 'The same bar sits here and fills with every swipe. The number is <b>your count</b>, and after the slash the most for three stars. Stay in the green.' : 'The same bar sits here. The number is <b>your score</b>, the average power while ink fills the ring, and after the slash the most for three stars. The <b>pointer</b> shows the power right now. Stay in the green.' }]);
     spotAfter = () => { parFirst = false; };   // the start card stays; a tap starts the level as always
   }, 300); };
 }

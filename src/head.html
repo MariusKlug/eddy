@@ -88,10 +88,11 @@ button:active{transform:scale(.96)}
 
 
 
-.pw b.ok,.pw .mark.ok{color:#9fe6a8}.pw b.mid,.pw .mark.mid{color:#ffc070}.pw b.hi,.pw .mark.hi{color:#ff8a8a}.pw b.wait{color:rgba(232,236,246,.45)}
+.pw b.ok,.pw .hook.ok{color:#9fe6a8}.pw b.mid,.pw .hook.mid{color:#ffc070}.pw b.hi,.pw .hook.hi{color:#ff8a8a}.pw b.wait{color:rgba(232,236,246,.45)}
 .pw.tl{margin-top:13px}.pwt{position:relative;display:block}
-.pw .mark{position:absolute;top:-14px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;transition:left .25s;font-variant-numeric:tabular-nums}
-.pw .mark::after{content:'';position:absolute;left:50%;top:11px;transform:translateX(-50%);border:4px solid transparent;border-top-color:currentColor}
+.pw .hook{position:absolute;top:-12px;bottom:-3px;width:16px;margin-left:-8px}   /* a real width: the tutorial's spot skips targets without one */
+.pw .hook::before{content:'';position:absolute;left:0;top:0;border:8px solid transparent;border-bottom:0;border-top:10px solid currentColor;filter:drop-shadow(0 1px 3px #000)}
+.pw .hook::after{content:'';position:absolute;left:6.75px;top:9px;bottom:0;width:2.5px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px rgba(4,6,16,.55),0 0 8px currentColor}
 
 .chip{height:34px;align-self:center;padding:0 12px;border-radius:17px;font-size:12px;background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.3);color:#dfe8ff}
 #rcol{display:flex;align-items:flex-end;gap:6px}
