@@ -617,7 +617,7 @@ const INV = [gl.COLOR_ATTACHMENT0];
 function blit(target) {
   if (!target) { gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   else { gl.viewport(0, 0, target.w, target.h); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo); if (tune.inv) gl.invalidateFramebuffer(gl.FRAMEBUFFER, INV); }   /* every pass overwrites its whole target, so a phone's tiled GPU need not load the old pixels first.
-     Off by default: on the desktop (ANGLE, D3D11) it doubled the water solver's cost (8 Dec); phones unmeasured */
+     Off by default: on the desktop (ANGLE, D3D11) it doubled the water solver's cost (8 Dec); S24+ (not tiled) frame 5.5 → 7.3 ms, 6.1 → 7.6; tiled GPUs (Mali) unmeasured */
   gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0);
 }
 let allTargets = [];
