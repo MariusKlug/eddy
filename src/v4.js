@@ -420,13 +420,15 @@ const P = {
       fragColor=vec4(sr(r.rgb),r.a); }`),   /* after the ink is carried: fading, and drains and rings eat the ink in the water they swallow */
   clear: program(`uniform sampler2D uTexture; uniform float value;
     void main(){ fragColor = value*texture(uTexture,vUv); }`),
-  splat: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform vec3 color; uniform vec2 point; uniform float radius;
-    void main(){ vec2 p=vUv-point; p.x*=aspectRatio;
-      fragColor=vec4(sr(texture(uTarget,vUv).xyz+exp(-dot(p,p)/radius)*color),1.); }`),
-  force: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform vec2 point; uniform float radius;
-    uniform vec2 target; uniform float amount;
-    void main(){ vec2 v=texture(uTarget,vUv).xy, p=vUv-point; p.x*=aspectRatio;
-      fragColor=vec4(mix(v,target,clamp(exp(-dot(p,p)/radius)*amount,0.,1.)),0.,1.); }`),
+  splats: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform int n; uniform vec3 pt[16]; uniform vec3 col[16];   // all of a step's ink splats in one pass: each was a full pass over the ink (Everything: 8 sources)
+    void main(){ vec3 s=texture(uTarget,vUv).xyz;
+      for(int i=0;i<16;i++){ if(i>=n) break; vec2 p=vUv-pt[i].xy; p.x*=aspectRatio; s+=exp(-dot(p,p)/pt[i].z)*col[i]; }
+      fragColor=vec4(sr(s),1.); }`),
+  velOps: program(`uniform sampler2D uTarget; uniform float aspectRatio; uniform int n; uniform vec4 op[16]; uniform vec2 tg[16];   // a step's forces (w = amount) and water splats (w < 0), in order, in one pass
+    void main(){ vec2 v=texture(uTarget,vUv).xy;
+      for(int i=0;i<16;i++){ if(i>=n) break; vec2 p=vUv-op[i].xy; p.x*=aspectRatio; float e=exp(-dot(p,p)/op[i].z);
+        if(op[i].w<0.) v+=e*tg[i]; else v=mix(v,tg[i],clamp(e*op[i].w,0.,1.)); }
+      fragColor=vec4(v,0.,1.); }`),
   paddle: program(`uniform sampler2D uTarget; uniform vec2 uWH; uniform float uM; uniform vec2 pa; uniform vec2 pb; uniform vec2 dir; uniform vec2 shape; uniform float soft;
     uniform vec2 target; uniform float amount;
     void main(){ vec2 v=texture(uTarget,vUv).xy, d=vUv*uWH-uM-pa; float len=length(pb-pa), s=dot(d,dir), n=dot(d,vec2(-dir.y,dir.x)), ds=max(0.,max(-s,s-len));   /* world units; the shape swept from where it was last step */
@@ -1044,35 +1046,31 @@ function bakeCell() {
 const bindCell = id => cellT.attach(id);
 
 // ================================================================ sim ops
-function splatTo(target, x, y, r, c0, c1, c2) {
-  const [u, v] = toUV(x, y);
-  P.splat.bind(); srOn(P.splat, target === dye ? 1 : null);
-  gl.uniform1i(P.splat.u.uTarget, target.read.attach(0));
-  gl.uniform1f(P.splat.u.aspectRatio, aspect);
-  gl.uniform2f(P.splat.u.point, u, v);
-  gl.uniform3f(P.splat.u.color, c0, c1, c2);
-  gl.uniform1f(P.splat.u.radius, rUV(r) ** 2);
-  blit(target.write); target.swap();
+const dyeQ = [], velQ = [];   // queued by splatDye, splatVel and force, drawn by flushDye and flushVel (end of applyForces)
+function splatDye(x, y, r, c) { const [u, v] = toUV(x, y); dyeQ.push([u, v, rUV(r) ** 2, c[0], c[1], c[2]]); if (dyeQ.length === 16) flushDye(); }
+function velOp(x, y, r, tx, ty, a) { const [u, v] = toUV(x, y); velQ.push([u, v, rUV(r) ** 2, a, tx, ty]); if (velQ.length === 16) flushVel(); }
+const splatVel = (x, y, r, vx, vy) => velOp(x, y, r, vx * kCells, vy * kCells, -1);
+const force = (x, y, r, tx, ty, amt) => velOp(x, y, r, tx * kCells, ty * kCells, 1 - Math.pow(1 - Math.min(amt, .999), CFG.DT * 60));   // tuned per 1/60 s step; same pull per second at any step size
+function flushDye() {
+  if (!dyeQ.length) return;
+  P.splats.bind(); srOn(P.splats, 1);
+  gl.uniform1i(P.splats.u.uTarget, dye.read.attach(0)); gl.uniform1f(P.splats.u.aspectRatio, aspect); gl.uniform1i(P.splats.u.n, dyeQ.length);
+  gl.uniform3fv(P.splats.u.pt, dyeQ.flatMap(q => q.slice(0, 3))); gl.uniform3fv(P.splats.u.col, dyeQ.flatMap(q => q.slice(3)));
+  blit(dye.write); dye.swap(); dyeQ.length = 0;
 }
-const splatDye = (x, y, r, c) => splatTo(dye, x, y, r, c[0], c[1], c[2]);
-const splatVel = (x, y, r, vx, vy) => splatTo(vel, x, y, r, vx * kCells, vy * kCells, 0);
-function force(x, y, r, tx, ty, amt) {
-  const [u, v] = toUV(x, y);
-  P.force.bind();
-  gl.uniform1i(P.force.u.uTarget, vel.read.attach(0));
-  gl.uniform1f(P.force.u.aspectRatio, aspect);
-  gl.uniform2f(P.force.u.point, u, v);
-  gl.uniform1f(P.force.u.radius, rUV(r) ** 2);
-  gl.uniform2f(P.force.u.target, tx * kCells, ty * kCells);
-  gl.uniform1f(P.force.u.amount, 1 - Math.pow(1 - Math.min(amt, .999), CFG.DT * 60));   // tuned per 1/60 s step; same pull per second at any step size
-  blit(vel.write); vel.swap();
+function flushVel() {
+  if (!velQ.length) return;
+  P.velOps.bind();
+  gl.uniform1i(P.velOps.u.uTarget, vel.read.attach(0)); gl.uniform1f(P.velOps.u.aspectRatio, aspect); gl.uniform1i(P.velOps.u.n, velQ.length);
+  gl.uniform4fv(P.velOps.u.op, velQ.flatMap(q => q.slice(0, 4))); gl.uniform2fv(P.velOps.u.tg, velQ.flatMap(q => q.slice(4)));
+  blit(vel.write); vel.swap(); velQ.length = 0;
 }
 function paddle(q) {   // the finger as a blade across its motion: what it sweeps over this step takes on the finger's speed, and a still finger holds the water still (the stick is a moving disc, updateDyn)
   const b = q.last, a = q.pa || b, v =performance.now() - (q.pt || 0) > 60 ? [0, 0] : q.pv || [0, 0];   // no finger event for 60 ms: the finger stands
   const s = Math.hypot(v[0], v[1]), k = s > (tune.pmax ?? 1e9) ? tune.pmax / s : 1, ab = Math.hypot(b.x - a.x, b.y - a.y);
   if (ab > 1e-4) q.dir = [(b.x - a.x) / ab, (b.y - a.y) / ab]; else if (s > .3) q.dir = [v[0] / s, v[1] / s];
   const d = q.dir || [0, 1], g = tune.pgrip ?? .5;
-  P.paddle.bind();
+  flushVel(); P.paddle.bind();
   gl.uniform1i(P.paddle.u.uTarget, vel.read.attach(0));
   gl.uniform2f(P.paddle.u.uWH, DW, DH); gl.uniform1f(P.paddle.u.uM, M);
   gl.uniform2f(P.paddle.u.pa, a.x, a.y); gl.uniform2f(P.paddle.u.pb, b.x, b.y); gl.uniform2f(P.paddle.u.dir, d[0], d[1]);
@@ -1144,6 +1142,7 @@ function applyForces() {
     splatDye(g.x + Math.cos(a) * .25, g.y + Math.sin(a) * .25, .3, w.map(v => v * k * wt));
     g.bloom = Math.max(tune.rmin ?? 1, g.bloom - dt * (tune.rdec ?? .4));
   }
+  flushVel(); flushDye();
 }
 function sinkList() {
   const out = [];
