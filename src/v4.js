@@ -639,7 +639,7 @@ function fbo(w, h, fmt, type, filter, data) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, f);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
   if (!data) { gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-  const o = { tex, fbo: f, w, h, tx: 1 / w, ty: 1 / h,
+  const o = { tex, fbo: f, w, h, tx: 1 / w, ty: 1 / h, args: [fmt, type, filter],
     attach(id) { gl.activeTexture(gl.TEXTURE0 + id); gl.bindTexture(gl.TEXTURE_2D, tex); return id; } };
   if (!data) allTargets.push(o);
   return o;
@@ -4254,7 +4254,7 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
 let measHist = [], measBusy = 0, measRef = null;
 /*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); };/*/TEST*/
 const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of ${tune.mr || 20}` : t; });
-async function measureCost() {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the water jumps ~.35 s ahead per round
+async function measureCost() {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the game is put back after each round
   if (measBusy) return;
   if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
   const N = 20, R = tune.mr || 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
@@ -4265,11 +4265,16 @@ async function measureCost() {   // the performance window's "measure": each par
   const K = ['wait', 'ref', 'src', ...parts, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
   const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${dye.w / vel.w} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
     vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`, `discard ${tune.inv ? 'on' : 'off'}`, `glow ${tune.gm === false ? 6 : 2} passes`, `${R} rounds`] };   // the settings that change the cost; the history labels each entry by the ones that differ
-  run('all'); warm();
+  // a part run alone ~1000 times wrecks the game: the ink carry on one frozen flow without unsqueeze or fading piled ink white at a spinner's rim (S24+, 8 Dec), sources alone pile it and use up finite sources. Each round puts it all back.
+  const held = [dye, vel, press, parts].filter(Boolean), snap = held.map(d => fbo(d.w, d.h, ...d.read.args)); let used;
+  const copy = (a, b) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b.fbo); gl.blitFramebuffer(0, 0, a.w, a.h, 0, 0, b.w, b.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); };
+  const clean = f => { held.forEach((d, i) => copy(d.read, snap[i])); used = new Map(srcUsed); f(); held.forEach((d, i) => copy(snap[i], d.read)); srcUsed.clear(); used.forEach((v, k) => srcUsed.set(k, v)); };
+  clean(() => { run('all'); warm(); });
   for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only 1/R of the result
-    measBusy = r + 1; measBtns(); for (const k of K) (T[k] ||= []).push(run(k));   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
+    measBusy = r + 1; measBtns(); clean(() => { for (const k of K) (T[k] ||= []).push(run(k)); });   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
     await new Promise(f => requestAnimationFrame(f));   // one frame, so the label updates and the page stays alive
   }
+  for (const o of snap) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !snap.includes(o));
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
   for (const k of K.slice(1)) m[k] = mean(net(k));
   for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
