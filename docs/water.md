@@ -80,6 +80,27 @@ The water window's "Ink" row then picked one of three, each with fixed settings:
 
 **Pushed and classic removed (5 Dec, 6.01).** Carried ink is the only ink. Pushed left streaks in slow water and bright dots at walls and needed the blend-rounding wobble; classic makes and loses ink. Commit `f24a8da` is the last with both (`pushP`, `P.inkCopy`, `inkc`, `blendRounding()`'s blend measurement, `inkTest.push1`, the keep-even path in `P.kscale`). Only the plain-write rounding measurement (`HALF_TR`, for SR) stays.
 
+## Squares from the axis splitting, and evening them out (7 to 8 Dec, `c456152`)
+
+Marius, S24+: squares in the swirls out of a finished ring and after fast swipes (worst in Around), traces in the eddies of a plain plume. Substeps 2 helped but cost ~1.45 ms per frame on the phone. "There must be a way to improve the algorithm of how the substep works, because this is only a symptom."
+
+**Cause.** Carried ink moves in two 1D passes, one per axis. The first pass squeezes the ink by how the edge flow changes along its axis. Within a water cell that squeeze is nearly the same in every pixel row (with smooth flow, `corr()` is constant per cell), so it jumps at the borders of cells along the other axis. The second pass then carries that jump a pixel or two past each border. Every step, pixels near cell borders end up ~1% too dark or too light, the same in every cell, so it builds a grid. The error grows with the square of the move per step (∝ dt²), which is why substeps helped: two halve it for twice the passes. Measure: set the ink even (1), run one step, take the part that repeats every cell (the ink minus its one-cell box mean). Around after swipes, 3/4/5 px per cell: 0.86/0.91/0.95%.
+
+**Tried and dropped first.** 7 Dec: ink-only cut cells at the rim, free-slip water advection at walls, Strang splitting (3 passes), a speed-faded Easter correction. 8 Dec: blurring the edge flow, a path-averaged edge flow at cell resolution, carrying ink per unit of water through the second pass (worse, and negative ink), Strang splitting again, `corr()` never fading, more unsqueeze passes. 6 Dec, against stars in fast swirls: a plain Easter correction (below) made every swirl core dark.
+
+**Related technique.** Atmospheric chemistry models face the same problem: split advection in a divergent flow distorts mixing ratios. Easter (1993, "Two modified versions of Bott's positive-definite numerical advection scheme", Monthly Weather Review 121, 297–304) moves a uniform field of "air" with the same split scheme and divides the tracer by it. Applied per pixel here, that also undoes the water's real squeeze: the water really leaves swirl cores after swipes, so the cores went dark.
+
+**Fix (`iwc`, water window "Ink: even out cell pattern", on by default).** Divide only by the part of the squeeze that varies within a cell:
+1. The dye's alpha channel was unused. The step's first flux pass reads it as 1 everywhere (`uW`), so alpha starts as even water W.
+2. Both passes carry alpha like the ink, so W ends up with this step's splitting error plus the real squeeze.
+3. `kscale` (the fade pass, which runs anyway) multiplies the ink by box_k(W) / W: the mean of W over a one-cell box (k taps, k = ink px per cell, half weights at both ends when k is even so the box spans exactly one cell) divided by W at the pixel.
+
+The error repeats every cell, so the one-cell box separates it from everything larger: the pattern inside cells goes, the squeeze at cell scale and above stays. It works because the error comes mostly from the flow, not the ink, so even water and real ink get nearly the same factor. No extra pass and no extra texture.
+
+**Results.** Even ink, Around, one step, cell-scale part 0.86/0.91/0.95% → 0.19/0.20/0.18% (substeps 2 alone 0.47%, both 0.10%). 10 steps 1.12 → 0.34%. Drains plume, 10 steps 0.79 → 0.21%. Real ink: the ring's squares and the plume's crosshatch after swipes are gone by eye. Not exactly conservative: −0.002% of the ink per step. Desktop cost within noise (whole step 0.257 → 0.260 ms at 640×1240 ink); on the phone, k² reads per pixel in `kscale`, unmeasured.
+
+**Left.** The ~0.2% that stays is the part of the splitting error that depends on the ink's own shape, which even water cannot see. The empty swirl cores after swipes are real squeeze. As far as I know, the one-cell box (dividing only by the sub-cell part) is not published, but it was not searched for.
+
 ## Other look and feel tools
 
 - **Swirl mixing** (`tmix`): where the water spins fast, ink trades with its neighbours one water cell away, in both directions alike. Eddies fill in and colours blend, and the total stays exact. On by default.
