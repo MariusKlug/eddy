@@ -4308,7 +4308,7 @@ function simStep() {
     }
   }
 }
-let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfH = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
   tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
@@ -4329,16 +4329,17 @@ function loop(now) {
   if (real < .1 && !document.hidden) { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
     const wqLog = s => { const S = st0(); (S.wq = (S.wq || []).slice(-11)).push(`${Math.round(levelTime)}s ${s}`); };   // the feedback shows whether and when auto lowered the water detail (Marius, 8 Dec: struggled on Long Way Down, never saw a step down)
-    perfT += real; perfN++;
+    const target = Math.min(fpsCap || screenHz, 60);
+    if (!perfN) perfH = 0; perfT += real; perfN++; if (real > 1.4 / target) perfH++;   // a hitch: a frame that missed its refresh, as in the feedback's hitch count
     if (perfT > 2.5) {
-      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
-      const behind = sps < stepHz * .92, slow = !fpsBlind && fps < target * .85;   // water in slow motion / frames below target
+      const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, hit = perfH / perfN;
+      const behind = sps < stepHz * .92, slow = !fpsBlind && (fps < target * .85 || hit > .08);   // water in slow motion / frames below target or stuttering (Marius, 8 Dec, Long Way Down: 56 fps on average, 11 to 13% of frames hitching, smooth levels 0 to 1.5%)
       const go = (p, why) => { wqLog(`${AUTO[phys].tag} to ${AUTO[p].tag}, ${why}`); autoPhys = autoBySize[sizeKey()] = p; applyPhys(p); goodT = 0; };
       if (heal && (heal.t += perfT) > 20) heal = null;   // a step up that held 20 s worked
-      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1 && hit > fpsProbe.hit * .5) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
       else {
         perfBad = behind || slow ? perfBad + 1 : 0; goodT = perfBad ? 0 : goodT + perfT;
-        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (heal) { healWait *= 2; heal = null; } if (phys < AUTO.length - 1) { if (!behind) fpsProbe = { fps, p: phys, n: 2 }; go(phys + 1, behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps`); } }
+        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (heal) { healWait *= 2; heal = null; } if (phys < AUTO.length - 1) { if (!behind) fpsProbe = { fps, hit, p: phys, n: 2 }; go(phys + 1, behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps, ${Math.round(hit * 100)}% hitches`); } }
         else if (phys > 0 && goodT >= healWait) { const w = goodT; go(phys - 1, `${Math.round(w)} s good`); heal = { t: 0 }; }
       }
       perfT = perfN = 0; perfSteps0 = stepCount;
