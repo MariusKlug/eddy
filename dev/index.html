@@ -733,7 +733,6 @@ Object.assign(DE, {
 "Get three stars with a weaker pump": "Hol drei Sterne mit einer schwächeren Pumpe",
 "Your score": "Deine Wertung",
 "The bar shows your power <b>right now</b>, the gold mark is <b>par</b>. Below it is your <b>score</b>: the power you used <b>while the ring filled</b> (one pump at full strength is 100), over par. At or below par you get <b>three stars</b>, up to one and a half times par two.": "Der Balken zeigt deine Kraft <b>gerade jetzt</b>, die goldene Marke ist das <b>Par</b>. Darunter steht deine <b>Wertung</b>: die Kraft, die du <b>beim Füllen des Rings</b> gebraucht hast (eine Pumpe auf voller Stärke ist 100), über dem Par. Bis zum Par gibt es <b>drei Sterne</b>, bis zum Anderthalbfachen zwei.",
-"Start again": "Neu starten",
 "<b>Press and hold ↺</b> to start the level again.": "<b>Halt ↺ gedrückt</b>, um das Level neu zu starten.",
 "A weaker pump uses less power: the score drops and you get more stars.": "Eine schwächere Pumpe braucht weniger Kraft: Die Wertung sinkt, und du bekommst mehr Sterne.",
 "Only the time while ink fills the ring counts. Before that, the pump costs nothing.": "Es zählt nur die Zeit, in der Tinte den Ring füllt. Davor kostet die Pumpe nichts.",
@@ -806,10 +805,6 @@ Object.assign(DE, {
 "Undo your last change: tap ↺ briefly (bottom right)": "Mach deine letzte Änderung rückgängig: Tipp kurz auf ↺ (unten rechts)",
 "Tap the water: a pump appears, switched off. Tap a pump to select it.": "Tipp aufs Wasser: Eine Pumpe erscheint, ausgeschaltet. Tipp eine Pumpe an, um sie auszuwählen.",
 "Drag the arrows handle to move it.": "Zieh den Pfeilgriff, um sie zu verschieben.",
-"Start the level again: hold ↺, then confirm": "Starte das Level neu: Halt ↺ gedrückt und bestätige",
-"Start again?": "Neu starten?",
-"This clears the level and starts it over.": "Das leert das Level und startet es von vorn.",
-"Cancel": "Abbrechen",
 "Sorter": "Sortierer",
 "<b>Tap</b> a gate to open or close it. The source changes colour now and then.": "<b>Tipp</b> ein Tor an, um es zu öffnen oder zu schließen. Die Quelle wechselt ab und zu die Farbe.",
 "The streaked water is <b>thick and slow</b>.": "Das gestreifte Wasser ist <b>dick und träge</b>.",
@@ -953,7 +948,10 @@ Object.assign(DE, {
 "a few words help a lot": "ein paar Worte helfen sehr",
 "When the water stops: tap the drain and turn it down to 20–30": "Wenn das Wasser anhält: tipp den Abfluss an und dreh ihn auf 20–30",
 "How did you like these options?": "Wie haben dir diese Optionen gefallen?",
-"Fill the ring with 3 swipes or fewer": "Füll den Ring mit höchstens 3 Wischern",
+"Fill the ring with 4 swipes or fewer": "Füll den Ring mit höchstens 4 Wischern",
+"Fill the ring with more than 4 swipes": "Füll den Ring mit mehr als 4 Wischern",
+"Hold ↺ to start the level again": "Halt ↺ gedrückt, um das Level neu zu starten",
+"Hold ↺ and fill it again, this time with more swipes.": "Halt ↺ gedrückt und füll ihn noch mal, diesmal mit mehr Wischern.",
 "Go for three stars": "Auf drei Sterne",
 "Hold <b>↺</b> to start the level over and try again. A short tap only takes back your last change.": "Halte <b>↺</b> gedrückt, um das Level neu zu starten und es nochmal zu versuchen. Kurz tippen nimmt nur deine letzte Änderung zurück.",
 "Thank you!": "Danke!",
@@ -1338,9 +1336,9 @@ const TIERS = [
 const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
 const P_MENU = 3;
 // Auto's own ladder (Marius, 8 Dec): ink px and cells take turns down to Mid at 3 px; then 2 px, then water and frames both at half rate, Low last. Cells count per standard tank, so a step is the same cell size on every level.
-const AUTO = [[144, 5], [144, 4], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
+const AUTO = [[128, 5], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
 let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
-try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqa') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS
+try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqh') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS; eddy-wqa into the ladder that started at 144 cells
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => (physPref === 'auto' ? AUTO : PHYS)[phys];
 const wqName = () => physPref === 'auto' ? AUTO[phys].tag : PHYS[phys].name;
@@ -1351,8 +1349,8 @@ let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier 
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
 // the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-08 07:00 UTC 93f7da4';
-const VERSION = '0.6.32';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const BUILD = '2026-12-08 12:34 UTC f4031c0';
+const VERSION = '0.6.33';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1377,7 +1375,7 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -1631,7 +1629,7 @@ const P = {
      neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
      with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
-  flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm;
+  flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
     ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
@@ -1665,13 +1663,14 @@ const P = {
         X+=D; T-=tb; }
       return (X0-X)/ka; }
     vec4 lim(vec4 m, vec4 z, vec4 n){ vec4 a=z-m, b=n-z; return step(0.,a*b)*sign(a)*min(abs(a+b)*.5,2.*min(abs(a),abs(b))); }
+    vec4 tq(sampler2D T, ivec2 z){ vec4 v=texelFetch(T,z,0); if(uW==1) v.a=1.; return v; }   // the step's first pass carries even water in alpha (kscale)
     vec4 flux(sampler2D T, ivec2 p, ivec2 e, float c){ if(c==0.) return vec4(0.);   /* the ink that crosses that edge in one step: whole pixels upstream, then a slice of the next with its slope (limited, so no new peaks); a wall ends the reach */
       ivec2 d=c>0.?-e:e, z=c>0.?p-e:p; float a=abs(c), f=fract(a); vec4 F=vec4(0.);
-      for(int i=0;i<64;i++){ if(float(i)>=floor(a)) break;   /* swipes move the water up to 44 pixels per step (measured); 8 held the ink back */ if(sol(z)) return sign(c)*F; F+=texelFetch(T,z,0); z+=d; }
+      for(int i=0;i<64;i++){ if(float(i)>=floor(a)) break;   /* swipes move the water up to 44 pixels per step (measured); 8 held the ink back */ if(sol(z)) return sign(c)*F; F+=tq(T,z); z+=d; }
       if(sol(z)) return sign(c)*F;
-      vec4 Q=texelFetch(T,z,0), m=sol(z-e)?Q:texelFetch(T,z-e,0), n=sol(z+e)?Q:texelFetch(T,z+e,0);
+      vec4 Q=tq(T,z), m=sol(z-e)?Q:tq(T,z-e), n=sol(z+e)?Q:tq(T,z+e);
       return sign(c)*(F+f*(Q+sign(c)*lim(m,Q,n)*(1.-f)*.5)); }
-    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=texelFetch(uQ,p,0);
+    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=tq(uQ,p);
       if(sol(p)){ fragColor=Q; return; }
       ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
       fragColor=vec4(sr(r.rgb),r.a); }`),
@@ -1684,8 +1683,14 @@ const P = {
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
         if(!sol(n)) acc+=min(.1*min(N,1.),K*1.5*N*(wc+w(n)))*(texture(uT,n).rgb-c.rgb); }   /* N: a trade spreads ink by share × distance², so with bigger pixels a smaller share keeps the world spread; and with the next pixel: trading only one cell away never touches a pattern that repeats every cell, and the carried ink leaves one at the cell edges (one axis at a time), which then was all the detail left in a mixed eddy */
       fragColor=vec4(sr(c.rgb+acc),c.a); }`),   /* swirling water mixes the ink: where the water spins fast, ink trades with its neighbours (one water cell away) in both directions alike, so the amount stays exact while eddies fill in and colours blend; all shares add up to at most 1, so ink never goes negative */
-  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn;
+  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn; uniform int uWc;
     void main(){ vec4 r=texture(uT,vUv);
+      if(uWc>0){ ivec2 p=ivec2(gl_FragCoord.xy), S=textureSize(uT,0); int h=uWc/2; float s=0., w=0.;
+        for(int j=-h;j<=h;j++) for(int i=-h;i<=h;i++){ float k=(uWc%2==0&&abs(i)==h?.5:1.)*(uWc%2==0&&abs(j)==h?.5:1.); s+=k*texelFetch(uT,clamp(p+ivec2(i,j),ivec2(0),S-1),0).a; w+=k; }
+        if(r.a>1e-3) r.rgb*=s/w/r.a; }
+      /* the ink is carried one axis at a time, and the first pass's squeeze jumps at the other axis's cell edges, so the second pass leaves a pattern
+         repeating every water cell (hatching in fast swirls, squares in the ring's celebration). Even water carried along in alpha gets the same error;
+         its mean over one cell keeps the real squeeze, so ink × that mean / the water removes the pattern. Even ink, Around: 0.91% → 0.20% (8 Dec) */
       r/=1.+diss*dt;
       float q=0.; for(int i=0;i<12;i++){ if(i>=nDrn) break; vec2 p=vUv-drn[i].xy; p.x*=aspectRatio; q+=max(-drn[i].w*exp(-dot(p,p)/drn[i].z),0.); } r/=1.+q*dt;   // a drain or a ring's pull takes the ink in the water it swallows
       for(int i=0;i<12;i++){ if(i>=nSinks) break; vec2 p=vUv-sinks[i].xy; p.x*=aspectRatio;
@@ -1925,7 +1930,7 @@ const CHAPTERS = [   // the full game: lessons, each followed by many levels
   { name: "Swiping", blurb: "Move the water with your finger.", levels: [
     { name: "c-swipe", title: "Swiping", flow: true, nopar: true, tools: {  }, obs: [], goals: [], src: [{ x: 2, y: 2.2, dx: 1, dy: 0.3, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 8.5 }], tut: [{ k: "help", text: "Tap ? to open the help menu" }, { k: "swipe", n: 3, text: "Make 3 short swipes inside the framed area" }, { k: "outside", n: 2, text: "Swipe twice outside the frame: nothing happens there" }, { k: "long", n: 3, text: "Make 3 long swipes across the framed area" }, { k: "fs", text: "Optional: tap the full-screen button, bottom right" }], helpTitle: "Swiping", help: [["swipe", "Swipe inside the framed area: the water follows your finger, and the ink rides along. Outside the frame, swiping does nothing."]] },
     { name: "c-ring", title: "Filling and emptying", nopar: true, tools: {  }, obs: [], goals: [{ x: 7, y: 11, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], spot: [{ t: () => goals[0] && [goals[0].x, goals[0].y, goals[0].r + .5], title: "Rings", text: "This is a <b>ring</b>. Swipe the ink into it. The disc inside shows how much ink is arriving: the more, the bigger." }], pause: { at: 0.34, title: "Rings", text: "Swiping is off and the water stands still for a moment. A ring <b>eats the ink that flows into it</b>, and that fills it. When no ink comes in, it <b>slowly empties</b> again. A full ring stays full." }, tut: [{ k: "third", text: "Swipe ink into the ring until it is a third full" }, { k: "watch", text: "Watch what it does when no ink comes in" }, { k: "fill", text: "Fill it up" }], helpLater: true, helpTitle: "Rings", help: [["gfill", "A ring eats the ink that flows into it, and that fills it. The disc inside shows how much is arriving. When no ink comes in, it slowly empties. A full ring stays full."]] },
-    { name: "c-swipestars", title: "Stars for swipes", par: 3, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "three", text: "Fill the ring with 3 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars."]] }] },
+    { name: "c-swipestars", title: "Stars for swipes", par: 4, tutAtEnd: true, tools: {  }, obs: [], goals: [{ x: 7, y: 12, r: 1.4 }], src: [{ x: 2, y: 4, dx: 1, dy: 0.2, ink: 0 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 19.4 }], tut: [{ k: "more", text: "Fill the ring with more than 4 swipes" }, { k: "reset", text: "Hold ↺ to start the level again" }, { k: "three", text: "Fill the ring with 4 swipes or fewer" }], helpTitle: "Stars", help: [["sswipe", "In swipe levels the stars count your swipes. Stay in the green part of the bar for three stars."]] }] },
   { name: "Swipe levels", blurb: "Ten levels to play by hand.", levels: [
     { play: true, name: "w-s01", title: "Nudge", par: 6, src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 8, y: 13, r: 1.25 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  } },
     { name: "p-around", src: [{ x: 5, y: 2.5, dx: 0, dy: 1, ink: 1 }], goals: [{ x: 5, y: 16.5, r: 1.4 }], obs: [{ t: "c", x: 5, y: 9.5, r: 2.2 }], zones: [{ x: 0.3, y: 0.3, w: 9.4, h: 9.7 }], tools: {  }, par: 6, title: "Around", play: true },
@@ -2232,7 +2237,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqa', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqh', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -2586,12 +2591,12 @@ function step(dt) {
     const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
     const ns = tune.isub ?? 1; gl.uniform2i(P.flux.u.uN, f.w, f.h); gl.uniform1f(P.flux.u.dt, dt / ns); gl.uniform1f(P.flux.u.uSm, tune.ifs === false ? 0 : 1);
     for (let s = 0; s < ns; s++) {   /* splitting into axes errs by how far the water moves per step: fast swirl cores got dark stars and bands along the cell edges (6 Dec) */
-      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); blit(f.A);
-      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); blit(dye.write); dye.swap(); }
+      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); gl.uniform1i(P.flux.u.uW, s === 0 && tune.iwc !== false ? 1 : 0); blit(f.A);
+      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); gl.uniform1i(P.flux.u.uW, 0); blit(dye.write); dye.swap(); }
     }
     
     if (on('fade')) {
-    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1i(P.kscale.u.uWc, tune.iwc !== false && on('carry') ? Math.round(dye.read.w / vel.read.w) : 0); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
     }
     
@@ -3825,7 +3830,7 @@ function undo() {
   const o = JSON.parse(s0); tools = o.t; gateOpen.clear(); (L.obs || []).forEach((ob, i) => { if (o.g[i]) gateOpen.add(ob); });
   buildMask(maskCanvas.width, maskCanvas.height); renderTools(); Snd.tick(2, .6); st0().edits++; markHint('undo'); sel = null; tutMark('undo');
 }
-$('wash').onpointerdown = e => { e.preventDefault(); clearTimeout(washT); washT = setTimeout(() => { washT = null; Snd.tick(5, .5); askRestart(); }, 650); };
+$('wash').onpointerdown = e => { e.preventDefault(); clearTimeout(washT); washT = setTimeout(() => { washT = null; Snd.tick(5, .5); loadLevel(li); tutMark('reset'); markHint('restart'); Snd.bell(1, .5); }, 650); };   // the hold is the safeguard, no "Start again?" card (Marius, 8 Dec); only the water and the tools reset, no start or intro cards
 $('wash').onpointerup = () => { if (washT) { clearTimeout(washT); washT = null; undo(); } };
 $('wash').onpointerleave = () => { clearTimeout(washT); washT = null; };
 $('wash').setAttribute('aria-label', 'Undo, hold to restart');
@@ -3940,10 +3945,12 @@ function tutMark(k) {   // a tutorial step was done once more; some steps want d
 const tutAll = () => !L.tut || L.tut.every(s => tutDone.has(s.k));
 function tutEnd(pw, st) {   // a scored lesson: what the finished run showed
   if (pw >= 1.8) for (const k of ['place', 'max', 'desel', 'full']) tutMark(k);
+  if (strokeLevel() && pw > L.par) tutMark('more');
   if (st === 3 && (tutDone.has('reset') || !L.tut.some(s => s.k === 'reset')) && (!L.midStop || tutDone.has(L.midStop.step))) tutMark('three');
   const open = L.tut.find(s => !tutDone.has(s.k));
   $('done').classList.toggle('locked', !tutAll()); if (tutAll()) { $('done').textContent = 'next ›'; doneHint = 'All steps done. Play on, or go to the next lesson.'; setHint(doneHint); }
   else if (open && open.k === 'full') { doneHint = 'Set it to full strength first, then fill the ring. Hold ↺ to start again.'; setHint(doneHint); }
+  else if (open && open.k === 'more') { doneHint = 'Hold ↺ and fill it again, this time with more swipes.'; setHint(doneHint); }
   else if (open && open.k === 'reset') { doneHint = 'Hold ↺ to start the level again.'; setHint(doneHint); }
   else if (open && L.midStop && open.k === L.midStop.step) { doneHint = 'Hold ↺ and try again: full strength first, then turn it down when the water stops.'; setHint(doneHint); }
   else if (open && open.k === 'three') { doneHint = strokeLevel() ? 'Not yet: hold ↺ and try again with fewer swipes.' : 'Now three stars: hold ↺ to start again and turn it down.'; setHint(doneHint); }
@@ -3997,7 +4004,7 @@ function renderTut() {
   const d = $('done'); if (!done) { d.textContent = 'next ›'; d.classList.add('show', 'locked'); } else d.classList.toggle('locked', !tutAll());
   const hb = $('helpb'); if (hb) hb.classList.toggle('qring', !!(open[0] && open[0].k === 'help'));
   const fb = $('fs'); if (fb) fb.classList.toggle('qring', !!(open[0] && open[0].k === 'fs'));
-  const wb = $('wash'); if (wb) wb.classList.toggle('qring', !!(open[0] && open[0].k === 'undo'));   // the step asks for ↺: ring it, like the ? at the start
+  const wb = $('wash'); if (wb) wb.classList.toggle('qring', !!(open[0] && (open[0].k === 'undo' || open[0].k === 'reset')));   // the step asks for ↺: ring it, like the ? at the start
   if (open[0] && open[0].k === 'fs' && (IS_APP || document.fullscreenElement || !fb || fb.hidden)) setTimeout(() => tutMark('fs'), 0);   // already an app, already full screen, or not possible here: nothing to do   // tap it yourself: it only glows, nothing zooms
   tutStepSpot(); placeEasy();
 }
@@ -4132,15 +4139,6 @@ function askClear(name, then) {   // after a controls tutorial: just how clear i
   bindLikert(el, (k, n) => { v = n; ok.textContent = tr0('Done'); });
   ok.onclick = () => { st0().note = box.value.trim(); saveStats(); if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
   el.hidden = false;
-}
-function askRestart() {   // holding ↺ asks once more, so a level is never wiped by accident
-  const el = $('teach'); el.querySelector('h3').textContent = tr0('Start again?');
-  el.querySelector('.tx').innerHTML = `<p>${tr0('This clears the level and starts it over.')}</p><div class="rate three"><button data-k="no">${tr0('Cancel')}</button><button data-k="yes">${tr0('Start again')}</button></div>`;
-  const ok = el.querySelector('.card > button'); ok.style.display = 'none';
-  const fin = yes => { el.hidden = true; ok.style.display = ''; ok.onclick = () => { Snd.tick(4, .5); showTeach(); };
-    // a restart only resets the water and the tools: no start card, no intro cards again (the contextual tips still catch anyone stuck)
-    if (yes) { loadLevel(li); tutMark('reset'); 0; markHint('restart'); Snd.bell(1, .5); } };
-  el.querySelector('[data-k=no]').onclick = () => fin(false); el.querySelector('[data-k=yes]').onclick = () => fin(true); el.hidden = false;
 }
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe9ZQCdSYjcBxS0gzLnL5TlWlsc8Cij8-atTA41cwp1nV-OCg/formResponse', FORM_FIELD = 'entry.1372316756';   // Marius's feedback form
 function bindExport(m) {   // the send, copy and save buttons for the feedback, wherever they sit
@@ -4732,7 +4730,7 @@ function midStopCheck() {
 }   // the rings' fill at the last change, to notice a change that made things worse
 function ctrlNudges() {   // a tip only when play shows something was missed: once each, and never during a lesson
   if (done || spotOn || parOn) return;
-  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson: this is how restarting is learnt
+  if (strokeLevel() && L.par !== undefined && strokes > L.par && !L.nopar && !(L.tut || []).some(s => s.k === 'reset')) pointAt($('wash'), 'overpar', 'too many swipes? hold ↺ to start over');   // even in a lesson, unless it has its own restart step (Swiping 3 asks for too many swipes first)
   if (editMark && undoStack.length && levelTime - editMark.t > 2 && levelTime - editMark.t < 8 && goals.some((g, i) => !g.full && editMark.f[i] > .15 && g.fill < editMark.f[i] - .08)) pointAt($('wash'), 'undo', 'that made it worse? tap ↺ to undo the last change');
   if (!tutAll()) return;
   const tried = st0().edits - edits0 >= 1 || strokes > 0;
@@ -5663,7 +5661,7 @@ let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perf
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
   tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqa', '{}'); } catch (e) {}
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqh', '{}'); } catch (e) {}
   perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
@@ -5776,6 +5774,7 @@ const WATER_ROWS = [
   ['macn', 'Ink: unsqueeze', TUNE.macn, v => { const x = v ?? 8; return (x ? x + (x === 1 ? ' pass' : ' passes') : 'off') + (v === null ? ' · default' : ''); }],
   ['isub', 'Ink: substeps', TUNE.isub, v => (v ?? 1) + (v === null ? ' · default' : '')],
   ['ifs', 'Ink: smooth flow', TUNE.ifs, v => v === false ? 'off' : 'on · default'],
+  ['iwc', 'Ink: even out cell pattern', TUNE.iwc, v => v === false ? 'off' : 'on · default'],
   ['tmix', 'Swirls mix the ink', TUNE.tmix, v => { const x = v ?? mixDef; return (x ? x + '×' : 'off') + (v === null ? ' · default' : ''); }],
   ['spread', 'Colour mixing', TUNE.spread, v => v === 0 ? 'off' : (v ?? 6) + ' px' + (v === null ? ' · default' : '')],
   ['curl', 'Swirl boost', TUNE.curl, v => (v ?? curlNow()) + (v === null ? ' · default' : '')],
