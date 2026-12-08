@@ -1,5 +1,5 @@
 Object.assign(DE, {
-'Thank you for testing!': 'Danke fürs Testen!',
+'Hello!': 'Hallo!',
 'This is a short test of <b>new controls</b> for Eddy: twelve short lessons, about ten minutes. Each lesson has a list of things to try. When you have done them all, you go on. At the end, please send me your feedback (menu › Feedback).': 'Das ist ein kurzer Test der <b>neuen Steuerung</b> für Eddy: zwölf kurze Lektionen, etwa zehn Minuten. Jede Lektion hat eine Liste mit Dingen zum Ausprobieren. Wenn du alle gemacht hast, geht es weiter. Schick mir am Ende bitte dein Feedback (Menü › Feedback).',
 'Swipe': 'Wischen', 'Move the water with your finger.': 'Beweg das Wasser mit dem Finger.', 'Swiping': 'Wischen',
 'Pumps': 'Pumpen', 'Place a pump, switch it on, aim it, move it.': 'Pumpe setzen, einschalten, ausrichten, verschieben.',
@@ -421,7 +421,8 @@ Object.assign(DE, {
 "Tap the water: a drain appears, switched off. Tap a tool to select it; the slider under it sets how hard it pulls. A drain pulls water in and swallows the ink that reaches it.": "Tipp aufs Wasser: Ein Abfluss erscheint, ausgeschaltet. Tipp ein Werkzeug an, um es auszuwählen; der Regler darunter bestimmt, wie stark es zieht. Ein Abfluss saugt Wasser an und schluckt die Tinte, die ihn erreicht.",
 "Drag the arrows handle to move it, tap the bin to take it away. Tap the water beside it to let go of it.": "Zieh den Pfeilgriff, um ihn zu verschieben, tipp auf den Mülleimer, um ihn wegzunehmen. Tipp daneben aufs Wasser, um ihn loszulassen.",
 "A pump pushes water the way it points. It starts switched off.": "Eine Pumpe schiebt das Wasser in ihre Richtung. Sie startet ausgeschaltet.",
-"This is a test of the new Eddy: short lessons, each followed by a few levels to play, about half an hour. At the end, please send me your feedback (menu › Feedback).": "Das ist ein Test des neuen Eddy: kurze Lektionen, nach jeder ein paar Level zum Spielen, etwa eine halbe Stunde. Am Ende schick mir bitte dein Feedback (Menü › Feedback).",
+"This is a test of Eddy, a fluid dynamics game. It's only the start, I'm interested in your feedback on the different mechanics and the general feeling to see what should be the focus of a real game. It contains short levels with instructions and a few levels to play, about half an hour in total. At the end or whenever you want in between, please send me your feedback (menu › Feedback).": "Das ist ein Test von Eddy, einem Spiel rund um Strömungsdynamik. Es ist erst der Anfang: Mich interessiert dein Feedback zu den verschiedenen Mechaniken und zum allgemeinen Spielgefühl, um zu sehen, worauf sich ein richtiges Spiel konzentrieren sollte. Es enthält kurze Level mit Anleitungen und ein paar Level zum Spielen, insgesamt etwa eine halbe Stunde. Am Ende oder wann immer du zwischendurch möchtest, schick mir bitte dein Feedback (Menü › Feedback).",
+"Thank you for checking it out :)": "Danke, dass du es ausprobierst :)",
 "Some of Each": "Von beidem etwas",
 "Purple": "Lila",
 "Balance Beam": "Schwebebalken",
