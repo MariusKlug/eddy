@@ -2053,6 +2053,7 @@ function exportRound(m) {
       for (const r of S.skips || []) lines.push(`   ${r.dir === 'back' ? 'went back' : 'skipped'} ${new Date(r.at).toLocaleString()} after ${r.t}s${r.setup ? ' | set up: ' + r.setup : ''} | ${r.set}`);
       for (const r of S.runs || []) lines.push(`   solved ${new Date(r.at).toLocaleString()} in ${r.t}s, build ${r.build} | ${r.set} | ${r.perf}`);
       if (S.note && S.note.trim()) lines.push('   comment: ' + S.note.trim().replace(/\s*\n\s*/g, ' / '));
+      if (S.wq) lines.push('   water detail (auto): ' + S.wq.join(', '));
       if (S.tutT) lines.push('   steps: ' + Object.entries(S.tutT).map(([k, v]) => `${k} ${fmt(v)}`).join(', '));
     }));
     if (CTRL_LAB) {
@@ -4306,15 +4307,16 @@ function loop(now) {
   const real = Math.min((now - last) / 1000, .1); last = now;
   if (real < .1 && !document.hidden) { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
-    if (autoRetry && autoRetry.k === sizeKey() && (autoRetry.t -= real) <= 0) { autoPhys = autoBySize[autoRetry.k] = autoRetry.p; autoRetry = null; applyPhys(autoPhys); perfT = perfN = perfBad = 0; perfSteps0 = stepCount; }
+    const wqLog = s => { const S = st0(); (S.wq = (S.wq || []).slice(-11)).push(`${Math.round(levelTime)}s ${s}`); };   // the feedback shows whether and when auto lowered the water detail (Marius, 8 Dec: struggled on Long Way Down, never saw a step down)
+    if (autoRetry && autoRetry.k === sizeKey() && (autoRetry.t -= real) <= 0) { wqLog(`retry ${PHYS[autoRetry.p].name}`); autoPhys = autoBySize[autoRetry.k] = autoRetry.p; autoRetry = null; applyPhys(autoPhys); perfT = perfN = perfBad = 0; perfSteps0 = stepCount; }
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
       const behind = sps < stepHz * .92, slow = !fpsBlind && fps < target * .85;   // water in slow motion / frames below target
-      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { const k = sizeKey(); fpsBlind = true; autoRetry = null; delete autoTried[k + fpsProbe.p]; autoPhys = autoBySize[k] = fpsProbe.p; applyPhys(autoPhys); } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { const k = sizeKey(); wqLog(`back to ${PHYS[fpsProbe.p].name}, fps ${Math.round(fps)} did not rise`); fpsBlind = true; autoRetry = null; delete autoTried[k + fpsProbe.p]; autoPhys = autoBySize[k] = fpsProbe.p; applyPhys(autoPhys); } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
       else {
         perfBad = behind || slow ? perfBad + 1 : 0;
-        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { const k = sizeKey(); if (!autoTried[k + phys]) { autoTried[k + phys] = 1; autoRetry = { k, p: phys, t: 10 }; } if (!behind) fpsProbe = { fps, p: phys, n: 2 }; autoPhys = autoBySize[k] = phys + 1; applyPhys(autoPhys); } }
+        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { const k = sizeKey(); if (!autoTried[k + phys]) { autoTried[k + phys] = 1; autoRetry = { k, p: phys, t: 10 }; } if (!behind) fpsProbe = { fps, p: phys, n: 2 }; wqLog(`${PHYS[phys].name} to ${PHYS[phys + 1].name}, ${behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps`}`); autoPhys = autoBySize[k] = phys + 1; applyPhys(autoPhys); } }
       }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
