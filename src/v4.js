@@ -3788,7 +3788,9 @@ function showSpot() {
   el.querySelector('.go').textContent = st.go || (spotI < spotQ.length - 1 ? 'Next' : 'Got it');
   el.querySelector('.card').classList.toggle('stack', !!st.stack);
   el.querySelector('.skip').textContent = st.skip || 'Skip';
-  el.querySelector('.skip').style.visibility = st.skip || spotQ.length - spotI > 1 ? '' : 'hidden';
+  const noSkip = !(st.skip || spotQ.length - spotI > 1);
+  el.querySelector('.skip').style.visibility = noSkip ? 'hidden' : '';
+  el.querySelector('.skip').style.display = noSkip && st.stack ? 'none' : '';   // a stacked card's hidden skip would leave an empty row under the button
   el.hidden = false; spotOn = true;
   const card = el.querySelector('.card'), ring = el.querySelector('.ring'), dim = el.querySelector('.dim');
   card.style.top = card.style.bottom = '';
@@ -3840,9 +3842,9 @@ function roundNotice() {   // after an update (Marius, 6 Dec): a new minor versi
   if (!RETURNING) { mark(); return null; }   // new players just start
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
-    text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving), better swiping<br>• Improved graphics and a colour picker<br>• Smoother on slower phones (the water detail adapts to your phone)<br>• Choose your swirls: realistic or magical<br>• Pumps: tap to lock their strength or their aim<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br>• English or German, your choice</p>" +
-      '<p><b>Me:</b> Oh I want to fix this ink water thing real quick.<br><b>Claude:</b></p><p><img src="maneuver.gif" alt="" style="display:block;width:100%;border-radius:8px"></p>' +   // the meme sits next to the page on gh-pages (lab/ and lab/dev/), not inlined: 1.4 MB
-      '<p>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file.' };
+    text: '<b>Me:</b> Oh I want to fix this ink water thing real quick.<br><b>Claude:</b></p><p><img src="maneuver.gif" alt="" style="display:block;width:75%;margin:0 auto;border-radius:8px"></p>' +   // the meme sits next to the page on gh-pages (lab/ and lab/dev/), not inlined: 1.4 MB
+      '<p><b>New:</b> more realistic water, better swiping, nicer graphics with a colour picker, smoother on slow phones, realistic or magical swirls, lockable pumps, an easier tutorial, one-tap feedback, English or German.</p>' +
+      '<p>Too much changed to keep your progress, so you start again from the first lesson. Your earlier results stay in your feedback.' };
   return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: reset, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
 }
