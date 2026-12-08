@@ -79,7 +79,7 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], inv: [null, true], mr: [5, 10, null, 30, 50, 100], gm: [null, false], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], dpr: [null, 1, 1.25, 1.5, 1.75, 2, 2.5, 3], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], inv: [null, true], mr: [5, 10, null, 30, 50, 100], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -484,15 +484,11 @@ const P = {
   prefilter: program(INK + `uniform sampler2D uTexture; uniform vec3 curve; uniform float threshold;
     void main(){ vec3 c=ink(texture(uTexture,vUv).rgb); float br=max(c.r,max(c.g,c.b));
       float rq=clamp(br-curve.x,0.,curve.y); rq=curve.z*rq*rq; c*=max(rq,br-threshold)/max(br,1e-4); fragColor=vec4(c,1.); }`),
-  blur: program(`uniform sampler2D uTexture; uniform vec2 dir; uniform float k0; uniform int kn; uniform vec2 kw[64];
-    void main(){ vec3 s=texture(uTexture,vUv).rgb*k0;
-      for(int i=0;i<kn;i++){ vec2 o=dir*kw[i].x; s+=(texture(uTexture,vUv+o).rgb+texture(uTexture,vUv-o).rgb)*kw[i].y; }
-      fragColor=vec4(s,1.); }`),
-  blur5: program(`uniform sampler2D uTexture; uniform vec2 dir;
+  blur: program(`uniform sampler2D uTexture; uniform vec2 dir;
     void main(){ vec3 s=texture(uTexture,vUv).rgb*.227027;
       s+=texture(uTexture,vUv+dir*1.3846).rgb*.316216; s+=texture(uTexture,vUv-dir*1.3846).rgb*.316216;
       s+=texture(uTexture,vUv+dir*3.2307).rgb*.070270; s+=texture(uTexture,vUv-dir*3.2307).rgb*.070270;
-      fragColor=vec4(s,1.); }`),   // the old glow blur, for the "Glow blur" A/B row until the phone has measured both (8 Dec)
+      fragColor=vec4(s,1.); }`),
   sumCurve: program(INK + `uniform sampler2D uTexture; uniform ivec2 dsz;   // test only: ink, brightness and thickest pixel in 16x16 blocks
     void main(){ ivec2 o=ivec2(gl_FragCoord.xy)*16; float s=0., l=0., mx=0.;
       for(int j=0;j<16;j++) for(int i=0;i<16;i++){ ivec2 p=o+ivec2(i,j); if(p.x>=dsz.x||p.y>=dsz.y) continue; vec3 d=texelFetch(uTexture,p,0).rgb;
@@ -1368,38 +1364,17 @@ function bloom() {
   gl.uniform1f(P.prefilter.u.threshold, thr);
   gl.uniform1i(P.prefilter.u.uTexture, dye.read.attach(0));
   blit(bloomA);
-  const s = bloomA.w * 10.7 / 192 / DW;   // reach in world units, as High at 128 cells (192 glow pixels across 10.7): a smaller buffer only blurs, the glow keeps its width on every tier and grid
-  if (tune.gm === false) {
-    P.blur5.bind();
-    for (let i = 0; i < 3; i++) {
-      const sp = (1 + i * 1.5) * s;
-      gl.uniform2f(P.blur5.u.dir, bloomA.tx * sp, 0); gl.uniform1i(P.blur5.u.uTexture, bloomA.attach(0)); blit(bloomB);
-      gl.uniform2f(P.blur5.u.dir, 0, bloomA.ty * sp); gl.uniform1i(P.blur5.u.uTexture, bloomB.attach(0)); blit(bloomA);
-    }
-    return;
-  }
   P.blur.bind();
-  if (glowK.s !== s) Object.assign(glowK, { s, ...glowKernel(s) });
-  gl.uniform1f(P.blur.u.k0, glowK.k0); gl.uniform1i(P.blur.u.kn, glowK.n); gl.uniform2fv(P.blur.u.kw, glowK.kw);
-  gl.uniform2f(P.blur.u.dir, bloomA.tx, 0);
-  gl.uniform1i(P.blur.u.uTexture, bloomA.attach(0));
-  blit(bloomB);
-  gl.uniform2f(P.blur.u.dir, 0, bloomA.ty);
-  gl.uniform1i(P.blur.u.uTexture, bloomB.attach(0));
-  blit(bloomA);
-}
-const glowK = {};
-function glowKernel(s) {   // the glow's old 3 rounds of 5-tap blurs (spacing s, 2.5s, 4s texels, bilinear) composed into one kernel per axis: blurs are linear, so 2 passes instead of 6 give the same glow (only the clamping at the buffer's border differs)
-  const M = 160, conv = (a, b) => { const c = new Float64Array(2 * M + 1); for (let i = 0; i <= 2 * M; i++) if (a[i]) for (let j = 0; j <= 2 * M; j++) if (b[j]) c[i + j - M] += a[i] * b[j]; return c; };
-  let K = new Float64Array(2 * M + 1); K[M] = 1;
-  for (const sp of [s, 2.5 * s, 4 * s]) {
-    const p = new Float64Array(2 * M + 1);
-    for (const [x, w] of [[0, .227027], [1.3846 * sp, .316216], [-1.3846 * sp, .316216], [3.2307 * sp, .070270], [-3.2307 * sp, .070270]]) { const f = Math.floor(x); p[M + f] += w * (1 - (x - f)); p[M + f + 1] += w * (x - f); }
-    K = conv(K, p);
+  gl.uniform2f(P.blur.u.texelSize, bloomA.tx, bloomA.ty);
+  for (let i = 0; i < 3; i++) {   // reach in world units, as High at 128 cells (192 glow pixels across 10.7): a smaller buffer only blurs, the glow keeps its width on every tier and grid
+    const sp = (1 + i * 1.5) * bloomA.w * 10.7 / 192 / DW;
+    gl.uniform2f(P.blur.u.dir, bloomA.tx * sp, 0);
+    gl.uniform1i(P.blur.u.uTexture, bloomA.attach(0));
+    blit(bloomB);
+    gl.uniform2f(P.blur.u.dir, 0, bloomA.ty * sp);
+    gl.uniform1i(P.blur.u.uTexture, bloomB.attach(0));
+    blit(bloomA);
   }
-  const kw = new Float32Array(128); let n = 0;
-  for (let j = 1; j < M && n < 64; j += 2) { const w = K[M + j] + K[M + j + 1]; if (!w) continue; kw[2 * n] = j + K[M + j + 1] / w; kw[2 * n + 1] = w; n++; }   // two neighbouring texels in one bilinear read
-  return { k0: K[M], n, kw };
 }
 function setCam(prog) {
   gl.uniform2f(prog.u.uScreen, cw, ch);
@@ -4258,13 +4233,13 @@ async function measureCost() {   // the performance window's "measure": each par
   if (measBusy) return;
   if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
   const N = 20, R = tune.mr || 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
-  const parts = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic' && k !== 'glow'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), glow: bloom, all: () => { applyForces(); step(CFG.DT); },
+  const segs = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic' && k !== 'glow'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), glow: bloom, all: () => { applyForces(); step(CFG.DT); },
     ref: () => { P.mref.bind(); gl.uniform1i(P.mref.u.uT, measRef[0].attach(0)); blit(measRef[1]); } };
   const warm = () => { const t = performance.now(); while (performance.now() - t < 300) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.3 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that); the rounds follow without a pause, so the load never drops
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
-  const K = ['wait', 'ref', 'src', ...parts, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
+  const K = ['wait', 'ref', 'src', ...segs, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
   const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${dye.w / vel.w} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
-    vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`, `discard ${tune.inv ? 'on' : 'off'}`, `glow ${tune.gm === false ? 6 : 2} passes`, `${R} rounds`] };   // the settings that change the cost; the history labels each entry by the ones that differ
+    vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`, `discard ${tune.inv ? 'on' : 'off'}`, `${R} rounds`] };   // the settings that change the cost; the history labels each entry by the ones that differ
   // a part run alone ~1000 times wrecks the game: the ink carry on one frozen flow without unsqueeze or fading piled ink white at a spinner's rim (S24+, 8 Dec), sources alone pile it and use up finite sources. Each round puts it all back.
   const held = [dye, vel, press, parts].filter(Boolean), snap = held.map(d => fbo(d.w, d.h, ...d.read.args)); let used;
   const copy = (a, b) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b.fbo); gl.blitFramebuffer(0, 0, a.w, a.h, 0, 0, b.w, b.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); };
@@ -4278,7 +4253,7 @@ async function measureCost() {   // the performance window's "measure": each par
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
   for (const k of K.slice(1)) m[k] = mean(net(k));
   for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
-  const F = fpsCap || screenHz; m.step = ['src', ...parts].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.all * m.spf + m.pic;   // the whole step, not the parts' sum: each part timed alone pays its own start and drain, which added 17 to 19% on the S24+
+  const F = fpsCap || screenHz; m.step = ['src', ...segs].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.all * m.spf + m.pic;   // the whole step, not the parts' sum: each part timed alone pays its own start and drain, which added 17 to 19% on the S24+
   const pic = net('pic'), fr = net('all').map((v, r) => v * m.spf + pic[r]), fm = mean(fr); m.sd = Math.sqrt(mean(fr.map(v => (v - fm) ** 2)));   // whole frames, round by round
   measBusy = 0; perfT = perfN = 0; measHist = [...measHist, m].slice(-16); showMeas(); measBtns();   // the stalls must not count as a slow phone
 }
@@ -4466,7 +4441,6 @@ const PERF_ROWS = [
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
   ['dpr', 'Pixel ratio', TUNE.dpr, v => (v === null ? 'graphics · ' : '') + 'max ' + dprCap + '× · screen ' + +devicePixelRatio.toFixed(2) + '×'],
   ['inv', 'Discard old pixels per pass', TUNE.inv, v => v ? 'on' : 'off · default'],
-  ['gm', 'Glow blur', TUNE.gm, v => v === false ? '6 passes (old)' : '2 passes · default'],
   ['mr', 'Measure rounds', TUNE.mr, v => v ?? '20 · default']];
 const GAME_ROWS = [
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
@@ -4515,7 +4489,7 @@ function setTune(k, v) {
   if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-ql', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
-  if (k !== 'mr' && k !== 'gm' && PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
+  if (k !== 'mr' && PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
 }
 const winSt = 'font:600 10.5px/1.2 Outfit,sans-serif;color:#e8f2ff;background:rgba(8,10,24,.9);border:1px solid rgba(190,225,255,.45);border-radius:8px;padding:2px 6px;min-height:0;min-width:0;height:auto;width:auto;margin:0';
 function floatWin(id, y0) {   // a small window that stays open while playing; drag it anywhere but a slider, its place is kept
