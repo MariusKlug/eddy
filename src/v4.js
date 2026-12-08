@@ -44,7 +44,7 @@ let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false
 try { const v = LS.getItem('eddy-qp'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-qh') || '{}'); } catch (e) {}   // new keys in 0.6.36: eddy-ql and eddy-wqh indexed the older list with water steps
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => PHYS[phys];
-const wqName = () => wqNow().tag;
+const wqName = () => dye && vel ? dye.w / vel.w + ' px' + (halfRate ? ' · 30 fps' : '') : wqNow().tag;   // the real ink px: auto may run fewer than its step
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
 function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1); halfRate = L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
@@ -852,8 +852,12 @@ function clampCam() {
 }
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
-// on auto, the ink is no finer than the native screen shows the level at its usual zoom, so a zoomed-out level loses ink detail first (Marius, 6 Dec)
-const inkPx = simW => { const px = wqNow().px; return tune.ipc || (physPref === 'auto' && fitCss ? Math.min(px, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : px); };
+// on auto, a bigger board gets fewer px per cell so its ink pixels cost what the standard tank's do (Marius, 9 Dec: Everything at 3 px ran like Drains at 5), at least 2 (1 looks clearly worse); and the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
+const inkPx = simW => {
+  const px = wqNow().px; if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
+  const fair = Math.min(px, Math.max(2, Math.round(px * Math.sqrt(10.7 * 20.7 / (DW * DH)))));
+  return fitCss ? Math.min(fair, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : fair;
+};
 function simDims() {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
