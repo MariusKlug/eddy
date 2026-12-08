@@ -467,9 +467,9 @@ const P = {
     void main(){ vec2 f=F(vUv);
       if(wd>0.) f*=wallFade();
       vec2 v=texture(uVelocity,vUv).xy+f*dt; fragColor=vec4(clamp(v,-800.,800.),0.,1.); }`),
-  pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform float uKeep;` + SOLID + `
-    void main(){ float C=texture(uPressure,vUv).x;
-      float L=texture(uPressure,vL).x; float R=texture(uPressure,vR).x; float T=texture(uPressure,vT).x; float B=texture(uPressure,vB).x;
+  pressure: program(`uniform sampler2D uPressure; uniform sampler2D uDivergence; uniform float uKeep, uPs;` + SOLID + `   // uPs: scales the start on the first pass (pressure memory; 0 = fresh), 1 after
+    void main(){ float C=texture(uPressure,vUv).x*uPs;
+      float L=texture(uPressure,vL).x*uPs; float R=texture(uPressure,vR).x*uPs; float T=texture(uPressure,vT).x*uPs; float B=texture(uPressure,vB).x*uPs;
       if(S(vL)>.5) L=C; if(S(vR)>.5) R=C; if(S(vT)>.5) T=C; if(S(vB)>.5) B=C;
       fragColor=vec4(mix((L+R+B+T-texture(uDivergence,vUv).x)*.25,C,uKeep),0.,0.,1.); }`),
   gradient: program(`uniform sampler2D uPressure; uniform sampler2D uVelocity; uniform sampler2D uMask;` + SOLID + `
@@ -1209,16 +1209,12 @@ function step(dt) {
   if (dl.length) gl.uniform4fv(P.divergence.u.dsrc, new Float32Array(dl));
   blit(div);
 
-  P.clear.bind();
-  gl.uniform1i(P.clear.u.uTexture, press.read.attach(0));
-  gl.uniform1f(P.clear.u.value, tune.pmem ?? .8);   // the last step's pressure is the starting guess: with only 24 passes, how much is kept decides how far a push reaches
-  blit(press.write); press.swap();
-
   P.pressure.bind(); gl.uniform1f(P.pressure.u.uKeep, 0);
   gl.uniform2f(P.pressure.u.texelSize, sr.tx, sr.ty);
   gl.uniform1i(P.pressure.u.uDivergence, div.attach(0));
   gl.uniform1i(P.pressure.u.uCell, bindCell(2)); setDyn(P.pressure);
   for (let i = 0; i < CFG.PRESSURE_IT; i++) {
+    gl.uniform1f(P.pressure.u.uPs, i ? 1 : tune.pmem ?? .8);   // the last step's pressure is the starting guess: with only 24 passes, how much is kept decides how far a push reaches
     gl.uniform1i(P.pressure.u.uPressure, press.read.attach(1));
     blit(press.write); press.swap();
   }
@@ -1247,9 +1243,8 @@ function step(dt) {
     if (mN && on('unsq')) {
       P.macDiv.bind(); gl.uniform2f(P.macDiv.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macDiv.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macDiv.u.uCell, bindCell(1)); setDyn(P.macDiv); gl.uniform1f(P.macDiv.u.aspectRatio, aspect);
       gl.uniform1i(P.macDiv.u.nD, dl.length / 4); if (dl.length) gl.uniform4fv(P.macDiv.u.dsrc, new Float32Array(dl)); blit(m.D);
-      if (!inkTest.macWarm) for (const d of [m.P.read, m.P.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }   // fresh each step: only close-range squeeze is balanced, wide flows stay as the water has them
       P.pressure.bind(); gl.uniform1i(P.pressure.u.uDivergence, m.D.attach(0)); gl.uniform2f(P.pressure.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.pressure.u.uCell, bindCell(1)); setDyn(P.pressure); gl.uniform1f(P.pressure.u.uKeep, .2);   // plain Jacobi never removes a checkerboard squeeze (factor -1 per pass); weighted .8 it shrinks by .6 per pass
-      for (let i = 0; i < mN; i++) { gl.uniform1i(P.pressure.u.uPressure, m.P.read.attach(2)); blit(m.P.write); m.P.swap(); }
+      for (let i = 0; i < mN; i++) { gl.uniform1f(P.pressure.u.uPs, i || inkTest.macWarm ? 1 : 0); gl.uniform1i(P.pressure.u.uPressure, m.P.read.attach(2)); blit(m.P.write); m.P.swap(); }   // fresh each step (uPs 0): only close-range squeeze is balanced, wide flows stay as the water has them
       P.macCorr.bind(); gl.uniform2f(P.macCorr.u.texelSize, m.F.read.tx, m.F.read.ty); gl.uniform1i(P.macCorr.u.uF, m.F.read.attach(0)); gl.uniform1i(P.macCorr.u.uP, m.P.read.attach(1)); gl.uniform1i(P.macCorr.u.uCell, bindCell(2)); setDyn(P.macCorr); blit(m.F.write); m.F.swap();
     }
     /*TEST*/const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;/*/TEST*/
