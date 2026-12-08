@@ -2137,8 +2137,7 @@ function openMenu(page) {
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
   }).join('') + `</div>
     <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
-      ${typeof LANG !== 'undefined' ? (() => { let st = null; try { st = localStorage.getItem('eddy-lang'); } catch (e) {} const cur = st === 'en' || st === 'de' ? st : 'auto';
-        return `<div class="seg" id="set-lang"><span>Language</span>${[['auto', 'Automatic'], ['en', 'English'], ['de', 'Deutsch']].map(([v, n]) => `<button data-l="${v}" class="${v === cur ? 'on' : ''}">${n}</button>`).join('')}</div>`; })() : ''}
+      ${typeof LANG !== 'undefined' ? `<div class="seg" id="set-lang"><span>Language</span>${[['en', 'English'], ['de', 'Deutsch']].map(([v, n]) => `<button data-l="${v}" class="${v === LANG ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
       ${CTRL_LAB ? `<button id="set-ctrl">Controls<span>${ctrlPref === 'detailed' ? 'Detailed' : 'Quick'}</span></button><button id="set-hand">Hand<span>${hand === 'left' ? 'Left' : 'Right'}</span></button>` : ''}
       <button id="set-look">Look<span>colours, glow, style</span></button>${CTRL_LAB ? '<button id="set-rim">Rings<span>how a ring shows its recipe</span></button>' : ''}
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
@@ -2171,7 +2170,7 @@ function openMenu(page) {
   show(menuPage);
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
   m.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
-  for (const b of m.querySelectorAll('#set-lang button')) b.onclick = () => { if (b.classList.contains('on')) return; if (b.dataset.l === 'auto') { try { localStorage.removeItem('eddy-lang'); } catch (e) {} location.reload(); } else setLang(b.dataset.l); };
+  for (const b of m.querySelectorAll('#set-lang button')) b.onclick = () => { if (!b.classList.contains('on')) setLang(b.dataset.l); };
   m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
   m.querySelector('#set-quit').onclick = () => {   // a web page cannot close itself, so: leave full screen, try to close, else say how
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
@@ -3818,7 +3817,7 @@ function showSpot() {
 }
 let lookAfter = false, lookOnly = false;   // lookOnly: the look window shows just the swirls row (the swirls lesson)
 function startSpot(steps) { spotQ = steps; spotI = 0; const only = lookAfter === 'swirl'; spotAfter = lookAfter ? () => { lookOnly = only; $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); } : L.rimpick ? openRim : steps.helpAfter ? openHelp : null; lookAfter = false; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
-$('spot').querySelector('.go').onclick = e => { e.stopPropagation(); Snd.tick(4, .5); const st = spotQ[spotI]; if (st && st.onGo) { spotI = spotQ.length; showSpot(); st.onGo(); return; } spotI++; showSpot(); };
+$('spot').querySelector('.go').onclick = e => { e.stopPropagation(); Snd.tick(4, .5); const st = spotQ[spotI]; if (st && st.onGo) { spotI = spotQ.length; showSpot(); st.onGo(); return; } if (st && st.pick) st.pick(); spotI++; showSpot(); };   // pick: a choice that lets the cards after it go on
 $('spot').querySelector('.skip').onclick = e => { e.stopPropagation(); const st = spotQ[spotI]; spotI = spotQ.length; showSpot(); if (st && st.onSkip) st.onSkip(); };
 $('spot').querySelector('.dim').onclick = () => { const st = spotQ[spotI]; if (CTRL_LAB || (st && st.onGo)) return; spotI++; showSpot(); };   /* a tap anywhere moves on, but a real choice needs a button */   // a tap anywhere moves on
 function spotFor(lv) {   // this level's cards, or the closest earlier ones in the same chapter
@@ -3841,7 +3840,9 @@ function roundNotice() {   // after an update (Marius, 6 Dec): a new minor versi
   if (!RETURNING) { mark(); return null; }   // new players just start
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
-    text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving), better swiping<br>• Improved graphics and a colour picker<br>• Smoother on slower phones (the water detail adapts to your phone)<br>• Choose your swirls: realistic or magical<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br><br>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file." };
+    text: "<b>New:</b><br>• More realistic water (ink no longer appears or vanishes when moving), better swiping<br>• Improved graphics and a colour picker<br>• Smoother on slower phones (the water detail adapts to your phone)<br>• Choose your swirls: realistic or magical<br>• Pumps: tap to lock their strength or their aim<br>• Reworked tutorial and easier feedback (sent directly with one tap)<br>• English or German, your choice</p>" +
+      '<p><b>Me:</b> Oh I want to fix this ink water thing real quick.<br><b>Claude:</b></p><p><img src="maneuver.gif" alt="" style="display:block;width:100%;border-radius:8px"></p>' +   // the meme sits next to the page on gh-pages (lab/ and lab/dev/), not inlined: 1.4 MB
+      '<p>This version changes too much to keep your progress, so you start again from the first lesson. Your results so far stay in your feedback file.' };
   return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: reset, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };
 }
@@ -3885,6 +3886,11 @@ function maybeTeach() {
   const ann = parCardWanted() && parShown !== L.name, annFirst = ann && (!seen.has('stars') || (!strokeLevel() && !seen.has('stars-power')));
   if (ann) { showPar(); if (annFirst) { parFirst = true; teachTimer = setTimeout(parFirstSteps, stepCount < 200 ? 1400 : 700); } }
   if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Hello!', text: 'This is a test of Eddy, a fluid dynamics game. It\'s only the start, I\'m interested in your feedback on the different mechanics and the general feeling to see what should be the focus of a real game. It contains short levels with instructions and a few levels to play, about half an hour in total. At the end or whenever you want in between, please send me your feedback (menu › Feedback).</p><p>Thank you for checking it out :)' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
+  { let l = 'none'; try { l = localStorage.getItem('eddy-lang'); } catch (e) {}
+    const again = ['welcome', 'spot:' + L.name, 'spot:hold'].filter(k => !seen.has(k));   // Deutsch reloads: these cards come back in German instead of being lost
+    if (CTRL_LAB && typeof LANG !== 'undefined' && l === null) q.push({ title: 'Language · Sprache', stack: true, text: 'Play in English or German? You can change it anytime in the menu under Settings.</p><p>Auf Englisch oder Deutsch spielen? Du kannst es jederzeit im Menü unter Einstellungen ändern.', go: 'English', skip: 'Deutsch',
+      pick: () => { try { localStorage.setItem('eddy-lang', 'en'); } catch (e) {} },
+      onSkip: () => { for (const k of again) seen.delete(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} setLang('de'); } }); }   // no language until picked; shown while English, so it needs no German entries
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
   if (L.swirl) q.push({ title: 'Your swirls', text: 'The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.' });

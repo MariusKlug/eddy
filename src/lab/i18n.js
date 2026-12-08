@@ -1,8 +1,7 @@
 // language: English source text, German shown through a lookup at display time (data and logs stay English)
-var LANG = (function () {
+var LANG = (function () {   // English until the player picks (the language card after the start card): friends with German phones may prefer English (Marius, 8 Dec)
   try { var v = localStorage.getItem('eddy-lang'); if (v === 'en' || v === 'de') return v; } catch (e) {}
-  var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
-  return /^de\b/i.test(l) ? 'de' : 'en';
+  return 'en';
 })();
 document.documentElement.lang = LANG;
 var DE = {}, DE_RX = [], DE_OUT = new Set(), TR_MISS = new Set();

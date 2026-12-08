@@ -28,6 +28,11 @@ Changed 6 Dec (Marius, like his Skyrim mod versions): `roundNotice` reads the ve
 - patch: every dev push (`pubdev.sh` counts it up). Saves stay compatible. Returning players get "Eddy was updated" once per new version and choose: start over, or keep their progress. On the dev page that means every dev push.
 - minor: saves break. Returning players get the card with one button, "Start the new version", which resets them (`freshStart`; their feedback is kept as an earlier round). Saves from 0.5.92 stored no version and count as older. Set it by hand in `src/VERSION` (`0.7.0`) before the dev push, and rewrite the card's "New:" text for that round.
 - major: a new concept or a whole new part; 1.0 would be the full game's launch.
+- The minor card (0.6) shows `maneuver.gif` (Marius's meme, 1.4 MB), referenced relatively: it lives in `src/ctrl/` for local tests and in `lab/` and `lab/dev/` on `gh-pages`, not in the HTML. A new minor card that drops it can leave the files.
+
+## Language
+
+English by default (8 Dec, Marius: friends with German phones may prefer English). The Lab asks once, on a card after the start card (`eddy-lang` unset, unprefixed, so `freshStart` keeps it). "Deutsch" reloads in German and un-marks the cards that queue had marked, so the start card and the level's cards come back in German. The menu's Settings row switches anytime.
 
 ## Build
 
