@@ -41,9 +41,9 @@ const TIERS = [
 const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
 const P_MENU = 3;
 // Auto's own ladder (Marius, 8 Dec): ink px and cells take turns down to Mid at 3 px; then 2 px, then water and frames both at half rate, Low last. Cells count per standard tank, so a step is the same cell size on every level.
-const AUTO = [[144, 5], [144, 4], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
+const AUTO = [[128, 5], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
 let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
-try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqa') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS
+try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqh') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS; eddy-wqa into the ladder that started at 144 cells
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => (physPref === 'auto' ? AUTO : PHYS)[phys];
 const wqName = () => physPref === 'auto' ? AUTO[phys].tag : PHYS[phys].name;
@@ -857,7 +857,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqa', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqh', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -4310,7 +4310,7 @@ let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perf
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
   tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqa', '{}'); } catch (e) {}
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqh', '{}'); } catch (e) {}
   perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
