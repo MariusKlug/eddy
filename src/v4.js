@@ -242,8 +242,9 @@ const program = fsBody => link(vsObj, compile(gl.FRAGMENT_SHADER, HEAD + fsBody)
 let macT = null;   // the ink's balanced edge flow: edges, squeeze, balancing
 function ensureMac() {
   if (macT && macT.w === vel.w && macT.h === vel.h) return macT;
-  if (macT) { const old = [macT.F.read, macT.F.write, macT.D, macT.P.read, macT.P.write]; for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !old.includes(o)); }
-  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rgba, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST) };
+  if (macT) { const old = [macT.F.read, macT.F.write, macT.D, macT.P.read, macT.P.write, ...macT.S]; for (const o of old) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !old.includes(o)); }
+  const W = vel.w, H = vel.h; macT = { w: W, h: H, F: dfbo(W, H, FMT.rgba, gl.HALF_FLOAT, gl.LINEAR), D: fbo(W, H, PF[0], PF[1], gl.NEAREST), P: dfbo(W, H, PF[0], PF[1], gl.NEAREST),
+    S: [0, 1].map(() => fbo(W, H, [PFMT[0], PFMT[1]], PFMT[2], gl.NEAREST)) };   // per axis: edge flow and its slopes across (P.slope)
   return macT;
 }
 let fluxT = null;   // the carried ink after its first axis, in full precision where the phone can
@@ -334,25 +335,30 @@ const P = {
      neither squeezes nor spreads. Pushing points cannot do that: each point moves with the speed at its centre, the speeds jump from one water cell to the next,
      and the pixels along the cell edges get their squeeze from one cell and their spread from the other (docs/water.md). One pass per axis: each pixel ends up
      with the ink that lay where its water came from on its row, which is never negative. Lin-Rood's mixed half steps went negative in swipes (5 Dec) */
-  flux: program(`uniform sampler2D uQ; uniform sampler2D uF; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
+  /* each water edge's flow and the slopes of the profile across its axis, once per step: computed per ink pixel they were 3 edge-flow reads per V() and 6 per
+     corr(), and the ink carry cost 5.8 to 7.1 ms per step on the S24+ at 640x1240 (8 Dec; 0.6.14 had ~1.45 ms) */
+  slope: program(`uniform sampler2D uF; uniform int ax;
+    vec2 fe(ivec2 T, ivec2 e){ ivec2 N=textureSize(uF,0); if(T.x<0 || T.y<0 || T.x>=N.x || T.y>=N.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
+    void main(){ ivec2 T=ivec2(gl_FragCoord.xy), e=ax==0?ivec2(1,0):ivec2(0,1), o=e.yx; vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e);
+      fragColor=u.y>.5 ? vec4(0.) : vec4(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x,0.); }`),   // flow, slopes below and above
+  flux: program(`uniform sampler2D uQ; uniform sampler2D uS; uniform sampler2D uSo; uniform sampler2D uMask; uniform ivec2 uN; uniform float dt; uniform int ax; uniform float uSm; uniform int uW;
     ivec2 FN; int NP; float cK;   // ink px per water cell; mean of the profile's offset (zero-mean term)
     /* a wall wherever the water has one, its cells: a pixel open in a cell the water calls solid got no flow and stuck, and the cells' staircase flow
        piled ink against the smooth pixel rim (dots along obstacles, 7 Dec). The display draws the walls grown to hide the staircase (buildMask) */
     bool sol(ivec2 p){ return p.x<0 || p.y<0 || p.x>=uN.x || p.y>=uN.y || texture(uMask,(vec2(p/NP)+.5)/vec2(FN)).r>.5; }
-    vec2 fe(ivec2 T, ivec2 e){ if(T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y) return vec2(0.,1.); vec4 f=texelFetch(uF,T,0); return e.x==1 ? f.xz : f.yw; }   // the edge's flow, and 1 if it is a wall
     /* every pixel row of a water cell used to move alike, so a sheared front got a step at every cell edge, growing with the shear over time (Around after swipes,
        slow eddies). The flow across each cell row now follows the neighbouring rows (linear between row centres, minus its mean so the cell's total stays the edge
        flow). That alone spreads ink inside a cell (even ink 0.02% -> 0.6%); corr() gives the other axis the flow that cancels it pixel by pixel (7 Dec).
        A wall edge has no profile, and a wall beside an edge leaves its profile flat on that side: a wall edge's profile was cancelled by corr() but blocked by
        cou(), so every step of an obstacle's staircase squeezed even ink by ~5% per step after swipes (Around, 7 Dec) */
     float prof(float s, float gm, float gp){ return uSm==0. ? 0. : s*(s<0.?gm:gp)-cK*(gp-gm); }
-    vec3 sl(ivec2 T, ivec2 o, ivec2 e){ vec2 u=fe(T,e), m=fe(T-o,e), n=fe(T+o,e); return u.y>.5 ? vec3(0.) : vec3(u.x,m.y>.5?0.:u.x-m.x,n.y>.5?0.:n.x-u.x); }   // flow, slopes below and above
+    vec3 sl(sampler2D S, ivec2 T){ return T.x<0 || T.y<0 || T.x>=FN.x || T.y>=FN.y ? vec3(0.) : texelFetch(S,T,0).xyz; }   // P.slope: uS this axis, uSo the other
     float V(ivec2 p, ivec2 e, int K){   /* water cells per step along e at water-cell edge K, for p's pixel row across e */
-      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; vec3 u=sl((K-1)*e+r*o,o,e); return (u.x+prof((float(t-r*NP)+.5)/float(NP)-.5,u.y,u.z))*dt; }
+      ivec2 o=e.yx; int t=p.x*o.x+p.y*o.y, r=t/NP; vec3 u=sl(uS,(K-1)*e+r*o); return (u.x+prof((float(t-r*NP)+.5)/float(NP)-.5,u.y,u.z))*dt; }
     float corr(ivec2 p, ivec2 e){   /* along e at the edge below p: cancels what the profiles across the other axis add to or take from each pixel in p's cell */
       int a=p.x*e.x+p.y*e.y, k=a-a/NP*NP; if(uSm==0. || k==0) return 0.;
       ivec2 o=e.yx; int j=a/NP, i=(p.x*o.x+p.y*o.y)/NP; float A[2], B[2], s=0., v=0.;
-      for(int n=0;n<2;n++){ vec3 u=sl((i+n-1)*o+j*e,e,o); A[n]=u.y; B[n]=u.z; v=max(v,abs(u.x)); }
+      for(int n=0;n<2;n++){ vec3 u=sl(uSo,(i+n-1)*o+j*e); A[n]=u.y; B[n]=u.z; v=max(v,abs(u.x)); }
       for(int m=0;m<k;m++){ float q=(float(m)+.5)/float(NP)-.5; s+=prof(q,A[1],B[1])-prof(q,A[0],B[0]); }
       /* it is constant per cell and holds for moves well under a cell: in fast water it pushed neighbouring cells apart into a checker (Around right after swipes) */
       return -s/float(NP)*dt*(1.-smoothstep(.3,.7,v*dt)); }
@@ -361,8 +367,8 @@ const P = {
        pixel, and the pixel between them lost more ink than it had (down to -130, 5 Dec) */
     float cou(ivec2 p, ivec2 e){ if(sol(p) || sol(p-e)) return 0.;
       float ka=dot(vec2(FN)/vec2(uN),vec2(e)), X0=float(p.x*e.x+p.y*e.y)*ka, X=X0, T=1., c=corr(p,e);
-      for(int i=0;i<24;i++){ int K=int(floor(X)); float w=mix(V(p,e,K),V(p,e,K+1),X-float(K))+c; if(w==0.) break;
-        int A=w>0.?int(ceil(X))-1:K; float wa=V(p,e,A)+c, G=V(p,e,A+1)+c-wa, D=float(w>0.?A:A+1)-X, q=G*D/w,
+      for(int i=0;i<24;i++){ int K=int(floor(X)); float v0=V(p,e,K), v1=V(p,e,K+1), w=mix(v0,v1,X-float(K))+c; if(w==0.) break;
+        int A=w>0.?int(ceil(X))-1:K; float wa=(A==K?v0:V(p,e,A))+c, G=(A==K?v1:v0)+c-wa, D=float(w>0.?A:A+1)-X, q=G*D/w,   // A is K, or K-1 when X sits on an edge
           tb=q<=-1.?1e9:abs(q)<1e-4?-D/w:-log(1.+q)/G;
         if(tb>=T){ float z=G*T; X-=w*T*(abs(z)<1e-4?1.-.5*z:(1.-exp(-z))/z); break; }
         X+=D; T-=tb; }
@@ -375,7 +381,7 @@ const P = {
       if(sol(z)) return sign(c)*F;
       vec4 Q=tq(T,z), m=sol(z-e)?Q:tq(T,z-e), n=sol(z+e)?Q:tq(T,z+e);
       return sign(c)*(F+f*(Q+sign(c)*lim(m,Q,n)*(1.-f)*.5)); }
-    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uF,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=tq(uQ,p);
+    void main(){ ivec2 p=ivec2(gl_FragCoord.xy); FN=textureSize(uS,0); NP=uN.x/FN.x; cK=float(NP*NP-NP%2)/float(8*NP*NP); vec4 Q=tq(uQ,p);
       if(sol(p)){ fragColor=Q; return; }
       ivec2 e=ax==0?ivec2(1,0):ivec2(0,1); vec4 r=Q+flux(uQ,p,e,cou(p,e))-flux(uQ,p+e,e,cou(p+e,e));
       fragColor=vec4(sr(r.rgb),r.a); }`),
@@ -1229,12 +1235,15 @@ function step(dt) {
     }
     /*TEST*/const dbg = inkTest.on && inkTest.dbgPush ? [inkTest.region(-9, 99, -9, 99, dye.read)] : null;/*/TEST*/
     if (on('carry')) {
-    const f = ensureFlux(); P.flux.bind(); gl.uniform1i(P.flux.u.uF, m.F.read.attach(0)); gl.uniform1i(P.flux.u.uMask, bindMask(1)); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2));
+    P.slope.bind(); gl.uniform1i(P.slope.u.uF, m.F.read.attach(0)); for (const x of [0, 1]) { gl.uniform1i(P.slope.u.ax, x); blit(m.S[x]); }
     const a = stepCount & 1;   // the axes take turns going first, so the splitting has no favourite direction
+    const f = ensureFlux(); P.flux.bind(); gl.uniform1i(P.flux.u.uMask, bindMask(1)); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2));
     const ns = tune.isub ?? 1; gl.uniform2i(P.flux.u.uN, f.w, f.h); gl.uniform1f(P.flux.u.dt, dt / ns); gl.uniform1f(P.flux.u.uSm, tune.ifs === false ? 0 : 1);
     for (let s = 0; s < ns; s++) {   /* splitting into axes errs by how far the water moves per step: fast swirl cores got dark stars and bands along the cell edges (6 Dec) */
-      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); gl.uniform1i(P.flux.u.uW, s === 0 && tune.iwc !== false ? 1 : 0); blit(f.A);
-      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); gl.uniform1i(P.flux.u.uW, 0); blit(dye.write); dye.swap(); }
+      P.flux.bind(); gl.uniform1i(P.flux.u.uQ, dye.read.attach(2)); gl.uniform1f(P.flux.u.uSR, 0); gl.uniform1i(P.flux.u.ax, a); gl.uniform1i(P.flux.u.uW, s === 0 && tune.iwc !== false ? 1 : 0);
+      gl.uniform1i(P.flux.u.uS, m.S[a].attach(4)); gl.uniform1i(P.flux.u.uSo, m.S[1 - a].attach(5)); blit(f.A);
+      srOn(P.flux, 4); gl.uniform1i(P.flux.u.uQ, f.A.attach(3)); gl.uniform1i(P.flux.u.ax, 1 - a); gl.uniform1i(P.flux.u.uW, 0);
+      gl.uniform1i(P.flux.u.uS, m.S[1 - a].attach(4)); gl.uniform1i(P.flux.u.uSo, m.S[a].attach(5)); blit(dye.write); dye.swap(); }
     }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     if (on('fade')) {
