@@ -37,15 +37,19 @@ const TIERS = [
   { name: 'Low', BLOOM_F: .2, PARTS: false, dpr: 1.5, cap: false },
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, dpr: 1.25, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
-// Auto starts at High and only steps down, remembered per tank size; the tiers above High are picked by hand.
+// The menu's fixed tiers; the ones above Monster are for PCs (tuning window).
 const PHYS = [{ name: 'Absurd', SIM: 256, px: 6 }, { name: 'Extreme', SIM: 224, px: 6 }, { name: 'Ultra', SIM: 192, px: 6 }, { name: 'Monster', SIM: 160, px: 6 }, { name: 'Very high', SIM: 144, px: 6 }, { name: 'High', SIM: 128, px: 5 }, { name: 'Mid', SIM: 112, px: 4 }, { name: 'Low', SIM: 96, px: 3 }, { name: 'Potato', SIM: 80, px: 3 }];
-const P_MENU = 3, P_HIGH = 5, P_AUTOLOW = 7;   // the menu tops out at Monster, the ones above are for PCs (tuning window); auto stops at Low: an 80-cell grid once smeared ink too thin for pools to count it (Bubbles, Wedge never filled)
-let physPref = 'auto', autoBySize = {}, autoPhys = P_HIGH, phys = P_HIGH, autoTried = {}, autoRetry = null, autoLvl = -1, fpsProbe = null, fpsBlind = false;   // each new level tries one step up; a first step down is retried after 10 s of play, a second one on that tank size is not (this session)
-try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wq-auto') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31)
+const P_MENU = 3;
+// Auto's own ladder (Marius, 8 Dec): ink px and cells take turns down to Mid at 3 px; then 2 px, then water and frames both at half rate, Low last. Cells count per standard tank, so a step is the same cell size on every level.
+const AUTO = [[144, 5], [144, 4], [128, 4], [128, 3], [112, 3], [112, 2], [112, 2, 1], [96, 2, 1]].map(([SIM, px, half]) => { const name = PHYS.find(q => q.SIM === SIM).name; return { name, tag: `${name} ${px}px${half ? ' 30fps' : ''}`, SIM, px, half: !!half }; });
+let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
+try { const v = LS.getItem('eddy-wq') ?? (o => o === null || o === 'auto' ? o : +o + P_MENU)(LS.getItem('eddy-water')); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-wqa') || '{}'); } catch (e) {}   // eddy-water held indices from before the PC tiers (0.6.31); eddy-wq-auto held indices into PHYS
 const sizeKey = () => VW + 'x' + H;
+const wqNow = () => (physPref === 'auto' ? AUTO : PHYS)[phys];
+const wqName = () => physPref === 'auto' ? AUTO[phys].tag : PHYS[phys].name;
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
-function physSettings(p) { p = Math.min(p, PHYS.length - 1); phys = p; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || PHYS[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
+function physSettings(p) { const L = physPref === 'auto' ? AUTO : PHYS; phys = p = Math.min(p, L.length - 1); halfRate = !!L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, dprCap = 2, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
@@ -86,8 +90,8 @@ function applyTune() {
 }
 function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
 function setStepHzAuto() {
-  let best = Math.min(60, screenHz), bd = 1e9;   // never more water steps than the screen shows
-  for (let k = 1; k <= 4; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
+  const T = halfRate ? 30 : 60; let best = Math.min(T, screenHz), bd = 1e9;   // never more water steps than the screen shows; auto's emergency halves them together with the frames (tierSettings), so each frame still gets exactly one step: 30 steps at 60 fps land unevenly and look choppy
+  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < T * 2 / 3 || r > T * 4 / 3) continue; const d = Math.abs(r - T); if (d < bd - .01) { bd = d; best = r; } }
   stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
 }
 if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; }
@@ -99,18 +103,18 @@ function frameDivs() {
   return out;
 }
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
-const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + PHYS[phys].name + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
+const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + wqName() + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
 const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow, dots and pixel ratio one by one (Marius, 6 Dec)
-  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; dprCap = tn.dpr ?? T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
+  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; dprCap = tn.dpr ?? T.dpr; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
 if (forcedHz) { screenHz = forcedHz; setStepHz(); }
 { const fp = (location.search.match(/[?&]phys=(\d)/) || [])[1]; if (fp !== undefined) physPref = +fp; }   // ?phys=7 forces a water quality, an index into PHYS (testing)
-physSettings(physPref === 'auto' ? P_HIGH : physPref);   // loadLevel picks the auto tier for the tank size
+physSettings(physPref === 'auto' ? 0 : physPref);   // loadLevel picks the auto step for the tank size
 let VW = 10; const M = 0.35;          // tank width, wall margin (world units)
 const INKS = [
   { name: 'blue', rgb: [0.12, 0.52, 1.0] },
@@ -818,7 +822,7 @@ function clampCam() {
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
 // on auto, the ink is no finer than the screen shows the level at its usual zoom, so a zoomed-out level (Everything: ~3 screen px per cell) loses ink detail before water detail (Marius, 6 Dec)
-const inkPx = simW => tune.ipc || (physPref === 'auto' && cam.fit ? Math.min(PHYS[phys].px, Math.max(3, Math.round(cam.fit * DW / simW))) : PHYS[phys].px);
+const inkPx = simW => { const px = wqNow().px; return tune.ipc || (physPref === 'auto' && cam.fit ? Math.min(px, Math.max(Math.min(3, px), Math.round(cam.fit * DW / simW))) : px); };
 function simDims() {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
   const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
@@ -846,7 +850,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wq-auto', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-wqa', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -2043,7 +2047,7 @@ function clearFeedback() {   // erase every result and answer, this round and th
 }
 function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${PHYS[phys].name}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
+    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${wqName()}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
       const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
@@ -2140,7 +2144,7 @@ function openMenu(page) {
       <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
       <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
       <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + PHYS[phys].name : PHYS[physPref].name}</span></button>
+      <button id="set-phys">Water detail<span>${physPref === 'auto' ? 'Auto · ' + AUTO[phys].name : PHYS[physPref].name}</span></button>
       <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
       <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
       ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
@@ -2218,7 +2222,7 @@ function openMenu(page) {
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> Potato -> ... -> Monster -> Auto: from the safest up
     physPref = physPref === 'auto' ? PHYS.length - 1 : physPref <= P_MENU ? 'auto' : physPref - 1;
-    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; }
+    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; }
     try { LS.setItem('eddy-wq', physPref); } catch (e) {}
     perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
@@ -2279,7 +2283,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { const k = sizeKey(); if (li !== autoLvl && autoBySize[k] > P_HIGH) { autoBySize[k]--; try { LS.setItem('eddy-wq-auto', JSON.stringify(autoBySize)); } catch (e) {} } autoLvl = li; fpsProbe = null; physSettings(autoPhys = autoBySize[k] ?? P_HIGH); }   // a restart keeps the step
+    if (physPref === 'auto') { fpsProbe = heal = null; physSettings(autoPhys = autoBySize[sizeKey()] ?? 0); setStepHz(); }   // good time carries over, so healing goes on across short levels
     resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
@@ -4290,9 +4294,9 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = P_HIGH; autoBySize = {}; autoTried = {}; autoRetry = null; fpsProbe = null; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wq-auto', '{}'); } catch (e) {}
-  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(P_HIGH); applyTier(0, true); applyTune();
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-wq', 'auto'); LS.setItem('eddy-wqa', '{}'); } catch (e) {}
+  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -4308,15 +4312,17 @@ function loop(now) {
   if (real < .1 && !document.hidden) { const k = lookInk.map(h => Math.round(h)).join('+'); lookTime[k] = (lookTime[k] || 0) + real; lookTime[lookSoft ? 'soft' : 'bright'] = (lookTime[lookSoft ? 'soft' : 'bright'] || 0) + real; }
   if (physPref === 'auto' && !measBusy && !(tune.fps !== null || tune.steps || tune.grid || tune.passes) && !waterHeld() && levelTime > 2 && $('menu').hidden && !document.hidden) {   // a card on screen pauses the water: not a slow phone
     const wqLog = s => { const S = st0(); (S.wq = (S.wq || []).slice(-11)).push(`${Math.round(levelTime)}s ${s}`); };   // the feedback shows whether and when auto lowered the water detail (Marius, 8 Dec: struggled on Long Way Down, never saw a step down)
-    if (autoRetry && autoRetry.k === sizeKey() && (autoRetry.t -= real) <= 0) { wqLog(`retry ${PHYS[autoRetry.p].name}`); autoPhys = autoBySize[autoRetry.k] = autoRetry.p; autoRetry = null; applyPhys(autoPhys); perfT = perfN = perfBad = 0; perfSteps0 = stepCount; }
     perfT += real; perfN++;
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, target = Math.min(fpsCap || screenHz, 60);
       const behind = sps < stepHz * .92, slow = !fpsBlind && fps < target * .85;   // water in slow motion / frames below target
-      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { const k = sizeKey(); wqLog(`back to ${PHYS[fpsProbe.p].name}, fps ${Math.round(fps)} did not rise`); fpsBlind = true; autoRetry = null; delete autoTried[k + fpsProbe.p]; autoPhys = autoBySize[k] = fpsProbe.p; applyPhys(autoPhys); } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      const go = (p, why) => { wqLog(`${AUTO[phys].tag} to ${AUTO[p].tag}, ${why}`); autoPhys = autoBySize[sizeKey()] = p; applyPhys(p); goodT = 0; };
+      if (heal && (heal.t += perfT) > 20) heal = null;   // a step up that held 20 s worked
+      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
       else {
-        perfBad = behind || slow ? perfBad + 1 : 0;
-        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (phys < P_AUTOLOW) { const k = sizeKey(); if (!autoTried[k + phys]) { autoTried[k + phys] = 1; autoRetry = { k, p: phys, t: 10 }; } if (!behind) fpsProbe = { fps, p: phys, n: 2 }; wqLog(`${PHYS[phys].name} to ${PHYS[phys + 1].name}, ${behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps`}`); autoPhys = autoBySize[k] = phys + 1; applyPhys(autoPhys); } }
+        perfBad = behind || slow ? perfBad + 1 : 0; goodT = perfBad ? 0 : goodT + perfT;
+        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (heal) { healWait *= 2; heal = null; } if (phys < AUTO.length - 1) { if (!behind) fpsProbe = { fps, p: phys, n: 2 }; go(phys + 1, behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps`); } }
+        else if (phys > 0 && goodT >= healWait) { const w = goodT; go(phys - 1, `${Math.round(w)} s good`); heal = { t: 0 }; }
       }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
@@ -4365,7 +4371,7 @@ function perfTick(lt, real) {
       `water ${((stepCount - pLastSteps) / pT).toFixed(0)} steps/s of ${stepHz}, ${CFG.PRESSURE_IT} passes\n` +
       `refresh now ${(rafN / pT).toFixed(0)} Hz (detected ${screenHz})\n` +
       `ink ${dye.w}x${dye.h}  water cells ${vel.w}x${vel.h} (cell ${cellLabel(CFG.SIM).split(' ')[0]})\n` +
-      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : PHYS[phys].name + (physPref === 'auto' ? ' (auto)' : '')}\n` +
+      `screen ${cw}x${ch} @${dpr}x  gfx ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}  water ${tune.grid || tune.passes || tune.steps ? 'tuned' : wqName() + (physPref === 'auto' ? ' (auto)' : '')}\n` +
       `${devLine()}\n` +
       `frame cap ${fpsCap ? +fpsCap.toFixed(1) + ' fps' : 'none'}${tune.fps !== null ? ' (tuned)' : ''}  steps ${stepHz}/s${tune.steps ? ' (tuned)' : ''}`;
     pFrames = 0; pT = 0; pWorst = 0; pLastSteps = stepCount; rafN = 0; pGW = pGR = pCW = pCR = pNW = pCF = pGN = pGF = 0;
@@ -4381,7 +4387,7 @@ const PERF_ROWS = [
   ['grid', 'Cell size', TUNE.grid, v => v === null ? 'auto · ' + cellLabel(CFG.SIM).split(' ')[0] : cellLabel(v).split(' ')[0]],
   ['passes', 'Solver passes', TUNE.passes, v => v === null ? 'by cell size · ' + CFG.PRESSURE_IT : v + ' passes'],
   ['ipc', 'Ink px per cell', TUNE.ipc, v => (v === null ? 'auto · ' : '') + dye.w / vel.w + ' px · ' + dye.w + 'x' + dye.h],
-  ['phys', 'Water detail', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => (v === 'auto' ? 'auto · ' : '') + PHYS[v === 'auto' ? phys : v].name],
+  ['phys', 'Water detail', ['auto', ...PHYS.map((_, i) => PHYS.length - 1 - i)], v => v === 'auto' ? 'auto · ' + wqName() : PHYS[v].name],
   ['gfx', 'Graphics: glow, dots, pixel ratio', ['auto', 3, 2, 1, 0], v => v === 'auto' ? 'auto · ' + TIERS[tier].name : TIERS[v].name],
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
@@ -4429,7 +4435,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = P_HIGH; } try { LS.setItem('eddy-wq', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-wq', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'dpr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
