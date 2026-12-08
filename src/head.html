@@ -88,7 +88,10 @@ button:active{transform:scale(.96)}
 
 
 
-.pw b.ok{color:#9fe6a8}.pw b.mid{color:#ffc070}.pw b.hi{color:#ff8a8a}
+.pw b.ok,.pw .mark.ok{color:#9fe6a8}.pw b.mid,.pw .mark.mid{color:#ffc070}.pw b.hi,.pw .mark.hi{color:#ff8a8a}.pw b.wait{color:rgba(232,236,246,.45)}
+.pw.tl{margin-top:13px}.pwt{position:relative;display:block}
+.pw .mark{position:absolute;top:-14px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;transition:left .25s;font-variant-numeric:tabular-nums}
+.pw .mark::after{content:'';position:absolute;left:50%;top:11px;transform:translateX(-50%);border:4px solid transparent;border-top-color:currentColor}
 
 .chip{height:34px;align-self:center;padding:0 12px;border-radius:17px;font-size:12px;background:rgba(150,185,255,.1);border:1px solid rgba(190,225,255,.3);color:#dfe8ff}
 #rcol{display:flex;align-items:flex-end;gap:6px}

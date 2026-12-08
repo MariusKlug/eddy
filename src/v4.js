@@ -2053,9 +2053,12 @@ function updatePower() {   // the meter: the rating so far over the most for thr
   const key = [now, v, P, zone, counting, relaxedCap()].join();
   if (key === shownPower) return;
   shownPower = key;
-  el.className = 'pw' + (counting ? ' live' : '');
-  const nTools = Object.values(L.tools || {}).reduce((a, b) => a + (+b || 0), 0), most = sw ? Math.max(99, 2 * P) : Math.max(2 * P, pc(2 * Math.max(1, nTools)));   // the number gets a slot as wide as its largest value, so the icon never shifts
-  el.innerHTML = `<b id="pwnum" class="${['ok', 'mid', 'hi'][sw ? zone : zoneOf(now)]}"><u style="min-width:${String(most).length}ch">${now}</u><i>/${P}</i></b>` + stripHTML(v, false, 'pwbar');   // tools: the number is the power right now, the bar the average while the ring fills (empty until ink arrives)
+  el.className = 'pw' + (counting ? ' live' : '') + (sw ? '' : ' tl');
+  const nTools = Object.values(L.tools || {}).reduce((a, b) => a + (+b || 0), 0), most = sw ? Math.max(99, 2 * P) : Math.max(2 * P, pc(2 * Math.max(1, nTools))), Z = ['ok', 'mid', 'hi'];   // the number gets a slot as wide as its largest value, so the icon never shifts
+  const num = `<b id="pwnum" class="${v === null ? 'wait' : Z[zone]}"><u style="min-width:${String(most).length}ch">${v ?? '–'}</u><i>/${P}</i></b>`;
+  /* tools: the number is the score, always what the bar shows (Marius, 8 Dec: a number for the power right now beside a bar of the average read as the score).
+     The power right now is the ⚡ pointer, in the colour of the zone it would score if kept up */
+  el.innerHTML = sw ? num + stripHTML(v, false, 'pwbar') : num + `<span class="pwt">${stripHTML(v, false, 'pwbar')}<i id="pwnow" class="mark ${Z[zoneOf(now)]}" style="left:${Math.min(100, now / starCuts().max * 100)}%">⚡${now}</i></span>`;
 }
 const isMixGoal = g => !!g.req && g.req.filter(r => r && r[0] > 0).length >= 2;   // a ring that wants two colours or more: only then is easy mix any use
 const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
