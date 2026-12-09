@@ -1197,6 +1197,8 @@ body.menu-open #top > :not(#lcol),body.menu-open #helpb{visibility:hidden}
 #menu .survey .lk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}#menu .survey .lk>span:first-child{font-size:14px;flex:1}#menu .survey .lk .rate{display:flex;gap:4px}#menu .survey .lk .rate button{width:34px;height:34px;padding:0;min-width:0}#menu .survey .lk .rate button.on{background:rgba(255,214,120,.25);border-color:rgba(255,214,120,.8)}
 #menu .seg.pick{flex-direction:row;flex-wrap:wrap}#menu .seg.pick button{flex:1 1 40%}
 #menu .seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:2px 0}#menu .seg span{flex:1 0 100%;font-size:13px;opacity:.75;margin-bottom:2px}#menu .seg button{flex:1;height:40px;padding:0 8px}#menu .seg button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .seg span em{font-style:normal;font-weight:600;margin-left:8px;color:#ffd678}#menu .seg small{flex:1 0 100%;font-size:12px;opacity:.55;margin-top:1px}#menu .seg input[type=range]{flex:3;min-width:0;accent-color:#ffd678;height:40px;margin:0 4px}
+.noblur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:where(.noblur) button{background:rgba(18,22,38,.92)}:where(.noblur) #done{background:rgba(12,18,38,.9)}
 #menu .set.choose button{height:auto;min-height:54px;padding:8px 16px;gap:10px}#menu .set.choose button b{font-weight:600}#menu .set.choose button span{flex:1;text-align:left}#menu .set.choose button i{font-style:normal;opacity:0;color:#f2c36b;font-size:18px}#menu .set.choose button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .set.choose button.on i{opacity:1}
 #menu .set button[aria-pressed=true] span{opacity:1;color:#bfe8c8}
 #set-send{background-image:linear-gradient(90deg,rgba(159,230,168,.28) var(--p,0%),transparent var(--p,0%))}
@@ -1384,8 +1386,8 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-09 17:37 UTC 579e905';
-const VERSION = '0.6.40';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const BUILD = '2026-12-09 21:53 UTC 398b62a';
+const VERSION = '0.6.41';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1411,7 +1413,7 @@ const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = (
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
 const vcsOn = () => tune.vcs ?? swirlMagic, curlNow = () => tune.curl ?? (swirlMagic ? 12 : CFG.CURL), cwallW = () => tune.cwall ?? (swirlMagic ? .75 : 0);
-const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192, 224, 256], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], scr: [null, .3, .4, .5, .6, .7, .8, .9, 1], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], inv: [null, true], mr: [5, 10, null, 30, 50, 100], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
+const TUNE = { fps: [null, 20, 24, 30, 40, 45, 60, 72, 90, 120, 144, 0], steps: [null, 30, 40, 45, 60, 72, 90, 120], grid: [null, 64, 72, 80, 88, 96, 104, 112, 120, 128, 144, 160, 176, 192, 224, 256], passes: [null, 8, 12, 18, 24, 32, 40], ipc: [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], ink: [null, .5, .75, 1, 1.25, 1.5, 2], fade: [null, ...Array.from({ length: 20 }, (_, i) => (i + 1) / 100)], srcv: [null, ...Array.from({ length: 41 }, (_, i) => i * 5 / 100)], drn: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pmp: [null, ...Array.from({ length: 51 }, (_, i) => (i + 10) * 5 / 100)], pushx: [null, ...Array.from({ length: 21 }, (_, i) => i / 100)], pullx: [null, ...Array.from({ length: 61 }, (_, i) => i / 100)], tmix: [0, null, 2, 3, 4], wgrid: [null, true], vcs: [null, false, true], vsz: [null, 1.5, 2, 3, 4, 6], glow: [null, .1, .15, .2, .25, .3, .4, .5], dots: [null, 'off', 'on'], scr: [null, .3, .4, .5, .6, .7, .8, .9, 1], cwall: [null, 0, .25, .5, .75, 1, 1.5, 2], macn: [0, 1, 2, 4, 6, null, 12, 16, 32], isub: [null, 2, 3, 4], ifs: [false, null], iwc: [false, null], inv: [null, true], blur: [null, false],mr: [5, 10, null, 30, 50, 100], curl: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, null, 16, 18, 20, 24, 28, 34, 40],rout: [0, .25, .5, .75, null, 1.5, 2, 3], rdec: [0, .1, .2, .3, null, .6, 1, 2], rmin: [0, .05, .1, .2, .3, .5, null], vdiss: [0, .05, .1, null, .5, 1, 2], visc: [null, .02, .05, .1, .2, .4], pmem: [0, .5, null, .9, .95, .99], spread: [0, 1, 2, 3, 4, null, 8, 12, 16, 24, 32], swipe: [1, 1.25, 1.5, null, 2.5, 3],
   swm: [null, 'classic'],swf: [6, 10, 14, null, 25, 32, 40], swr: [.35, .5, null, .9, 1.2, 1.6], swfull: [4, 6, 8, null, 18, 25, 40], swmin: [0, .05, .1, null, .25, .4, .6, 1],
   pshape: [null, 'line'], pshow: [null, true], prad: [.1, .2, .3, .4, null, .6, .7, .8, .9, 1], pwid: [.5, 1, 1.5, null, 3, 4, 6], pthk: [.08, .12, null, .3, .45, .7], pgrip: [.05, .1, .2, .35, null, .75, 1], pmax: [3, 5, 8, 12, 20, null] };   // sliders: further right = more
 function applyTune() {
@@ -1435,6 +1437,7 @@ const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow and dots one by one (Marius, 6 Dec)
+  document.documentElement.classList.toggle('noblur', tn.blur === false);   // the browser blurs the canvas behind every button each frame, outside our timer
   CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / Math.max(1, Math.round(screenHz / stepHz));   // one picture per water step: more would only draw the same water twice
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
@@ -5764,6 +5767,7 @@ const PERF_ROWS = [
   ['glow', 'Glow buffer', TUNE.glow, v => (v === null ? 'graphics · ' : '') + Math.round(CFG.BLOOM_F * 100) + '% of ink'],
   ['dots', 'Dots', TUNE.dots, v => (v === null ? 'graphics · ' : '') + (CFG.PARTS ? 'on' : 'off')],
   ['inv', 'Discard old pixels per pass', TUNE.inv, v => v ? 'on' : 'off · default'],
+  ['blur', 'Blur behind buttons', TUNE.blur, v => v === false ? 'off' : 'on · default'],
   ['mr', 'Measure rounds', TUNE.mr, v => v ?? '20 · default']];
 const GAME_ROWS = [
   ['ink', 'Ink per source', TUNE.ink, v => v === null ? inkDef + '× · default' : v + '×'],
