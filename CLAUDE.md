@@ -40,7 +40,7 @@ English by default (8 Dec, Marius: friends with German phones may prefer English
 
 ## Settings page (0.6.39, Marius, 9 Dec)
 
-Every setting shows all its choices at once, the current one lit (`seg()` in `openMenu`): tap-to-cycle confused players. Rows: Language, Controls, Hand, Sound, Recipes, Quality (Auto + slider), Frame rate (Auto + the rates in `frameDivs()`), Show frame rate, then Look, which opens the Look panel (rings and controls are in it too). Choices update in place; rebuilding the menu jumped it to the top. No Graphics, no Tuning button (developers use the three taps), no "Move my progress". A value next to a row label goes in `<em>`: `i18n.js` translates a span holding `<b>` as one sentence, so the label stayed English.
+Every setting shows all its choices at once, the current one lit (`seg()` in `openMenu`): tap-to-cycle confused players. Rows: Language, Controls, Hand, Sound, Recipes, Quality (Auto + slider), Frame rate (Auto + the rates in `frameDivs()` at or below the water rate: 60 Hz 60/30/20, 90 Hz 45/22.5, 120 Hz 60/30; `tierSettings` never caps frames above the water rate, since more frames would only draw the same water twice), Show frame rate, then Look, which opens the Look panel (rings and controls are in it too). Choices update in place; rebuilding the menu jumped it to the top. No Graphics, no Tuning button (developers use the three taps), no "Move my progress". A value next to a row label goes in `<em>`: `i18n.js` translates a span holding `<b>` as one sentence, so the label stayed English.
 
 ## Build
 

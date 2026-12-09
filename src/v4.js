@@ -133,7 +133,7 @@ const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow and dots one by one (Marius, 6 Dec)
-  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
+  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : Math.max(fpsPref, Math.round(screenHz / stepHz)));   // always a whole fraction of the refresh, never above the water rate: more frames would only draw the same water twice
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
@@ -2221,7 +2221,7 @@ function openMenu(page) {
       ${seg('set-snd', 'Sound', [['on', 'On'], ['off', 'Off']], sndPref ? 'on' : 'off')}
       ${seg('set-relax', 'Recipes', [['precise', 'Precise'], ['relaxed', 'Relaxed']], relaxed ? 'relaxed' : 'precise', 'Relaxed: wider bands, one star at most')}
       <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
-      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], ...frameDivs().map(k => [k, Math.round(screenHz / k) + ' fps'])], fpsPref, '', `<em>${Math.round(fpsCap || screenHz)} fps</em>`)}
+      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], ...frameDivs().filter(k => k >= Math.round(screenHz / stepHz)).map(k => [k, +(screenHz / k).toFixed(1) + ' fps'])], fpsPref, '', `<em>${+(fpsCap || screenHz).toFixed(1)} fps</em>`)}
       ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
       <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
@@ -2244,7 +2244,7 @@ function openMenu(page) {
     'set-hand': v => { hand = v; handSet = true; try { LS.setItem('eddy-hand', v); } catch (x) {} },
     'set-snd': () => $('snd').click(),
     'set-relax': v => { relaxed = v === 'relaxed'; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); },
-    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = Math.round(fpsCap || screenHz) + ' fps'; },
+    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = +(fpsCap || screenHz).toFixed(1) + ' fps'; },
     'set-fps': v => setPerf(v === 'on'),
     'set-phys': () => { physPref = 'auto'; inkBudget = INK_TOP; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(pickPhys()); showQ(); } };
   for (const b of m.querySelectorAll('.seg button')) b.onclick = () => {   // updated in place: rebuilding the menu jumped it back to the top
