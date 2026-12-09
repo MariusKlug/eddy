@@ -217,7 +217,7 @@ DE_RX.push(
   [/^(.+?)  (\d+)\/(\d+)$/, (s, a, x, y) => { const t = tr(a); return t !== a ? t + '  ' + x + '/' + y : undefined; }],
   [/^(.+) (\d+)$/, (s, a, n) => { const t = tr(a); return t !== a ? t + ' ' + n : undefined; }],
   [/^(.+) · (\d+)\/(\d+) done$/, (s, a, x, y) => tr(a) + ' · ' + x + '/' + y + ' geschafft'],
-  [/^Auto · (.+)$/, (s, a) => 'Auto · ' + (TIER_DE[a] || a)],
+  [/^Auto · (.+)$/, (s, a) => 'Auto · ' + (TIER_DE[a] || tr(a))],
   [/^(High|Medium|Low|Lowest|Monster|Very high|Mid|Potato)$/, (s, a) => TIER_DE[a]],
   [/^([\d.]+) fps · screen rate( \(default\))?$/, (s, f, d) => f + ' fps · Bildschirmrate' + (d ? ' (Standard)' : '')],
   [/^([\d.]+) fps · 1\/(\d) screen( \(default\))?$/, (s, f, k, d) => f + ' fps · 1/' + k + ' Bildschirm' + (d ? ' (Standard)' : '')],

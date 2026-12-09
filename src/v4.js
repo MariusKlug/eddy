@@ -61,13 +61,14 @@ const TIERS = [
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
 // Quality, one list for the menu and auto (Marius, 9 Dec): the water stays at 128 cells, which the game is tuned on and which costs little (a frame pays for ink pixels, CLAUDE.md "Cost model");
-// the steps cut the ink px per cell, then halve the rate. Other cell counts only through the cell size row. The screen follows the ink (resize).
-const PHYS = [5, 4, 3, 2, 2].map((px, i) => ({ tag: px + ' px' + (i === 4 ? ' · 30 fps' : ''), SIM: 128, px, half: i === 4 }));
-let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, healWait = 30, heal = null, goodT = 0, fpsProbe = null, fpsBlind = false;   // auto heals by trial: one step up after healWait s of good frames, and each step up that falls back within 20 s doubles the wait (this session)
+// the steps cut the ink px per cell, then halve the rate, and last the water goes to 112 cells (Marius, 9 Dec: a last resort). Other cell counts only through the cell size row. The screen follows the ink (resize).
+const PHYS = [5, 4, 3, 2, 2, 2].map((px, i) => ({ tag: px + ' px' + (i >= 4 ? ' · 30 fps' : '') + (i === 5 ? ' · mid water' : ''), SIM: i === 5 ? 112 : 128, px, half: i >= 4 }));
+// auto tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
+let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
 try { const v = LS.getItem('eddy-qp'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-qh') || '{}'); } catch (e) {}   // new keys in 0.6.36: eddy-ql and eddy-wqh indexed the older list with water steps
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => PHYS[phys];
-const wqName = () => dye && vel ? dye.w / vel.w + ' px' + (halfRate ? ' · 30 fps' : '') : wqNow().tag;   // the real ink px: auto may run fewer than its step
+const wqName = () => dye && vel ? dye.w / vel.w + wqNow().tag.replace(/^\d+/, '') : wqNow().tag;   // the real ink px: auto may run fewer than its step
 // a Jacobi pass reaches one cell, and a squeeze n cells wide needs ~n² passes, so the same physical reach takes 24 × (cells/128)²
 const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
 function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1); halfRate = L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
@@ -428,10 +429,12 @@ const P = {
         if(!sol(q)) acc+=min(.15,K*.5*(wc+w(q)))*(texture(uT,q).rgb-c.rgb);
         if(!sol(n)) acc+=min(.1*min(N,1.),K*1.5*N*(wc+w(n)))*(texture(uT,n).rgb-c.rgb); }   /* N: a trade spreads ink by share × distance², so with bigger pixels a smaller share keeps the world spread; and with the next pixel: trading only one cell away never touches a pattern that repeats every cell, and the carried ink leaves one at the cell edges (one axis at a time), which then was all the detail left in a mixed eddy */
       fragColor=vec4(sr(c.rgb+acc),c.a); }`),   /* swirling water mixes the ink: where the water spins fast, ink trades with its neighbours (one water cell away) in both directions alike, so the amount stays exact while eddies fill in and colours blend; all shares add up to at most 1, so ink never goes negative */
-  kscale: program(`uniform sampler2D uT; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn; uniform int uWc;
-    void main(){ vec4 r=texture(uT,vUv);
-      if(uWc>0){ ivec2 p=ivec2(gl_FragCoord.xy), S=textureSize(uT,0); int h=uWc/2; float s=0., w=0.;
-        for(int j=-h;j<=h;j++) for(int i=-h;i<=h;i++){ float k=(uWc%2==0&&abs(i)==h?.5:1.)*(uWc%2==0&&abs(j)==h?.5:1.); s+=k*texelFetch(uT,clamp(p+ivec2(i,j),ivec2(0),S-1),0).a; w+=k; }
+  kscale: program(`uniform sampler2D uT; uniform sampler2D uCell; uniform float aspectRatio; uniform float dt; uniform vec4 sinks[12]; uniform int nSinks; uniform float diss; uniform vec4 drn[12]; uniform int nDrn; uniform int uWc;
+    void main(){ vec4 r=texture(uT,vUv); ivec2 fp=ivec2(gl_FragCoord.xy);
+      /* not in wall cells: the carry never moves their water, and next to a jet pressed into the wall the mean around stays above 1, so ink left there
+         (a quality change resamples some in) grew every step up to the half-float limit, a white blob (Marius, 9 Dec, Everything) */
+      if(uWc>0 && texelFetch(uCell,fp/uWc,0).g<.5){ ivec2 S=textureSize(uT,0); int h=uWc/2; float s=0., w=0.;
+        for(int j=-h;j<=h;j++) for(int i=-h;i<=h;i++){ float k=(uWc%2==0&&abs(i)==h?.5:1.)*(uWc%2==0&&abs(j)==h?.5:1.); s+=k*texelFetch(uT,clamp(fp+ivec2(i,j),ivec2(0),S-1),0).a; w+=k; }
         if(r.a>1e-3) r.rgb*=s/w/r.a; }
       /* the ink is carried one axis at a time, and the first pass's squeeze jumps at the other axis's cell edges, so the second pass leaves a pattern
          repeating every water cell (hatching in fast swirls, squares in the ring's celebration). Even water carried along in alpha gets the same error;
@@ -876,13 +879,13 @@ function clampCam() {
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
 // on auto, a bigger board gets fewer px per cell so its ink pixels cost what the standard tank's do (Marius, 9 Dec: Everything at 3 px ran like Drains at 5), at least 2 (1 looks clearly worse); and the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
-const inkPx = simW => {
-  const px = wqNow().px; if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
+const inkPx = (simW, px) => {
+  if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
   const fair = Math.min(px, Math.max(2, Math.round(px * Math.sqrt(10.7 * 20.7 / (DW * DH)))));
   return fitCss ? Math.min(fair, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : fair;
 };
-function simDims() {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
-  const simW = Math.round(CFG.SIM * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
+function simDims(p = phys) {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
+  const simW = Math.round((tune.grid || PHYS[p].SIM) * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW, PHYS[p].px), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
 }
 // quality change mid-level: only the ink image changes size, so resample it instead of starting over
@@ -1297,7 +1300,7 @@ function step(dt) {
     }
     /*TEST*/if (dbg) dbg.push(inkTest.region(-9, 99, -9, 99, dye.read));/*/TEST*/
     if (on('fade')) {
-    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1i(P.kscale.u.uWc, tune.iwc !== false && on('carry') ? Math.round(dye.read.w / vel.read.w) : 0); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
+    const sl = sinkList(); P.kscale.bind(); srOn(P.kscale, 3); gl.uniform1i(P.kscale.u.uT, dye.read.attach(0)); gl.uniform1i(P.kscale.u.uCell, bindCell(1)); gl.uniform1i(P.kscale.u.nDrn, dl.length / 4); if (dl.length) gl.uniform4fv(P.kscale.u.drn, new Float32Array(dl)); gl.uniform1i(P.kscale.u.uWc, tune.iwc !== false && on('carry') ? Math.round(dye.read.w / vel.read.w) : 0); gl.uniform1f(P.kscale.u.diss, fadeOv ?? tune.fade ?? (CTRL_LAB ? fadeDef : L.diss ?? CFG.DYE_DISS));
     gl.uniform1f(P.kscale.u.aspectRatio, aspect); gl.uniform1f(P.kscale.u.dt, dt); gl.uniform1i(P.kscale.u.nSinks, sl.length / 4); if (sl.length) gl.uniform4fv(P.kscale.u.sinks, new Float32Array(sl)); blit(dye.write); dye.swap();
     }
     /*TEST*/if (dbg) { dbg.push(inkTest.region(-9, 99, -9, 99, dye.read)); inkTest.dbgOut = dbg.map(v => v.toFixed(3)).join(' > '); }/*/TEST*/
@@ -2351,7 +2354,7 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { fpsProbe = heal = null; physSettings(autoPhys = autoBySize[sizeKey()] ?? 0); setStepHz(); }   // good time carries over, so healing goes on across short levels
+    if (physPref === 'auto') { fpsProbe = probe = null; probed = perfBad = 0; skipW = false; physSettings(autoPhys = Math.min(autoBySize[sizeKey()] ?? 0, PHYS.length - 1)); setStepHz(); }   // good time carries over, so a step up can follow short levels
     resize();   // cam.fit of this level, for the ink's screen cap
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
@@ -4369,12 +4372,12 @@ function simStep() {
     }
   }
 }
-let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfH = 0, perfBad = 0, perfGood = 0, steppedDown = false, pendingTier = null;
+let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfH = 0, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; heal = fpsProbe = null; healWait = 30; goodT = 0; fpsBlind = false;
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; probe = fpsProbe = null; probed = 0; failN = {}; goodT = 0; fpsBlind = false;
   try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-qp', 'auto'); LS.setItem('eddy-qh', '{}'); } catch (e) {}
-  perfT = perfN = perfBad = perfGood = 0; steppedDown = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
+  perfT = perfN = perfBad = 0; skipW = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -4395,17 +4398,24 @@ function loop(now) {
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, hit = perfH / perfN;
       const behind = sps < stepHz * .92, slow = !fpsBlind && (fps < target * .85 || hit > .08);   // water in slow motion / frames below target or stuttering (Marius, 8 Dec, Long Way Down: 56 fps on average, 11 to 13% of frames hitching, smooth levels 0 to 1.5%)
-      const go = (p, why) => { wqLog(`${PHYS[phys].tag} to ${PHYS[p].tag}, ${why}`); autoPhys = autoBySize[sizeKey()] = p; applyPhys(p); goodT = 0; };
-      if (heal && (heal.t += perfT) > 20) heal = null;   // a step up that held 20 s worked
-      if (fpsProbe) { if (!--fpsProbe.n) { if (fps < fpsProbe.fps * 1.1 && hit > fpsProbe.hit * .5) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; } }   // judged on the second window, after the switch's own stall: if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, PHYS[p].half] + ''; };
+      const next = d => { for (let p = phys + d; p >= 0 && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (on a big board several steps give 2 px)
+      const go = (p, why) => {
+        if (p > phys && probed === 1) { probed = 2; failN[sk] = (failN[sk] || 0) + 1; }
+        const was = wqName(); autoPhys = autoBySize[sk] = p; applyPhys(p); wqLog(`${was} to ${wqName()}, ${why}`); goodT = perfBad = 0; skipW = true; };
+      const why = behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps, ${Math.round(hit * 100)}% hitches`;
+      if (skipW) skipW = false;   // the window after a switch holds the switch's own stall
+      else if (fpsProbe) { if (fps < fpsProbe.fps * 1.1 && hit > fpsProbe.hit * .5) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; }   // if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
+      else if (probe !== null) { if (behind || slow) go(probe, 'step up failed, ' + why); probe = null; }   // a step up gets one window
       else {
         perfBad = behind || slow ? perfBad + 1 : 0; goodT = perfBad ? 0 : goodT + perfT;
-        if (perfBad >= (behind ? 2 : 3)) { perfBad = 0; steppedDown = true; if (heal) { healWait *= 2; heal = null; } if (phys < PHYS.length - 1) { if (!behind) fpsProbe = { fps, hit, p: phys, n: 2 }; go(phys + 1, behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps, ${Math.round(hit * 100)}% hitches`); } }
-        else if (phys > 0 && goodT >= healWait) { const w = goodT; go(phys - 1, `${Math.round(w)} s good`); heal = { t: 0 }; }
+        const p = perfBad >= 2 ? next(1) : !probed && goodT >= 30 && (failN[sk] || 0) < 2 ? next(-1) : -1;
+        if (p > phys) { if (!behind) fpsProbe = { fps, hit, p: phys }; go(p, why); }
+        else if (p >= 0) { const w = goodT; probe = phys; probed = 1; go(p, `${Math.round(w)} s good`); }
       }
       perfT = perfN = 0; perfSteps0 = stepCount;
     }
-  } else perfSteps0 = stepCount;
+  } else { perfSteps0 = stepCount; perfT = perfN = 0; }   // a paused stretch must not count in the next window (it read as water behind)
   if (act && !done && !ptrs.size) { const k = actSet(); if (k !== actKey) { actKey = k; act.ev.push({ t: r2(levelTime), ...JSON.parse(k) }); } }   // tools and gates as they stand once the finger is off
   if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
     if (!waterHeld()) {
