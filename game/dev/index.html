@@ -1384,8 +1384,8 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-09 16:48 UTC bbf546c';
-const VERSION = '0.6.39';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const BUILD = '2026-12-09 17:37 UTC 579e905';
+const VERSION = '0.6.40';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -5593,7 +5593,7 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
   tqOpen = tqOpen.filter(([q, k, n]) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true;
     if (!bad) { const g = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; if (k) { pGR += g; pGF++; } else { pGW += g; pGN += n; } } gl.deleteQuery(q); return false; });
 }
-let measHist = [], measBusy = 0, measRef = null;
+let measHist = [], measBusy = 0, measRef = null, measScale = false;
 
 const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of ${tune.mr || 20}` : t; });
 async function measureCost() {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the game is put back after each round
@@ -5911,25 +5911,26 @@ const MEAS_SEG = [['src', 'sources & tools', '#8a94a3'], ['solver', 'water solve
 function showMeas() {   // the "measure" results, oldest first, as frames on one scale: graphics chip time per frame against the frame's budget
   const p = floatWin('measp', 140), bs = winSt + ';flex:none;white-space:nowrap', f2 = v => v === null ? 'off' : (Math.round(v * 100) / 100 || 0).toFixed(2);
   p.style.display = ''; p.style.width = 'min(340px,calc(100vw - 16px))'; p.style.maxHeight = 'calc(100vh - 110px)';
-  const span = Math.max(...measHist.map(m => m.frame)) * 1.02, X = v => v / span * 300;   // the largest frame fills the bar; a budget mark shows only where a frame reaches it
-  const ref = Math.min(...measHist.map(m => m.ref));
+  const ref = Math.min(...measHist.map(m => m.ref)), kOf = m => measScale ? ref / m.ref : 1;   // scaled: as if every row ran at the fastest row's clock (Marius, 9 Dec: a cheap setting runs at a lower clock and takes as long)
+  const span = Math.max(...measHist.map(m => m.frame * kOf(m))) * 1.02, X = v => v / span * 300;   // the largest frame fills the bar; a budget mark shows only where a frame reaches it
   const diff = measHist[0].set.map((s, j) => measHist.some(m => m.set[j] !== s));   // a slider swept one step per measure: its label is all that shows
   if (diff[1]) diff[2] = diff[3] = false; if (diff[4]) diff[3] = false;   // passes and ink size follow the cells, ink size the px per cell
-  const row = (m, i) => { let x = 0, g = ''; const add = (v, col, k) => { const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="0" width="${w}" height="10" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>`; x += v; };
+  const row = (m, i) => { let x = 0, g = ''; const km = kOf(m), add = (v, col, k) => { v *= km; const w = X(x + v) - X(x); if (w > 0) g += `<rect x="${X(x)}" y="0" width="${w}" height="10" fill="${col}"><title>${k} ${v.toFixed(2)} ms</title></rect>`; x += v; };
     for (const [k, n, col] of MEAS_SEG) add(k === 'pic' ? m.pic - (m.glow ?? 0) : k === 'glow' ? m.glow ?? 0 : (m[k] ?? 0) * m.spf * m.all / m.step, col, n);   // the parts in proportion, summing to the whole step
     const lab = m.set.filter((s, j) => diff[j]).join(' · ') || `#${i + 1}`;
     return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${m.set.join(' · ')}">${lab}</span>` +
       `<svg viewBox="0 0 300 10" preserveAspectRatio="none" style="width:100%;height:10px;align-self:center"><title>frame ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms</title>${g}${m.budget < span ? `<rect x="${X(m.budget) - 1}" y="0" width="2" height="10" fill="#ffcf5a"/>` : ''}</svg>` +
-      `<span style="text-align:right;white-space:nowrap">${m.frame.toFixed(2)}<span style="opacity:.6"> ±${(m.sd ?? 0).toFixed(2)}</span></span>` +
+      `<span style="text-align:right;white-space:nowrap">${(m.frame * km).toFixed(2)}<span style="opacity:.6"> ±${((m.sd ?? 0) * km).toFixed(2)}</span></span>` +
       `<span style="text-align:right;opacity:.6" title="chip speed: the fixed test drawing against the fastest row">${Math.round(ref / m.ref * 100)}%</span>` +
       `<span data-del="${i}" title="remove" style="cursor:pointer;opacity:.6;font-size:12px;line-height:10px;padding:0 3px">×</span>`; };
   const m = measHist[measHist.length - 1];
-  p.innerHTML = `<div>measured (graphics chip, full clock)</div>` +
+  p.innerHTML = `<div>measured (graphics chip, full clock)${measScale ? ', scaled to 100%' : ''}</div>` +
     `<div style="display:grid;grid-template-columns:minmax(0,max-content) minmax(70px,1fr) auto auto auto;align-items:center;gap:2px 5px;margin-top:4px;font-weight:400;font-size:9px">${measHist.map(row).join('')}</div>` +
-    `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k])}</span>`).join('') + `</div>` +
-    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × whole step + picture; the parts are scaled to fill the whole step), ± how much it varied between rounds. %: chip speed, a fixed test drawing against the fastest row; the chip is loaded for 0.3 s first and the rounds follow without a pause, so it runs as fast as it is allowed, and a lower % means it is held back (heat). Each part timed alone, mean over the rounds (row "Measure rounds"); the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}. Per frame: ${+m.spf.toFixed(2)} steps × ${m.all.toFixed(2)} + picture ${m.pic.toFixed(2)} = ${m.frame.toFixed(2)} ms.</div>` +
-    `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
+    `<div style="display:grid;grid-template-columns:auto 1fr auto;gap:1px 5px;margin-top:6px;font-weight:400">` + MEAS_SEG.map(([k, n, col]) => `<i style="width:9px;height:9px;background:${col};border-radius:2px;align-self:center"></i><span>${n}</span><span style="text-align:right">${f2(m[k] == null ? null : m[k] * kOf(m))}</span>`).join('') + `</div>` +
+    `<div style="font-weight:400;opacity:.6;font-size:9px;margin-top:4px">Bars: one frame each, on one scale; a yellow mark is the frame's budget, where one reaches it (last: ${m.frame.toFixed(1)} of ${m.budget.toFixed(1)} ms, ${Math.round(m.frame / m.budget * 100)}%). Right: ms per frame (steps per frame × whole step + picture; the parts are scaled to fill the whole step), ± how much it varied between rounds. %: chip speed, a fixed test drawing against the fastest row; the chip is loaded for 0.3 s first and the rounds follow without a pause, so it runs as fast as it is allowed, and a lower % means it is held back (heat).${measScale ? " Scaled: every row's ms and parts × its %, as if it ran at the fastest row's clock; work the chip clock doesn't speed up (memory, each pass's fixed cost) is scaled too, so rows far below 100% come out too cheap. The text below stays as measured." : ''} Each part timed alone, mean over the rounds (row "Measure rounds"); the parts above in ms per step. Last: ${m.set.join(' · ')}. Its parts add up to ${m.step.toFixed(2)} ms per step; the whole step timed at once took ${m.all.toFixed(2)}. Per frame: ${+m.spf.toFixed(2)} steps × ${m.all.toFixed(2)} + picture ${m.pic.toFixed(2)} = ${m.frame.toFixed(2)} ms.</div>` +
+    `<div style="display:flex;gap:3px;margin-top:4px"><button id="mp-again" style="${bs}">measure again</button><button id="mp-scale" style="${bs}">${measScale ? 'as measured' : 'scale to 100%'}</button><button id="mp-clear" style="${bs}">clear</button><button id="mp-close" style="${bs}">close</button></div>`;
   p.querySelector('#mp-again').onclick = measureCost;
+  p.querySelector('#mp-scale').onclick = () => { measScale = !measScale; showMeas(); };
   p.querySelectorAll('[data-del]').forEach(e => e.onclick = () => { measHist.splice(+e.dataset.del, 1); if (measHist.length) showMeas(); else p.style.display = 'none'; });   // a measure the player finds unrepresentative
   p.querySelector('#mp-clear').onclick = () => { measHist.length = 0; p.style.display = 'none'; };
   p.querySelector('#mp-close').onclick = () => { p.style.display = 'none'; };
