@@ -578,3 +578,4 @@ DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. O
 DE_RX.push([/^(more|less) (red|orange|gold|yellow|lime|green|teal|cyan|sky|blue|violet|purple|magenta|pink)$/, (s, a, c) => (a === 'more' ? 'mehr ' : 'weniger ') + ({ red: 'Rot', orange: 'Orange', gold: 'Gold', yellow: 'Gelb', lime: 'Hellgrün', green: 'Grün', teal: 'Petrol', cyan: 'Cyan', sky: 'Himmelblau', blue: 'Blau', violet: 'Violett', purple: 'Lila', magenta: 'Magenta', pink: 'Pink' }[c])]);
 DE_RX.push([/^(\d+)% aim locked$/, '$1% Richtung fest']);
 DE_RX.push([/^(.*)mid water(.*)$/, '$1Wasser mittel$2']);
+DE_RX.push([/^(.*)low water(.*)$/, '$1Wasser niedrig$2']);

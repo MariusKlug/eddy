@@ -60,12 +60,15 @@ const TIERS = [
   { name: 'Low', BLOOM_F: .2, PARTS: false, cap: false },
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
-// Quality, one list for the menu and auto (Marius, 9 Dec): the water stays at 128 cells, which the game is tuned on and which costs little (a frame pays for ink pixels, CLAUDE.md "Cost model");
-// the steps cut the ink px per cell, then the water to 112 cells, and only last halve the rate (Marius, 9 Dec: 30 fps only when nothing sensible is left). Other cell counts only through the cell size row. The screen follows the ink (resize).
-const PHYS = [5, 4, 3, 2, 2, 2].map((px, i) => ({ tag: px + ' px' + (i >= 4 ? ' · mid water' : '') + (i === 5 ? ' · 30 fps' : ''), SIM: i >= 4 ? 112 : 128, px, half: i === 5 }));
-// auto tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
-let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
-try { const v = LS.getItem('eddy-qp'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-qh') || '{}'); } catch (e) {}   // new keys in 0.6.36: eddy-ql and eddy-wqh indexed the older list with water steps
+// Quality, one list for the menu and auto (Marius, 9 Dec): a frame pays for ink pixels (CLAUDE.md "Cost model"), so the steps alternate the ink px per cell with a slightly coarser water,
+// 128/120/112 cells across the standard tank (12/11.2/10.5 per world unit, high/mid/low water), ~12 to 30% cheaper each; 30 fps only last (Marius: only when nothing sensible is left). The screen follows the ink (resize).
+const PHYS = [[5, 128], [5, 120], [4, 128], [4, 120], [3, 128], [3, 120], [2, 128], [2, 120], [2, 112], [2, 112]].map(([px, SIM], i) =>
+  ({ tag: px + ' px' + (SIM < 120 ? ' · low water' : SIM < 128 ? ' · mid water' : '') + (i === 9 ? ' · 30 fps' : ''), SIM, px, half: i === 9 }));
+// auto keeps one ink budget for every level (inkBudget, ink megapixels × rate, Marius 9 Dec) instead of a step per tank size; it starts at the standard tank's top step.
+// It tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
+const INK_TOP = .78;   // just under the standard tank at 5 px (.79 MP), so Everything gets its cheapest step above it (3 px, .82)
+let physPref = 'auto', inkBudget = INK_TOP, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
+try { const v = LS.getItem('eddy-qm'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); inkBudget = +LS.getItem('eddy-qb') || INK_TOP; } catch (e) {}   // new keys in 0.6.39: eddy-qp and eddy-qh indexed the 6-step list
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => PHYS[phys];
 const wqName = () => dye && vel ? dye.w / vel.w + wqNow().tag.replace(/^\d+/, '') : wqNow().tag;   // the real ink px: auto may run fewer than its step
@@ -878,12 +881,14 @@ function clampCam() {
 }
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
-// on auto, a bigger board gets fewer px per cell so its ink pixels cost what the standard tank's do (Marius, 9 Dec: Everything at 3 px ran like Drains at 5), at least 2 (1 looks clearly worse); and the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
+// on auto the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
 const inkPx = (simW, px) => {
   if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
-  const fair = Math.min(px, Math.max(2, Math.round(px * Math.sqrt(10.7 * 20.7 / (DW * DH)))));
-  return fitCss ? Math.min(fair, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : fair;
+  return fitCss ? Math.min(px, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : px;
 };
+const stepCost = p => { const d = simDims(p); return d.dyeW * d.dyeH / 1e6 * (PHYS[p].half ? .5 : 1); };   // ink megapixels per frame-equivalent; falls along the list
+const topPhys = () => { let t = 0; for (let p = 1; p < PHYS.length && stepCost(p) >= INK_TOP; p++) t = p; return t; };   // auto never goes above the cheapest step over INK_TOP: a big board gets no more than the standard tank's top
+const pickPhys = () => { let k = topPhys(); for (let p = k + 1; p < PHYS.length; p++) if (stepCost(p) >= inkBudget * .98) k = p; return k; };   // the cheapest step not below the budget (Marius: round up, auto steps down if it must)
 function simDims(p = phys) {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
   const simW = Math.round((tune.grid || PHYS[p].SIM) * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW, PHYS[p].px), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
@@ -911,7 +916,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-qh', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-qb', inkBudget); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -2293,9 +2298,9 @@ function openMenu(page) {
   m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
   m.querySelector('#set-phys').onclick = () => {   // Auto -> 2 px 30 fps -> ... -> 5 px -> Auto: from the safest up
     physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
-    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; }
-    try { LS.setItem('eddy-qp', physPref); } catch (e) {}
-    perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
+    if (physPref === 'auto') inkBudget = INK_TOP;
+    try { LS.setItem('eddy-qm', physPref); } catch (e) {}
+    perfT = perfN = 0; applyPhys(physPref === 'auto' ? pickPhys() : physPref); openMenu(); };
   m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
     qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
     if (qPref === 'auto') autoTier = 0;
@@ -2354,8 +2359,8 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { fpsProbe = probe = null; probed = perfBad = 0; skipW = false; physSettings(autoPhys = Math.min(autoBySize[sizeKey()] ?? 0, PHYS.length - 1)); setStepHz(); }   // good time carries over, so a step up can follow short levels
     resize();   // cam.fit of this level, for the ink's screen cap
+    if (physPref === 'auto') { fpsProbe = probe = null; probed = perfBad = 0; skipW = false; DW = VW + 2 * M; DH = H + 2 * M; physSettings(pickPhys()); setStepHz(); }   // good time carries over, so a step up can follow short levels
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
     cam.s = cam.fit * startZoom();
@@ -4375,9 +4380,9 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfH = 0, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; probe = fpsProbe = null; probed = 0; failN = {}; goodT = 0; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-qp', 'auto'); LS.setItem('eddy-qh', '{}'); } catch (e) {}
-  perfT = perfN = perfBad = 0; skipW = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; inkBudget = INK_TOP; probe = fpsProbe = null; probed = 0; failN = {}; goodT = 0; fpsBlind = false;
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-qm', 'auto'); LS.setItem('eddy-qb', INK_TOP); } catch (e) {}
+  perfT = perfN = perfBad = 0; skipW = false; pendingTier = null; physSettings(pickPhys()); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -4399,10 +4404,10 @@ function loop(now) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, hit = perfH / perfN;
       const behind = sps < stepHz * .92, slow = !fpsBlind && (fps < target * .85 || hit > .08);   // water in slow motion / frames below target or stuttering (Marius, 8 Dec, Long Way Down: 56 fps on average, 11 to 13% of frames hitching, smooth levels 0 to 1.5%)
       const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, PHYS[p].half] + ''; };
-      const next = d => { for (let p = phys + d; p >= 0 && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (on a big board several steps give 2 px)
+      const top = topPhys(), next = d => { for (let p = phys + d; p >= top && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (the screen cap can merge px steps)
       const go = (p, why) => {
         if (p > phys && probed === 1) { probed = 2; failN[sk] = (failN[sk] || 0) + 1; }
-        const was = wqName(); autoPhys = autoBySize[sk] = p; applyPhys(p); wqLog(`${was} to ${wqName()}, ${why}`); goodT = perfBad = 0; skipW = true; };
+        const was = wqName(); inkBudget = stepCost(p); applyPhys(p); wqLog(`${was} to ${wqName()}, ${why}`); goodT = perfBad = 0; skipW = true; };
       const why = behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps, ${Math.round(hit * 100)}% hitches`;
       if (skipW) skipW = false;   // the window after a switch holds the switch's own stall
       else if (fpsProbe) { if (fps < fpsProbe.fps * 1.1 && hit > fpsProbe.hit * .5) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; }   // if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
@@ -4527,7 +4532,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-qp', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') inkBudget = INK_TOP; try { LS.setItem('eddy-qm', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? pickPhys() : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (k !== 'mr' && PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'scr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
