@@ -61,8 +61,8 @@ const TIERS = [
   { name: 'Lowest', BLOOM_F: .2, PARTS: false, cap: true }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
 // Quality, one list for the menu and auto (Marius, 9 Dec): the water stays at 128 cells, which the game is tuned on and which costs little (a frame pays for ink pixels, CLAUDE.md "Cost model");
-// the steps cut the ink px per cell, then halve the rate, and last the water goes to 112 cells (Marius, 9 Dec: a last resort). Other cell counts only through the cell size row. The screen follows the ink (resize).
-const PHYS = [5, 4, 3, 2, 2, 2].map((px, i) => ({ tag: px + ' px' + (i >= 4 ? ' · 30 fps' : '') + (i === 5 ? ' · mid water' : ''), SIM: i === 5 ? 112 : 128, px, half: i >= 4 }));
+// the steps cut the ink px per cell, then the water to 112 cells, and only last halve the rate (Marius, 9 Dec: 30 fps only when nothing sensible is left). Other cell counts only through the cell size row. The screen follows the ink (resize).
+const PHYS = [5, 4, 3, 2, 2, 2].map((px, i) => ({ tag: px + ' px' + (i >= 4 ? ' · mid water' : '') + (i === 5 ? ' · 30 fps' : ''), SIM: i >= 4 ? 112 : 128, px, half: i === 5 }));
 // auto tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
 let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
 try { const v = LS.getItem('eddy-qp'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-qh') || '{}'); } catch (e) {}   // new keys in 0.6.36: eddy-ql and eddy-wqh indexed the older list with water steps
