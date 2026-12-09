@@ -654,7 +654,11 @@ Object.assign(DE, {
 "Drag the dot: now only the strength changes, the aim stays": "Zieh den Punkt: Jetzt ändert sich nur die Stärke, die Richtung bleibt",
 "Tap the dot again to unlock it": "Tipp nochmal auf den Punkt, um sie zu lösen",
 "Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder.",
-"Quality": "Qualität", "look, sound, graphics, quality": "Look, Ton, Grafik, Qualität"
+"Quality": "Qualität", "look, sound, graphics, quality": "Look, Ton, Grafik, Qualität",
+"look, sound, quality": "Look, Ton, Qualität", "On": "An", "Off": "Aus", "Precise": "Genau", "Relaxed": "Locker",
+"Relaxed: wider bands, one star at most": "Locker: breitere Bänder, höchstens ein Stern",
+"Higher is sharper. Auto lowers it when the phone falls behind.": "Höher ist schärfer. Auto senkt sie, wenn das Handy nicht hinterherkommt.",
+"colours, glow, swirls": "Farben, Leuchten, Wirbel", "colours, glow, swirls, rings": "Farben, Leuchten, Wirbel, Ringe"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -1010,6 +1014,7 @@ DE_RX.push([/^Full strength so far: the bar is red, that is <b>one star<\/b>\. O
 DE_RX.push([/^(more|less) (red|orange|gold|yellow|lime|green|teal|cyan|sky|blue|violet|purple|magenta|pink)$/, (s, a, c) => (a === 'more' ? 'mehr ' : 'weniger ') + ({ red: 'Rot', orange: 'Orange', gold: 'Gold', yellow: 'Gelb', lime: 'Hellgrün', green: 'Grün', teal: 'Petrol', cyan: 'Cyan', sky: 'Himmelblau', blue: 'Blau', violet: 'Violett', purple: 'Lila', magenta: 'Magenta', pink: 'Pink' }[c])]);
 DE_RX.push([/^(\d+)% aim locked$/, '$1% Richtung fest']);
 DE_RX.push([/^(.*)mid water(.*)$/, '$1Wasser mittel$2']);
+DE_RX.push([/^(.*)low water(.*)$/, '$1Wasser niedrig$2']);
 </script>
 <script>if("serviceWorker" in navigator && location.protocol==="https:" && !window.EDDY_DEVPAGE) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1192,7 +1197,7 @@ body.menu-open #top > :not(#lcol),body.menu-open #helpb{visibility:hidden}
 #teach .rate.three button{flex:1;width:auto}
 #menu .survey .lk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}#menu .survey .lk>span:first-child{font-size:14px;flex:1}#menu .survey .lk .rate{display:flex;gap:4px}#menu .survey .lk .rate button{width:34px;height:34px;padding:0;min-width:0}#menu .survey .lk .rate button.on{background:rgba(255,214,120,.25);border-color:rgba(255,214,120,.8)}
 #menu .seg.pick{flex-direction:row;flex-wrap:wrap}#menu .seg.pick button{flex:1 1 40%}
-#menu .seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:2px 0}#menu .seg span{flex:1 0 100%;font-size:13px;opacity:.75;margin-bottom:2px}#menu .seg button{flex:1;height:40px;padding:0 8px}#menu .seg button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}
+#menu .seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:2px 0}#menu .seg span{flex:1 0 100%;font-size:13px;opacity:.75;margin-bottom:2px}#menu .seg button{flex:1;height:40px;padding:0 8px}#menu .seg button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .seg span em{font-style:normal;font-weight:600;margin-left:8px;color:#ffd678}#menu .seg small{flex:1 0 100%;font-size:12px;opacity:.55;margin-top:1px}#menu .seg input[type=range]{flex:3;min-width:0;accent-color:#ffd678;height:40px;margin:0 4px}
 #menu .set.choose button{height:auto;min-height:54px;padding:8px 16px;gap:10px}#menu .set.choose button b{font-weight:600}#menu .set.choose button span{flex:1;text-align:left}#menu .set.choose button i{font-style:normal;opacity:0;color:#f2c36b;font-size:18px}#menu .set.choose button.on{background:rgba(255,214,120,.22);border-color:rgba(255,214,120,.75)}#menu .set.choose button.on i{opacity:1}
 #menu .set button[aria-pressed=true] span{opacity:1;color:#bfe8c8}
 #set-send{background-image:linear-gradient(90deg,rgba(159,230,168,.28) var(--p,0%),transparent var(--p,0%))}
@@ -1356,17 +1361,20 @@ try { easySet = new Set(JSON.parse(LS.getItem('eddy-easy') || '[]')); } catch (e
 const easyNow = () => typeof L !== 'undefined' && L && easySet.has(L.name);
 const widen = r => easyNow() ? [r[0] > 0 ? Math.max(0, r[0] - .2) : 0, r[1] < 1 ? Math.min(1, r[1] + .2) : 1] : relaxed ? [r[0] > 0 ? Math.max(0, r[0] - .1) : 0, r[1] < 1 ? Math.min(1, r[1] + .1) : 1] : r;
 const TIERS = [
-  { name: 'High', BLOOM_F: .3, PARTS: true, cap: false },
-  { name: 'Medium', BLOOM_F: .25, PARTS: true, cap: false },
-  { name: 'Low', BLOOM_F: .2, PARTS: false, cap: false },
-  { name: 'Lowest', BLOOM_F: .2, PARTS: false, cap: true }];   // the ink size follows the water grid (simDims)
+  { name: 'High', BLOOM_F: .3, PARTS: true },
+  { name: 'Medium', BLOOM_F: .25, PARTS: true },
+  { name: 'Low', BLOOM_F: .2, PARTS: false },
+  { name: 'Lowest', BLOOM_F: .2, PARTS: false }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
-// Quality, one list for the menu and auto (Marius, 9 Dec): the water stays at 128 cells, which the game is tuned on and which costs little (a frame pays for ink pixels, CLAUDE.md "Cost model");
-// the steps cut the ink px per cell, then the water to 112 cells, and only last halve the rate (Marius, 9 Dec: 30 fps only when nothing sensible is left). Other cell counts only through the cell size row. The screen follows the ink (resize).
-const PHYS = [5, 4, 3, 2, 2, 2].map((px, i) => ({ tag: px + ' px' + (i >= 4 ? ' · mid water' : '') + (i === 5 ? ' · 30 fps' : ''), SIM: i >= 4 ? 112 : 128, px, half: i === 5 }));
-// auto tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
-let physPref = 'auto', autoBySize = {}, autoPhys = 0, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
-try { const v = LS.getItem('eddy-qp'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); autoBySize = JSON.parse(LS.getItem('eddy-qh') || '{}'); } catch (e) {}   // new keys in 0.6.36: eddy-ql and eddy-wqh indexed the older list with water steps
+// Quality, one list for the menu and auto (Marius, 9 Dec): a frame pays for ink pixels (CLAUDE.md "Cost model"), so the steps alternate the ink px per cell with a slightly coarser water,
+// 128/120/112 cells across the standard tank (12/11.2/10.5 per world unit, high/mid/low water), ~12 to 30% cheaper each; 30 fps only last (Marius: only when nothing sensible is left). The screen follows the ink (resize).
+const PHYS = [[5, 128], [5, 120], [4, 128], [4, 120], [3, 128], [3, 120], [2, 128], [2, 120], [2, 112], [2, 112]].map(([px, SIM], i) =>
+  ({ tag: px + ' px' + (SIM < 120 ? ' · low water' : SIM < 128 ? ' · mid water' : '') + (i === 9 ? ' · 30 fps' : ''), SIM, px, half: i === 9 }));
+// auto keeps one ink budget for every level (inkBudget, ink megapixels × rate, Marius 9 Dec) instead of a step per tank size; it starts at the standard tank's top step.
+// It tries one step up per level visit after 30 s of good frames; once two of those failed (a step down followed) for a tank size, it stops trying this session (Marius, 9 Dec). A new launch tries again, so a hot or charging phone is never stuck low for good.
+const INK_TOP = .78;   // just under the standard tank at 5 px (.79 MP), so Everything gets its cheapest step above it (3 px, .82)
+let physPref = 'auto', inkBudget = INK_TOP, phys = 0, halfRate = false, goodT = 0, fpsProbe = null, fpsBlind = false, probe = null, probed = 0, failN = {}, perfBad = 0, skipW = false;
+try { const v = LS.getItem('eddy-qm'); if (v !== null) physPref = v === 'auto' ? 'auto' : Math.min(PHYS.length - 1, +v); inkBudget = +LS.getItem('eddy-qb') || INK_TOP; } catch (e) {}   // new keys in 0.6.39: eddy-qp and eddy-qh indexed the 6-step list
 const sizeKey = () => VW + 'x' + H;
 const wqNow = () => PHYS[phys];
 const wqName = () => dye && vel ? dye.w / vel.w + wqNow().tag.replace(/^\d+/, '') : wqNow().tag;   // the real ink px: auto may run fewer than its step
@@ -1375,10 +1383,9 @@ const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
 function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1); halfRate = L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
-// the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
-const BUILD = '2026-12-09 14:36 UTC 51b86bf';
-const VERSION = '0.6.38';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
+const BUILD = '2026-12-09 16:48 UTC bbf546c';
+const VERSION = '0.6.39';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -1413,26 +1420,22 @@ function applyTune() {
   tierSettings(tier);
 }
 function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
-function setStepHzAuto() {
-  const T = halfRate ? 30 : 60; let best = Math.min(T, screenHz), bd = 1e9;   // never more water steps than the screen shows; auto's emergency halves them together with the frames (tierSettings), so each frame still gets exactly one step: 30 steps at 60 fps land unevenly and look choppy
-  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < T * 2 / 3 || r > T * 4 / 3) continue; const d = Math.abs(r - T); if (d < bd - .01) { bd = d; best = r; } }
-  stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
+// one frame rate (Marius, 9 Dec): the water steps once per picture, a whole number of refreshes per step, as close to 60 as possible (90 Hz -> 45, 120 Hz -> 60), or half that
+function fullHz() {
+  let best = Math.min(60, screenHz), bd = 1e9;
+  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
+  return best;
 }
+const rateK = p => 1 / (fpsPref || (PHYS[p].half ? 2 : 1));
+function setStepHzAuto() { stepHz = fullHz() / (fpsPref || (halfRate ? 2 : 1)); CFG.DT = 1 / stepHz; tierSettings(tier); }
 if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; }
 const forcedHz = +(location.search.match(/[?&]hz=(\d+)/) || [])[1] || 0;   // ?hz=90 pretends a 90 Hz screen (testing)
-// frame rates that fit both the screen and the water evenly: whole refreshes per frame, whole water steps per frame (or whole frames per step)
-function frameDivs() {
-  const out = [];
-  for (let k = 1; k <= 4; k++) { const f = screenHz / k, r = stepHz / f; if (f < 20) break; if (Math.abs(r - Math.round(r)) < .02 || Math.abs(1 / r - Math.round(1 / r)) < .02) out.push(k); }
-  return out;
-}
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
 const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + wqName() + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
-const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow and dots one by one (Marius, 6 Dec)
-  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : fpsPref || Math.round(screenHz / stepHz));   // always a whole fraction of the refresh
+  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / Math.max(1, Math.round(screenHz / stepHz));   // one picture per water step: more would only draw the same water twice
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
@@ -2264,12 +2267,14 @@ function clampCam() {
 }
 // simulation buffers sized to the tank
 const pxK = () => dye.w / vel.w / 5;   // ink pixel size against the default 5 px per cell: what is measured in ink pixels is scaled by it to keep its world size
-// on auto, a bigger board gets fewer px per cell so its ink pixels cost what the standard tank's do (Marius, 9 Dec: Everything at 3 px ran like Drains at 5), at least 2 (1 looks clearly worse); and the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
+// on auto the ink is no finer than the native screen shows the level at its usual zoom (Marius, 6 Dec)
 const inkPx = (simW, px) => {
   if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
-  const fair = Math.min(px, Math.max(2, Math.round(px * Math.sqrt(10.7 * 20.7 / (DW * DH)))));
-  return fitCss ? Math.min(fair, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : fair;
+  return fitCss ? Math.min(px, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : px;
 };
+const stepCost = p => { const d = simDims(p); return d.dyeW * d.dyeH / 1e6 * rateK(p); };   // ink megapixels per frame-equivalent; falls along the list
+const topPhys = () => { let t = 0; for (let p = 1; p < PHYS.length && stepCost(p) >= INK_TOP; p++) t = p; return t; };   // auto never goes above the cheapest step over INK_TOP: a big board gets no more than the standard tank's top
+const pickPhys = () => { let k = topPhys(); for (let p = k + 1; p < PHYS.length; p++) if (stepCost(p) >= inkBudget * .98) k = p; return k; };   // the cheapest step not below the budget (Marius: round up, auto steps down if it must)
 function simDims(p = phys) {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
   const simW = Math.round((tune.grid || PHYS[p].SIM) * DW / 10.7), simH = Math.round(simW * DH / DW), ipc = inkPx(simW, PHYS[p].px), dyeW = ipc * simW, dyeH = ipc * simH;   // same cell size on every tank
   return { simW, simH, dyeW, dyeH, bW: Math.round(dyeW * CFG.BLOOM_F), bH: Math.round(dyeH * CFG.BLOOM_F) };
@@ -2297,7 +2302,7 @@ function resizeVelKeep() {
   vel = nv; press = dfbo(simW, simH, PF[0], PF[1], gl.NEAREST); div = fbo(simW, simH, PF[0], PF[1], gl.NEAREST); curlT = fbo(simW, simH, FMT.r, HF, gl.LINEAR); curlB = dfbo(simW, simH, FMT.r, HF, gl.LINEAR);  for (const d of [press.read, press.write]) { gl.bindFramebuffer(gl.FRAMEBUFFER, d.fbo); gl.viewport(0, 0, d.w, d.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
   kCells = newK; resizeDyeKeep();
 }
-function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-qh', JSON.stringify(autoBySize)); } catch (e) {} }   // the ink can change alone (auto's screen cap)
+function applyPhys(p) { physSettings(p); setStepHz(); if (vel) { resizeVelKeep(); resizeDyeKeep(); } try { LS.setItem('eddy-qb', inkBudget); } catch (e) {} }   // the ink can change alone (auto's screen cap)
 function buildSim() {
   freeTargets();
   DW = VW + 2 * M; DH = H + 2 * M; aspect = DW / DH;
@@ -3555,6 +3560,9 @@ function renderHead() {
 }
 // chapter menu: tap the level title
 let menuPage = 'home', lastExport = '';
+// a setting shows every choice at once, the current one lit (Marius, 9 Dec: tap-to-cycle confuses players)
+const seg = (id, label, opts, cur, note = '', val = '') => `<div class="seg" id="${id}"><span>${label}${val}</span>${opts.map(([v, n]) => `<button data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${n}</button>`).join('')}${note ? `<small>${note}</small>` : ''}</div>`;
+const qLevel = () => `${PHYS.length - phys}/${PHYS.length}`;   // the Quality step as one number, highest the sharpest
 function openMenu(page) {
   const m = $('menu');
   if (typeof page === 'string') menuPage = page;
@@ -3563,7 +3571,7 @@ function openMenu(page) {
       <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, send to Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
-      <button data-go="settings">Settings<span>look, sound, graphics, quality</span></button>
+      <button data-go="settings">Settings<span>look, sound, quality</span></button>
       <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div><div class="ver">Version ${VERSION} · build ${BUILD}</div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
@@ -3573,26 +3581,15 @@ function openMenu(page) {
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
   }).join('') + `</div>
     <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
-      ${typeof LANG !== 'undefined' ? `<div class="seg" id="set-lang"><span>Language</span>${[['en', 'English'], ['de', 'Deutsch']].map(([v, n]) => `<button data-l="${v}" class="${v === LANG ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
-      ${CTRL_LAB ? `<button id="set-ctrl">Controls<span>${ctrlPref === 'detailed' ? 'Detailed' : 'Quick'}</span></button><button id="set-hand">Hand<span>${hand === 'left' ? 'Left' : 'Right'}</span></button>` : ''}
-      <button id="set-look">Look<span>colours, glow, style</span></button>${CTRL_LAB ? '<button id="set-rim">Rings<span>how a ring shows its recipe</span></button>' : ''}
-      <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
-      <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
-      <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="set-phys">Quality<span>${physPref === 'auto' ? 'Auto · ' : ''}${wqName()}</span></button>
-      <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
-      <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
-      ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
-      <button id="set-move">Move my progress<span>to another phone</span></button>
+      ${typeof LANG !== 'undefined' ? seg('set-lang', 'Language', [['en', 'English'], ['de', 'Deutsch']], LANG) : ''}
+      ${CTRL_LAB ? seg('set-ctrl', 'Controls', [['quick', 'Quick'], ['detailed', 'Detailed']], ctrlPref) + seg('set-hand', 'Hand', [['left', 'Left'], ['right', 'Right']], hand) : ''}
+      ${seg('set-snd', 'Sound', [['on', 'On'], ['off', 'Off']], sndPref ? 'on' : 'off')}
+      ${seg('set-relax', 'Recipes', [['precise', 'Precise'], ['relaxed', 'Relaxed']], relaxed ? 'relaxed' : 'precise', 'Relaxed: wider bands, one star at most')}
+      <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
+      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], [1, +fullHz().toFixed(1) + ' fps'], [2, +(fullHz() / 2).toFixed(1) + ' fps']], fpsPref, '', `<em>${+stepHz.toFixed(1)} fps</em>`)}
+      ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
+      <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
-    <section class="pg" data-pg="tune"><button class="back">‹ Back</button><h3>Tuning</h3><div class="set">
-      <button data-t="fps">Frames per second<span>${tune.fps === null ? 'auto' : tune.fps === 0 ? 'every refresh' : tune.fps + ' fps'}</span></button>
-      <button data-t="steps">Water steps per second<span>${tune.steps ? tune.steps + ' steps' : 'auto · ' + stepHz}</span></button>
-      <button data-t="grid">Water cell size<span>${tune.grid ? cellLabel(tune.grid) : 'auto · ' + cellLabel(CFG.SIM)}</span></button>
-      <button data-t="passes">Solver passes per step<span>${tune.passes || 'auto · ' + CFG.PRESSURE_IT}</span></button>
-      <button id="set-q2">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="tune-reset">Back to automatic</button></div>
-      <p class="note">Anything set here turns the automatic adjustment off. Turn on "Show frame rate" to see the live numbers.</p></section>
     <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
       ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
       ${window.EDDY_LAB ? `<button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button></div><details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set">` : ''}
@@ -3606,8 +3603,22 @@ function openMenu(page) {
   show(menuPage);
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
   m.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
-  for (const b of m.querySelectorAll('#set-lang button')) b.onclick = () => { if (!b.classList.contains('on')) setLang(b.dataset.l); };
-  m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
+  const pick = {
+    'set-lang': v => setLang(v),
+    'set-ctrl': v => { ctrlPref = v; survey.ctrl = v; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', v); } catch (x) {} },
+    'set-hand': v => { hand = v; handSet = true; try { LS.setItem('eddy-hand', v); } catch (x) {} },
+    'set-snd': () => $('snd').click(),
+    'set-relax': v => { relaxed = v === 'relaxed'; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); },
+    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-rate', fpsPref); } catch (e) {} setStepHz(); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = +stepHz.toFixed(1) + ' fps'; },
+    'set-fps': v => setPerf(v === 'on'),
+    'set-phys': () => { physPref = 'auto'; inkBudget = INK_TOP; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(pickPhys()); showQ(); } };
+  for (const b of m.querySelectorAll('.seg button')) b.onclick = () => {   // updated in place: rebuilding the menu jumped it back to the top
+    if (b.classList.contains('on')) return;
+    for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b);
+    Snd.tick(4, .6); pick[b.parentNode.id](b.dataset.v); };
+  const qr = m.querySelector('#set-phys input'), showQ = () => { qr.value = PHYS.length - phys; m.querySelector('#set-phys em').textContent = qLevel(); m.querySelector('#set-phys button').classList.toggle('on', physPref === 'auto'); m.querySelector('#set-cap em').textContent = +stepHz.toFixed(1) + ' fps'; };   // Quality's last step halves the rate
+  qr.oninput = () => { m.querySelector('#set-phys em').textContent = qr.value + '/' + PHYS.length; };
+  qr.onchange = () => { physPref = PHYS.length - qr.value; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(physPref); showQ(); };
   m.querySelector('#set-quit').onclick = () => {   // a web page cannot close itself, so: leave full screen, try to close, else say how
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     try { window.close(); } catch (e) {}
@@ -3622,50 +3633,8 @@ function openMenu(page) {
   m.querySelector('#ed-new').onclick = () => { m.hidden = true; newLevel(); };
   m.querySelector('#ed-imp').onclick = () => importLevel();
   if (m.querySelector('#ed-this')) m.querySelector('#ed-this').onclick = () => { m.hidden = true; editLevel(li); };
-  m.querySelector('#set-move').onclick = () => {   // progress, settings and your levels in one copyable code
-    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(NS + 'eddy')) data[k.slice(NS.length)] = localStorage.getItem(k); }
-    const code = 'EDDYSAVE1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-    try { navigator.clipboard.writeText(code); } catch (e) {}
-    m.innerHTML = `<div class="mwrap"><h3>Move my progress</h3><p class="note">This code holds your stars, settings and your own levels. It is copied. Paste it into Eddy on the other phone or in the app, under Move my progress.</p>
-      <textarea readonly id="mv-out">${code}</textarea><p class="note">Or paste a code from elsewhere here. It replaces the progress on this device.</p>
-      <textarea id="mv-in"></textarea><div class="set"><button id="mv-go">Load this progress</button></div><button class="close">Close</button></div>`;
-    m.querySelector('#mv-out').onclick = e => e.target.select();
-    m.querySelector('.close').onclick = () => { m.hidden = true; };
-    m.querySelector('#mv-go').onclick = () => {
-      try {
-        const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#mv-in').value.trim().replace(/^EDDYSAVE1:/, '')))));
-        if (!d || typeof d !== 'object' || !Object.keys(d).every(k => /^eddy/.test(k))) throw 0;
-        if (!confirm('Replace the progress on this device?')) return;
-        Object.keys(d).forEach(k => LS.setItem(k, d[k])); location.reload();
-      } catch (e) { m.querySelector('#mv-go').textContent = 'That code did not work. Copy all of it and try again.'; }
-    };
-  };
-  m.querySelector('#set-relax').onclick = () => { relaxed = !relaxed; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); };
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
-  if (CTRL_LAB) {
-    m.querySelector('#set-ctrl').onclick = e => { ctrlPref = ctrlPref === 'detailed' ? 'quick' : 'detailed'; survey.ctrl = ctrlPref; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', ctrlPref); } catch (x) {} e.currentTarget.querySelector('span').textContent = tr0(ctrlPref === 'detailed' ? 'Detailed' : 'Quick'); };
-    m.querySelector('#set-hand').onclick = e => { hand = hand === 'left' ? 'right' : 'left'; handSet = true; try { LS.setItem('eddy-hand', hand); } catch (x) {} e.currentTarget.querySelector('span').textContent = tr0(hand === 'left' ? 'Left' : 'Right'); };
-  }
-  if (m.querySelector('#set-rim')) m.querySelector('#set-rim').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); openRim(); };
   m.querySelector('#set-look').onclick = () => { m.hidden = true; lookOnly = false; document.body.classList.remove('menu-open'); $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); };
-  m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
-  if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
-  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
-    const k = b.dataset.t, L2 = TUNE[k], i = L2.indexOf(tune[k] ?? null); tune[k] = L2[(i + 1) % L2.length];
-    try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
-  m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
-  m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
-  m.querySelector('#set-phys').onclick = () => {   // Auto -> 2 px 30 fps -> ... -> 5 px -> Auto: from the safest up
-    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
-    if (physPref === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; }
-    try { LS.setItem('eddy-qp', physPref); } catch (e) {}
-    perfT = perfN = 0; applyPhys(physPref === 'auto' ? autoPhys : physPref); openMenu(); };
-  m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
-    qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
-    if (qPref === 'auto') autoTier = 0;
-    try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
-    perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
-  m.querySelector('#set-cap').onclick = () => { const ks = [0, ...frameDivs().filter(k => k !== Math.round(screenHz / stepHz))], i = ks.indexOf(fpsPref); fpsPref = ks[(i + 1) % ks.length]; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   bindExport(m);
   const rb = m.querySelector('.reset'), fb = m.querySelector('.fbclear');
   if (rb) rb.onclick = () => {   // two taps, so it can't happen by accident
@@ -3718,8 +3687,8 @@ function loadLevel(i) {
   try { LS.setItem('eddy5-level', li); LS.setItem('eddy-level-name', L.name); } catch (e) {}
   if (cw > 1) {
     if (pendingTier !== null) { tierSettings(pendingTier); pendingTier = null; }
-    if (physPref === 'auto') { fpsProbe = probe = null; probed = perfBad = 0; skipW = false; physSettings(autoPhys = Math.min(autoBySize[sizeKey()] ?? 0, PHYS.length - 1)); setStepHz(); }   // good time carries over, so a step up can follow short levels
     resize();   // cam.fit of this level, for the ink's screen cap
+    if (physPref === 'auto') { fpsProbe = probe = null; probed = perfBad = 0; skipW = false; DW = VW + 2 * M; DH = H + 2 * M; physSettings(pickPhys()); setStepHz(); }   // good time carries over, so a step up can follow short levels
     buildSim(); simReady = true;
     cam.s = 0; camUser = false; resize();
     cam.s = cam.fit * startZoom();
@@ -5739,9 +5708,9 @@ function simStep() {
 let rafLast = 0, rafIv = 16.7, refreshN = 0, hzN = 0, hzLast = 0, hzS = [], perfSteps0 = 0, nextFrameT = 0, last = performance.now(), acc = 0, perfT = 0, perfN = 0, perfH = 0, pendingTier = null;
 function applyTier(t, keep) { tierSettings(t); resize(); if (keep && dye) resizeDyeKeep(); else { buildSim(); clearSim(); } }
 function allAuto() {   // back to square 1 like a first launch (Marius, 6 Dec): the auto switcher's step-downs are forgotten too
-  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; autoPhys = 0; autoBySize = {}; probe = fpsProbe = null; probed = 0; failN = {}; goodT = 0; fpsBlind = false;
-  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-qp', 'auto'); LS.setItem('eddy-qh', '{}'); } catch (e) {}
-  perfT = perfN = perfBad = 0; skipW = false; pendingTier = null; physSettings(0); applyTier(0, true); applyTune();
+  tune = { fps: null, steps: null, grid: null, passes: null }; qPref = physPref = 'auto'; autoTier = 0; inkBudget = INK_TOP; probe = fpsProbe = null; probed = 0; failN = {}; goodT = 0; fpsBlind = false;
+  try { LS.setItem('eddy-tune', '{}'); LS.setItem('eddy-q', 'auto'); LS.setItem('eddy-q-auto', 0); LS.setItem('eddy-qm', 'auto'); LS.setItem('eddy-qb', INK_TOP); } catch (e) {}
+  perfT = perfN = perfBad = 0; skipW = false; pendingTier = null; physSettings(pickPhys()); applyTier(0, true); applyTune();
 }
 function loop(now) {
   rafN++; const lt = performance.now();
@@ -5762,11 +5731,11 @@ function loop(now) {
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, hit = perfH / perfN;
       const behind = sps < stepHz * .92, slow = !fpsBlind && (fps < target * .85 || hit > .08);   // water in slow motion / frames below target or stuttering (Marius, 8 Dec, Long Way Down: 56 fps on average, 11 to 13% of frames hitching, smooth levels 0 to 1.5%)
-      const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, PHYS[p].half] + ''; };
-      const next = d => { for (let p = phys + d; p >= 0 && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (on a big board several steps give 2 px)
+      const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, rateK(p)] + ''; };
+      const top = topPhys(), next = d => { for (let p = phys + d; p >= top && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (the screen cap can merge px steps)
       const go = (p, why) => {
         if (p > phys && probed === 1) { probed = 2; failN[sk] = (failN[sk] || 0) + 1; }
-        const was = wqName(); autoPhys = autoBySize[sk] = p; applyPhys(p); wqLog(`${was} to ${wqName()}, ${why}`); goodT = perfBad = 0; skipW = true; };
+        const was = wqName(); inkBudget = stepCost(p); applyPhys(p); wqLog(`${was} to ${wqName()}, ${why}`); goodT = perfBad = 0; skipW = true; };
       const why = behind ? `water ${Math.round(sps)}/${stepHz} steps/s` : `${Math.round(fps)}/${target} fps, ${Math.round(hit * 100)}% hitches`;
       if (skipW) skipW = false;   // the window after a switch holds the switch's own stall
       else if (fpsProbe) { if (fps < fpsProbe.fps * 1.1 && hit > fpsProbe.hit * .5) { go(fpsProbe.p, `fps ${Math.round(fps)} did not rise`); fpsBlind = true; } fpsProbe = null; }   // if less detail did not raise the fps, the screen sets them (battery saver, a capped or lowered refresh), so fps stop counting this session
@@ -5891,7 +5860,7 @@ const SWIPE_ROWS = [   // how a swipe moves the water (Lab testing); the fifth e
 const SMALL = { perfp: [PERF_ROWS, 'tp-perfw', 'performance', 570], gamep: [GAME_ROWS, 'tp-game', 'gameplay', 400], waterp: [WATER_ROWS, 'tp-water', 'water', 0], swipep: [SWIPE_ROWS, 'tp-swipe', 'swipe', 250] };   // rows, its button in the hub, the button's name, first place below the top
 function tuneVal(k) { return k === 'gfx' ? qPref : k === 'phys' ? physPref : tune[k] ?? null; }
 function setTune(k, v) {
-  if (k === 'phys') { physPref = v; if (v === 'auto') { delete autoBySize[sizeKey()]; autoPhys = 0; } try { LS.setItem('eddy-qp', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? autoPhys : v); return; }
+  if (k === 'phys') { physPref = v; if (v === 'auto') inkBudget = INK_TOP; try { LS.setItem('eddy-qm', v); } catch (e) {} perfT = perfN = 0; applyPhys(v === 'auto' ? pickPhys() : v); return; }
   if (k === 'gfx') { qPref = v; if (v === 'auto') autoTier = 0; try { LS.setItem('eddy-q', v); LS.setItem('eddy-q-auto', autoTier); } catch (e) {} applyTier(v === 'auto' ? autoTier : v, true); return; }
   tune[k] = v; try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {}
   if (k !== 'mr' && PERF_ROWS.some(r => r[0] === k)) { applyTune(); if (k === 'glow' || k === 'scr' || k === 'ipc') { resize(); resizeDyeKeep(); } perfT = perfN = 0; }   // the rest is read live
