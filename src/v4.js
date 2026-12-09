@@ -55,10 +55,10 @@ try { easySet = new Set(JSON.parse(LS.getItem('eddy-easy') || '[]')); } catch (e
 const easyNow = () => typeof L !== 'undefined' && L && easySet.has(L.name);
 const widen = r => easyNow() ? [r[0] > 0 ? Math.max(0, r[0] - .2) : 0, r[1] < 1 ? Math.min(1, r[1] + .2) : 1] : relaxed ? [r[0] > 0 ? Math.max(0, r[0] - .1) : 0, r[1] < 1 ? Math.min(1, r[1] + .1) : 1] : r;
 const TIERS = [
-  { name: 'High', BLOOM_F: .3, PARTS: true, cap: false },
-  { name: 'Medium', BLOOM_F: .25, PARTS: true, cap: false },
-  { name: 'Low', BLOOM_F: .2, PARTS: false, cap: false },
-  { name: 'Lowest', BLOOM_F: .2, PARTS: false, cap: true }];   // the ink size follows the water grid (simDims)
+  { name: 'High', BLOOM_F: .3, PARTS: true },
+  { name: 'Medium', BLOOM_F: .25, PARTS: true },
+  { name: 'Low', BLOOM_F: .2, PARTS: false },
+  { name: 'Lowest', BLOOM_F: .2, PARTS: false }];   // the ink size follows the water grid (simDims)
 // water quality (Marius, 6 Dec): water cells and ink px per cell step down together. A coarser grid makes the water slimy and loses its frizz, fewer ink px only blur.
 // Quality, one list for the menu and auto (Marius, 9 Dec): a frame pays for ink pixels (CLAUDE.md "Cost model"), so the steps alternate the ink px per cell with a slightly coarser water,
 // 128/120/112 cells across the standard tank (12/11.2/10.5 per world unit, high/mid/low water), ~12 to 30% cheaper each; 30 fps only last (Marius: only when nothing sensible is left). The screen follows the ink (resize).
@@ -77,8 +77,7 @@ const passesFor = cells => Math.round(24 * (cells / 128) ** 2);
 function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1); halfRate = L[p].half; const tn = typeof tune !== 'undefined' ? tune : {}; CFG.SIM = tn.grid || L[p].SIM; CFG.PRESSURE_IT = tn.passes || passesFor(CFG.SIM); }
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
-  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-fdiv') || 0); if (![0, 1, 2, 3, 4].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // frame rate as a fraction of the screen: 0 = default (one frame per water step), k = every k-th refresh
-// the water steps in time with the screen: a whole number of refreshes per step, as close to 60 steps/s as possible (90 Hz -> 45, 120 Hz -> 60)
+  autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
 const BUILD = '__BUILD__';
 const VERSION = '__VERSION__';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
@@ -115,25 +114,22 @@ function applyTune() {
   tierSettings(tier);
 }
 function setStepHz() { if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; tierSettings(tier); return; } setStepHzAuto(); }
-function setStepHzAuto() {
-  const T = halfRate ? 30 : 60; let best = Math.min(T, screenHz), bd = 1e9;   // never more water steps than the screen shows; auto's emergency halves them together with the frames (tierSettings), so each frame still gets exactly one step: 30 steps at 60 fps land unevenly and look choppy
-  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < T * 2 / 3 || r > T * 4 / 3) continue; const d = Math.abs(r - T); if (d < bd - .01) { bd = d; best = r; } }
-  stepHz = Math.round(best); CFG.DT = 1 / best; tierSettings(tier);
+// one frame rate (Marius, 9 Dec): the water steps once per picture, a whole number of refreshes per step, as close to 60 as possible (90 Hz -> 45, 120 Hz -> 60), or half that
+function fullHz() {
+  let best = Math.min(60, screenHz), bd = 1e9;
+  for (let k = 1; k <= 8; k++) { const r = screenHz / k; if (r < 40 || r > 80) continue; const d = Math.abs(r - 60); if (d < bd - .01) { bd = d; best = r; } }
+  return best;
 }
+const rateK = p => 1 / (fpsPref || (PHYS[p].half ? 2 : 1));
+function setStepHzAuto() { stepHz = fullHz() / (fpsPref || (halfRate ? 2 : 1)); CFG.DT = 1 / stepHz; tierSettings(tier); }
 if (tune.steps) { stepHz = tune.steps; CFG.DT = 1 / tune.steps; }
 const forcedHz = +(location.search.match(/[?&]hz=(\d+)/) || [])[1] || 0;   // ?hz=90 pretends a 90 Hz screen (testing)
-// frame rates that fit both the screen and the water evenly: whole refreshes per frame, whole water steps per frame (or whole frames per step)
-function frameDivs() {
-  const out = [];
-  for (let k = 1; k <= 4; k++) { const f = screenHz / k, r = stepHz / f; if (f < 20) break; if (Math.abs(r - Math.round(r)) < .02 || Math.abs(1 / r - Math.round(1 / r)) < .02) out.push(k); }
-  return out;
-}
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
 const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + wqName() + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow and dots one by one (Marius, 6 Dec)
-  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / (halfRate ? Math.round(screenHz / stepHz) : T.cap && qPref !== 'auto' ? Math.max(frameDivs().slice(-1)[0], 1) : Math.max(fpsPref, Math.round(screenHz / stepHz)));   // always a whole fraction of the refresh, never above the water rate: more frames would only draw the same water twice
+  CFG.PARTS = tn.dots ? tn.dots === 'on' : T.PARTS; fpsCap = typeof tune !== 'undefined' && tune.fps !== null ? tune.fps : screenHz / Math.max(1, Math.round(screenHz / stepHz));   // one picture per water step: more would only draw the same water twice
 }
 if (qPref === 'auto') autoTier = 0;   // auto graphics stay High: on the S24+ glow, dots and pixel ratio cost almost nothing, so the auto switcher lowers only the water (Marius, 6 Dec)
 tierSettings(qPref === 'auto' ? autoTier : qPref);
@@ -885,7 +881,7 @@ const inkPx = (simW, px) => {
   if (tune.ipc || physPref !== 'auto') return tune.ipc || px;
   return fitCss ? Math.min(px, Math.max(Math.min(3, px), Math.round(fitCss * natDpr() * DW / simW))) : px;
 };
-const stepCost = p => { const d = simDims(p); return d.dyeW * d.dyeH / 1e6 * (PHYS[p].half ? .5 : 1); };   // ink megapixels per frame-equivalent; falls along the list
+const stepCost = p => { const d = simDims(p); return d.dyeW * d.dyeH / 1e6 * rateK(p); };   // ink megapixels per frame-equivalent; falls along the list
 const topPhys = () => { let t = 0; for (let p = 1; p < PHYS.length && stepCost(p) >= INK_TOP; p++) t = p; return t; };   // auto never goes above the cheapest step over INK_TOP: a big board gets no more than the standard tank's top
 const pickPhys = () => { let k = topPhys(); for (let p = k + 1; p < PHYS.length; p++) if (stepCost(p) >= inkBudget * .98) k = p; return k; };   // the cheapest step not below the budget (Marius: round up, auto steps down if it must)
 function simDims(p = phys) {   // the ink is always a whole number of px per water cell (Marius, 6 Dec): the cell pattern lines up the same on every grid, a coarser grid only blurs
@@ -2221,7 +2217,7 @@ function openMenu(page) {
       ${seg('set-snd', 'Sound', [['on', 'On'], ['off', 'Off']], sndPref ? 'on' : 'off')}
       ${seg('set-relax', 'Recipes', [['precise', 'Precise'], ['relaxed', 'Relaxed']], relaxed ? 'relaxed' : 'precise', 'Relaxed: wider bands, one star at most')}
       <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
-      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], ...frameDivs().filter(k => k >= Math.round(screenHz / stepHz)).map(k => [k, +(screenHz / k).toFixed(1) + ' fps'])], fpsPref, '', `<em>${+(fpsCap || screenHz).toFixed(1)} fps</em>`)}
+      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], [1, +fullHz().toFixed(1) + ' fps'], [2, +(fullHz() / 2).toFixed(1) + ' fps']], fpsPref, '', `<em>${+stepHz.toFixed(1)} fps</em>`)}
       ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
       <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
@@ -2244,14 +2240,14 @@ function openMenu(page) {
     'set-hand': v => { hand = v; handSet = true; try { LS.setItem('eddy-hand', v); } catch (x) {} },
     'set-snd': () => $('snd').click(),
     'set-relax': v => { relaxed = v === 'relaxed'; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); },
-    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = +(fpsCap || screenHz).toFixed(1) + ' fps'; },
+    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-rate', fpsPref); } catch (e) {} setStepHz(); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = +stepHz.toFixed(1) + ' fps'; },
     'set-fps': v => setPerf(v === 'on'),
     'set-phys': () => { physPref = 'auto'; inkBudget = INK_TOP; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(pickPhys()); showQ(); } };
   for (const b of m.querySelectorAll('.seg button')) b.onclick = () => {   // updated in place: rebuilding the menu jumped it back to the top
     if (b.classList.contains('on')) return;
     for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b);
     Snd.tick(4, .6); pick[b.parentNode.id](b.dataset.v); };
-  const qr = m.querySelector('#set-phys input'), showQ = () => { qr.value = PHYS.length - phys; m.querySelector('#set-phys em').textContent = qLevel(); m.querySelector('#set-phys button').classList.toggle('on', physPref === 'auto'); };
+  const qr = m.querySelector('#set-phys input'), showQ = () => { qr.value = PHYS.length - phys; m.querySelector('#set-phys em').textContent = qLevel(); m.querySelector('#set-phys button').classList.toggle('on', physPref === 'auto'); m.querySelector('#set-cap em').textContent = +stepHz.toFixed(1) + ' fps'; };   // Quality's last step halves the rate
   qr.oninput = () => { m.querySelector('#set-phys em').textContent = qr.value + '/' + PHYS.length; };
   qr.onchange = () => { physPref = PHYS.length - qr.value; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(physPref); showQ(); };
   m.querySelector('#set-quit').onclick = () => {   // a web page cannot close itself, so: leave full screen, try to close, else say how
@@ -4366,7 +4362,7 @@ function loop(now) {
     if (perfT > 2.5) {
       const fps = perfN / perfT, sps = (stepCount - perfSteps0) / perfT, hit = perfH / perfN;
       const behind = sps < stepHz * .92, slow = !fpsBlind && (fps < target * .85 || hit > .08);   // water in slow motion / frames below target or stuttering (Marius, 8 Dec, Long Way Down: 56 fps on average, 11 to 13% of frames hitching, smooth levels 0 to 1.5%)
-      const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, PHYS[p].half] + ''; };
+      const sk = sizeKey(), dims = p => { const d = simDims(p); return [d.dyeW, d.simW, rateK(p)] + ''; };
       const top = topPhys(), next = d => { for (let p = phys + d; p >= top && p < PHYS.length; p += d) if (dims(p) !== dims(phys)) return p; return -1; };   // skip steps that run the same here (the screen cap can merge px steps)
       const go = (p, why) => {
         if (p > phys && probed === 1) { probed = 2; failN[sk] = (failN[sk] || 0) + 1; }
