@@ -130,7 +130,6 @@ function frameDivs() {
 }
 const cellLabel = sim => { const x = 128 / sim; return (Math.abs(x - 1) < .01 ? '1× (normal)' : x.toFixed(2).replace(/0$/, '') + '×' + (x < 1 ? ' finer' : ' coarser')); };
 const setSnap = () => `graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${stepHz} steps/s, cell ${cellLabel(CFG.SIM).split(' ')[0]}, ${CFG.PRESSURE_IT} passes, ink ${dye.w / vel.w} px/cell${tune.grid || tune.passes || tune.steps || tune.ipc ? ' (tuned)' : ' (' + (physPref === 'auto' ? 'auto ' : '') + wqName() + ')'}${swirlMagic ? ', magical swirls' : ''}, ${fpsCap ? 'cap ' + +fpsCap.toFixed(1) + ' fps' : 'no cap'}${tune.fps !== null ? ' (tuned)' : ''}, screen ${screenHz} Hz${easyNow() ? ', easy mix' : ''}`;
-const fpsLabel = k => { const f = screenHz / k, t = f % 1 ? f.toFixed(1) : f; return k === 1 ? `${t} fps · screen rate` : `${t} fps · 1/${k} screen`; };
 function tierSettings(t) {
   const T = TIERS[t], tn = typeof tune !== 'undefined' ? tune : {}; tier = t;
   CFG.BLOOM_F = tn.glow ?? T.BLOOM_F;   // the performance window can set glow and dots one by one (Marius, 6 Dec)
@@ -2196,6 +2195,9 @@ function renderHead() {
 }
 // chapter menu: tap the level title
 let menuPage = 'home', lastExport = '';
+// a setting shows every choice at once, the current one lit (Marius, 9 Dec: tap-to-cycle confuses players)
+const seg = (id, label, opts, cur, note = '', val = '') => `<div class="seg" id="${id}"><span>${label}${val}</span>${opts.map(([v, n]) => `<button data-v="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${n}</button>`).join('')}${note ? `<small>${note}</small>` : ''}</div>`;
+const qLevel = () => `${PHYS.length - phys}/${PHYS.length}`;   // the Quality step as one number, highest the sharpest
 function openMenu(page) {
   const m = $('menu');
   if (typeof page === 'string') menuPage = page;
@@ -2204,7 +2206,7 @@ function openMenu(page) {
       <button data-go="levels">Levels<span>${CHAPTERS[L.ch].name} · ${nDone}/${LEVELS.length} done</span></button>
       <button id="set-how">How to play<span>the basics</span></button>
       ${window.EDDY_LAB ? '<button data-go="feedback">Feedback<span>questions, send to Marius</span></button>' : '<button data-go="feedback">My results<span>copy to share</span></button>'}
-      <button data-go="settings">Settings<span>look, sound, graphics, quality</span></button>
+      <button data-go="settings">Settings<span>look, sound, quality</span></button>
       <button id="set-quit">Leave the game<span>your progress is saved</span></button>${CTRL_LAB ? '<button class="reset">Reset everything<span>start over, like on a new phone</span></button><button class="fbclear">Clear feedback<span>erase all results and answers, keep progress</span></button>' : ''}</div><div class="ver">Version ${VERSION} · build ${BUILD}</div></section>`;
   m.innerHTML = '<div class="mwrap">' + home + '<div class="pg" data-pg="levels"><button class="back">‹ Back</button>' + CHAPTERS.map((C, ci) => {
     const n = C.levels.filter(l => doneSet.has(l.name)).length;
@@ -2214,26 +2216,15 @@ function openMenu(page) {
       '</div>' + (C.custom ? '<div class="set mine"><button id="ed-new">+ New level</button><button id="ed-imp">Import a level</button>' + (L.custom ? '<button id="ed-this">✎ Edit this level</button>' : '') + '</div>' : '') + '</section>';
   }).join('') + `</div>
     <section class="pg" data-pg="settings"><button class="back">‹ Back</button><h3>Settings</h3><div class="set">
-      ${typeof LANG !== 'undefined' ? `<div class="seg" id="set-lang"><span>Language</span>${[['en', 'English'], ['de', 'Deutsch']].map(([v, n]) => `<button data-l="${v}" class="${v === LANG ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
-      ${CTRL_LAB ? `<button id="set-ctrl">Controls<span>${ctrlPref === 'detailed' ? 'Detailed' : 'Quick'}</span></button><button id="set-hand">Hand<span>${hand === 'left' ? 'Left' : 'Right'}</span></button>` : ''}
-      <button id="set-look">Look<span>colours, glow, style</span></button>${CTRL_LAB ? '<button id="set-rim">Rings<span>how a ring shows its recipe</span></button>' : ''}
-      <button id="set-snd" aria-pressed="${sndPref}">Sound<span>${sndPref ? 'on' : 'off'}</span></button>
-      <button id="set-relax" aria-pressed="${relaxed}">Recipes<span>${relaxed ? 'relaxed, one star at most' : 'precise'}</span></button>
-      <button id="set-q">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="set-phys">Quality<span>${physPref === 'auto' ? 'Auto · ' : ''}${wqName()}</span></button>
-      <button id="set-cap">Frame rate<span>${fpsPref ? fpsLabel(fpsPref) : fpsLabel(Math.round(screenHz / stepHz)) + ' (default)'}</span></button>
-      <button id="set-fps" aria-pressed="${perfOn}">Show frame rate<span>${perfOn ? 'on' : 'off'}</span></button>
-      ${window.EDDY_LAB && tuneOpen() ? '<button id="set-tune">Tuning<span>sliders, for testing</span></button>' : ''}
-      <button id="set-move">Move my progress<span>to another phone</span></button>
+      ${typeof LANG !== 'undefined' ? seg('set-lang', 'Language', [['en', 'English'], ['de', 'Deutsch']], LANG) : ''}
+      ${CTRL_LAB ? seg('set-ctrl', 'Controls', [['quick', 'Quick'], ['detailed', 'Detailed']], ctrlPref) + seg('set-hand', 'Hand', [['left', 'Left'], ['right', 'Right']], hand) : ''}
+      ${seg('set-snd', 'Sound', [['on', 'On'], ['off', 'Off']], sndPref ? 'on' : 'off')}
+      ${seg('set-relax', 'Recipes', [['precise', 'Precise'], ['relaxed', 'Relaxed']], relaxed ? 'relaxed' : 'precise', 'Relaxed: wider bands, one star at most')}
+      <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
+      ${seg('set-cap', 'Frame rate', [[0, 'Auto'], ...frameDivs().map(k => [k, Math.round(screenHz / k) + ' fps'])], fpsPref, '', `<em>${Math.round(fpsCap || screenHz)} fps</em>`)}
+      ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
+      <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
-    <section class="pg" data-pg="tune"><button class="back">‹ Back</button><h3>Tuning</h3><div class="set">
-      <button data-t="fps">Frames per second<span>${tune.fps === null ? 'auto' : tune.fps === 0 ? 'every refresh' : tune.fps + ' fps'}</span></button>
-      <button data-t="steps">Water steps per second<span>${tune.steps ? tune.steps + ' steps' : 'auto · ' + stepHz}</span></button>
-      <button data-t="grid">Water cell size<span>${tune.grid ? cellLabel(tune.grid) : 'auto · ' + cellLabel(CFG.SIM)}</span></button>
-      <button data-t="passes">Solver passes per step<span>${tune.passes || 'auto · ' + CFG.PRESSURE_IT}</span></button>
-      <button id="set-q2">Graphics<span>${qPref === 'auto' ? 'Auto · ' + TIERS[tier].name : TIERS[qPref].name}</span></button>
-      <button id="tune-reset">Back to automatic</button></div>
-      <p class="note">Anything set here turns the automatic adjustment off. Turn on "Show frame rate" to see the live numbers.</p></section>
     <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
       ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
       ${window.EDDY_LAB ? `<button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button></div><details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set">` : ''}
@@ -2247,8 +2238,22 @@ function openMenu(page) {
   show(menuPage);
   m.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
   m.querySelectorAll('.back').forEach(b => b.onclick = () => show('home'));
-  for (const b of m.querySelectorAll('#set-lang button')) b.onclick = () => { if (!b.classList.contains('on')) setLang(b.dataset.l); };
-  m.querySelector('#set-snd').onclick = () => { $('snd').click(); openMenu(); };
+  const pick = {
+    'set-lang': v => setLang(v),
+    'set-ctrl': v => { ctrlPref = v; survey.ctrl = v; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', v); } catch (x) {} },
+    'set-hand': v => { hand = v; handSet = true; try { LS.setItem('eddy-hand', v); } catch (x) {} },
+    'set-snd': () => $('snd').click(),
+    'set-relax': v => { relaxed = v === 'relaxed'; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); },
+    'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = Math.round(fpsCap || screenHz) + ' fps'; },
+    'set-fps': v => setPerf(v === 'on'),
+    'set-phys': () => { physPref = 'auto'; inkBudget = INK_TOP; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(pickPhys()); showQ(); } };
+  for (const b of m.querySelectorAll('.seg button')) b.onclick = () => {   // updated in place: rebuilding the menu jumped it back to the top
+    if (b.classList.contains('on')) return;
+    for (const x of b.parentNode.querySelectorAll('button')) x.classList.toggle('on', x === b);
+    Snd.tick(4, .6); pick[b.parentNode.id](b.dataset.v); };
+  const qr = m.querySelector('#set-phys input'), showQ = () => { qr.value = PHYS.length - phys; m.querySelector('#set-phys em').textContent = qLevel(); m.querySelector('#set-phys button').classList.toggle('on', physPref === 'auto'); };
+  qr.oninput = () => { m.querySelector('#set-phys em').textContent = qr.value + '/' + PHYS.length; };
+  qr.onchange = () => { physPref = PHYS.length - qr.value; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(physPref); showQ(); };
   m.querySelector('#set-quit').onclick = () => {   // a web page cannot close itself, so: leave full screen, try to close, else say how
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     try { window.close(); } catch (e) {}
@@ -2263,50 +2268,8 @@ function openMenu(page) {
   m.querySelector('#ed-new').onclick = () => { m.hidden = true; newLevel(); };
   m.querySelector('#ed-imp').onclick = () => importLevel();
   if (m.querySelector('#ed-this')) m.querySelector('#ed-this').onclick = () => { m.hidden = true; editLevel(li); };
-  m.querySelector('#set-move').onclick = () => {   // progress, settings and your levels in one copyable code
-    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(NS + 'eddy')) data[k.slice(NS.length)] = localStorage.getItem(k); }
-    const code = 'EDDYSAVE1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data))));
-    try { navigator.clipboard.writeText(code); } catch (e) {}
-    m.innerHTML = `<div class="mwrap"><h3>Move my progress</h3><p class="note">This code holds your stars, settings and your own levels. It is copied. Paste it into Eddy on the other phone or in the app, under Move my progress.</p>
-      <textarea readonly id="mv-out">${code}</textarea><p class="note">Or paste a code from elsewhere here. It replaces the progress on this device.</p>
-      <textarea id="mv-in"></textarea><div class="set"><button id="mv-go">Load this progress</button></div><button class="close">Close</button></div>`;
-    m.querySelector('#mv-out').onclick = e => e.target.select();
-    m.querySelector('.close').onclick = () => { m.hidden = true; };
-    m.querySelector('#mv-go').onclick = () => {
-      try {
-        const d = JSON.parse(decodeURIComponent(escape(atob(m.querySelector('#mv-in').value.trim().replace(/^EDDYSAVE1:/, '')))));
-        if (!d || typeof d !== 'object' || !Object.keys(d).every(k => /^eddy/.test(k))) throw 0;
-        if (!confirm('Replace the progress on this device?')) return;
-        Object.keys(d).forEach(k => LS.setItem(k, d[k])); location.reload();
-      } catch (e) { m.querySelector('#mv-go').textContent = 'That code did not work. Copy all of it and try again.'; }
-    };
-  };
-  m.querySelector('#set-relax').onclick = () => { relaxed = !relaxed; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); };
   if (m.querySelector('#set-survey')) m.querySelector('#set-survey').onclick = () => openSurvey();
-  if (CTRL_LAB) {
-    m.querySelector('#set-ctrl').onclick = e => { ctrlPref = ctrlPref === 'detailed' ? 'quick' : 'detailed'; survey.ctrl = ctrlPref; saveSurvey(); sel = null; try { LS.setItem('eddy-ctrl', ctrlPref); } catch (x) {} e.currentTarget.querySelector('span').textContent = tr0(ctrlPref === 'detailed' ? 'Detailed' : 'Quick'); };
-    m.querySelector('#set-hand').onclick = e => { hand = hand === 'left' ? 'right' : 'left'; handSet = true; try { LS.setItem('eddy-hand', hand); } catch (x) {} e.currentTarget.querySelector('span').textContent = tr0(hand === 'left' ? 'Left' : 'Right'); };
-  }
-  if (m.querySelector('#set-rim')) m.querySelector('#set-rim').onclick = () => { m.hidden = true; document.body.classList.remove('menu-open'); openRim(); };
   m.querySelector('#set-look').onclick = () => { m.hidden = true; lookOnly = false; document.body.classList.remove('menu-open'); $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); };
-  m.querySelector('#set-fps').onclick = () => { setPerf(!perfOn); openMenu(); };
-  if (m.querySelector('#set-tune')) m.querySelector('#set-tune').onclick = () => { m.hidden = true; toggleTune(true); };
-  m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
-    const k = b.dataset.t, L2 = TUNE[k], i = L2.indexOf(tune[k] ?? null); tune[k] = L2[(i + 1) % L2.length];
-    try { LS.setItem('eddy-tune', JSON.stringify(tune)); } catch (e) {} applyTune(); perfT = perfN = 0; openMenu(); });
-  m.querySelector('#tune-reset').onclick = () => { allAuto(); openMenu(); };
-  m.querySelector('#set-q2').onclick = () => m.querySelector('#set-q').click();
-  m.querySelector('#set-phys').onclick = () => {   // Auto -> 2 px 30 fps -> ... -> 5 px -> Auto: from the safest up
-    physPref = physPref === 'auto' ? PHYS.length - 1 : physPref === 0 ? 'auto' : physPref - 1;
-    if (physPref === 'auto') inkBudget = INK_TOP;
-    try { LS.setItem('eddy-qm', physPref); } catch (e) {}
-    perfT = perfN = 0; applyPhys(physPref === 'auto' ? pickPhys() : physPref); openMenu(); };
-  m.querySelector('#set-q').onclick = () => {   // Auto -> High -> Medium -> Low -> Lowest -> Auto
-    qPref = qPref === 'auto' ? 0 : qPref >= TIERS.length - 1 ? 'auto' : qPref + 1;
-    if (qPref === 'auto') autoTier = 0;
-    try { LS.setItem('eddy-q', qPref); LS.setItem('eddy-q-auto', autoTier); } catch (e) {}
-    perfT = perfN = 0; applyTier(qPref === 'auto' ? autoTier : qPref, true); openMenu(); };
-  m.querySelector('#set-cap').onclick = () => { const ks = [0, ...frameDivs().filter(k => k !== Math.round(screenHz / stepHz))], i = ks.indexOf(fpsPref); fpsPref = ks[(i + 1) % ks.length]; try { LS.setItem('eddy-fdiv', fpsPref); } catch (e) {} tierSettings(tier); perfT = perfN = 0; openMenu(); };
   bindExport(m);
   const rb = m.querySelector('.reset'), fb = m.querySelector('.fbclear');
   if (rb) rb.onclick = () => {   // two taps, so it can't happen by accident

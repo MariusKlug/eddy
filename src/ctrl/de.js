@@ -222,7 +222,11 @@ Object.assign(DE, {
 "Drag the dot: now only the strength changes, the aim stays": "Zieh den Punkt: Jetzt ändert sich nur die Stärke, die Richtung bleibt",
 "Tap the dot again to unlock it": "Tipp nochmal auf den Punkt, um sie zu lösen",
 "Tap the dot to lock the aim (gold ring round the dot). Then dragging the dot only changes the strength. Tap the dot again to unlock.": "Tipp auf den Punkt, um die Richtung festzustellen (goldener Ring um den Punkt). Dann ändert das Ziehen am Punkt nur noch die Stärke. Nochmal auf den Punkt tippen löst es wieder.",
-"Quality": "Qualität", "look, sound, graphics, quality": "Look, Ton, Grafik, Qualität"
+"Quality": "Qualität", "look, sound, graphics, quality": "Look, Ton, Grafik, Qualität",
+"look, sound, quality": "Look, Ton, Qualität", "On": "An", "Off": "Aus", "Precise": "Genau", "Relaxed": "Locker",
+"Relaxed: wider bands, one star at most": "Locker: breitere Bänder, höchstens ein Stern",
+"Higher is sharper. Auto lowers it when the phone falls behind.": "Höher ist schärfer. Auto senkt sie, wenn das Handy nicht hinterherkommt.",
+"colours, glow, swirls": "Farben, Leuchten, Wirbel", "colours, glow, swirls, rings": "Farben, Leuchten, Wirbel, Ringe"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
