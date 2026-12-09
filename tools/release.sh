@@ -1,8 +1,8 @@
 #!/bin/bash
-# Release: tools/release.sh lab|game. The tested dev page (/lab/dev/ or /dev/) becomes the live page byte for byte, its source commit is tagged <product>-<version>, and main moves forward to it. This is a push.
+# Release: tools/release.sh lab|game. The tested dev page (/lab/dev/ or /game/dev/) becomes the live page byte for byte, its source commit is tagged <product>-<version>, and main moves forward to it. This is a push.
 set -e
 cd "$(dirname "$0")/.."
-case $1 in lab) D=lab/;; game) D=;; *) echo "Usage: tools/release.sh lab|game"; exit 1;; esac
+case $1 in lab) D=lab/;; game) D=game/;; *) echo "Usage: tools/release.sh lab|game"; exit 1;; esac
 W=../eddy-pages
 git -C $W pull --ff-only
 read V H <<< "$(git -C $W log -1 --format=%s -- ${D}dev/index.html | sed -n 's/^Dev build: \([^,]*\), dev \([0-9a-f]*\)$/\1 \2/p')"
