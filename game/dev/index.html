@@ -671,7 +671,8 @@ Object.assign(DE, {
 "Speed test": "Geschwindigkeitstest",
 "Half a second while a level loads, under its start card": "Eine halbe Sekunde, während ein Level lädt, unter seiner Startkarte",
 "While a level loads, Eddy can test for half a second how fast your phone runs the water, under the level's start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.": "Während ein Level lädt, kann Eddy eine halbe Sekunde lang testen, wie schnell dein Handy das Wasser berechnet, unter der Startkarte des Levels. Das hilft Marius, das Spiel auf jedem Handy flüssig laufen zu lassen. Gemessen wird nur das Handy, nichts über dich.</p><p>Du kannst das jederzeit in den Einstellungen ändern. Die Feedback-Seite zeigt alles, was gesendet würde, und du kannst Teile davon abwählen.",
-"Yes, test": "Ja, testen", "No, thanks": "Nein, danke"
+"Yes, test": "Ja, testen", "No, thanks": "Nein, danke",
+"More about Eddy and how it is made": "Mehr über Eddy und wie es entsteht"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -1079,6 +1080,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #spot h3:empty{display:none}
 #spot .tx p{margin:0 0 10px;font-weight:400;font-size:18px;line-height:1.42}
 #spot .tx b{font-weight:600;color:#ffe2a8}
+#spot .tx a{color:#ffe2a8}
 #spot canvas.anim{position:static;inset:auto;z-index:auto;display:block;width:100%;height:120px;border-radius:12px;margin:2px 0 10px;border:1px solid rgba(255,214,120,.18)}
 #spot .row{display:flex;align-items:center;gap:10px}
 #spot .row .n{flex:1;text-align:center;font-size:13px;opacity:.55}
@@ -1400,8 +1402,8 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-10 10:48 UTC 2bdc3b7';
-const VERSION = '0.6.43';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
+const BUILD = '2026-12-10 10:55 UTC 4c4945e';
+const VERSION = '0.6.44';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
 (() => {
@@ -5333,7 +5335,7 @@ function maybeTeach() {
   hidePar(true); parThen = null; parFirst = false;
   const ann = parCardWanted() && parShown !== L.name, annFirst = ann && (!seen.has('stars') || (!strokeLevel() && !seen.has('stars-power')));
   if (ann) { showPar(); if (annFirst) { parFirst = true; teachTimer = setTimeout(parFirstSteps, stepCount < 200 ? 1400 : 700); } }
-  if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Hello!', text: 'This is a test of Eddy, a fluid dynamics game. It\'s only the start, I\'m interested in your feedback on the different mechanics and the general feeling to see what should be the focus of a real game. It contains short levels with instructions and a few levels to play, about half an hour in total. At the end or whenever you want in between, please send me your feedback (menu › Feedback).</p><p>Thank you for checking it out :)' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
+  if (window.EDDY_LAB && !seen.has('welcome')) q.push(GAME ? { title: 'Welcome to Eddy', text: 'Guide ink through water with your hands, drains and pumps. Short lessons first, each followed by a few levels to play; after them the game goes on, chapter by chapter.' } : CTRL_LAB ? { title: 'Hello!', text: 'This is a test of Eddy, a fluid dynamics game. It\'s only the start, I\'m interested in your feedback on the different mechanics and the general feeling to see what should be the focus of a real game. It contains short levels with instructions and a few levels to play, about half an hour in total. At the end or whenever you want in between, please send me your feedback (menu › Feedback).</p><p>Thank you for checking it out :)</p><p><a href="https://mariusklug.github.io/eddy/" target="_blank" rel="noopener">More about Eddy and how it is made</a>' } : { title: WELCOME[0][0], text: WELCOME[0][1] });   // the Lab opens with a thank-you and what this test is
   { let l = 'none'; try { l = localStorage.getItem('eddy-lang'); } catch (e) {}
     const again = ['welcome', 'spot:' + L.name, 'spot:hold'].filter(k => !seen.has(k));   // Deutsch reloads: these cards come back in German instead of being lost
     if (CTRL_LAB && typeof LANG !== 'undefined' && l === null) q.push({ title: 'Language · Sprache', stack: true, text: 'Play in English or German? You can change it anytime in the menu under Settings.</p><p>Auf Englisch oder Deutsch spielen? Du kannst es jederzeit im Menü unter Einstellungen ändern.', go: 'English', skip: 'Deutsch',
