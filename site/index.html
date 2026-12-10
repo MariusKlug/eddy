@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eddy: a puzzle game made of real fluid</title>
+<meta name="description" content="Eddy is a browser puzzle game played with a live fluid simulation: swipe, drain and pump glowing ink into rings.">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Game</a><a href="engine.html">Engine</a><a href="story.html">Story</a><a class="play" href="lab/">Play the Lab</a></nav>
+<main>
+<div class="hero">
+<div>
+<h1>Ink, water, and a ring to fill.</h1>
+<p class="lede">Eddy is a puzzle game played inside a real fluid simulation. Glowing ink pours into a tank of water. You swipe the water, place drains and pumps, and steer the ink into rings. Nothing is scripted: every swirl is computed, sixty times a second, on your phone's graphics chip.</p>
+<p><a class="btn" href="lab/">Play Eddy Lab</a></p>
+<p class="mute">Runs in the browser, on phones and desktops. No install, no account. English and German.</p>
+</div>
+<video src="media/A/head.mp4" poster="media/A/head_t8.5.jpg" muted loop playsinline autoplay></video>
+</div>
+
+<h2>What it is</h2>
+<p>Fluid toys have existed for years: you drag a finger, colour swirls, it looks beautiful, and that is all. Eddy adds a game to that water: something to aim for, a reason to swirl one way and not another, puzzles that only a fluid could pose.</p>
+<p>The Lab is the current demo: different ways to interact with the water, the mechanics a level can be built from, and inks that mix. It also asks players what they think, and that feedback has shaped most of what is in it.</p>
+
+<h2>How it was made</h2>
+<p>Eddy is made by Marius Klug, a neuroscientist with no background in fluid simulation, together with Claude, Anthropic's AI. Marius brought the idea, the questions, the testing and the taste; Claude wrote all of the code. They worked in a loop: Marius asked for a feature or an explanation, Claude built or explained it, Marius tested and tuned it on his phone and came back with the next question, until the water looked like what he had in mind.</p>
+
+<div class="doors">
+<a class="door" href="game.html"><b>Making fluid a game</b><span>Why there was no game like this, rings and maps, power as a budget, and levels designed by an AI.</span></a>
+<a class="door" href="engine.html"><b>The engine</b><span>From an open-source fluid demo to ink that is never created or lost: the problems, the fixes, and clips of each version to compare.</span></a>
+<a class="door" href="story.html"><b>Made together</b><span>One person's idea and taste, an AI's implementation, and what that collaboration looked like day to day.</span></a>
+</div>
+
+<p class="mute">Eddy is open source under the MIT License. It started from Pavel Dobryakov's <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">WebGL-Fluid-Simulation</a>. Source: <a href="https://github.com/MariusKlug/eddy">github.com/MariusKlug/eddy</a>.</p>
+</main>
+<footer>Eddy, by Marius Klug. Written with Claude, every word read and edited by Marius. MIT License.</footer>
+</body>
+</html>

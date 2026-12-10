@@ -3903,7 +3903,8 @@ function roundNotice() {   // after an update (Marius, 6 Dec): a new minor versi
   // counted as seen only once answered: a level loading twice at start (the app's first resize) must not swallow the card
   if (!r || verCmp(VER_MINOR, r.split('.').slice(0, 2).join('.')) > 0) return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, go: 'Start the new version', onGo: reset,   // saves from 0.5.92 stored no version; the text says what is new since then
     text: '<b>Me:</b> Oh I want to fix this ink water thing real quick.<br><b>Claude:</b></p><p><img src="maneuver.gif" alt="" style="display:block;width:75%;margin:0 auto;border-radius:8px"></p>' +   // the meme sits next to the page on gh-pages (lab/ and lab/dev/), not inlined: 1.4 MB
-      '<p><b>New:</b> more realistic water, better swiping, nicer graphics with a colour picker, smoother on slow phones, magical swirls, an easier tutorial, one-tap feedback.</p>' +
+      '<p><b>New:</b> more realistic water, better swiping, nicer graphics with a colour picker, smoother on slow phones, magical swirls, an easier tutorial, English or German, a settings page, one-tap feedback where you choose what is sent.</p>' +
+      '<p>There is also a website now about how Eddy is made: <a href="https://mariusklug.github.io/eddy/" target="_blank" rel="noopener">mariusklug.github.io/eddy</a></p>' +   // absolute: the card shows on lab/ and lab/dev/
       '<p>Too much changed to keep your progress, so you start again from the first lesson.' };
   return { title: 'Eddy was updated', stack: true, foot: 'Version ' + VERSION, text: 'There is a new version. Start over to see all of it from the first lesson, or keep your progress and carry on.',
     go: 'Yes, reset, I want to see the full new version', skip: 'No, I want to keep my progress and continue', onGo: reset, onSkip: () => { mark(); markSeen('welcome'); maybeTeach(); } };

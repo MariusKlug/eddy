@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The engine · Eddy</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Game</a><a class="on" href="engine.html">Engine</a><a href="story.html">Story</a><a class="play" href="lab/">Play the Lab</a></nav>
+<main>
+<h1>The engine</h1>
+<p class="lede">Eddy's water is a classic real-time fluid simulation. Its ink is not. Most of the development went into one question: how do you move glowing ink through that water so that it is never created, never lost, looks smooth around corners and has no odd visual effects?</p>
+<p>The clips on this page replay the same input on different versions of Eddy. Switching between versions keeps the playback time. Below each clip are stills of every version at the same moments; tap one to enlarge it.</p>
+
+<ol class="toc">
+<li><a href="#start">Where it started</a></li>
+<li><a href="#appear">Ink from nowhere</a></li>
+<li><a href="#water">Fixing the water</a></li>
+<li><a href="#move">How ink moves</a></li>
+<li><a href="#smooth">Making it smooth</a></li>
+<li><a href="#swirls">Magical swirls</a></li>
+<li><a href="#swipes">Swiping</a></li>
+<li><a href="#colours">Colours</a></li>
+<li><a href="#fast">Fast enough for a phone</a></li>
+<li><a href="#now">Where it stands</a></li>
+</ol>
+
+<details class="ch" id="start" open><summary><h2>Where it started</h2></summary>
+<p>Eddy began as Pavel Dobryakov's <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">WebGL Fluid Simulation</a>, a well-known browser demo. Its design is the textbook one for fluids that run in real time on a graphics chip. The water lives on a grid of cells, and each cell has one speed. Every step, the water moves itself along its own flow, a <em>swirl boost</em> puts back the small eddies a coarse grid smears out, and a series of pressure passes evens out the pressure, so that water flows away from where it is pushed together and into where it is pulled apart. Coloured dye rides on top; in Eddy it is called ink.</p>
+<p>Eddy's water still works that way. Nearly everything else was rebuilt for the game, and this page is the story of how. The clip below is the same set of swipes in the very first build and in today's.</p>
+<div class="cmp" data-dir="A" data-stills="8.5,14.5,20">
+<script type="application/json">[
+{"id":"ce68f90","label":"First build","note":"The demo's water and dye, in a test level with a large disc in the middle, the shape of the later swipe level Around."},
+{"id":"head","label":"Today","note":"The same swipes today, in the Magical water described further down."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="appear" open><summary><h2>Ink from nowhere</h2></summary>
+<p>A grid simulation never quite finishes evening out the pressure; it has a fixed number of passes per step, and the rest is left over. Where a fast swipe pulls water apart, a little vacuum remains, and the simulation fills it with water from nowhere. Where water is pressed together, against a wall or where two pushes meet, some of it is quietly deleted. Nobody notices that in water. But the ink rides on the water, so ink appeared from nothing and vanished into nothing too.</p>
+<p>In a demo that does not matter. In Eddy the ink <em>is</em> the goal: a ring fills with the ink that reaches it. The counters in these clips show all the ink on the board, as the game counts it, in the game's own units: only the changes matter.</p>
+<div class="cmp" data-dir="E" data-stills="39.5,44,54,80" data-t0="40">
+<script type="application/json">[
+{"id":"around","label":"Swipes","note":"The first build. The source has run for 40 seconds and the board holds a steady 42. Then a few swipes, no drain, no tool. Seven seconds later the board holds 93: more than twice the ink, out of nothing. Making a level easy was a matter of swiping hard enough."},
+{"id":"pump3","label":"A pump","note":"The first Lab's swipe level, with a pump added for this test. The board holds a steady 35. Then one pump beside the source, at full strength, aimed at the left wall. No drain, no ring. Half a minute later the board holds 14."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="water" open><summary><h2>Fixing the water</h2></summary>
+<p>The obvious answer was better water. Seven fixes were tried, most of them to the water. Here are three of them next to the original, in the Sorter level, with a pump just above the source aimed at the ring on the left.</p>
+<div class="cmp" data-dir="D" data-stills="10,20,27">
+<script type="application/json">[
+{"id":"classic","label":"Original","note":"The water that stayed. The plume goes straight through the open gate. The ring is half full at 11.5 s and full at 27 s."},
+{"id":"mg","label":"Exact pressure","note":"The pressure is evened out completely, every step. The plume bends left below the divider and loops back down the left wall, as if a magnet pulled it. None of it reaches the ring."},
+{"id":"deep","label":"Deep water","note":"Water pressed into a corner may sink below itself and flow back underneath. The plume goes through, and the ring fills a little faster than with the original."},
+{"id":"3d","label":"3D water","note":"The water flows in several layers on top of each other. The plume stops below the gates and spreads into a mushroom."}
+]</script>
+</div>
+<p>The seven ways come down to three ideas.</p>
+<p><b>Exact pressure.</b> Solve the pressure completely, on a stack of ever coarser grids, so that no water is made or lost. Some ink still went missing, so a second version stored the speeds between the cells instead of in them, where every bit of water that leaves one cell provably enters the next. Both were exact, and both felt wrong. Eddy's water is a flat sheet, and a flat sheet that cannot be squeezed passes a push at one end to the other end at once. The plume above bends away toward something it cannot see, as if pulled by a magnet.</p>
+<p><b>Water that can give.</b> Real water is not a flat sheet. It has a body, and a push spreads down into its depth and fades before it gets far. If the water is allowed to sink under itself where it is pressed together and come back up elsewhere, or to flow in several layers, it no longer has to be deleted. In the Sorter clip deep water even fills the ring a little faster. But the ink that sank was still gone for the player: it looked as if it were on the board, but no swipe or tool could reach it. And in play, deep and 3D water did not feel right either.</p>
+<p><b>Keeping count.</b> The ink keeper counted all the ink after each step and scaled it back to the right total. The total was then right, but ink made up behind a swipe was paid for by taking it from everywhere else, so it ended up where it had no reason to be.</p>
+<p>The lesson was that perfect water is not what a hand expects from a thin sheet of water on a screen. The original water felt right. So the water stayed as it was, and the ink would have to be fixed instead.</p>
+</details>
+
+<details class="ch" id="move" open><summary><h2>How ink moves</h2></summary>
+<p>The ink lives on a finer grid than the water: three to five ink pixels to each water cell, so that it can show detail the water cannot. Every step, each pixel's ink has to move with the water around it.</p>
+<figure class="dg" data-dg="cells"><figcaption>Three ink pixels per water cell. The whole cell moves at one speed, and the ink pixels inside it follow.</figcaption></figure>
+<p>There are three ways to do that, and Eddy used all three in turn. The drawing shows them with four inked pixels on a strip of ten, where the water spreads out to the right, each pixel moving half a pixel further than the one before it.</p>
+<figure class="dg" data-dg="move"><figcaption>One step of four pixels of ink in spreading water. Copied ink makes ink up, pushed ink keeps the amount but comes out uneven, carried ink keeps both.</figcaption></figure>
+<p><b>Copied</b> is the original way, taken over from the <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">demo</a>. Each pixel looks back along the flow to where its water came from and copies the ink it finds there. Where water spreads, the same ink is copied into more pixels, and where it is squeezed, into fewer. That is where the ink from nowhere came from.</p>
+<p><b>Pushed</b> is the first fix. Each pixel sends its ink forward to where its water goes and shares it among the pixels it lands between. Ink can only move now; it cannot be made or lost. But a pixel that lands between two others is split between them, and that leaves a ripple even where the ink should be smooth.</p>
+<p>In calm water the ripples grew into a fine grid of worms. The reason was a mismatch. The pressure passes measure a squeeze across two cells, so a squeeze that flips back and forth from one cell to the next slips through them. The ink took its speed as a blend of two neighbouring cells, so it felt exactly those flips. The fix gives the ink its own copy of the flow and irons those small squeezes out with a few quick passes, leaving the larger flow as the water has it. The worms went. Fine streaks stayed, and no setting touched them: they come from the sharing itself.</p>
+<div class="cmp" data-dir="P" data-stills="8,15,25" data-crops="15,25" data-croplabel="close-up">
+<script type="application/json">[
+{"id":"pushed-raw","label":"Pushed","note":"The Drains level, nothing touched. Pushed ink: worms all over the plume."},
+{"id":"pushed","label":"Pushed, fixed","note":"The same with the fix. The worms are gone. In the close-up at 25 s a thin streak runs up the middle of the plume and the edge on the right is grainy."},
+{"id":"carried","label":"Carried","note":"Carried ink, with the fix as well. By 25 s the streak and the grain are gone."}
+]</script>
+</div>
+<p><b>Carried</b> is the one that stayed. The ink moves across the edges between pixels: each edge gets the water that flows through it, and what leaves one pixel enters its neighbour. Nothing is copied, so nothing is made up; nothing is shared, so even ink stays even. Where the water is squeezed together, carried ink gets denser; where it is pulled apart, it spreads thinner. The total never changes. It moves in two passes, one sideways and one up and down. The first version had two flaws. In a fast swipe it fell behind the water, which moves up to 44 pixels per step; and when it was allowed to reach that far, neighbouring edges overtook each other and pixels gave away more ink than they had. Tracing each edge back exactly along the flow, instead of in a straight line, fixed both.</p>
+<p>Carried ink costs more than copied ink and less than pushed ink. A step of the whole game on a desktop graphics card took 0.5 milliseconds with copied ink, 0.9 with carried and 1.3 with pushed. For a demo, where the ink is for doodling, copied ink is the right choice: it is the cheapest, and nobody counts. In a game where the ink is the goal, the precision is worth the price.</p>
+<p>The swipes from the first clip again, with the ink on the board counted. The source keeps adding ink in all three, so every counter rises; only copied ink rises faster than the source.</p>
+<div class="cmp" data-dir="A2" data-stills="8.5,14.5,20">
+<script type="application/json">[
+{"id":"copied","label":"Copied","note":"Copied ink: 34 on the board at 8.5 s, 65 at 14.5 s. The swipes have made up nearly half of it, and the ring fills with it."},
+{"id":"pushed","label":"Pushed","note":"Pushed ink, same swipes: 29 at 8.5 s, 37 at 14.5 s, which is what the source put in."},
+{"id":"carried","label":"Carried","note":"Carried ink, same swipes: the same count as pushed, to within a fraction."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="smooth" open><summary><h2>Making it smooth</h2></summary>
+<p>The first carried ink looked smooth. Later the look gained relief, which lights the ink as if it were a surface, and thin lines along its edges. Both make small changes in the ink visible, and with them came squares, steps and hatching that had been there all along.</p>
+<p>The worst place was the swipe level Around, where the ink has to go around a large disc. The water's grid cannot draw a circle. To the water, the disc is a staircase of cells.</p>
+<figure class="dg" data-dg="stair"><figcaption>A round obstacle on the water's grid. The dashed circle is what the player sees; the filled cells are what the water flows around.</figcaption></figure>
+<p>And inside each cell, all the ink pixels moved at the cell's one speed. Where the flow is faster on one side than the other, as it is along any rim, a straight line of ink picks up a step at every cell edge.</p>
+<figure class="dg" data-dg="shear"><figcaption>A straight line of ink after two steps in water that flows faster further up. Left: every cell has one speed, so the line breaks into cell-sized steps. Right: the speed changes smoothly within each cell, and so does the line.</figcaption></figure>
+<p>Four fixes, each found by measuring what the one before left behind:</p>
+<ol>
+<li><b>Smooth flow.</b> The flow now changes smoothly across each cell, as in the right half of the drawing, while each cell still moves exactly as much water as the water grid says.</li>
+<li><b>Ink walls.</b> The ink used the smooth rim as its wall, while the water used the staircase. Ink pixels between the two had no flow and held stuck dots, and ink piled against the rim in squares. Now the ink's walls are the water's cells, and the smooth rim is only drawn.</li>
+<li><b>Even out the cell pattern.</b> Moving the ink in two passes, one sideways and one up and down, leaves a tiny error, about one part in a hundred per step, that repeats in every cell and builds into a grid. Now a sheet of perfectly even water is moved the same way alongside the ink, and the ink is corrected by the part of the sheet's error that repeats within a cell. Everything larger, including the water's real squeeze, is left alone. The sheet rides in the ink's own picture: a graphics chip stores four numbers per pixel, three hold the inks, and the fourth holds the sheet. That is why a board has at most three inks.</li>
+<li><b>Swirls mix the ink.</b> Inside eddies, neighbouring pixels trade a little ink. Real ink keeps mixing in a swirl down to sizes no grid can hold, and this stands in for that. It helps colours blend, fills swirl centres that a perfect flat simulation would leave empty, and makes a swirl look smooth instead of gridded.</li>
+</ol>
+<figure class="dg" data-dg="even"><figcaption>The third fix, exaggerated. Top: a blob of ink, then the same blob one step later, carried one cell to the right by water that is squeezed toward the right, with a small error that repeats in every cell. Bottom: a sheet of even water, moved the same way, shows the same pattern, and the ink corrected by it keeps the squeeze without the pattern.</figcaption></figure>
+<p>The same swipes on each version along the way, up to the third fix. The close-ups show the band of ink pressed against the disc.</p>
+<div class="cmp" data-dir="F" data-stills="8.5,14.5" data-crops="8.5,14.5" data-croplabel="close-up">
+<script type="application/json">[
+{"id":"f24a8da","label":"First carried ink","note":"Carried ink as it first was, before relief and lines. It looks soft, and the steps along the rim are hard to see."},
+{"id":"ad76d31","label":"Relief and lines","note":"The same ink with today's lighting. Now the band along the rim shows squares and crosshatch."},
+{"id":"b9c54cf","label":"Smooth flow","note":"The squares are gone. Fine steps remain along the rim."},
+{"id":"be3bb18","label":"Ink walls","note":"The steps along the rim are fainter."},
+{"id":"e323e92","label":"Even cell pattern","note":"What is left of the grid is gone. This is how the ink looks today."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="swirls" open><summary><h2>Magical swirls</h2></summary>
+<p>The water's grid cannot hold a swirl smaller than a few cells, and its passes smear out the ones it can, so without help the water looks oddly even, like syrup. The swirl boost finds where the water spins and pushes the spin a little further, standing in for the eddies the grid loses. It is scaled to the grid, so a finer grid gets the same swirls, only sharper.</p>
+<p>Apart from today's build at the top, every clip so far shows the water as the demo made it, with fine grain along every edge: the boost also strengthens tiny wiggles from one cell to the next. A switch that makes the boost skip them was meant as a test, while chasing a grid pattern in the ink. With it on, the fine grain went, and the water formed larger curls and eddies that hang and turn like smoke, or paint in slow motion. They became the default, called <b>Magical</b>.</p>
+<div class="cmp" data-dir="M" data-stills="10,18,25">
+<script type="application/json">[
+{"id":"real","label":"Realistic","note":"The water as the demo made it: a straight plume under a soft, round cap of fine grain."},
+{"id":"magic","label":"Magical","note":"The same source with the boost skipping the cell-sized wiggles: the plume breaks into larger curls lower down and spreads like smoke."}
+]</script>
+</div>
+<p>Magical water breaks a plume up sooner, so a weak tool far from the source loses to the stirring, and some levels got much harder. A small fixed extra strength on every pump, source and drain in Magical water brought them back to about where they were.</p>
+</details>
+
+<details class="ch" id="swipes" open><summary><h2>Swiping</h2></summary>
+<p>The demo's swipe adds speed to the water under the finger. In a game that is a blunt instrument: the ink tears into ragged sheets and flies off, with little connection to the hand that moved it. Today a swipe is a <b>stick</b>: a small disc that moves with the finger, the same machinery as the levels' moving shapes. The water has to flow around it, the water inside travels along, and the ink is moved aside as by a spoon. Both clips below are one quick, short push up through the ink, then one slow stir in it, in Realistic water.</p>
+<div class="cmp" data-dir="B2" data-stills="6.4,7.5,11,15">
+<script type="application/json">[
+{"id":"classic","label":"Push","note":"The demo's swipe. The quick push flings the ink high into a wide mushroom with torn edges; the stir throws it out into a large, ragged ring."},
+{"id":"stick","label":"Stick","note":"The stick, same finger paths. The push makes a smaller, rounder curl, and the stir keeps the ink turning close to where the finger went."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="colours" open><summary><h2>Colours</h2></summary>
+<p>Glowing colour on a black screen is harder than it looks. The solution has two parts.</p>
+<p>First, the water does not hold colours. It holds amounts of three inks, and the colour is made only when the picture is drawn, by adding light. Change the palette and the ink already in the water changes with it, and so do the level texts: a recipe written for blue and pink names whatever colours the player chose.</p>
+<p>Second, every palette is built to the same rules. Every ink gets the same strength of colour. Colours are not equally bright by nature: at full strength a screen's blue looks far darker than its green or yellow. A player picks a colour, not a brightness, so each ink is scaled until it looks as bright as the others, and no colour drowns out the rest. Thick ink turns whitish at its core, and some colours turn white sooner than others, which makes them look brighter again, so they get a little less. Because the rules hold for any choice, players can pick their own three colours on a colour wheel, or one of a few prepared sets, and every choice looks as balanced as the default.</p>
+<div class="cmp" data-dir="K" data-stills="14">
+<script type="application/json">[
+{"id":"ember","label":"Ember","note":"Three sources, three inks, drawn in five palettes. Ember: blue, teal and orange."},
+{"id":"classic","label":"Classic","note":"The same ink in Classic: blue, pink and yellow. Where two inks meet, their light adds up to the colour between them."},
+{"id":"citrus","label":"Citrus","note":"The same ink in Citrus: lime, cyan and orange."},
+{"id":"lagoon","label":"Lagoon","note":"The same ink in Lagoon: blue, teal and green."},
+{"id":"neon","label":"Neon","note":"The same ink in Neon: cyan, pink and yellow."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="fast" open><summary><h2>Fast enough for a phone</h2></summary>
+<p>All of this has to run sixty times a second on a phone. To know what really costs time, the costs had to be taken apart on the phone itself. No tool did that, so the Lab got its own profiler: a window that times every part of a frame alone, round after round. Phones raise and lower their clock with load and heat, so each round first warms the chip up with a fixed test drawing, and the result shows how fast the chip was running next to the parts.</p>
+<figure><img src="media/perf/measure.jpg" alt="The measure window on a phone: one row per measurement, each a bar split into the parts of a frame" style="max-width:100%;border-radius:10px;border:1px solid var(--line)">
+<figcaption>A Samsung S24+ measuring nine settings, from 2 to 5 ink pixels per water cell. Each row is one measurement: a bar of one frame split into its parts, the milliseconds it took (3.3 to 5.5), and how fast the chip ran. Moving the ink is the largest part. At the cheapest settings the phone ran its chip at about 42% speed, so their times shrink less than their work.</figcaption></figure>
+<p>From 74 such measurements across five levels, a simple sum predicts what a frame costs to within a third of a millisecond: a fixed part, plus a price for the water and for each million pixels of ink and of screen.</p>
+<table>
+<tr><th>Part</th><th>Cost per frame</th></tr>
+<tr><td>Fixed</td><td>0.83 ms</td></tr>
+<tr><td>Water, for a tank of the usual size</td><td>0.33 ms</td></tr>
+<tr><td>Ink, per million pixels</td><td>5.1 ms</td></tr>
+<tr><td>Screen, per million pixels</td><td>0.16 ms</td></tr>
+</table>
+<p>The game takes one water step per frame, and the ink dominates it. Having the ink read each edge's flow once per step instead of twelve times cut its cost on the phone from about 7 to about 4 milliseconds.</p>
+<p>When a phone cannot keep up, Eddy lowers the quality by itself. Fewer ink pixels only blur the ink, while a coarser water grid makes the water look slimy and lose its frizz, so the water may only get a little coarser, within a narrow band. The steps take turns between the two, so each costs a little less than the last, without big jumps. The game remembers how much ink the phone can handle and gives every level the amount that fits, so a large board gets fewer pixels per cell and a small one does not waste what the phone could do. Only when nothing sensible is left does it halve the frame rate.</p>
+</details>
+
+<details class="ch" id="now" open><summary><h2>Where it stands</h2></summary>
+<p>Eddy started as a demo whose water felt right and whose ink did not keep count. Fixing the water was meant to be a quick job. It turned into something much bigger.</p>
+<figure><img src="media/perf/inandout.jpg" alt="Cartoon meme: a scientist at a portal says &quot;Let's go. In and out. 20 minute adventure.&quot;, then both characters sit exhausted and battered in their ship" style="max-width:420px;width:100%;border-radius:10px;border:1px solid var(--line)">
+<figcaption>Just a quick job.</figcaption></figure>
+<p>Fixing the water made it exact and took the feel away, so the water stayed and the ink was rebuilt instead: copied, then pushed, then carried. Each version exposed the next layer of problems, and each fix was found by measuring the one before. Along the way the swipe became a stick, the colours became a system, a test switch became the Magical swirls, and a profiler built for the purpose made it all fit on a phone.</p>
+<figure><img src="media/perf/maneuver.gif" alt="Film meme: a quick manoeuvre that will cost decades" style="max-width:100%;border-radius:10px;border:1px solid var(--line)"></figure>
+<p>In short: We did this not because it was easy, but because we thought it would be easy.</p>
+<p><a class="btn" href="lab/">Play the Lab</a></p>
+</details>
+</main>
+<footer>Eddy, by Marius Klug. Written with Claude, every word read and edited by Marius. MIT License. <a href="./">Home</a> · <a href="game.html">The game</a> · <a href="story.html">The story</a></footer>
+<script src="cmp.js"></script>
+<script src="diagrams.js"></script>
+</body>
+</html>
