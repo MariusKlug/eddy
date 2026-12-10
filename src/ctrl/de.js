@@ -226,7 +226,20 @@ Object.assign(DE, {
 "look, sound, quality": "Look, Ton, Qualität", "On": "An", "Off": "Aus", "Precise": "Genau", "Relaxed": "Locker",
 "Relaxed: wider bands, one star at most": "Locker: breitere Bänder, höchstens ein Stern",
 "Higher is sharper. Auto lowers it when the phone falls behind.": "Höher ist schärfer. Auto senkt sie, wenn das Handy nicht hinterherkommt.",
-"colours, glow, swirls": "Farben, Leuchten, Wirbel", "colours, glow, swirls, rings": "Farben, Leuchten, Wirbel, Ringe"
+"colours, glow, swirls": "Farben, Leuchten, Wirbel", "colours, glow, swirls, rings": "Farben, Leuchten, Wirbel, Ringe",
+"What is sent": "Was gesendet wird",
+"Your answers, ratings and comments are always included: you typed them yourself. On top of them, the feedback includes what is ticked below. Untick anything you would rather not send.": "Deine Antworten, Bewertungen und Kommentare sind immer dabei: Die hast du selbst eingegeben. Dazu enthält das Feedback, was unten angehakt ist. Nimm den Haken bei allem weg, was du lieber nicht senden willst.",
+"How you played": "Wie du gespielt hast",
+"For each level: how long you played, how often you opened it, fills, stars, skips, your tool setups and solutions, and how long each lesson step took.": "Für jedes Level: wie lange du gespielt hast, wie oft du es geöffnet hast, Füllungen, Sterne, Übersprungenes, deine Werkzeug-Aufbauten und Lösungen und wie lange jeder Lektionsschritt gedauert hat.",
+"Every swipe and tool move": "Jedes Wischen und jede Werkzeugbewegung",
+"The path and timing of every swipe, every tool you placed, moved or turned, every gate you opened, and which hand you seem to swipe with.": "Weg und Zeitpunkt jedes Wischens, jedes Werkzeug, das du gesetzt, verschoben oder gedreht hast, jedes Tor, das du geöffnet hast, und mit welcher Hand du anscheinend wischst.",
+"Phone and performance": "Handy und Leistung",
+"Phone model, system, browser, graphics chip, screen size, frame rates, quality changes, battery level and charging, the speed tests, and your settings and colours.": "Handymodell, System, Browser, Grafikchip, Bildschirmgröße, Bildraten, Qualitätswechsel, Akkustand und ob es lädt, die Geschwindigkeitstests sowie deine Einstellungen und Farben.",
+"Nothing in it identifies you: no name unless you typed one, no location, no contacts, no account. It stays on this phone until you send it. It goes to a Google form that only Marius reads; Google, which runs the form, sees the connection like any website does.": "Nichts darin verrät, wer du bist: kein Name, außer du hast einen eingegeben, kein Ort, keine Kontakte, kein Konto. Alles bleibt auf diesem Handy, bis du es sendest. Es geht an ein Google-Formular, das nur Marius liest; Google, das das Formular betreibt, sieht die Verbindung wie bei jeder Website.",
+"Speed test": "Geschwindigkeitstest",
+"Half a second while a level loads, under its start card": "Eine halbe Sekunde, während ein Level lädt, unter seiner Startkarte",
+"While a level loads, Eddy can test for half a second how fast your phone runs the water, under the level's start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.": "Während ein Level lädt, kann Eddy eine halbe Sekunde lang testen, wie schnell dein Handy das Wasser berechnet, unter der Startkarte des Levels. Das hilft Marius, das Spiel auf jedem Handy flüssig laufen zu lassen. Gemessen wird nur das Handy, nichts über dich.</p><p>Du kannst das jederzeit in den Einstellungen ändern. Die Feedback-Seite zeigt alles, was gesendet würde, und du kannst Teile davon abwählen.",
+"Yes, test": "Ja, testen", "No, thanks": "Nein, danke"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

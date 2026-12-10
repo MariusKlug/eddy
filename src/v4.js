@@ -2060,6 +2060,16 @@ const st0 = () => (stats[L.name] = stats[L.name] || { plays: 0, time: 0, first: 
 // every attempt's actions in level time and world units, replayable by tools/bot.py; its own key, so a full storage can't stop the stats from saving
 let actLog = {}, act = null, actKey = '';
 try { actLog = JSON.parse(LS.getItem('eddy-actlog') || '{}'); } catch (e) {}
+// what the feedback sends beyond the player's own answers: ticked on the Feedback page (Marius, 10 Dec: informed consent)
+let share = { p: 1, s: 1, d: 1 };
+try { Object.assign(share, JSON.parse(LS.getItem('eddy-share') || '{}')); } catch (e) {}
+const sh = (c, s) => `\u0001${c}${s}\u0002`;   // a piece of the export sent only while one of the categories in c is ticked; archived rounds keep the marks, so an untick reaches them too
+function shareFilter(t) {   // drops unticked pieces (inner ones first) and the lines they leave empty
+  while (t.includes('\u0001')) t = t.replace(/\u0001(\w+)([^\u0001\u0002]*)\u0002/g, (_, c, s) => [...c].some(k => share[k]) ? s : '\u0003');
+  return t.split('\n').filter(l => !/^[\s\u0003]*\u0003[\s\u0003]*$/.test(l)).join('\n').replace(/\u0003/g, '');
+}
+let speedPref = null; try { speedPref = LS.getItem('eddy-speed'); } catch (e) {}   // the level-start speed test: asked on the first launch, null until answered
+const setSpeed = on => { speedPref = on ? 'on' : 'off'; try { LS.setItem('eddy-speed', speedPref); } catch (e) {} };
 const r2 = v => Math.round(v * 100) / 100;
 const actSet = () => JSON.stringify({ tools: tools.filter(t => !t.fresh).map(t => ({ type: t.type, x: r2(t.x), y: r2(t.y), a: r2(t.a || 0), p: r2(t.p ?? 1), ...(t.ka !== undefined ? { ka: r2(t.ka) } : {}), ...(t.lock ? { lock: 1 } : {}), ...(t.alock ? { alock: 1 } : {}) })), gates: [...gateOpen].map(g => L.obs.indexOf(g)) });
 const setupStr = () => tools.filter(t => !t.fresh).map(t => `${t.type[0]}(${t.x.toFixed(1)},${t.y.toFixed(1)} ${Math.round((t.a || 0) * 57.3)}° ${pc(t.p ?? 1)}%${t.lock ? ' L' : t.alock ? ' A' : ''})`).join(' ')
@@ -2108,7 +2118,9 @@ const relaxedCap = () => (relaxed || easyNow()) && goals.some(g => g.req);
 let lastBH = 0;
 function oldRounds() { let a = []; try { a = JSON.parse(LS.getItem('eddy-rounds') || '[]'); const r1 = LS.getItem('eddy-round1'); if (r1) { a.unshift(r1); LS.setItem('eddy-rounds', JSON.stringify(a)); LS.removeItem('eddy-round1'); } } catch (e) {} return Array.isArray(a) ? a : []; }
 function buildExport(m) {   // the feedback file: this round, then every earlier round, newest first
-  const rs = oldRounds(), own = exportRound(m), log = Object.keys(actLog).length ? '\n\n=== Action log (JSON) ===\n' + JSON.stringify(actLog) : '';
+  const all = share.p && share.s && share.d, off = [['p', 'level progress'], ['s', 'swipes and tool moves'], ['d', 'phone and performance']].filter(([k]) => !share[k]).map(x => x[1]);
+  const rs = oldRounds().map(r => r.includes('\u0001') || all ? shareFilter(r) : '(left out: a round from before the data choices, and something is unticked)');   // older rounds carry no marks to filter by
+  const own = shareFilter(exportRound(m)) + (off.length ? '\nNot sent (unticked by the player): ' + off.join(', ') : ''), log = share.s && Object.keys(actLog).length ? '\n\n=== Action log (JSON) ===\n' + JSON.stringify(actLog) : '';
   return (rs.length ? own + '\n' + rs.map((r, i) => `\n=== Earlier round ${rs.length - i} of ${rs.length} ===\n${r}`).reverse().join('\n') : own) + log;
 }
 function hasFeedback() { return Object.values(stats).some(S => S && (S.plays || S.time)) || Object.keys(survey).length || Object.keys(ratings).length; }
@@ -2124,22 +2136,24 @@ function clearFeedback() {   // erase every result and answer, this round and th
 }
 function exportRound(m) {
     const fmt = n => n >= 60 ? `${Math.floor(n / 60)}m${String(Math.round(n % 60)).padStart(2, '0')}` : `${Math.round(n)}s`;
-    const lines = [`Build ${BUILD} · ${devLine()} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}` : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${wqName()}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')})`];
+    // sh() marks what the player can untick (p progress, s swipes, d phone and performance); unmarked is their own answers
+    const lines = [`Build ${BUILD}${sh('d', ` · ${devLine()}`)} · exported ${new Date().toLocaleString()}${CTRL_LAB && (inkOv !== null || fadeOv !== null) ? sh('d', ` · ink per source ${inkOv ?? 'level'}, fading ${fadeOv ?? 'level'}`) : ''}`, `Eddy results (${new Date().toISOString().slice(0, 10)}${sh('d', `, screen ${cw}x${ch}@${dpr}x, graphics ${TIERS[tier].name}${qPref === 'auto' ? ' (auto)' : ''}, water ${wqName()}${physPref === 'auto' ? ' (auto)' : ''} at ${stepHz} steps/s, screen ${screenHz} Hz${fpsCap ? ', ' + fpsCap + ' fps cap' : ''}${relaxed ? ', relaxed recipes' : ''}, colours now ${lookInk.join('+')} ${lookSoft ? 'soft' : 'bright'}, time ${Object.keys(lookTime).filter(k => k.includes('+') || k === 'soft' || k === 'bright').map(k => k + ' ' + Math.round(lookTime[k] / 60) + 'm').join(' / ')}`)})`];
     CHAPTERS.forEach((C, ci) => C.levels.forEach((l, k) => {
       const S = stats[l.name]; if (!S || !S.plays) return;
-      const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-';
+      const fps = S.ftime > 0 ? Math.round(S.frames / S.ftime) : '-', note = S.note && S.note.trim();
       const sc = l.flow && doneSet.has(l.name) ? 'done' : bestStars[l.name] ? `${'*'.repeat(bestStars[l.name])} ${l.zones && !Object.keys(l.tools || {}).length ? `${bestPower[l.name] ?? 0}/${l.par}` : `${pc(bestPower[l.name] ?? 0)}/${pc(l.par)}`}` : (doneSet.has(l.name) ? 'done' : 'not solved');
-      lines.push(`${C.name} ${k + 1} ${l.title || l.name}: ${sc}, first fill ${S.first === null ? '-' : fmt(S.first)}, played ${fmt(S.time)}, opened ${S.plays}x, edits ${S.edits}${S.cuts ? `, drags cut off ${S.cuts}` : ''}, ${fps} fps${S.sol ? ' | solved with: ' + S.sol : S.last ? ' | left with: ' + S.last : ''}`);
-      if (easySet.has(l.name)) lines[lines.length - 1] += ' (easy mix)';
-      for (const r of S.skips || []) lines.push(`   ${r.dir === 'back' ? 'went back' : 'skipped'} ${new Date(r.at).toLocaleString()} after ${r.t}s${r.setup ? ' | set up: ' + r.setup : ''} | ${r.set}`);
-      for (const r of S.runs || []) lines.push(`   solved ${new Date(r.at).toLocaleString()} in ${r.t}s, build ${r.build} | ${r.set} | ${r.perf}`);
-      if (S.note && S.note.trim()) lines.push('   comment: ' + S.note.trim().replace(/\s*\n\s*/g, ' / '));
-      if (S.wq) lines.push('   water detail (auto): ' + S.wq.join(', '));
-      if (S.tutT) lines.push('   steps: ' + Object.entries(S.tutT).map(([k, v]) => `${k} ${fmt(v)}`).join(', '));
+      const head = `${C.name} ${k + 1} ${l.title || l.name}:`, rest = ` ${sc}, first fill ${S.first === null ? '-' : fmt(S.first)}, played ${fmt(S.time)}, opened ${S.plays}x, edits ${S.edits}${S.cuts ? `, drags cut off ${S.cuts}` : ''}${sh('d', `, ${fps} fps`)}${S.sol ? ' | solved with: ' + S.sol : S.last ? ' | left with: ' + S.last : ''}${easySet.has(l.name) ? ' (easy mix)' : ''}`;
+      lines.push(note ? head + sh('p', rest) : sh(S.wq || S.qm ? 'pd' : 'p', head) + sh('p', rest));   // the level's name stays with what is sent about it
+      for (const r of S.skips || []) lines.push(sh('p', `   ${r.dir === 'back' ? 'went back' : 'skipped'} ${new Date(r.at).toLocaleString()} after ${r.t}s${r.setup ? ' | set up: ' + r.setup : ''}${sh('d', ' | ' + r.set)}`));
+      for (const r of S.runs || []) lines.push(sh('p', `   solved ${new Date(r.at).toLocaleString()} in ${r.t}s, build ${r.build}${sh('d', ` | ${r.set} | ${r.perf}`)}`));
+      if (note) lines.push('   comment: ' + note.replace(/\s*\n\s*/g, ' / '));
+      if (S.wq) lines.push(sh('d', '   water detail (auto): ' + S.wq.join(', ')));
+      if (S.qm) lines.push(sh('d', '   speed test at the start: ' + S.qm.join('; ')));
+      if (S.tutT) lines.push(sh('p', '   steps: ' + Object.entries(S.tutT).map(([k, v]) => `${k} ${fmt(v)}`).join(', ')));
     }));
     if (CTRL_LAB) {
       if (survey.name) lines.unshift('From: ' + survey.name);
-      const g = survey.handGuess; lines.push('', `Hand: playing ${hand}${handSet ? ' (set by hand)' : ''}${g ? `, guessed ${g.hand} from ${g.n} strokes (bend ${g.bend}, side ${g.side})` : ', no guess'}`);
+      const g = survey.handGuess; lines.push('', `Hand: playing ${hand}${handSet ? ' (set by hand)' : ''}${sh('s', g ? `, guessed ${g.hand} from ${g.n} strokes (bend ${g.bend}, side ${g.side})` : ', no guess')}`);
       lines.push(`Controls kept: ${survey.ctrl || ctrlPref}${survey.ctrlWhy ? ', why: ' + survey.ctrlWhy.trim() : ''}`);
       lines.push('Clear (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).clear).map(l => `${l.title || l.name} ${ratings[l.title || l.name].clear}`).join(', '));
       lines.push('Levels liked (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).like).map(l => `${l.title || l.name} ${ratings[l.title || l.name].like}`).join(', '));
@@ -2224,11 +2238,12 @@ function openMenu(page) {
       <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
       ${seg('set-cap', 'Frame rate', [[0, 'Auto'], [1, +fullHz().toFixed(1) + ' fps'], [2, +(fullHz() / 2).toFixed(1) + ' fps']], fpsPref, '', `<em>${+stepHz.toFixed(1)} fps</em>`)}
       ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
+      ${CTRL_LAB ? seg('set-speed', 'Speed test', [['on', 'On'], ['off', 'Off']], speedPref === 'on' ? 'on' : 'off', 'Half a second while a level loads, under its start card') : ''}
       <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
     <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
       ${window.EDDY_LAB ? '<button id="set-survey">Last questions<span>a few, at the end</span></button><textarea id="lab-note" placeholder="Anything else? What was confusing, what did you love?"></textarea>' : ''}
-      ${window.EDDY_LAB ? `<button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button></div><details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set">` : ''}
+      ${window.EDDY_LAB ? `${dataBox()}<button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button></div><details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set">` : ''}
       <button id="set-file">Save as a file<span>to send by mail or chat</span></button>
       <button id="set-export">${window.EDDY_LAB ? 'Copy my feedback<span>then send it to Marius</span>' : 'Copy my results<span>to paste into the chat</span>'}</button>
       </div>${window.EDDY_LAB ? '</details>' : ''}<textarea id="export" hidden readonly></textarea></section>` +
@@ -2247,6 +2262,7 @@ function openMenu(page) {
     'set-relax': v => { relaxed = v === 'relaxed'; try { LS.setItem('eddy-relaxed', relaxed ? '1' : '0'); } catch (e) {} m.hidden = true; loadLevel(li); dropHint(relaxed ? 'Relaxed recipes: every band is 10% wider on both sides.' : 'Precise recipes.', true); },
     'set-cap': v => { fpsPref = +v; try { LS.setItem('eddy-rate', fpsPref); } catch (e) {} setStepHz(); perfT = perfN = 0; m.querySelector('#set-cap em').textContent = +stepHz.toFixed(1) + ' fps'; },
     'set-fps': v => setPerf(v === 'on'),
+    'set-speed': v => setSpeed(v === 'on'),
     'set-phys': () => { physPref = 'auto'; inkBudget = INK_TOP; try { LS.setItem('eddy-qm', physPref); } catch (e) {} perfT = perfN = 0; applyPhys(pickPhys()); showQ(); } };
   for (const b of m.querySelectorAll('.seg button')) b.onclick = () => {   // updated in place: rebuilding the menu jumped it back to the top
     if (b.classList.contains('on')) return;
@@ -2816,9 +2832,16 @@ function askClear(name, then) {   // after a controls tutorial: just how clear i
   ok.onclick = () => { st0().note = box.value.trim(); saveStats(); if (v) { ratings[name] = { clear: v }; try { LS.setItem('eddy-ratings', JSON.stringify(ratings)); } catch (e) {} } el.hidden = true; ok.onclick = () => { Snd.tick(4, .5); showTeach(); }; if (then) then(); };
   el.hidden = false;
 }
-const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSe9ZQCdSYjcBxS0gzLnL5TlWlsc8Cij8-atTA41cwp1nV-OCg/formResponse', FORM_FIELD = 'entry.1372316756';   // Marius's feedback form
+const SHARE = [['p', 'How you played', 'For each level: how long you played, how often you opened it, fills, stars, skips, your tool setups and solutions, and how long each lesson step took.'],
+  ['s', 'Every swipe and tool move', 'The path and timing of every swipe, every tool you placed, moved or turned, every gate you opened, and which hand you seem to swipe with.'],
+  ['d', 'Phone and performance', 'Phone model, system, browser, graphics chip, screen size, frame rates, quality changes, battery level and charging, the speed tests, and your settings and colours.']];
+const dataBox = () => `<details class="datax"><summary>${tr0('What is sent')}</summary><p>${tr0('Your answers, ratings and comments are always included: you typed them yourself. On top of them, the feedback includes what is ticked below. Untick anything you would rather not send.')}</p>` +
+  SHARE.map(([k, t, d]) => `<label><input type="checkbox" data-k="${k}"${share[k] ? ' checked' : ''}><span><b>${tr0(t)}</b><br>${tr0(d)}</span></label>`).join('') +
+  `<p>${tr0('Nothing in it identifies you: no name unless you typed one, no location, no contacts, no account. It stays on this phone until you send it. It goes to a Google form that only Marius reads; Google, which runs the form, sees the connection like any website does.')}</p></details>`;
+const FORM_URL ='https://docs.google.com/forms/d/e/1FAIpQLSe9ZQCdSYjcBxS0gzLnL5TlWlsc8Cij8-atTA41cwp1nV-OCg/formResponse', FORM_FIELD = 'entry.1372316756';   // Marius's feedback form
 function bindExport(m) {   // the send, copy and save buttons for the feedback, wherever they sit
   const sb = m.querySelector('#set-send');
+  for (const c of m.querySelectorAll('.datax input')) c.onchange = () => { share[c.dataset.k] = c.checked ? 1 : 0; try { LS.setItem('eddy-share', JSON.stringify(share)); } catch (e) {} };
   if (sb) sb.onclick = async () => {
     const lab = sb.querySelector('span'); if (sb.dataset.busy) return; sb.dataset.busy = 1; lab.textContent = tr0('Sending…');
     saveStats(); const text = buildExport(m); lastExport = text;
@@ -2860,7 +2883,7 @@ function askFinal() {   // after the last questions: thanks, one more rating and
 function showThanks() {   // the very end: send the feedback, or start again as new
   const m = $('menu');
   m.innerHTML = `<div class="mwrap"><h3>${tr0('Thanks a lot for testing!')}</h3><p class="note">${tr0('Please send your feedback to Marius with one tap.')}</p>
-    <div class="set"><button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button>
+    ${dataBox()}<div class="set"><button id="set-send">${tr0('Send to Marius')}<span>${tr0('one tap, nothing else to do')}</span></button>
     <button id="fin-reset">${tr0('Reset everything')}<span>${tr0('play again from the start, as new')}</span></button></div>
     <details class="devx"><summary>${tr0('Only if sending did not work')}</summary><div class="set"><button id="set-file">${tr0('Save as a file')}<span>${tr0('to send by mail or chat')}</span></button><button id="set-export">${tr0('Copy my feedback')}<span>${tr0('then send it to Marius')}</span></button></div></details><textarea id="export" hidden readonly></textarea></div>`;
   m.hidden = false; m.scrollTop = 0; m.onclick = null; bindExport(m);
@@ -3856,7 +3879,8 @@ function showSpot() {
 let lookAfter = false, lookOnly = false;   // lookOnly: the look window shows just the swirls row (the swirls lesson)
 function startSpot(steps) { spotQ = steps; spotI = 0; const only = lookAfter === 'swirl'; spotAfter = lookAfter ? () => { lookOnly = only; $('lookp').hidden = false; $('lookb').classList.add('on'); renderLookPanel(); } : L.rimpick ? openRim : steps.helpAfter ? openHelp : null; lookAfter = false; if (steps.length) { Snd.tick(4, .5); showSpot(); if (spotOn && simReady) drawUI(simTime); } }   // redraw once so no hint bubble is frozen under the card
 $('spot').querySelector('.go').onclick = e => { e.stopPropagation(); Snd.tick(4, .5); const st = spotQ[spotI]; if (st && st.onGo) { spotI = spotQ.length; showSpot(); st.onGo(); return; } if (st && st.pick) st.pick(); spotI++; showSpot(); };   // pick: a choice that lets the cards after it go on
-$('spot').querySelector('.skip').onclick = e => { e.stopPropagation(); const st = spotQ[spotI]; spotI = spotQ.length; showSpot(); if (st && st.onSkip) st.onSkip(); };
+$('spot').querySelector('.skip').onclick = e => { e.stopPropagation(); const st = spotQ[spotI]; if (st && st.no) { st.no(); spotI++; showSpot(); return; }   // no: a choice whose "no" lets the cards after it go on
+  spotI = spotQ.length; showSpot(); if (st && st.onSkip) st.onSkip(); };
 $('spot').querySelector('.dim').onclick = () => { const st = spotQ[spotI]; if (CTRL_LAB || (st && st.onGo)) return; spotI++; showSpot(); };   /* a tap anywhere moves on, but a real choice needs a button */   // a tap anywhere moves on
 function spotFor(lv) {   // this level's cards, or the closest earlier ones in the same chapter
   for (let k = lv.k; k >= 0; k--) { const n = CHAPTERS[lv.ch].levels[k].name; if (SPOT[n]) return SPOT[n]; }
@@ -3893,6 +3917,7 @@ function showPar() {   // the level announces its stars: a dark card with the st
   el.innerHTML = `<div class="pc"><div class="ch">${tr0(C.name)} ${L.k + 1}</div><div class="tt">${tr0(L.title || L.name)}</div>` + stripHTML(null, true, 'parS') +
     `<div class="lb">${lab.map((t, i) => `<span style="left:${c[i]}%">${t}</span>`).join('')}</div>` + (relaxedCap() ? `<div class="ez">${tr0('Easy mix: one star at most.')}</div>` : '') + `<div class="go">${tr0('tap to start')}</div></div>`;
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); parOn = true; parShown = L.name; parAt = performance.now();
+  if (speedPref === 'on') { const lv = L; setTimeout(() => { if (parOn && L === lv) measureCost(true); }, 600); }   // the water is held under the card, so the test can run there; 600 ms lets the level's first frames (shader setup) pass
 }
 function hidePar(keepThen) {
   const el = $('parcard'); if (el) { el.classList.remove('on'); el.hidden = true; }
@@ -3929,6 +3954,8 @@ function maybeTeach() {
     if (CTRL_LAB && typeof LANG !== 'undefined' && l === null) q.push({ title: 'Language · Sprache', stack: true, text: 'Play in English or German? You can change it anytime in the menu under Settings.</p><p>Auf Englisch oder Deutsch spielen? Du kannst es jederzeit im Menü unter Einstellungen ändern.', go: 'English', skip: 'Deutsch',
       pick: () => { try { localStorage.setItem('eddy-lang', 'en'); } catch (e) {} },
       onSkip: () => { for (const k of again) seen.delete(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} setLang('de'); } }); }   // no language until picked; shown while English, so it needs no German entries
+  if (CTRL_LAB && speedPref === null) q.push({ title: 'Speed test', stack: true, text: 'While a level loads, Eddy can test for half a second how fast your phone runs the water, under the level\'s start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.',
+    go: 'Yes, test', skip: 'No, thanks', pick: () => setSpeed(true), no: () => setSpeed(false) });   // asked before any test runs (Marius, 10 Dec: informed consent)
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
   if (L.swirl) q.push({ title: 'Your swirls', text: 'The water can swirl in two ways. <b>Realistic</b> behaves like real water. <b>Magical</b> lets bigger swirls grow and hold the ink longer. Swipe the water and try both, then keep the one you like. The look button changes it anytime.' });
@@ -4232,32 +4259,38 @@ function tqPoll() {   // results arrive frames later: each carries its own step 
 let measHist = [], measBusy = 0, measRef = null, measScale = false;
 /*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); };/*/TEST*/
 const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of ${tune.mr || 20}` : t; });
-async function measureCost() {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the game is put back after each round
+async function measureCost(quick) {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the game is put back after each round
+  // quick: the level-start speed test under the start card (~.6 s): only the test drawing, the whole step and the picture, 10 times in 3 rounds; given up when the card goes. The board is calm there, so the ink carry costs less than in play
   if (measBusy) return;
   if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
-  const N = 20, R = tune.mr || 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
+  const N = quick ? 10 : 20, R = quick ? 3 : tune.mr || 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
   const segs = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic' && k !== 'glow'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), glow: bloom, all: () => { applyForces(); step(CFG.DT); },
     ref: () => { P.mref.bind(); gl.uniform1i(P.mref.u.uT, measRef[0].attach(0)); blit(measRef[1]); } };
   const warm = () => { const t = performance.now(); while (performance.now() - t < 300) { for (let i = 0; i < 3; i++) fn.ref(); perfSync(); } };   // phones set the clock by the recent load: 0.3 s of full load first, so every round runs at the fastest clock the chip is allowed, whatever the settings (heat lowers that); the rounds follow without a pause, so the load never drops
   const run = k => { measPart = fn[k] ? null : k; const t = time(fn[k] || (() => step(CFG.DT))); measPart = null; return t; };
-  const K = ['wait', 'ref', 'src', ...segs, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
+  const K = quick ? ['wait', 'ref', 'all', 'pic'] : ['wait', 'ref', 'src', ...segs, 'pic', 'glow', 'all'], T = {}, isub = tune.isub ?? 1, cv = gl.canvas;
   const m = { name: L.title || L.name, isub, set: [L.title || L.name, `${vel.w} cells`, `${CFG.PRESSURE_IT} passes`, `${dye.w}x${dye.h} ink`, `${dye.w / vel.w} px/cell`, `${isub} substep${isub > 1 ? 's' : ''}`, `unsqueeze ${MAC_N()}`, `swirl mix ${tune.tmix ?? mixDef}`, `colour mix ${inkSpreadN()}`,
     vcsOn() ? `wiggles skipped ${tune.vsz || 1}×` : 'wiggles boosted', `glow ${Math.round(CFG.BLOOM_F * 100)}%`, `dots ${partsOn() ? 'on' : 'off'}`, `${cv.width}x${cv.height} px`, `discard ${tune.inv ? 'on' : 'off'}`, `${R} rounds`], batt: battStr() };   // the settings that change the cost; the history labels each entry by the ones that differ
   // a part run alone ~1000 times wrecks the game: the ink carry on one frozen flow without unsqueeze or fading piled ink white at a spinner's rim (S24+, 8 Dec), sources alone pile it and use up finite sources. Each round puts it all back.
   const held = [dye, vel, press, parts].filter(Boolean), snap = held.map(d => fbo(d.w, d.h, ...d.read.args)); let used;
   const copy = (a, b) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b.fbo); gl.blitFramebuffer(0, 0, a.w, a.h, 0, 0, b.w, b.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); };
   const clean = f => { held.forEach((d, i) => copy(d.read, snap[i])); used = new Map(srcUsed); f(); held.forEach((d, i) => copy(snap[i], d.read)); srcUsed.clear(); used.forEach((v, k) => srcUsed.set(k, v)); };
-  clean(() => { run('all'); warm(); });
+  measBusy = 1; clean(() => { run('all'); warm(); });
   for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only 1/R of the result
-    measBusy = r + 1; measBtns(); clean(() => { for (const k of K) (T[k] ||= []).push(run(k)); });   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
+    if (quick && (!parOn || dye !== held[0])) break;   // tapped to start, or the level changed
+    measBusy = r + 1; if (!quick) measBtns(); clean(() => { for (const k of K) (T[k] ||= []).push(run(k)); });   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
     await new Promise(f => requestAnimationFrame(f));   // one frame, so the label updates and the page stays alive
   }
   for (const o of snap) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !snap.includes(o));
+  if (quick && (T.all || []).length < R) { measBusy = 0; perfT = perfN = 0; return; }
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
   for (const k of K.slice(1)) m[k] = mean(net(k));
   for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
   const F = fpsCap || screenHz; m.step = ['src', ...segs].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.all * m.spf + m.pic;   // the whole step, not the parts' sum: each part timed alone pays its own start and drain, which added 17 to 19% on the S24+
   const pic = net('pic'), fr = net('all').map((v, r) => v * m.spf + pic[r]), fm = mean(fr); m.sd = Math.sqrt(mean(fr.map(v => (v - fm) ** 2)));   // whole frames, round by round
+  if (quick) { const S = st0(), f2 = v => v.toFixed(2);
+    (S.qm = (S.qm || []).slice(-7)).push(`${new Date().toTimeString().slice(0, 5)} ${f2(m.frame)} ms/frame (step ${f2(m.all)}, picture ${f2(m.pic)}, chip test ${f2(m.ref)}), ${wqName()}${BATT ? ', ' + battStr() : ''}`);
+    saveStats(); measBusy = 0; perfT = perfN = 0; return; }
   measBusy = 0; perfT = perfN = 0; measHist = [...measHist, m].slice(-16); showMeas(); measBtns();   // the stalls must not count as a slow phone
 }
 function perfSync() {   // wait until the graphics chip has finished everything queued so far (reading back one pixel forces that)
