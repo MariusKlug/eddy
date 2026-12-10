@@ -2238,7 +2238,7 @@ function openMenu(page) {
       <div class="seg" id="set-phys"><span>Quality<em>${qLevel()}</em></span><button data-v="auto" class="${physPref === 'auto' ? 'on' : ''}">Auto</button><input type="range" min="1" max="${PHYS.length}" value="${PHYS.length - phys}" aria-label="Quality"><small>Higher is sharper. Auto lowers it when the phone falls behind.</small></div>
       ${seg('set-cap', 'Frame rate', [[0, 'Auto'], [1, +fullHz().toFixed(1) + ' fps'], [2, +(fullHz() / 2).toFixed(1) + ' fps']], fpsPref, '', `<em>${+stepHz.toFixed(1)} fps</em>`)}
       ${seg('set-fps', 'Show frame rate', [['on', 'On'], ['off', 'Off']], perfOn ? 'on' : 'off')}
-      ${CTRL_LAB ? seg('set-speed', 'Speed test', [['on', 'On'], ['off', 'Off']], speedPref === 'on' ? 'on' : 'off', 'Half a second while a level loads, under its start card') : ''}
+      ${CTRL_LAB ? seg('set-speed', 'Speed test', [['on', 'On'], ['off', 'Off']], speedPref === 'on' ? 'on' : 'off', 'Up to a second while a level loads, under its start card') : ''}
       <button id="set-look">Look<span>colours, glow, swirls${CTRL_LAB ? ', rings' : ''}</span></button>
       ${CTRL_LAB ? '' : '<button class="reset">Reset all progress</button>'}</div></section>
     <section class="pg" data-pg="feedback"><button class="back">‹ Back</button><h3>${window.EDDY_LAB ? 'Feedback' : 'My results'}</h3><div class="set">
@@ -3912,12 +3912,13 @@ let parOn = false, parThen = null, parFirst = false, parShown = '', parAt = 0;
 function parCardWanted() { return L.par !== undefined && !L.nopar && !ED && !!$('pw'); }
 function showPar() {   // the level announces its stars: a dark card with the star bar and the numbers for each zone; a tap starts the level
   let el = $('parcard');
-  if (!el) { el = document.createElement('div'); el.id = 'parcard'; document.body.appendChild(el); el.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!parFirst && performance.now() - parAt > 500) hidePar(); }; }   // a tap still meant for the screen before (a rating, next) does not close it unseen
+  if (!el) { el = document.createElement('div'); el.id = 'parcard'; document.body.appendChild(el); el.onpointerdown = e => { e.preventDefault(); e.stopPropagation(); if (!parFirst && !el.classList.contains('wait') && performance.now() - parAt > 500) hidePar(); }; }   // a tap still meant for the screen before (a rating, next) does not close it unseen
   const C = CHAPTERS[L.ch], lab = starRanges(), { P, P2, max } = starCuts(), c = [P / 2, (P + P2) / 2, (P2 + max) / 2].map(q => Math.min(100, q / max * 100));
   el.innerHTML = `<div class="pc"><div class="ch">${tr0(C.name)} ${L.k + 1}</div><div class="tt">${tr0(L.title || L.name)}</div>` + stripHTML(null, true, 'parS') +
     `<div class="lb">${lab.map((t, i) => `<span style="left:${c[i]}%">${t}</span>`).join('')}</div>` + (relaxedCap() ? `<div class="ez">${tr0('Easy mix: one star at most.')}</div>` : '') + `<div class="go">${tr0('tap to start')}</div></div>`;
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on')); parOn = true; parShown = L.name; parAt = performance.now();
-  if (speedPref === 'on') { const lv = L; setTimeout(() => { if (parOn && L === lv) measureCost(true); }, 600); }   // the water is held under the card, so the test can run there; 600 ms lets the level's first frames (shader setup) pass
+  el.classList.remove('wait', 'ran');
+  if (speedPref === 'on') { const lv = L; el.classList.add('wait'); setTimeout(() => Promise.resolve(parOn && L === lv && measureCost(true)).finally(() => { if (L === lv) el.classList.replace('wait', 'ran'); }), 150); }   // the water is held under the card, so the test runs there (~.9 s), and "tap to start" waits for it; 150 ms lets the card's first frames pass
 }
 function hidePar(keepThen) {
   const el = $('parcard'); if (el) { el.classList.remove('on'); el.hidden = true; }
@@ -3954,7 +3955,7 @@ function maybeTeach() {
     if (CTRL_LAB && typeof LANG !== 'undefined' && l === null) q.push({ title: 'Language · Sprache', stack: true, text: 'Play in English or German? You can change it anytime in the menu under Settings.</p><p>Auf Englisch oder Deutsch spielen? Du kannst es jederzeit im Menü unter Einstellungen ändern.', go: 'English', skip: 'Deutsch',
       pick: () => { try { localStorage.setItem('eddy-lang', 'en'); } catch (e) {} },
       onSkip: () => { for (const k of again) seen.delete(k); try { LS.setItem('eddy-seen', JSON.stringify([...seen])); } catch (e) {} setLang('de'); } }); }   // no language until picked; shown while English, so it needs no German entries
-  if (CTRL_LAB && speedPref === null) q.push({ title: 'Speed test', stack: true, text: 'While a level loads, Eddy can test for half a second how fast your phone runs the water, under the level\'s start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.',
+  if (CTRL_LAB && speedPref === null) q.push({ title: 'Speed test', stack: true, text: 'While a level loads, Eddy can test for up to a second how fast your phone runs the water, under the level\'s start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.',
     go: 'Yes, test', skip: 'No, thanks', pick: () => setSpeed(true), no: () => setSpeed(false) });   // asked before any test runs (Marius, 10 Dec: informed consent)
   if (window.EDDY_LAB && !CTRL_LAB && !seen.has('intro2')) q.push(...INTRO);
   const lp = window.EDDY_LAB && (CTRL_LAB ? !!L.look : !seen.has('lookpick') || L.name === 'Your Look'); if (lp) q.push(CTRL_LAB ? { el: 'lookb', title: 'Your look', text: 'Set the look you like best: a colour for each ink, contrast and style. It is saved and sent along with your feedback.' } : SPOT['Your Look'][0]);
@@ -4260,8 +4261,9 @@ let measHist = [], measBusy = 0, measRef = null, measScale = false;
 /*TEST*/inkTest.setMeas = h => { measHist = h; showMeas(); }; inkTest.measure = (quick, rounds) => { tune.mr = rounds; return measureCost(quick).then(() => quick ? st0().qm : measHist); };/*/TEST*/
 const measBtns = () => [['wp-meas', 'measure'], ['mp-again', 'measure again']].forEach(([id, t]) => { const b = $(id); if (b) b.textContent = measBusy ? `measuring ${measBusy} of ${tune.mr || 20}` : t; });
 async function measureCost(quick) {   // the performance window's "measure": each part of the step, the picture, the whole step and a fixed test drawing, each 20 times back to back between two waits for the graphics chip, in rounds (20 by default) one frame apart, averaged; the game is put back after each round
-  // quick: the level-start speed test under the start card (~.6 s): only the test drawing, the whole step and the picture, 10 times in 3 rounds; given up when the card goes. The board is calm there, so the ink carry costs less than in play
+  // quick: the level-start speed test under the start card (at most ~1 s): only the test drawing, the whole step and the picture, 10 times in up to 3 rounds, on a stirred plume (the board is calm there, and calm water makes the ink carry cheap); given up when the level changes
   if (measBusy) return;
+  const t0 = performance.now();
   if (!measRef) { measRef = [fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST), fbo(1024, 1024, FMT.rgba, gl.HALF_FLOAT, gl.NEAREST)]; allTargets = allTargets.filter(o => !measRef.includes(o)); }   // kept across level rebuilds
   const N = quick ? 10 : 20, R = quick ? 3 : tune.mr || 20, time = f => { perfSync(); const t = performance.now(); for (let i = 0; i < N; i++) f(); perfSync(); return (performance.now() - t) / N; };
   const segs = MEAS_SEG.map(s => s[0]).filter(k => k !== 'src' && k !== 'pic' && k !== 'glow'), fn = { wait: () => {}, src: applyForces, pic: () => render(simTime), glow: bloom, all: () => { applyForces(); step(CFG.DT); },
@@ -4274,22 +4276,26 @@ async function measureCost(quick) {   // the performance window's "measure": eac
   // a part run alone ~1000 times wrecks the game: the ink carry on one frozen flow without unsqueeze or fading piled ink white at a spinner's rim (S24+, 8 Dec), sources alone pile it and use up finite sources. Each round puts it all back.
   const held = [dye, vel, press, parts].filter(Boolean), snap = held.map(d => fbo(d.w, d.h, ...d.read.args)); let used;
   const copy = (a, b) => { gl.bindFramebuffer(gl.READ_FRAMEBUFFER, a.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, b.fbo); gl.blitFramebuffer(0, 0, a.w, a.h, 0, 0, b.w, b.h, gl.COLOR_BUFFER_BIT, gl.NEAREST); };
-  const clean = f => { held.forEach((d, i) => copy(d.read, snap[i])); used = new Map(srcUsed); f(); held.forEach((d, i) => copy(snap[i], d.read)); srcUsed.clear(); used.forEach((v, k) => srcUsed.set(k, v)); };
-  measBusy = 1; clean(() => { run('all'); warm(); });
+  const clean = (f, from) => { held.forEach((d, i) => copy(d.read, snap[i])); used = new Map(srcUsed); if (from) held.forEach((d, i) => copy(from[i], d.read)); f(); held.forEach((d, i) => copy(snap[i], d.read)); srcUsed.clear(); used.forEach((v, k) => srcUsed.set(k, v)); };
+  const stir = quick && held.map(d => fbo(d.w, d.h, ...d.read.args));   // quick: a disc stirs a circle round the first source through fresh ink for up to 30 steps, ~22 world/s like a swipe; this is also the warm-up. The rounds start from it and the board shows the real level again between them
+  const plume = () => { const s = L.src.find(s => !s.portal), cx = s ? s.x : VW / 2, cy = s ? s.y : H / 2, c = [0, 0, 0], v = 1.5 * .25 / CFG.DT; c[s ? srcInk(s) : 0] = CFG.SRC_EMIT * CFG.DT * 3;
+    for (let i = 0; i < 30 && performance.now() - t0 < 450; i++) { const a = i * .25, x = cx + 1.5 * Math.cos(a), y = cy + 1.5 * Math.sin(a); force(x, y, .5, -Math.sin(a) * v, Math.cos(a) * v, .5); splatDye(x, y, .4, c); fn.all(); if (i % 3 === 2) perfSync(); }
+    /*TEST*/if (inkTest.onStir) inkTest.onStir();/*/TEST*/held.forEach((d, i) => copy(d.read, stir[i])); };
+  measBusy = 1; clean(quick ? plume : () => { run('all'); warm(); });
   for (let r = 0; r < R; r++) {   // spread over several seconds, so one burst of a changing graphics clock (phones) is only 1/R of the result
-    if (quick && (!parOn || dye !== held[0])) break;   // tapped to start, or the level changed
-    measBusy = r + 1; if (!quick) measBtns(); clean(() => { for (const k of K) (T[k] ||= []).push(run(k)); });   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
+    if (quick && (!parOn || dye !== held[0] || r && performance.now() - t0 > 700)) break;   // the level changed, or another round would pass 1 s
+    measBusy = r + 1; if (!quick) measBtns(); clean(() => { for (const k of K) (T[k] ||= []).push(run(k)); }, stir);   // each part alone, not as a difference of two runs: the S24+ gave differences from -0.2 to +1.9 ms for the same part, since its graphics clock changes within a second
     await new Promise(f => requestAnimationFrame(f));   // one frame, so the label updates and the page stays alive
   }
-  for (const o of snap) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !snap.includes(o));
-  if (quick && (T.all || []).length < R) { measBusy = 0; perfT = perfN = 0; return; }
+  const tmp = [...snap, ...(stir || [])]; for (const o of tmp) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); } allTargets = allTargets.filter(o => !tmp.includes(o));
+  if (quick && !T.all) { measBusy = 0; perfT = perfN = 0; return; }
   const net = k => T[k].map((v, r) => Math.max(0, v - T.wait[r])), mean = a => a.reduce((s, v) => s + v, 0) / a.length;   // minus the wait for the readback itself, spread over 20
   for (const k of K.slice(1)) m[k] = mean(net(k));
   for (const [k, off] of [['unsq', !MAC_N()], ['mix', !(tune.tmix ?? mixDef)], ['cmix', !inkSpreadN()], ['dots', !partsOn()]]) if (off) m[k] = null;
   const F = fpsCap || screenHz; m.step = ['src', ...segs].reduce((s, k) => s + (m[k] ?? 0), 0); m.spf = stepHz / F; m.budget = 1000 / F; m.frame = m.all * m.spf + m.pic;   // the whole step, not the parts' sum: each part timed alone pays its own start and drain, which added 17 to 19% on the S24+
   const pic = net('pic'), fr = net('all').map((v, r) => v * m.spf + pic[r]), fm = mean(fr); m.sd = Math.sqrt(mean(fr.map(v => (v - fm) ** 2)));   // whole frames, round by round
   if (quick) { const S = st0(), f2 = v => v.toFixed(2);
-    (S.qm = (S.qm || []).slice(-7)).push(`${new Date().toTimeString().slice(0, 5)} ${f2(m.frame)} ms/frame (step ${f2(m.all)}, picture ${f2(m.pic)}, chip test ${f2(m.ref)}), ${wqName()}${BATT ? ', ' + battStr() : ''}`);
+    (S.qm = (S.qm || []).slice(-7)).push(`${new Date().toTimeString().slice(0, 5)} ${f2(m.frame)} ms/frame (step ${f2(m.all)}, picture ${f2(m.pic)}, chip test ${f2(m.ref)}${T.all.length < R ? `, ${T.all.length} of ${R} rounds` : ''}), ${wqName()}${BATT ? ', ' + battStr() : ''}`);
     saveStats(); measBusy = 0; perfT = perfN = 0; return; }
   measBusy = 0; perfT = perfN = 0; measHist = [...measHist, m].slice(-16); showMeas(); measBtns();   // the stalls must not count as a slow phone
 }
