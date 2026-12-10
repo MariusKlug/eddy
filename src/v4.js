@@ -2155,6 +2155,7 @@ function exportRound(m) {
       if (survey.name) lines.unshift('From: ' + survey.name);
       const g = survey.handGuess; lines.push('', `Hand: playing ${hand}${handSet ? ' (set by hand)' : ''}${sh('s', g ? `, guessed ${g.hand} from ${g.n} strokes (bend ${g.bend}, side ${g.side})` : ', no guess')}`);
       lines.push(`Controls kept: ${survey.ctrl || ctrlPref}${survey.ctrlWhy ? ', why: ' + survey.ctrlWhy.trim() : ''}`);
+      lines.push(`Rings: ${rimMode}${survey.rim ? '' : ' (default)'}, swirls: ${swirlMagic ? 'magical' : 'realistic'}${survey.swirl ? '' : ' (default)'}`);   // the Ring style lesson promises its pick is sent
       lines.push('Clear (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).clear).map(l => `${l.title || l.name} ${ratings[l.title || l.name].clear}`).join(', '));
       lines.push('Levels liked (1-5): ' + CHAPTERS.flatMap(C => C.levels).filter(l => (ratings[l.title || l.name] || {}).like).map(l => `${l.title || l.name} ${ratings[l.title || l.name].like}`).join(', '));
       if (CTRL_LAB && survey.likert && Object.keys(survey.likert).length) lines.push('Liking (1-5): ' + Object.entries(survey.likert).map(([k, v]) => `${k} ${v}`).join(', '));
