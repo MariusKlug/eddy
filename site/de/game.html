@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wie aus Flüssigkeit ein Spiel wird · Eddy</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+/* the power meter demo: the game's star bar and power hook, from src/head.html */
+.pdemo{--ok:159,230,168;--mid:255,192,112;--hi:255,138,138;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1em;display:grid;gap:.8em}
+.pdemo .row{display:flex;gap:.8em;align-items:center;flex-wrap:wrap;font-size:.92rem;color:var(--mute)}
+.pdemo .row b{color:var(--tx);font-variant-numeric:tabular-nums}
+.pdemo input{flex:1;min-width:140px;accent-color:var(--gold)}
+.pdemo button{font:500 .9rem Outfit,sans-serif;color:var(--tx);background:rgba(150,185,255,.08);border:1px solid var(--line);border-radius:999px;padding:.35em 1em;cursor:pointer}
+.pdemo .ringbar{flex:1;min-width:100px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.pdemo .ringbar i{display:block;height:100%;width:0;background:rgba(120,170,255,.75)}
+.pdemo .hud{height:80px;border-radius:10px;background:radial-gradient(ellipse at 50% 120%,rgba(60,110,255,.18),transparent 60%),#000;display:flex;align-items:center;justify-content:center}
+.pw{position:relative;display:flex;align-items:center;margin-top:12px}
+.pw .num{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font:600 15px Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pw .num i{font-style:normal;font-weight:500;opacity:.5}
+.pw .ok{color:rgb(var(--ok))}.pw .mid{color:rgb(var(--mid))}.pw .hi{color:rgb(var(--hi))}.pw .wait{color:var(--mute)}
+.strip{position:relative;display:block;width:128px;height:28px;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.42);background:linear-gradient(to right,rgba(159,230,168,.075) var(--b1),rgba(255,192,112,.075) var(--b1) var(--b2),rgba(255,138,138,.075) var(--b2))}
+.strip i{position:absolute;top:0;bottom:0;font-style:normal}
+.strip .fill{left:0;transition:width .25s}
+.strip .fill.ok{background:linear-gradient(to right,rgba(var(--ok),.10),rgba(var(--ok),.38))}
+.strip .fill.mid{background:linear-gradient(to right,rgba(var(--mid),.10),rgba(var(--mid),.38))}
+.strip .fill.hi{background:linear-gradient(to right,rgba(var(--hi),.10),rgba(var(--hi),.38))}
+.strip .band{display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:rgba(255,215,122,.38)}
+.strip .band+.band{border-left:1px solid rgba(255,255,255,.10)}
+.strip .band.on{color:var(--gold);text-shadow:0 0 8px rgba(255,215,122,.6)}
+.hook{position:absolute;top:-12px;bottom:-3px;width:0;transition:left .25s}
+.hook::before{content:'';position:absolute;left:-8px;top:0;border:8px solid transparent;border-bottom:0;border-top:10px solid currentColor}
+.hook::after{content:'';position:absolute;left:-1.25px;top:9px;bottom:0;width:2.5px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px rgba(4,6,16,.55),0 0 8px currentColor}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a class="on" href="game.html">Spiel</a><a href="engine.html">Engine</a><a href="story.html">Geschichte</a><a class="play" href="../lab/">Lab spielen</a><a class="lang" href="../game.html" hreflang="en" lang="en">EN</a></nav>
+<main>
+<h1>Wie aus Flüssigkeit ein Spiel wird</h1>
+<p class="lede">Eine Strömungssimulation ist ein wunderbares Spielzeug und ein furchtbares Spiel. Sie macht nie zweimal dasselbe, sie hat kein Ziel, und alles, was du berührst, verteilt sich überall. Eddy versucht, all das zu behalten und dir trotzdem etwas zu geben, das du gewinnen kannst.</p>
+
+<h2>Das fehlende Genre</h2>
+<p>Es gibt viele Spielzeuge mit Flüssigkeit. Zieh einen Finger darüber, und Farbe blüht auf und kräuselt sich; Pavel Dobryakovs WebGL-Demo, aus der Eddy hervorgegangen ist, gehört zu den schönsten. Es gibt auch Spiele, in denen Wasser vorkommt: Rohre, die man verlegt, Teilchen, die herabfallen und sich sammeln. Was Marius nicht fand, war ein Spiel, in dem <em>das Wirbeln selbst</em> das Rätsel ist: in dem du verstehen musst, wie sich hinter einem Hindernis ein Wirbel bildet, wie ein Abfluss eine Tintenfahne zur Seite zieht, wie zwei Strahlen zu einem verschmelzen und nur einen Ring speisen.</p>
+<p>Dass es so ein Spiel nicht gab, hat gute Gründe.</p>
+<ul>
+<li><b>Es ist chaotisch.</b> Derselbe Wischer einen Millimeter weiter links führt zu einem anderen Ergebnis. Ein Leveldesigner kann nicht festlegen, was passiert, und ein Spieler kann eine Lösung nicht exakt wiederholen.</li>
+<li><b>Es ist teuer.</b> Eine glaubwürdige Flüssigkeit mit feiner Tinte braucht etwa eine Million Pixel, die sechzigmal pro Sekunde neu berechnet werden. Auf einem Handy war das bis vor Kurzem unerreichbar, und auch jetzt ging es bei der Arbeit an Eddys Engine vor allem darum.</li>
+<li><b>Es hat kein natürliches Ziel.</b> „Mach es hübsch“ ist kein Rätsel. Ein Ziel muss Chaos aushalten, sodass ein guter Plan meistens gewinnt und ein glücklicher Spritzer nicht.</li>
+<li><b>Es ist undicht.</b> Die meisten Echtzeit-Strömungsdemos erzeugen und vernichten still und leise Farbe. Bei einem Spielzeug merkt das niemand. In einem Spiel, in dem die Tinte die Wertung ist, ist das Schummeln in beide Richtungen. Auf der <a href="engine.html">Engine-Seite</a> geht es vor allem darum, das zu beheben.</li>
+</ul>
+
+<h2>Ringe</h2>
+<p>Das Spiel begann mit einer Frage in einem Chat mit Claude: Wie würdest du daraus ein Spiel machen? Claudes Antwort war der Ring. Ein Ring ist ein Kreis im Becken, der die Tinte in seinem Inneren zählt. Ist er voll, ist das Level gelöst.</p>
+<p>Ringe funktionieren, weil sie <em>stetigen Nachschub</em> verlangen, keinen einzelnen Moment. Ein Ring füllt sich um höchstens etwa 13 % pro Sekunde, braucht also rund acht Sekunden am Stück Tinte, und er verliert 3 % pro Sekunde, wenn keine Tinte mehr kommt. Sehr dünne Spuren zählen gar nicht. Ein Schwall, der durchrauscht und wieder weg ist, füllt nichts; eine Strömung, die du wirklich aufgebaut hast und die immer weiter liefert, füllt ihn. Diese eine Regel macht aus einem chaotischen System etwas, das sich planen lässt: Du zielst nicht mit einem einzelnen Schuss, du formst einen Strom.</p>
+<p>Der Ring schluckt außerdem die Tinte, die er zählt, deshalb verstopft er nie, und manche Ringe ziehen Wasser zu sich heran, sodass sie sich auch mit einer schwachen Strömung leichter ganz füllen lassen.</p>
+<p>Der Ring selbst kann mehr verlangen:</p>
+<ul>
+<li><b>Rezepte.</b> Ein Ring kann eine Mischung wollen, zum Beispiel zwei Teile <span class="ink-b">Blau</span> auf einen Teil <span class="ink-gr">Grün</span>. Er zeigt an, ob er mehr von der einen oder weniger von der anderen Farbe braucht.</li>
+<li><b>Verbundene Ringe</b> zählen nur, solange sich alle gleichzeitig füllen; eine Strömung muss also aufgeteilt und ausbalanciert werden.</li>
+</ul>
+<div class="shots">
+<figure><img src="../media/G/ring_plain.jpg" alt="Ein einfacher Ring, halb voll mit grüner Tinte, über einem runden Hindernis"><figcaption>Ein einfacher Ring füllt sich.</figcaption></figure>
+<figure><img src="../media/G/ring_mix.jpg" alt="Ein Ring, gespeist von einer blauen und einer grünen Fahne, beschriftet mit „in range“"><figcaption>Ein Rezeptring: Die Mischung beider Farben stimmt.</figcaption></figure>
+<figure><img src="../media/G/ring_linked.jpg" alt="Zwei Ringe zu beiden Seiten einer Wand, durch einen Faden verbunden, beide füllen sich"><figcaption>Verbundene Ringe, durch einen Faden verknüpft, füllen sich gemeinsam.</figcaption></figure>
+</div>
+
+<h2>Wischer und Werkzeuge</h2>
+<p>In <b>Wisch-Levels</b> hast du nur deinen Finger. Du rührst im Wasser, und die Wertung ist, wie viele Wischer du gebraucht hast. Ein Wischer ist ein <em>Stab</em>: eine kleine Scheibe, die mit deinem Finger durchs Wasser fährt, sodass das Wasser um sie herumfließen muss und sie eine Spur hinter sich herzieht, wie ein Löffel. Dadurch wird Umrühren zu etwas, worin du besser werden kannst. Die <a href="engine.html#swipes">Engine-Seite</a> zeigt den Vergleich mit dem ursprünglichen Wischen der Demo.</p>
+<p>In <b>Werkzeug-Levels</b> setzt du Abflüsse und Pumpen.</p>
+<ul>
+<li>Ein <b>Abfluss</b> zieht Wasser zu sich heran und schluckt es, samt Tinte. Er ist das sanfteste Werkzeug und das am schwersten zu durchschauende: Er biegt eine ganze Fahne aus großer Entfernung. Seine Stärke stellst du ein, indem du einen Ring um ihn herum ziehst.</li>
+<li>Eine <b>Pumpe</b> saugt auf einer Seite Wasser an und drückt es auf der anderen wieder hinaus. Du richtest sie aus und stellst ihre Stärke ein, indem du ihren Punkt ziehst.</li>
+</ul>
+<figure><img class="shot" src="../media/G/tools.jpg" alt="Ein Screenshot vom Handy: eine blaue und eine grüne Fahne, jede von einer Pumpe geschoben, die spiralförmig in einen Abfluss in der Mitte strömen" style="max-width:340px"><figcaption>Zwei Pumpen und ein Abfluss bei der Arbeit: Die Pumpen schieben je eine Farbe voran, der Abfluss in der Mitte zieht beide zu sich.</figcaption></figure>
+
+<h3>Kraft als Budget</h3>
+<p>Ohne Kosten lautet die Antwort auf jedes Werkzeug-Level „alles auf volle Stärke“. Darum kosten Werkzeuge Kraft: Jedes Werkzeug zählt mit seiner Stärke, und ein Werkzeug auf voller Stärke ist 100. Das Par eines Levels ist ein Kraftbudget, und die Sterne vergleichen deine Wertung damit: drei Sterne innerhalb des Pars, zwei bis zum Anderthalbfachen, einer dafür, dass du es überhaupt löst.</p>
+<p>Erst das Budget macht die Werkzeuge zum Rätsel. Mit begrenzter Kraft musst du überlegen, wo du sie einsetzt: eine Strömung mit einem starken Abfluss in Gang bringen und ihn herunterdrehen, sobald sie sich selbst trägt; deine Kraft von einem Teil des Levels zum nächsten verlagern, während du dich durcharbeitest. Die Wertung ist die <b>durchschnittliche Kraft, während sich der Ring füllt</b>; es zählt also nicht nur, wo du Kraft einsetzt, sondern auch wann.</p>
+<figure class="pdemo" id="pdemo">
+<div class="row">Kraft gerade jetzt <b id="pwv">100</b><input id="pw" type="range" min="0" max="100" step="1" value="100" aria-label="Kraft gerade jetzt"></div>
+<div class="row"><button id="play" type="button">Start</button><button id="reset" type="button">Neustart</button><span class="ringbar" aria-label="Füllstand des Rings"><i id="ringf"></i></span></div>
+<div class="row" id="state"></div>
+<div class="hud" id="hud"></div>
+<figcaption>Ein Level mit Par 50. Drück auf Start und bewege den Regler. Der Ring füllt sich ab 3 s, umso schneller, je mehr Kraft du einsetzt. Die Zahl ist deine Wertung, die durchschnittliche Kraft, während sich der Ring füllt; der Zeiger ist deine Kraft gerade jetzt, in der Farbe der Sterne, die sie dir einbrächte, wenn du dabei bliebst.</figcaption>
+</figure>
+<p>Die andere naheliegende Wahl wäre ein Budget, das aufgebraucht wird, etwa eine feste Zahl von Wischern. Damit wäre aber auch das Tüfteln vorbei: Ist es verbraucht, bleibt nichts mehr zum Ausprobieren. Ein Durchschnitt lässt dich so lange experimentieren, wie du willst, und belohnt trotzdem den effizienten Plan. Wisch-Levels zählen weiterhin Wischer, also senkt jeder Wischer, mit dem du etwas ausprobierst, die Wertung. Das ist ein ähnlicher Nachteil; vorerst bleibt es so.</p>
+
+<h2>Die Karte</h2>
+<p>Der Ring ist das Ziel; die Karte entscheidet, wie schwer er zu erreichen ist. Hindernisse, um die das Wasser herumfließen muss, Formen, die sich bewegen oder drehen, Strömungen, dickes Wasser, durch das die Tinte kriecht, Kästen, die blaue Tinte beim Durchfließen grün färben, Quellen, die alle paar Sekunden die Farbe wechseln, Tore, die du im Takt dazu öffnest und schließt, Portale, die in einer Kammer Wasser aufnehmen und es in einer anderen wieder abgeben, und Ringe im Nebel, der sich erst lichtet, wenn Tinte irgendwo anders auf der Karte eine Lampe berührt hat.</p>
+<div class="shots">
+<figure><img src="../media/G/map_spin.jpg" alt="Eine Tintenfahne unter einem langen, sich drehenden Balken"><figcaption>Ein drehender Balken.</figcaption></figure>
+<figure><img src="../media/G/map_thick.jpg" alt="Blaue Tinte breitet sich unter einem gestreiften Feld aus dickem Wasser aus"><figcaption>Dickes Wasser.</figcaption></figure>
+<figure><img src="../media/G/map_paint.jpg" alt="Blaue Tinte wird in einem Kasten auf dem Weg zu einem Ring grün"><figcaption>Ein Kasten, der die Farbe der Tinte ändert.</figcaption></figure>
+<figure><img src="../media/G/map_gates.jpg" alt="Zwei Kammern mit Ringen, rechts ein offenes Tor, blaue und orange Tinte"><figcaption>Tore und eine Quelle, die die Farbe wechselt.</figcaption></figure>
+</div>
+<p>Jedes davon will verstanden und genutzt werden, und zusammen machen sie aus einem Level eine Erkundung mit Struktur. Manche Schritte lassen sich erst nach anderen lösen: Die Lampe muss leuchten, bevor ihr Ring irgendetwas zählt, und die richtige Mischung muss entstanden sein, bevor ein Portal sie zu dem Ring bringen kann, der sie haben will. Ein Level wird zu einer Folge kleiner Entdeckungen, von denen jede die nächste eröffnet.</p>
+<figure><img class="shot" src="../media/G/map_finale.jpg" alt="Eine große Karte mit drei Pumpen, zwei Quellen, Toren, Filtern, einer Kammer im Nebel und einem Portal" style="max-width:460px"><figcaption>Das Finale vereint die meisten davon auf einer großen Karte.</figcaption></figure>
+
+<h2>Iteratives Design</h2>
+<p>Das Lab ist seit seinem ersten Tag ein Test. Jede Version stellt Fragen: eine Bewertung und ein Kommentar nach jedem Level, eine kurze Umfrage am Ende. Spieler können außerdem ein <b>Aktionsprotokoll</b> ihres Spiels schicken: jeden Wischer als Pfad, jede Änderung an den Werkzeugen, in Levelzeit. Damit lässt sich ein Versuch genau so nachspielen, wie er gespielt wurde, mit echten Ziehbewegungen im Tempo des Spielers, um zu sehen, was er gesehen hat.</p>
+<p>Die meisten Regeln des Spiels gibt es, weil ein Tester festhing, sich langweilte oder etwas tat, womit niemand gerechnet hatte. Die Kraftanzeige wurde mehrmals umgebaut, bis sie eine einzige Zahl zeigte, die Wertung, und eine Markierung für die Kraft gerade jetzt. Levels wurden umsortiert, gestrichen und verschoben, und Ringe wurden dorthin versetzt, wo eine faire Lösung sie erreichen kann.</p>
+
+<h2>Levels, entworfen von einer KI</h2>
+<p>Jedes Level im Lab hat zuerst Claude entworfen. Marius wählte mit Claude aus, welche bleiben und in welcher Reihenfolge, gab Rückmeldung und überarbeitete einige davon; andere sind genau so, wie Claude sie gebaut hat.</p>
+<p>Claude schrieb auch einen Bot, der sie auf einem PC spielt, mit echten Wischern und echt platzierten Werkzeugen, viel schneller, als ein Mensch es kann. Er probiert zufällige Pläne durch und behält den besten. Bisher spielt er schlechter als Marius, weil er knappe Lösungen übersieht. Mehrere Levels, die er in Hunderten Durchläufen nie gelöst hat, hat Marius von Hand gelöst, darunter das letzte und größte. Wenn der Bot ein Level nicht schafft, heißt das nicht, dass das Level zu schwer ist; es heißt, dass der Bot noch nicht gut genug ist, und um Schwierigkeit zu beurteilen, braucht es weiterhin Menschen.</p>
+<p>Das Ziel ist eine Schleife: Claude entwirft Levels, auch größere, nach einer Designphilosophie, die Marius ihm beibringt, testet sie mit einem Bot, der gut genug spielt, um sie zu beurteilen, und verfeinert sie, bevor ein Mensch sie je zu Gesicht bekommt. Diese Schleife zum Laufen zu bringen, gehört zum Design des Spiels.</p>
+
+<h2>Zwei Arten von Spiel</h2>
+<p>Werkzeuge, Kraft und Karte machen Eddy zu einem Tüftelspiel: setzen, zuschauen, nachjustieren, lösen. Das ist ein Weg, aus Flüssigkeit ein Spiel zu machen. Ein anderer würde die Rätsel leicht halten und den Spaß nach vorn stellen: Wischen, dicker Honig zum Umrühren, Wirbel, die schön aussehen, und die Ziele nebenbei. Mit demselben Wasser geht beides. Was Eddy wird, stellt sich noch heraus.</p>
+<p><a class="btn" href="../lab/">Lab spielen</a></p>
+</main>
+<footer>Eddy, von Marius Klug. Geschrieben mit Claude, jedes Wort von Marius gelesen und bearbeitet. MIT-Lizenz. <a href="./">Startseite</a> · <a href="engine.html">Die Engine</a> · <a href="story.html">Die Geschichte</a></footer>
+<script>
+// A mock of the level clock and ring, to show the meter; the real ring rules are above.
+(() => {
+  const P = 50, P2 = 75, MAX = 100, T0 = 3, RATE = .12;   // RATE: ring fill per second at power 100
+  const zone = v => v <= P ? 0 : v <= P2 ? 1 : 2, Z = ['ok', 'mid', 'hi'], X = q => Math.min(100, q / MAX * 100);
+  const $ = id => document.getElementById(id), pw = $('pw'), play = $('play');
+  let t = 0, fill = 0, sumW = 0, sumN = 0, raf = 0, last = 0;
+  const strip = v => {
+    const z = v === null ? -1 : zone(v);
+    let h = `<span class="strip" style="--b1:${X(P)}%;--b2:${X(P2)}%">`;
+    if (v) h += `<i class="fill ${Z[z]}" style="width:${X(v)}%"></i>`;
+    [[0, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), 100, '★']].forEach(([a, b, s], i) => h += `<i class="band${i === z ? ' on' : ''}" style="left:${a}%;width:${b - a}%">${s}</i>`);
+    return h + '</span>';
+  };
+  const draw = () => {
+    const now = +pw.value, sc = sumN > .1 ? Math.round(sumW / sumN) : null;
+    $('pwv').textContent = now;
+    $('ringf').style.width = fill * 100 + '%';
+    $('state').innerHTML = `<span>${t.toFixed(1).replace('.', ',')} s · Ring <b>${Math.round(fill * 100)} %</b> · ${t < T0 ? 'noch keine Tinte im Ring' : fill < 1 ? 'Ring füllt sich' : 'Ring voll: endgültige Wertung'}</span>`;
+    $('hud').innerHTML = `<span class="pw"><b class="num ${sc === null ? 'wait' : Z[zone(sc)]}">${sc ?? '–'}<i>/${P}</i></b><span style="position:relative;display:block">${strip(sc)}<i class="hook ${Z[zone(now)]}" style="left:${X(now)}%"></i></span></span>`;
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; play.textContent = 'Start'; };
+  const go = n => {
+    const dt = Math.min(.1, (n - last) / 1000), now = +pw.value; last = n; t += dt;
+    if (t > T0 && fill < 1 && now > 0) { fill = Math.min(1, fill + RATE * now / 100 * dt); sumW += now * dt; sumN += dt; }
+    draw();
+    if (fill >= 1) stop(); else raf = requestAnimationFrame(go);
+  };
+  const reset = () => { stop(); t = fill = sumW = sumN = 0; draw(); };
+  play.onclick = () => { if (raf) return stop(); if (fill >= 1) reset(); play.textContent = 'Pause'; last = performance.now(); raf = requestAnimationFrame(go); };
+  $('reset').onclick = reset;
+  pw.oninput = draw;
+  draw();
+})();
+</script>
+</body>
+</html>

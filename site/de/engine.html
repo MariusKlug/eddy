@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Engine · Eddy</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Spiel</a><a class="on" href="engine.html">Engine</a><a href="story.html">Geschichte</a><a class="play" href="../lab/">Lab spielen</a><a class="lang" href="../engine.html" hreflang="en" lang="en">EN</a></nav>
+<main>
+<h1>Die Engine</h1>
+<p class="lede">Eddys Wasser ist eine klassische Strömungssimulation in Echtzeit. Seine Tinte nicht. Der größte Teil der Entwicklung drehte sich um eine Frage: Wie bewegt man leuchtende Tinte so durch dieses Wasser, dass sie nie neu entsteht, nie verloren geht, auch um Ecken glatt aussieht und keine seltsamen Bildeffekte zeigt?</p>
+<p>Die Clips auf dieser Seite spielen dieselbe Eingabe in verschiedenen Versionen von Eddy ab. Wechselst du die Version, läuft der Clip an derselben Stelle weiter. Unter jedem Clip stehen Standbilder aller Versionen zu denselben Zeitpunkten; tippe eins an, um es zu vergrößern.</p>
+
+<ol class="toc">
+<li><a href="#start">Wie alles anfing</a></li>
+<li><a href="#appear">Tinte aus dem Nichts</a></li>
+<li><a href="#water">Das Wasser reparieren</a></li>
+<li><a href="#move">Wie Tinte sich bewegt</a></li>
+<li><a href="#smooth">Glätten</a></li>
+<li><a href="#swirls">Magische Wirbel</a></li>
+<li><a href="#swipes">Wischen</a></li>
+<li><a href="#colours">Farben</a></li>
+<li><a href="#fast">Schnell genug fürs Handy</a></li>
+<li><a href="#now">Wo es heute steht</a></li>
+</ol>
+
+<details class="ch" id="start" open><summary><h2>Wie alles anfing</h2></summary>
+<p>Eddy begann als Pavel Dobryakovs <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">WebGL Fluid Simulation</a>, einer bekannten Browser-Demo. Sie ist nach dem Lehrbuch gebaut für Flüssigkeiten, die in Echtzeit auf einem Grafikchip laufen. Das Wasser lebt auf einem Gitter aus Zellen, und jede Zelle hat eine einzige Geschwindigkeit. In jedem Schritt bewegt sich das Wasser entlang seiner eigenen Strömung, eine <em>Wirbelverstärkung</em> bringt die kleinen Wirbel zurück, die ein grobes Gitter verwischt, und eine Reihe von Druckdurchläufen gleicht den Druck aus, sodass Wasser von dort wegfließt, wo es zusammengedrückt wird, und dorthin, wo es auseinandergezogen wird. Obendrauf schwimmt Farbstoff; in Eddy heißt er Tinte.</p>
+<p>Eddys Wasser funktioniert immer noch so. Fast alles andere wurde für das Spiel neu gebaut, und diese Seite erzählt, wie. Der Clip unten zeigt dieselben Wischer in der allerersten Fassung und in der heutigen.</p>
+<div class="cmp" data-dir="A" data-stills="8.5,14.5,20">
+<script type="application/json">[
+{"id":"ce68f90","label":"Erste Fassung","note":"Wasser und Farbstoff der Demo, in einem Testlevel mit einer großen Scheibe in der Mitte, der Form des späteren Wisch-Levels Around."},
+{"id":"head","label":"Heute","note":"Dieselben Wischer heute, im magischen Wasser, das weiter unten beschrieben ist."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="appear" open><summary><h2>Tinte aus dem Nichts</h2></summary>
+<p>Eine Gittersimulation gleicht den Druck nie ganz aus: Sie hat eine feste Zahl von Durchläufen pro Schritt, und der Rest bleibt übrig. Wo ein schneller Wischer Wasser auseinanderzieht, bleibt ein kleines Vakuum, und die Simulation füllt es mit Wasser aus dem Nichts. Wo Wasser zusammengedrückt wird, an einer Wand oder wo zwei Stöße aufeinandertreffen, wird ein Teil davon stillschweigend gelöscht. Beim Wasser merkt das niemand. Aber die Tinte schwimmt mit dem Wasser, also entstand auch Tinte aus dem Nichts und verschwand im Nichts.</p>
+<p>In einer Demo spielt das keine Rolle. In Eddy <em>ist</em> die Tinte das Ziel: Ein Ring füllt sich mit der Tinte, die bei ihm ankommt. Die Zähler in diesen Clips zeigen die gesamte Tinte auf dem Spielfeld, so wie das Spiel sie zählt, in seinen eigenen Einheiten: Es kommt nur auf die Änderungen an.</p>
+<div class="cmp" data-dir="E" data-stills="39.5,44,54,80" data-t0="40">
+<script type="application/json">[
+{"id":"around","label":"Wischer","note":"Die erste Fassung. Die Quelle läuft seit 40 Sekunden, und auf dem Feld liegen gleichbleibend 42. Dann ein paar Wischer, kein Abfluss, kein Werkzeug. Sieben Sekunden später liegen 93 auf dem Feld: mehr als doppelt so viel Tinte, aus dem Nichts. Um ein Level leicht zu machen, musste man nur kräftig genug wischen."},
+{"id":"pump3","label":"Eine Pumpe","note":"Das Wisch-Level des ersten Labs, für diesen Test um eine Pumpe ergänzt. Auf dem Feld liegen gleichbleibend 35. Dann eine Pumpe neben der Quelle, mit voller Stärke, auf die linke Wand gerichtet. Kein Abfluss, kein Ring. Eine halbe Minute später liegen 14 auf dem Feld."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="water" open><summary><h2>Das Wasser reparieren</h2></summary>
+<p>Die naheliegende Antwort war besseres Wasser. Sieben Lösungen wurden ausprobiert, die meisten davon am Wasser. Hier sind drei davon neben dem Original, im Level Sortierer, mit einer Pumpe direkt über der Quelle, die auf den Ring links zielt.</p>
+<div class="cmp" data-dir="D" data-stills="10,20,27">
+<script type="application/json">[
+{"id":"classic","label":"Original","note":"Das Wasser, das geblieben ist. Die Tintenfahne geht geradewegs durch das offene Tor. Der Ring ist bei 11,5 s halb voll und bei 27 s voll."},
+{"id":"mg","label":"Exakter Druck","note":"Der Druck wird in jedem Schritt vollständig ausgeglichen. Die Fahne biegt unterhalb der Trennwand nach links ab und läuft in einer Schleife an der linken Wand wieder hinunter, als zöge ein Magnet sie an. Nichts davon erreicht den Ring."},
+{"id":"deep","label":"Tiefes Wasser","note":"Wasser, das in eine Ecke gedrückt wird, darf unter sich selbst absinken und darunter zurückfließen. Die Fahne kommt durch, und der Ring füllt sich etwas schneller als mit dem Original."},
+{"id":"3d","label":"3D-Wasser","note":"Das Wasser fließt in mehreren Schichten übereinander. Die Fahne bleibt unterhalb der Tore stehen und breitet sich zu einem Pilz aus."}
+]</script>
+</div>
+<p>Die sieben Wege laufen auf drei Ideen hinaus.</p>
+<p><b>Exakter Druck.</b> Den Druck vollständig lösen, auf einem Stapel immer gröberer Gitter, sodass kein Wasser entsteht oder verloren geht. Trotzdem fehlte noch etwas Tinte, also speicherte eine zweite Version die Geschwindigkeiten zwischen den Zellen statt in ihnen; dort kommt jedes bisschen Wasser, das eine Zelle verlässt, nachweislich in der nächsten an. Beide waren exakt, und beide fühlten sich falsch an. Eddys Wasser ist eine flache Schicht, und eine flache Schicht, die sich nicht zusammendrücken lässt, gibt einen Stoß an einem Ende sofort ans andere Ende weiter. Die Fahne oben biegt zu etwas hin ab, das sie nicht sehen kann, als zöge ein Magnet sie an.</p>
+<p><b>Wasser, das nachgibt.</b> Echtes Wasser ist keine flache Schicht. Es hat einen Körper, und ein Stoß breitet sich in die Tiefe aus und verebbt, bevor er weit kommt. Darf das Wasser dort, wo es zusammengedrückt wird, unter sich selbst absinken und anderswo wieder aufsteigen, oder in mehreren Schichten fließen, muss es nicht mehr gelöscht werden. Im Sortierer-Clip füllt tiefes Wasser den Ring sogar etwas schneller. Aber die abgesunkene Tinte war für den Spieler trotzdem weg: Sie sah aus, als läge sie auf dem Feld, doch kein Wischer und kein Werkzeug kam an sie heran. Und beim Spielen fühlten sich tiefes und 3D-Wasser auch nicht richtig an.</p>
+<p><b>Buch führen.</b> Der Tintenzähler zählte nach jedem Schritt die gesamte Tinte und rechnete sie auf die richtige Menge zurück. Die Summe stimmte dann, aber Tinte, die hinter einem Wischer erfunden worden war, wurde bezahlt, indem man sie überall sonst wegnahm, und landete so dort, wo sie nichts zu suchen hatte.</p>
+<p>Die Lehre daraus: Perfektes Wasser ist nicht das, was eine Hand von einer dünnen Wasserschicht auf einem Bildschirm erwartet. Das ursprüngliche Wasser fühlte sich richtig an. Also blieb das Wasser, wie es war, und stattdessen musste die Tinte repariert werden.</p>
+</details>
+
+<details class="ch" id="move" open><summary><h2>Wie Tinte sich bewegt</h2></summary>
+<p>Die Tinte lebt auf einem feineren Gitter als das Wasser: drei bis fünf Tintenpixel auf jede Wasserzelle, damit sie Details zeigen kann, die das Wasser nicht darstellen kann. In jedem Schritt muss die Tinte jedes Pixels mit dem Wasser um sie herum mitwandern.</p>
+<figure class="dg" data-dg="cells"><figcaption>Drei Tintenpixel pro Wasserzelle. Die ganze Zelle bewegt sich mit einer Geschwindigkeit, und die Tintenpixel darin folgen ihr.</figcaption></figure>
+<p>Dafür gibt es drei Wege, und Eddy hat alle drei nacheinander benutzt. Die Zeichnung zeigt sie an vier Pixeln mit Tinte auf einem Streifen aus zehn, auf dem sich das Wasser nach rechts ausbreitet: Jedes Pixel bewegt sich ein halbes Pixel weiter als das davor.</p>
+<figure class="dg" data-dg="move"><figcaption>Ein Schritt von vier Pixeln Tinte in Wasser, das sich ausbreitet. Kopierte Tinte erfindet Tinte dazu, geschobene behält die Menge, wird aber ungleichmäßig, getragene behält beides.</figcaption></figure>
+<p><b>Kopiert</b> ist der ursprüngliche Weg, übernommen aus der <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">Demo</a>. Jedes Pixel schaut entlang der Strömung dorthin zurück, wo sein Wasser herkam, und kopiert die Tinte, die es dort findet. Wo sich Wasser ausbreitet, wird dieselbe Tinte in mehr Pixel kopiert, und wo es zusammengedrückt wird, in weniger. Daher kam die Tinte aus dem Nichts.</p>
+<p><b>Geschoben</b> ist die erste Lösung. Jedes Pixel schickt seine Tinte nach vorn dorthin, wo sein Wasser hinfließt, und teilt sie unter den Pixeln auf, zwischen denen es landet. Jetzt kann Tinte sich nur noch bewegen; sie kann weder entstehen noch verloren gehen. Aber ein Pixel, das zwischen zwei anderen landet, wird auf beide aufgeteilt, und das hinterlässt eine Welligkeit, selbst wo die Tinte glatt sein sollte.</p>
+<p>In ruhigem Wasser wuchs diese Welligkeit zu einem feinen Gitter aus Würmern heran. Der Grund war eine Unstimmigkeit. Die Druckdurchläufe messen eine Stauchung über zwei Zellen hinweg, also rutscht eine Stauchung, die von Zelle zu Zelle hin und her kippt, durch sie hindurch. Die Tinte nahm ihre Geschwindigkeit als Mischung aus zwei benachbarten Zellen, also spürte sie genau dieses Kippen. Die Korrektur gibt der Tinte eine eigene Kopie der Strömung und bügelt diese kleinen Stauchungen mit ein paar schnellen Durchläufen aus; die größere Strömung bleibt, wie das Wasser sie hat. Die Würmer verschwanden. Feine Streifen blieben, und keine Einstellung kam ihnen bei: Sie kommen vom Aufteilen selbst.</p>
+<div class="cmp" data-dir="P" data-stills="8,15,25" data-crops="15,25" data-croplabel="Nahaufnahme">
+<script type="application/json">[
+{"id":"pushed-raw","label":"Geschoben","note":"Das Level Abflüsse, nichts angerührt. Geschobene Tinte: Würmer überall in der Fahne."},
+{"id":"pushed","label":"Geschoben, korrigiert","note":"Dasselbe mit der Korrektur. Die Würmer sind weg. In der Nahaufnahme bei 25 s läuft ein dünner Streifen mitten durch die Fahne nach oben, und der rechte Rand ist körnig."},
+{"id":"carried","label":"Getragen","note":"Getragene Tinte, ebenfalls mit der Korrektur. Bei 25 s sind Streifen und Körnung verschwunden."}
+]</script>
+</div>
+<p><b>Getragen</b> ist der Weg, der geblieben ist. Die Tinte bewegt sich über die Kanten zwischen den Pixeln: Jede Kante bekommt das Wasser, das durch sie fließt, und was ein Pixel verlässt, kommt bei seinem Nachbarn an. Nichts wird kopiert, also wird nichts erfunden; nichts wird aufgeteilt, also bleibt gleichmäßige Tinte gleichmäßig. Wo das Wasser zusammengedrückt wird, wird getragene Tinte dichter; wo es auseinandergezogen wird, verteilt sie sich dünner. Die Gesamtmenge ändert sich nie. Sie bewegt sich in zwei Durchläufen, einem seitwärts und einem auf und ab. Die erste Version hatte zwei Schwächen. Bei einem schnellen Wischer blieb sie hinter dem Wasser zurück, das bis zu 44 Pixel pro Schritt zurücklegt; und als sie so weit reichen durfte, überholten sich benachbarte Kanten gegenseitig, und Pixel gaben mehr Tinte ab, als sie hatten. Jede Kante exakt entlang der Strömung zurückzuverfolgen statt auf einer geraden Linie, behob beides.</p>
+<p>Getragene Tinte kostet mehr als kopierte und weniger als geschobene. Ein Schritt des ganzen Spiels dauerte auf einer Desktop-Grafikkarte 0,5 Millisekunden mit kopierter Tinte, 0,9 mit getragener und 1,3 mit geschobener. Für eine Demo, in der man mit der Tinte nur herumkritzelt, ist kopierte Tinte die richtige Wahl: Sie ist am billigsten, und niemand zählt nach. In einem Spiel, in dem die Tinte das Ziel ist, ist die Genauigkeit den Preis wert.</p>
+<p>Noch einmal die Wischer aus dem ersten Clip, diesmal mit gezählter Tinte auf dem Feld. Die Quelle gibt in allen drei Fällen laufend Tinte dazu, also steigt jeder Zähler; nur bei kopierter Tinte steigt er schneller, als die Quelle nachliefert.</p>
+<div class="cmp" data-dir="A2" data-stills="8.5,14.5,20">
+<script type="application/json">[
+{"id":"copied","label":"Kopiert","note":"Kopierte Tinte: 34 auf dem Feld bei 8,5 s, 65 bei 14,5 s. Fast die Hälfte davon haben die Wischer erfunden, und der Ring füllt sich damit."},
+{"id":"pushed","label":"Geschoben","note":"Geschobene Tinte, dieselben Wischer: 29 bei 8,5 s, 37 bei 14,5 s, also das, was die Quelle hineingegeben hat."},
+{"id":"carried","label":"Getragen","note":"Getragene Tinte, dieselben Wischer: bis auf einen Bruchteil dieselbe Zahl wie geschoben."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="smooth" open><summary><h2>Glätten</h2></summary>
+<p>Die erste getragene Tinte sah glatt aus. Später bekam die Darstellung ein Relief, das die Tinte beleuchtet, als wäre sie eine Oberfläche, und dünne Linien an ihren Rändern. Beides macht kleine Unterschiede in der Tinte sichtbar, und damit tauchten Quadrate, Stufen und Schraffuren auf, die schon die ganze Zeit da gewesen waren.</p>
+<p>Am schlimmsten war es im Wisch-Level Around, in dem die Tinte um eine große Scheibe herum muss. Das Gitter des Wassers kann keinen Kreis zeichnen. Für das Wasser ist die Scheibe eine Treppe aus Zellen.</p>
+<figure class="dg" data-dg="stair"><figcaption>Ein rundes Hindernis auf dem Gitter des Wassers. Der gestrichelte Kreis ist das, was der Spieler sieht; die gefüllten Zellen sind das, worum das Wasser herumfließt.</figcaption></figure>
+<p>Und innerhalb jeder Zelle bewegten sich alle Tintenpixel mit der einen Geschwindigkeit der Zelle. Wo die Strömung auf einer Seite schneller ist als auf der anderen, wie an jedem Rand, bekommt eine gerade Tintenlinie an jeder Zellkante eine Stufe.</p>
+<figure class="dg" data-dg="shear"><figcaption>Eine gerade Tintenlinie nach zwei Schritten in Wasser, das weiter oben schneller fließt. Links: Jede Zelle hat nur eine Geschwindigkeit, also zerfällt die Linie in zellgroße Stufen. Rechts: Die Geschwindigkeit ändert sich innerhalb jeder Zelle gleichmäßig, und die Linie ebenso.</figcaption></figure>
+<p>Vier Korrekturen, jede gefunden, indem gemessen wurde, was die vorige übrig ließ:</p>
+<ol>
+<li><b>Glatte Strömung.</b> Die Strömung ändert sich jetzt gleichmäßig über jede Zelle hinweg, wie in der rechten Hälfte der Zeichnung, und trotzdem bewegt jede Zelle genau so viel Wasser, wie das Wassergitter vorgibt.</li>
+<li><b>Tintenwände.</b> Die Tinte nahm den glatten Rand als Wand, das Wasser dagegen die Treppe. Tintenpixel zwischen beiden hatten keine Strömung, in ihnen blieben Punkte hängen, und Tinte staute sich in Quadraten am Rand. Jetzt sind die Wände der Tinte die Zellen des Wassers, und der glatte Rand wird nur gezeichnet.</li>
+<li><b>Zellmuster ausgleichen.</b> Die Tinte in zwei Durchläufen zu bewegen, einem seitwärts und einem auf und ab, hinterlässt einen winzigen Fehler, etwa ein Hundertstel pro Schritt, der sich in jeder Zelle wiederholt und sich zu einem Gitter aufbaut. Jetzt wird neben der Tinte eine Fläche aus vollkommen gleichmäßigem Wasser auf dieselbe Weise bewegt, und die Tinte wird um den Teil vom Fehler dieser Fläche korrigiert, der sich innerhalb einer Zelle wiederholt. Alles Größere, auch die echte Stauchung des Wassers, bleibt unberührt. Die Fläche fährt im Bild der Tinte selbst mit: Ein Grafikchip speichert vier Zahlen pro Pixel, drei enthalten die Tinten, die vierte die Fläche. Deshalb hat ein Feld höchstens drei Tinten.</li>
+<li><b>Wirbel mischen die Tinte.</b> In Wirbeln tauschen benachbarte Pixel ein wenig Tinte aus. Echte Tinte mischt sich in einem Wirbel immer weiter, bis hinunter zu Größen, die kein Gitter fassen kann, und dieser Austausch steht dafür. Er hilft Farben, sich zu mischen, füllt Wirbelzentren, die eine perfekte flache Simulation leer ließe, und lässt einen Wirbel glatt statt gerastert aussehen.</li>
+</ol>
+<figure class="dg" data-dg="even"><figcaption>Die dritte Korrektur, übertrieben dargestellt. Oben: ein Tintenfleck, dann derselbe Fleck einen Schritt später, eine Zelle nach rechts getragen von Wasser, das nach rechts hin gestaucht wird, mit einem kleinen Fehler, der sich in jeder Zelle wiederholt. Unten: Eine Fläche aus gleichmäßigem Wasser, auf dieselbe Weise bewegt, zeigt dasselbe Muster, und die damit korrigierte Tinte behält die Stauchung ohne das Muster.</figcaption></figure>
+<p>Dieselben Wischer in jeder Version auf dem Weg dorthin, bis zur dritten Korrektur. Die Nahaufnahmen zeigen das Tintenband, das gegen die Scheibe gedrückt wird.</p>
+<div class="cmp" data-dir="F" data-stills="8.5,14.5" data-crops="8.5,14.5" data-croplabel="Nahaufnahme">
+<script type="application/json">[
+{"id":"f24a8da","label":"Erste getragene Tinte","note":"Getragene Tinte, wie sie anfangs war, vor Relief und Linien. Sie wirkt weich, und die Stufen am Rand sind kaum zu sehen."},
+{"id":"ad76d31","label":"Relief und Linien","note":"Dieselbe Tinte mit der heutigen Beleuchtung. Jetzt zeigt das Band am Rand Quadrate und Kreuzschraffur."},
+{"id":"b9c54cf","label":"Glatte Strömung","note":"Die Quadrate sind weg. Am Rand bleiben feine Stufen."},
+{"id":"be3bb18","label":"Tintenwände","note":"Die Stufen am Rand sind schwächer."},
+{"id":"e323e92","label":"Zellmuster ausgeglichen","note":"Was vom Gitter übrig war, ist weg. So sieht die Tinte heute aus."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="swirls" open><summary><h2>Magische Wirbel</h2></summary>
+<p>Das Gitter des Wassers kann keinen Wirbel halten, der kleiner ist als ein paar Zellen, und seine Durchläufe verwischen die, die es halten kann. Ohne Hilfe sieht das Wasser deshalb seltsam gleichförmig aus, wie Sirup. Die Wirbelverstärkung findet die Stellen, an denen sich das Wasser dreht, und treibt die Drehung ein wenig weiter an; so ersetzt sie die Wirbel, die das Gitter verliert. Sie richtet sich nach dem Gitter, sodass ein feineres Gitter dieselben Wirbel bekommt, nur schärfer.</p>
+<p>Abgesehen von der heutigen Fassung ganz oben zeigt jeder Clip bisher das Wasser so, wie die Demo es gemacht hat, mit feiner Körnung an jedem Rand: Die Verstärkung facht auch winzige Wackler von einer Zelle zur nächsten an. Ein Schalter, mit dem die Verstärkung sie überspringt, war als Test gedacht, auf der Jagd nach einem Gittermuster in der Tinte. Eingeschaltet verschwand die feine Körnung, und das Wasser bildete größere Kringel und Wirbel, die schweben und sich drehen wie Rauch oder wie Farbe in Zeitlupe. Sie wurden zum Standard und heißen <b>Magisch</b>.</p>
+<div class="cmp" data-dir="M" data-stills="10,18,25">
+<script type="application/json">[
+{"id":"real","label":"Realistisch","note":"Das Wasser, wie die Demo es gemacht hat: eine gerade Fahne unter einer weichen, runden Kappe aus feiner Körnung."},
+{"id":"magic","label":"Magisch","note":"Dieselbe Quelle, wobei die Verstärkung die zellgroßen Wackler überspringt: Die Fahne zerfällt weiter unten in größere Kringel und breitet sich aus wie Rauch."}
+]</script>
+</div>
+<p>Magisches Wasser bricht eine Fahne früher auf, sodass ein schwaches Werkzeug weit weg von der Quelle gegen das Durcheinander verliert, und einige Levels wurden viel schwerer. Eine kleine, feste Zusatzstärke für jede Pumpe, jede Quelle und jeden Abfluss im magischen Wasser brachte sie ungefähr dorthin zurück, wo sie vorher waren.</p>
+</details>
+
+<details class="ch" id="swipes" open><summary><h2>Wischen</h2></summary>
+<p>Der Wischer der Demo gibt dem Wasser unter dem Finger Geschwindigkeit dazu. In einem Spiel ist das ein grobes Instrument: Die Tinte reißt in ausgefranste Bahnen und fliegt davon, kaum noch verbunden mit der Hand, die sie bewegt hat. Heute ist ein Wischer ein <b>Stab</b>: eine kleine Scheibe, die sich mit dem Finger bewegt, dieselbe Technik wie bei den beweglichen Formen in den Levels. Das Wasser muss um sie herumfließen, das Wasser in ihr wandert mit, und die Tinte wird beiseitegeschoben wie von einem Löffel. Beide Clips unten zeigen einen schnellen, kurzen Stoß nach oben durch die Tinte, dann ein langsames Rühren darin, in realistischem Wasser.</p>
+<div class="cmp" data-dir="B2" data-stills="6.4,7.5,11,15">
+<script type="application/json">[
+{"id":"classic","label":"Stoß","note":"Der Wischer der Demo. Der schnelle Stoß schleudert die Tinte hoch zu einem breiten Pilz mit zerrissenen Rändern; das Rühren wirft sie nach außen zu einem großen, ausgefransten Ring."},
+{"id":"stick","label":"Stab","note":"Der Stab, dieselben Fingerwege. Der Stoß macht einen kleineren, runderen Kringel, und beim Rühren dreht sich die Tinte nah an der Stelle weiter, wo der Finger entlangging."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="colours" open><summary><h2>Farben</h2></summary>
+<p>Leuchtende Farbe auf schwarzem Bildschirm ist schwieriger, als es aussieht. Die Lösung hat zwei Teile.</p>
+<p>Erstens enthält das Wasser keine Farben. Es enthält Mengen von drei Tinten, und die Farbe entsteht erst, wenn das Bild gezeichnet wird, durch Addieren von Licht. Wechselst du die Palette, ändert sich die Tinte, die schon im Wasser ist, mit, und die Leveltexte auch: Ein Rezept, das für Blau und Pink geschrieben ist, nennt dann die Farben, die du gewählt hast.</p>
+<p>Zweitens folgt jede Palette denselben Regeln. Jede Tinte bekommt dieselbe Farbstärke. Farben sind von Natur aus nicht gleich hell: Bei voller Stärke wirkt das Blau eines Bildschirms viel dunkler als sein Grün oder Gelb. Wer eine Farbe wählt, wählt keine Helligkeit, also wird jede Tinte so eingestellt, dass sie so hell wirkt wie die anderen, und keine Farbe übertönt den Rest. Dicke Tinte wird in ihrem Kern weißlich, und manche Farben werden früher weiß als andere, wodurch sie wieder heller wirken; sie bekommen deshalb etwas weniger. Weil die Regeln für jede Wahl gelten, kannst du dir deine eigenen drei Farben auf einem Farbkreis aussuchen oder eine von ein paar fertigen Paletten, und jede Wahl wirkt so ausgewogen wie die Standardfarben.</p>
+<div class="cmp" data-dir="K" data-stills="14">
+<script type="application/json">[
+{"id":"ember","label":"Glut","note":"Drei Quellen, drei Tinten, in fünf Paletten gezeichnet. Glut: Blau, Türkis und Orange."},
+{"id":"classic","label":"Klassisch","note":"Dieselbe Tinte in Klassisch: Blau, Pink und Gelb. Wo sich zwei Tinten treffen, addiert sich ihr Licht zu der Farbe dazwischen."},
+{"id":"citrus","label":"Zitrus","note":"Dieselbe Tinte in Zitrus: Limettengrün, Cyan und Orange."},
+{"id":"lagoon","label":"Lagune","note":"Dieselbe Tinte in Lagune: Blau, Türkis und Grün."},
+{"id":"neon","label":"Neon","note":"Dieselbe Tinte in Neon: Cyan, Pink und Gelb."}
+]</script>
+</div>
+</details>
+
+<details class="ch" id="fast" open><summary><h2>Schnell genug fürs Handy</h2></summary>
+<p>All das muss sechzigmal pro Sekunde auf einem Handy laufen. Um zu wissen, was wirklich Zeit kostet, mussten die Kosten auf dem Handy selbst aufgeschlüsselt werden. Kein Programm konnte das, also bekam das Lab seinen eigenen Profiler: ein Fenster, das jeden Teil eines Bildes einzeln misst, Runde für Runde. Handys fahren ihren Takt je nach Last und Hitze hoch und runter, also wärmt jede Runde den Chip zuerst mit einer festen Testzeichnung auf, und das Ergebnis zeigt neben den Teilen, wie schnell der Chip gerade lief.</p>
+<figure><img src="../media/perf/measure.jpg" alt="Das Messfenster auf einem Handy: eine Zeile pro Messung, jede ein Balken, aufgeteilt in die Teile eines Bildes" style="max-width:100%;border-radius:10px;border:1px solid var(--line)">
+<figcaption>Ein Samsung S24+ misst neun Einstellungen, von 2 bis 5 Tintenpixeln pro Wasserzelle. Jede Zeile ist eine Messung: ein Balken für ein Bild, aufgeteilt in seine Teile, die Millisekunden, die es gedauert hat (3,3 bis 5,5), und wie schnell der Chip lief. Die Tinte zu bewegen ist der größte Teil. Bei den billigsten Einstellungen ließ das Handy seinen Chip mit etwa 42 % Tempo laufen, deshalb schrumpfen ihre Zeiten weniger als ihre Arbeit.</figcaption></figure>
+<p>Aus 74 solchen Messungen über fünf Levels sagt eine einfache Summe auf eine Drittelmillisekunde genau voraus, was ein Bild kostet: ein fester Anteil plus ein Preis für das Wasser und für jede Million Pixel Tinte und Bildschirm.</p>
+<table>
+<tr><th>Teil</th><th>Kosten pro Bild</th></tr>
+<tr><td>Fester Anteil</td><td>0,83 ms</td></tr>
+<tr><td>Wasser, für ein Becken der üblichen Größe</td><td>0,33 ms</td></tr>
+<tr><td>Tinte, pro Million Pixel</td><td>5,1 ms</td></tr>
+<tr><td>Bildschirm, pro Million Pixel</td><td>0,16 ms</td></tr>
+</table>
+<p>Das Spiel rechnet einen Wasserschritt pro Bild, und den Großteil davon macht die Tinte aus. Dass die Tinte die Strömung jeder Kante einmal pro Schritt liest statt zwölfmal, senkte ihre Kosten auf dem Handy von etwa 7 auf etwa 4 Millisekunden.</p>
+<p>Wenn ein Handy nicht mitkommt, senkt Eddy die Qualität von selbst. Weniger Tintenpixel machen die Tinte nur unschärfer, ein gröberes Wassergitter dagegen lässt das Wasser schleimig aussehen und nimmt ihm seine Kräuselung, also darf das Wasser nur ein wenig gröber werden, in einem schmalen Bereich. Die Stufen wechseln sich zwischen beidem ab, sodass jede etwas weniger kostet als die vorige, ohne große Sprünge. Das Spiel merkt sich, wie viel Tinte das Handy schafft, und gibt jedem Level die Menge, die passt: Ein großes Feld bekommt weniger Pixel pro Zelle, und ein kleines verschenkt nicht, was das Handy leisten könnte. Erst wenn nichts Sinnvolles mehr übrig ist, halbiert es die Bildrate.</p>
+</details>
+
+<details class="ch" id="now" open><summary><h2>Wo es heute steht</h2></summary>
+<p>Eddy begann als Demo, deren Wasser sich richtig anfühlte und deren Tintenrechnung nicht aufging. Das Wasser zu reparieren sollte eine schnelle Sache werden. Daraus wurde etwas viel Größeres.</p>
+<figure><img src="../media/perf/inandout.jpg" alt="Cartoon-Meme: Ein Wissenschaftler an einem Portal sagt „Los geht's. Rein und raus. 20-Minuten-Abenteuer.“, danach sitzen beide Figuren erschöpft und ramponiert in ihrem Raumschiff" style="max-width:420px;width:100%;border-radius:10px;border:1px solid var(--line)">
+<figcaption>Nur eine schnelle Sache.</figcaption></figure>
+<p>Das Wasser zu reparieren machte es exakt, aber es fühlte sich nicht mehr richtig an. Also blieb das Wasser, und stattdessen wurde die Tinte neu gebaut: kopiert, dann geschoben, dann getragen. Jede Version legte die nächste Schicht von Problemen frei, und jede Korrektur wurde gefunden, indem die vorige vermessen wurde. Unterwegs wurde der Wischer zum Stab, die Farben wurden zu einem System, ein Testschalter wurde zu den magischen Wirbeln, und ein eigens dafür gebauter Profiler brachte alles auf ein Handy.</p>
+<figure><img src="../media/perf/maneuver.gif" alt="Film-Meme: ein schnelles Manöver, das Jahrzehnte kosten wird" style="max-width:100%;border-radius:10px;border:1px solid var(--line)"></figure>
+<p>Kurz gesagt: Wir haben das nicht gemacht, weil es leicht war, sondern weil wir dachten, es wäre leicht.</p>
+<p><a class="btn" href="../lab/">Lab spielen</a></p>
+</details>
+</main>
+<footer>Eddy, von Marius Klug. Geschrieben mit Claude, jedes Wort von Marius gelesen und bearbeitet. MIT-Lizenz. <a href="./">Startseite</a> · <a href="game.html">Das Spiel</a> · <a href="story.html">Die Geschichte</a></footer>
+<script src="../cmp.js"></script>
+<script src="../diagrams.js"></script>
+</body>
+</html>

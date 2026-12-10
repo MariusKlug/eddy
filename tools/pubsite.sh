@@ -9,10 +9,10 @@ git -C $W pull --ff-only
 C=$(grep "^const C = " $W/sw.js)   # release.sh names the cache after the Lab version; keep it
 cp site/*.html site/*.js site/style.css $W/
 sed -i "s/^const C = .*/$C/" $W/sw.js
-rm -rf $W/media; cp -r site/media $W/media
+rm -rf $W/media $W/de; cp -r site/media $W/media; cp -r site/de $W/de
 # the parked game used to live at the root; it moved to game/dev/ (pubdev.sh), and nobody installed the root as an app
 git -C $W rm -rq --ignore-unmatch manifest.webmanifest dev
-(cd $W && git add -A *.html *.js style.css media)
+(cd $W && git add -A *.html *.js style.css media de)
 git -C $W commit -m "Site: dev $(git rev-parse --short HEAD)"
 git -C $W push origin gh-pages
 git push origin dev

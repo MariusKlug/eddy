@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eddy: ein Puzzlespiel aus echter Flüssigkeit</title>
+<meta name="description" content="Eddy ist ein Puzzlespiel im Browser, gespielt in einer laufenden Strömungssimulation: Mit Wischern, Abflüssen und Pumpen lenkst du leuchtende Tinte in Ringe.">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Spiel</a><a href="engine.html">Engine</a><a href="story.html">Geschichte</a><a class="play" href="../lab/">Lab spielen</a><a class="lang" href="../" hreflang="en" lang="en">EN</a></nav>
+<main>
+<div class="hero">
+<div>
+<h1>Tinte, Wasser und ein Ring, der voll werden will.</h1>
+<p class="lede">Eddy ist ein Puzzlespiel, das in einer echten Strömungssimulation spielt. Leuchtende Tinte strömt in ein Becken voller Wasser. Du wischst durchs Wasser, setzt Abflüsse und Pumpen und lenkst die Tinte in Ringe. Nichts ist vorgegeben: Jeder Wirbel wird berechnet, sechzigmal pro Sekunde, auf dem Grafikchip deines Handys.</p>
+<p><a class="btn" href="../lab/">Eddy Lab spielen</a></p>
+<p class="mute">Läuft im Browser, auf Handy und Computer. Keine Installation, kein Konto. Auf Englisch und Deutsch.</p>
+</div>
+<video src="../media/A/head.mp4" poster="../media/A/head_t8.5.jpg" muted loop playsinline autoplay></video>
+</div>
+
+<h2>Was Eddy ist</h2>
+<p>Spielzeuge mit Flüssigkeit gibt es seit Jahren: Du ziehst einen Finger übers Display, Farbe wirbelt, es sieht wunderschön aus, und das war's. Eddy macht aus diesem Wasser ein Spiel: Es gibt etwas, auf das du hinarbeitest, einen Grund, so und nicht anders zu wirbeln, und Rätsel, die nur eine Flüssigkeit stellen kann.</p>
+<p>Das Lab ist die aktuelle Demo: verschiedene Arten, mit dem Wasser umzugehen, die Mechaniken, aus denen sich ein Level bauen lässt, und Tinten, die sich mischen. Es fragt die Spieler auch, was sie davon halten, und diese Rückmeldungen haben das meiste darin geprägt.</p>
+
+<h2>Wie es entstand</h2>
+<p>Eddy macht Marius Klug, ein Neurowissenschaftler ohne Vorkenntnisse in Strömungssimulation, zusammen mit Claude, der KI von Anthropic. Marius brachte die Idee, die Fragen, das Testen und den Geschmack mit; Claude schrieb den gesamten Code. Die beiden arbeiteten in einer Schleife: Marius bat um eine Funktion oder eine Erklärung, Claude baute oder erklärte sie, Marius testete und justierte sie auf seinem Handy und kam mit der nächsten Frage zurück, bis das Wasser so aussah, wie er es sich vorgestellt hatte.</p>
+
+<div class="doors">
+<a class="door" href="game.html"><b>Wie aus Flüssigkeit ein Spiel wird</b><span>Warum es so ein Spiel noch nicht gab, Ringe und Karten, Kraft als Budget und Levels, die eine KI entworfen hat.</span></a>
+<a class="door" href="engine.html"><b>Die Engine</b><span>Von einer Open-Source-Strömungsdemo zu Tinte, die nie entsteht oder verloren geht: die Probleme, die Lösungen und Clips jeder Version zum Vergleichen.</span></a>
+<a class="door" href="story.html"><b>Gemeinsam gemacht</b><span>Die Idee und der Geschmack eines Menschen, die Umsetzung durch eine KI, und wie diese Zusammenarbeit im Alltag aussah.</span></a>
+</div>
+
+<p class="mute">Eddy ist Open Source unter der MIT-Lizenz. Ausgangspunkt war Pavel Dobryakovs <a href="https://github.com/PavelDoGreat/WebGL-Fluid-Simulation">WebGL-Fluid-Simulation</a>. Quellcode: <a href="https://github.com/MariusKlug/eddy">github.com/MariusKlug/eddy</a>.</p>
+</main>
+<footer>Eddy, von Marius Klug. Geschrieben mit Claude, jedes Wort von Marius gelesen und bearbeitet. MIT-Lizenz.</footer>
+</body>
+</html>
