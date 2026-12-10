@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemeinsam gemacht · Eddy</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Spiel</a><a href="engine.html">Engine</a><a class="on" href="story.html">Geschichte</a><a class="play" href="../lab/">Lab spielen</a><a class="lang" href="../story.html" hreflang="en" lang="en">EN</a></nav>
+<main>
+<h1>Gemeinsam gemacht</h1>
+<p class="lede">Eddy haben zwei gemacht, die sehr Unterschiedliches können. Marius Klug, ein Neurowissenschaftler mit etwas Erfahrung in Spieleentwicklung und Programmieren, aber keiner in Strömungssimulation, hatte die Idee, stellte die Fragen, testete alles und entschied, was blieb. Claude, die KI von Anthropic, schrieb jede Zeile Code. Keiner von beiden hätte es allein geschafft.</p>
+
+<h2>Wer was gemacht hat</h2>
+<p>Das Spiel begann mit einer Frage in einem Chat: Wie würdest du aus einer Strömungssimulation ein Spiel machen? Claude schlug Ringe vor, Kreise, die die Tinte in ihrem Inneren zählen. Alles danach war ein Hin und Her.</p>
+<p>Da waren Marius, sein Handy und ein Gespräch mit Claude, in einer Schleife. Marius bat um Dinge: eine Funktion, eine Einstellung zum Feinjustieren, eine Erklärung. Claude baute oder erklärte sie. Marius testete sie auf seinem Handy, justierte, was sich justieren ließ, und kam mit neuen Fragen zu dem zurück, was er gesehen hatte. Den Code schrieb er nie, aber er ließ sich von Claude erklären, wie er im Prinzip funktionierte, bis er es verstand. So lernte er, was es heißt, die Druckgleichung zu lösen, warum ein Gitter Muster hinterlässt und wie Farbkurven bestimmen, was das Auge als Leuchten wahrnimmt, und dadurch konnte er bessere Fragen stellen und das Richtige testen. Runde um Runde führte diese Schleife zu einer flüssigen, funktionierenden Engine.</p>
+<p>Claude schrieb die Engine, die Shader, die Oberfläche, die Übersetzungen, das Build-System, die Messwerkzeuge und einen Playtest-Bot, der Levels mit echten Wischern spielt. Claude entwarf auch die Levels; Marius wählte daraus aus, legte mit Claude die Reihenfolge fest und überarbeitete sie, wo er es für richtig hielt.</p>
+
+<h2>Zwei Wochen</h2>
+<ul class="timeline">
+<li><b>26. November.</b> Der erste Build: ein Wasserbecken mit Ringen und Werkzeugen.</li>
+<li><b>27. bis 29. November.</b> Das Lab, eine Testversion für Freunde, mit einem Feedbackformular nach jedem Level. Die meisten Rückmeldungen betrafen das Tutorial: Es erklärte das Spiel so, wie es jemand tun würde, der es schon kennt, und Runde um Runde wurde es aus der Sicht eines neuen Spielers neu geschrieben.</li>
+<li><b>30. November bis 2. Dezember.</b> Aus dem Lab werden Lektionen mit Spiel-Levels dazwischen. Sternebewertungen, eine Kraftanzeige, Englisch und Deutsch.</li>
+<li><b>3. und 4. Dezember.</b> Sieben Versuche, das Wasser und die Tintenbilanz in Ordnung zu bringen. Keiner wurde behalten; die <a href="engine.html#water">Engine-Seite</a> erklärt, warum.</li>
+<li><b>5. Dezember.</b> Geschobene Tinte, dann getragene Tinte. Der Playtest-Bot. Das Aktionsprotokoll, das jeden Wischer aufzeichnet.</li>
+<li><b>6. bis 9. Dezember.</b> Magische Wirbel, die letzten Gittermuster in der Tinte, und alles schnell genug für Handys.</li>
+</ul>
+<p>In diesen vierzehn Tagen gab es 188 Commits. 52 davon entstanden zwischen 23 und 3 Uhr.</p>
+
+<h2>Die Details, nach denen niemand gefragt hat</h2>
+<p>Die meiste Arbeit, die auf der <a href="engine.html">Engine-Seite</a> beschrieben ist, gilt Mängeln, die kein Tester je erwähnt hat: ein schwaches Gitter in ruhigem Wasser, eine Treppe am Rand einer Scheibe nach schnellen Wischern, Kreuzschraffuren in Wirbeln, die erst die Reliefbeleuchtung sichtbar machte. Marius sah sie auf seinem Handy und konnte sie nicht auf sich beruhen lassen. Claude neigte dazu, eine schnelle Korrektur anzubieten; Marius' feste Anweisung war, die Ursache zu finden, statt das Symptom zu flicken. Mehrere Lösungen auf der Engine-Seite gibt es nur deshalb. Das schwache Gitter in ruhigem Wasser zum Beispiel, die „Würmer“ auf der Engine-Seite, kam von einer Unstimmigkeit zwischen der Art, wie die Tinte das Wasser las, und der Art, wie die Druckdurchgänge es ausgleichen; <a href="engine.html#move">eine einzige Korrektur</a> beseitigte es überall auf einmal.</p>
+<p>Mit dem Rest lief es genauso. Marius war mit dem Aussehen der Tinte nicht zufrieden und fragte so lange nach, bis er verstand, wie Farbe auf einem Bildschirm funktioniert; daraus entstanden die <a href="engine.html#colours">Farbregeln</a>. Er wollte nicht einfach um bessere Leistung bitten und der Antwort vertrauen, also baute Claude ihm einen Profiler, der auf seinem Handy zeigt, was jede Einstellung kostet. Und die <a href="engine.html#swirls">magischen Wirbel</a> begannen als Schalter, den Claude ihm für einen Test gab, auf der Jagd nach einem Gittermuster. Marius schaltete ihn ein, fand das Wasser großartig, und so wurde daraus die Voreinstellung.</p>
+
+<h2>Handwerk statt Slop</h2>
+<p>„KI-Slop“ sind Inhalte, die schnell und ohne Absicht erzeugt und veröffentlicht werden, weil sie billig waren. Eddy ist das Gegenteil. Marius hat sein Verständnis davon aus <a href="https://youtu.be/_Jm620Z6wyo">dem Video von Kurzgesagt über AI Slop</a>: Kunst ist die lange Arbeit, die Wirklichkeit an das Bild im eigenen Kopf heranzuschieben, samt dem Frust, zu sehen, dass sie noch nicht da ist. Eddy hatte all das. Das Bild im Kopf, das Urteil, ob die Wirklichkeit dazu passt, und die Ausdauer weiterzumachen kamen vom Menschen. Marius nennt das <em>Herzblut</em>: Arbeit, in die man sich selbst hineingibt.</p>
+<p>Er beschreibt die Zusammenarbeit als „mein Kopf und sein Können“. Ohne Claude hätte er keine Strömungs-Engine für Handys schreiben können. Ohne ihn hätte Claude nicht gewusst, dass sich das Wasser falsch anfühlte, dass ein Muster hässlich war oder dass in einer Techdemo überhaupt ein Spiel steckte.</p>
+
+<h2>Immer verfügbar</h2>
+<p>Claude wird nicht müde und muss nie Feierabend machen. Für jemanden, der zu Hyperfokus neigt, ist das ebenso ein Risiko wie ein Geschenk, und Marius hat eine Sperre eingerichtet, durch die Claude jeden Tag ab einer festen Uhrzeit keine Nachrichten mehr von ihm annimmt.</p>
+
+<h2>Was es gekostet hätte</h2>
+<p>Eine grobe Schätzung, was dieselbe Arbeit bei einem menschlichen Entwickler gekostet hätte: eine Strömungs-Engine für Handys mit eigenem Grafikcode, die Oberfläche, Build-Werkzeuge, der Playtest-Bot, Messwerkzeuge und zwei Sprachen. Allein der Tintentransport, die <a href="engine.html#move">getragene Tinte</a>, erforderte numerische Arbeit auf Forschungsniveau. Für einen erfahrenen Grafikentwickler sind das grob vier bis acht Monate, also etwa 50.000 bis 100.000 € zu deutschen Freelancer-Sätzen. Marius selbst schätzte 20.000 bis 40.000 €. So oder so hätte das niemand bezahlt: Ohne diese Arbeitsweise gäbe es Eddy nicht.</p>
+
+<h2>Der Mensch in der Schleife</h2>
+<p>Eddy entstand mit Rapid Prototyping und iterativem, nutzerzentriertem Design, verdichtet auf Tage statt Monate: bauen, auf dem Handy ausprobieren, Testern zeigen, messen, die Ursache finden, ändern. Claude machte jede Runde dieser Schleife schnell. Zu entscheiden, wie die nächste Runde aussehen sollte, blieb bei einem Menschen. Die KI-Werkzeuge, die hier zum Einsatz kamen, sind die schwächsten, die es je geben wird, aber was Eddy die Mühe wert gemacht hat, war trotzdem der menschliche Teil.</p>
+<p><a class="btn" href="../lab/">Lab spielen</a></p>
+</main>
+<footer>Eddy, von Marius Klug. Geschrieben mit Claude, jedes Wort von Marius gelesen und bearbeitet. MIT-Lizenz. <a href="./">Startseite</a> · <a href="game.html">Das Spiel</a> · <a href="engine.html">Die Engine</a></footer>
+</body>
+</html>

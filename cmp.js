@@ -1,13 +1,16 @@
 // Comparison widget: <div class="cmp" data-dir="around" data-stills="4,8,13" data-crops="8,13"> with a <script type="application/json"> list of {id, label, note}.
 // Files as tools/rec.py names them: media/<dir>/<id>.mp4, <id>_t<t>.jpg, <id>_rim_t<t>.png. Switching keeps the playback time, so every variant is seen at the same moment.
+const media = new URL('media/', document.currentScript.src).href;   // relative to this script, so de/ pages find it too
+const de = document.documentElement.lang === 'de';
 for (const box of document.querySelectorAll('.cmp')) {
-  const dir = 'media/' + box.dataset.dir + '/';
+  const dir = media + box.dataset.dir + '/';
   const vars = JSON.parse(box.querySelector('script').textContent);
   if (!vars.length) continue;
   const stills = (box.dataset.stills || '').split(',').filter(Boolean);
   const crops = (box.dataset.crops || '').split(',').filter(Boolean), zl = box.dataset.croplabel || 'rim';
   // data-t0: label stills by the time since an event instead of since the level start
-  const t0 = +box.dataset.t0 || 0, tl = t => t0 ? (t < t0 ? `${+(t0 - t).toFixed(1)} s before` : `${+(t - t0).toFixed(1)} s after`) : t + ' s';
+  const t0 = +box.dataset.t0 || 0, n = x => (+x.toFixed(1)).toLocaleString(de ? 'de' : 'en');
+  const tl = t => t0 ? (t < t0 ? (de ? `${n(t0 - t)} s davor` : `${n(t0 - t)} s before`) : (de ? `${n(t - t0)} s danach` : `${n(t - t0)} s after`)) : n(+t) + ' s';
   box.insertAdjacentHTML('beforeend', `<div class="stage"><video muted loop playsinline preload="none"></video><div class="side"><div class="vars"></div><div class="vnote"></div></div></div><div class="grid"></div>`);
   const video = box.querySelector('video'), bar = box.querySelector('.vars'), note = box.querySelector('.vnote'), grid = box.querySelector('.grid');
   // A page has up to 9 of these: load a video only once its box comes into view (closed <details> never do), play only while visible.

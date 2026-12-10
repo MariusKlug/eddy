@@ -4,7 +4,16 @@ const INK = '#ffad1a', CELL = 'rgba(190,225,255,.42)', PIX = 'rgba(190,225,255,.
 const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" role="img" style="max-width:${w}px"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" fill="${ARR}"/></marker></defs>${body}</svg>`;
 const line = (x1, y1, x2, y2, c, w = 1, extra = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
 const arrow = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1) < 2 ? `<circle cx="${x1}" cy="${y1}" r="1.6" fill="${ARR}"/>` : line(x1, y1, x2, y2, ARR, 1.6, 'marker-end="url(#ah)"');
-const text = (x, y, s, a = 'start', c = TX, sz = 12) => `<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" text-anchor="${a}" font-family="Outfit,system-ui,sans-serif">${s}</text>`;
+const DE = document.documentElement.lang === 'de' && {
+  'one water cell: one speed (arrow)': 'Wasserzelle: ein Tempo (Pfeil)', 'one ink pixel': 'Tintenpixel',
+  'Before': 'Vorher', 'the water spreads': 'Wasser dehnt sich', 'ink': 'Tinte',
+  'Copied': 'Kopiert', 'Pushed': 'Geschoben', 'Carried': 'Getragen',
+  'ink made up': 'Tinte erfunden', 'kept, but uneven': 'erhalten, ungleich', 'kept and even': 'erhalten, gleichmäßig',
+  'One speed per cell': 'Ein Tempo pro Zelle', 'Speed varies across the cell': 'Tempo ändert sich in der Zelle',
+  'One step, without the fix': 'Ein Schritt, ohne Korrektur', 'Even water, same step': 'Nur Wasser, gleicher Schritt', 'One step, with the fix': 'Ein Schritt, mit Korrektur',
+};
+const tr = s => DE && DE[s] || s;
+const text = (x, y, s, a = 'start', c = TX, sz = 12) => `<text x="${x}" y="${y}" fill="${c}" font-size="${sz}" text-anchor="${a}" font-family="Outfit,system-ui,sans-serif">${tr(s)}</text>`;
 // a pixel grid: nx × ny pixels of size s at (x, y), cells of k pixels, fill(i, j) gives ink 0..1 (j = 0 at the bottom)
 const grid = (x, y, nx, ny, s, k, fill, col = INK) => {
   let b = '';
@@ -37,18 +46,18 @@ const D = {
     const copy = before.map((_, i) => at(Fi(i + .5)));
     const push = Array(n).fill(0); before.forEach((a, i) => { const y = F(i + .5) - .5, j = Math.floor(y), f = y - j; if (a) { push[j] += a * (1 - f); push[j + 1] += a * f; } });
     const carry = before.map((_, i) => mass(Fi(i + 1)) - mass(Fi(i)));
-    const L = 120, rh = 58, top = 14, sum = a => a.reduce((p, q) => p + q, 0).toFixed(1);
+    const L = 120, rh = 58, top = 14, sum = a => tr('ink') + ' ' + a.reduce((p, q) => p + q, 0).toFixed(1).replace('.', DE ? ',' : '.');
     const strip = (y, a) => {
       let b = '';
       a.forEach((q, i) => { if (q > .005) b += `<rect x="${L + i * s + 2}" y="${y + s - s * q}" width="${s - 4}" height="${s * q}" rx="2" fill="${INK}"/>`; });
       return b + line(L, y + s, L + n * s, y + s, CELL, 1.5) + Array.from({ length: n + 1 }, (_, i) => line(L + i * s, y + s - 4, L + i * s, y + s + 4, CELL)).join('');
     };
-    let b = text(0, top + 18, 'Before', 'start', '#dfe8ff') + strip(top, before) + text(L + n * s + 12, top + 18, 'ink 4.0', 'start', '#dfe8ff');
+    let b = text(0, top + 18, 'Before', 'start', '#dfe8ff') + strip(top, before) + text(L + n * s + 12, top + 18, sum(before), 'start', '#dfe8ff');
     for (let i = 0; i < n; i++) b += arrow(L + (i + .5) * s - v(i + .5) * s * .15, top + s + 16, L + (i + .5) * s + v(i + .5) * s * .15, top + s + 16);
     b += text(0, top + s + 20, 'the water spreads');
     [['Copied', copy, 'ink made up'], ['Pushed', push, 'kept, but uneven'], ['Carried', carry, 'kept and even']].forEach(([lab, a, note], r) => {
       const y = top + 68 + r * rh;
-      b += text(0, y + 18, lab, 'start', '#dfe8ff') + strip(y, a) + text(L + n * s + 12, y + 12, 'ink ' + sum(a), 'start', '#dfe8ff') + text(L + n * s + 12, y + 27, note);
+      b += text(0, y + 18, lab, 'start', '#dfe8ff') + strip(y, a) + text(L + n * s + 12, y + 12, sum(a), 'start', '#dfe8ff') + text(L + n * s + 12, y + 27, note);
     });
     return svg(L + n * s + 140, top + 68 + 3 * rh - 20, b);
   },
