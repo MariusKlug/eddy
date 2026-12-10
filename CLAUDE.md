@@ -68,6 +68,7 @@ Files that no page uses yet (like the meme next to the live Lab) go in a separat
 ## Rules (from Marius)
 
 - **Push to GitHub only when Marius says "push".**
+- **Publish the website (`tools/pubsite.sh`) only when Marius says so for the website specifically** (10 Dec): a "push" or a Lab release does not include it.
 - **Test-only code is marked `/*TEST*/ … /*/TEST*/` in `v4.js`.** `build4.py` cuts it out of both `deploy.html` files; `ink_test.html` keeps it for the bot and the test scripts. Mark new test-only code the same way.
 - **Every new UI string needs German in `src/ctrl/de.js`**, except in the developer tools (tuning hub and windows, curve panel, test box), which stay English (Marius, 6 Dec: German there is awkward, only players need it). Their containers carry `translate="no"`, which `i18n.js` skips; give any new dev-tool container the same.
   - Append before the first `\n});`, and make sure the previous entry ends with a comma.
