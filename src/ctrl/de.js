@@ -239,7 +239,8 @@ Object.assign(DE, {
 "Speed test": "Geschwindigkeitstest",
 "Half a second while a level loads, under its start card": "Eine halbe Sekunde, während ein Level lädt, unter seiner Startkarte",
 "While a level loads, Eddy can test for half a second how fast your phone runs the water, under the level's start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.": "Während ein Level lädt, kann Eddy eine halbe Sekunde lang testen, wie schnell dein Handy das Wasser berechnet, unter der Startkarte des Levels. Das hilft Marius, das Spiel auf jedem Handy flüssig laufen zu lassen. Gemessen wird nur das Handy, nichts über dich.</p><p>Du kannst das jederzeit in den Einstellungen ändern. Die Feedback-Seite zeigt alles, was gesendet würde, und du kannst Teile davon abwählen.",
-"Yes, test": "Ja, testen", "No, thanks": "Nein, danke"
+"Yes, test": "Ja, testen", "No, thanks": "Nein, danke",
+"More about Eddy and how it is made": "Mehr über Eddy und wie es entsteht"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
