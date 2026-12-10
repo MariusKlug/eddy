@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making fluid a game · Eddy</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* the power meter demo: the game's star bar and power hook, from src/head.html */
+.pdemo{--ok:159,230,168;--mid:255,192,112;--hi:255,138,138;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1em;display:grid;gap:.8em}
+.pdemo .row{display:flex;gap:.8em;align-items:center;flex-wrap:wrap;font-size:.92rem;color:var(--mute)}
+.pdemo .row b{color:var(--tx);font-variant-numeric:tabular-nums}
+.pdemo input{flex:1;min-width:140px;accent-color:var(--gold)}
+.pdemo button{font:500 .9rem Outfit,sans-serif;color:var(--tx);background:rgba(150,185,255,.08);border:1px solid var(--line);border-radius:999px;padding:.35em 1em;cursor:pointer}
+.pdemo .ringbar{flex:1;min-width:100px;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.pdemo .ringbar i{display:block;height:100%;width:0;background:rgba(120,170,255,.75)}
+.pdemo .hud{height:80px;border-radius:10px;background:radial-gradient(ellipse at 50% 120%,rgba(60,110,255,.18),transparent 60%),#000;display:flex;align-items:center;justify-content:center}
+.pw{position:relative;display:flex;align-items:center;margin-top:12px}
+.pw .num{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);font:600 15px Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pw .num i{font-style:normal;font-weight:500;opacity:.5}
+.pw .ok{color:rgb(var(--ok))}.pw .mid{color:rgb(var(--mid))}.pw .hi{color:rgb(var(--hi))}.pw .wait{color:var(--mute)}
+.strip{position:relative;display:block;width:128px;height:28px;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.42);background:linear-gradient(to right,rgba(159,230,168,.075) var(--b1),rgba(255,192,112,.075) var(--b1) var(--b2),rgba(255,138,138,.075) var(--b2))}
+.strip i{position:absolute;top:0;bottom:0;font-style:normal}
+.strip .fill{left:0;transition:width .25s}
+.strip .fill.ok{background:linear-gradient(to right,rgba(var(--ok),.10),rgba(var(--ok),.38))}
+.strip .fill.mid{background:linear-gradient(to right,rgba(var(--mid),.10),rgba(var(--mid),.38))}
+.strip .fill.hi{background:linear-gradient(to right,rgba(var(--hi),.10),rgba(var(--hi),.38))}
+.strip .band{display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:rgba(255,215,122,.38)}
+.strip .band+.band{border-left:1px solid rgba(255,255,255,.10)}
+.strip .band.on{color:var(--gold);text-shadow:0 0 8px rgba(255,215,122,.6)}
+.hook{position:absolute;top:-12px;bottom:-3px;width:0;transition:left .25s}
+.hook::before{content:'';position:absolute;left:-8px;top:0;border:8px solid transparent;border-bottom:0;border-top:10px solid currentColor}
+.hook::after{content:'';position:absolute;left:-1.25px;top:9px;bottom:0;width:2.5px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px rgba(4,6,16,.55),0 0 8px currentColor}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a class="on" href="game.html">Game</a><a href="engine.html">Engine</a><a href="story.html">Story</a><a class="play" href="lab/">Play the Lab</a></nav>
+<main>
+<h1>Making fluid a game</h1>
+<p class="lede">A fluid simulation is a wonderful toy and a terrible game. It never does the same thing twice, it has no goal, and anything you touch spreads everywhere. Eddy is an attempt to keep all of that and still give the player something to win.</p>
+
+<h2>The missing genre</h2>
+<p>There are many fluid toys. Drag a finger across one and colour blooms and curls; Pavel Dobryakov's WebGL demo, which Eddy grew out of, is one of the most beautiful. There are also games with water in them: pipes to route, particles that fall and pool. What Marius could not find was a game where the <em>swirling itself</em> is the puzzle: where you have to understand how an eddy forms behind an obstacle, how a drain pulls a plume sideways, how two jets merge into one and feed only one ring.</p>
+<p>There are good reasons it was missing.</p>
+<ul>
+<li><b>It is chaotic.</b> The same swipe a millimetre to the left gives a different result. A level designer cannot script what happens, and a player cannot repeat a solution exactly.</li>
+<li><b>It is expensive.</b> A believable fluid with fine ink needs about a million pixels updated sixty times a second. On a phone that was out of reach until recently, and even now it is most of what Eddy's engine work was about.</li>
+<li><b>It has no natural goal.</b> "Make it pretty" is not a puzzle. A goal has to tolerate chaos, so that a good plan wins most of the time and a lucky splash does not.</li>
+<li><b>It leaks.</b> Most real-time fluid demos quietly create and destroy colour. In a toy nobody notices. In a game where the ink is the score, it is cheating in both directions. The <a href="engine.html">engine page</a> is mostly about fixing this.</li>
+</ul>
+
+<h2>Rings</h2>
+<p>The game started with one question in a chat with Claude: how would you make this a game? Claude's answer was the ring. A ring is a circle in the tank that counts the ink inside it. Fill it and the level is solved.</p>
+<p>What makes rings work is that they ask for a <em>steady supply</em>, not a moment. A ring fills by at most about 13% per second, so it needs ink for around eight seconds in a row, and it leaks 3% per second when the ink stops coming. Very thin traces do not count at all. A splash that sweeps through and is gone fills nothing; a flow that you have actually built, that keeps delivering, fills it. That one rule turns a chaotic system into something you can plan for: you are not aiming a single shot, you are shaping a current.</p>
+<p>The ring also eats the ink it counts, so it never clogs, and some rings pull water toward themselves, which makes a weak flow easier to finish.</p>
+<p>The ring itself can ask for more:</p>
+<ul>
+<li><b>Recipes.</b> A ring may want a mix, for example two parts <span class="ink-b">blue</span> to one part <span class="ink-gr">green</span>. It shows whether it needs more of one or less of the other.</li>
+<li><b>Linked rings</b> only count while all of them are filling together, so one flow has to be split and balanced.</li>
+</ul>
+<div class="shots">
+<figure><img src="media/G/ring_plain.jpg" alt="A plain ring half full of green ink above a round obstacle"><figcaption>A plain ring, filling.</figcaption></figure>
+<figure><img src="media/G/ring_mix.jpg" alt="A ring fed by a blue and a green plume, labelled in range"><figcaption>A recipe ring: the mix of both colours is in range.</figcaption></figure>
+<figure><img src="media/G/ring_linked.jpg" alt="Two rings on either side of a wall, joined by a thread, both filling"><figcaption>Linked rings, joined by a thread, filling together.</figcaption></figure>
+</div>
+
+<h2>Swipes and tools</h2>
+<p><b>Swipe levels</b> give you only your finger. You stir the water and the score is how many swipes you needed. A swipe is a <em>stick</em>: a small disc that moves through the water with your finger, so the water has to flow around it and leaves a wake behind it, as it would behind a spoon. That makes stirring something you can get good at. The <a href="engine.html#swipes">engine page</a> shows how it compares with the demo's original swipe.</p>
+<p><b>Tool levels</b> give you drains and pumps to place.</p>
+<ul>
+<li>A <b>drain</b> pulls water toward itself and swallows it, ink included. It is the gentlest tool and the hardest to read: it bends a whole plume from far away. You set its strength by dragging a ring around it.</li>
+<li>A <b>pump</b> takes water in on one side and pushes it out the other. You aim it and set its strength by dragging its dot.</li>
+</ul>
+<figure><img class="shot" src="media/G/tools.jpg" alt="A phone screenshot: a blue and a green plume, each pushed by a pump, spiralling into a drain in the middle" style="max-width:340px"><figcaption>Two pumps and a drain at work: the pumps push each colour along, the drain in the middle pulls both toward itself.</figcaption></figure>
+
+<h3>Power as a budget</h3>
+<p>Without a cost, the answer to every tool level is "everything at full strength". So tools cost power: each tool counts its strength, and one tool at full strength is 100. A level's par is a power budget, and stars compare your score with it: three stars within par, two up to one and a half times par, one for solving it at all.</p>
+<p>The budget is what makes tools a puzzle. With limited power you have to think about where to spend it: start a flow with a strong drain, then turn it down once the current carries itself; move your power from one part of the level to the next as you work through it. The score is the <b>average power while the ring is filling</b>, so how you spend over time counts, not only where.</p>
+<figure class="pdemo" id="pdemo">
+<div class="row">Power now <b id="pwv">100</b><input id="pw" type="range" min="0" max="100" step="1" value="100" aria-label="Power now"></div>
+<div class="row"><button id="play" type="button">Play</button><button id="reset" type="button">Restart</button><span class="ringbar" aria-label="Ring fill"><i id="ringf"></i></span></div>
+<div class="row" id="state"></div>
+<div class="hud" id="hud"></div>
+<figcaption>A level with par 50. Press Play and move the slider. The ring starts filling after 3 s, faster the more power you use. The number is your score, the average power while the ring fills; the hook is your power right now, in the colour of the stars it would earn if you kept it.</figcaption>
+</figure>
+<p>A budget that runs out, like a fixed number of swipes, would be the other obvious choice. It would also end the tinkering: once spent, there is nothing left to try. An average lets you experiment as long as you like and still rewards the efficient plan. Swipe levels still count swipes, so every swipe spent trying something out lowers the score. That is a similar drawback; for now it stays.</p>
+
+<h2>The map</h2>
+<p>The ring is the goal; the map decides how hard it is to reach. Obstacles that the water has to flow around, shapes that move or spin, currents, thick water that the ink crawls through, boxes that turn blue ink green as it passes through, sources that change colour every few seconds, gates to open and close in time with them, portals that take in water in one chamber and let it out in another, and rings hidden in fog that only clears once ink has touched a lamp somewhere else on the map.</p>
+<div class="shots">
+<figure><img src="media/G/map_spin.jpg" alt="A plume of ink under a long spinning bar"><figcaption>A spinning bar.</figcaption></figure>
+<figure><img src="media/G/map_thick.jpg" alt="Blue ink spreading below a streaked patch of thick water"><figcaption>Thick water.</figcaption></figure>
+<figure><img src="media/G/map_paint.jpg" alt="Blue ink turning green inside a box on its way to a ring"><figcaption>A box that changes the ink's colour.</figcaption></figure>
+<figure><img src="media/G/map_gates.jpg" alt="Two chambers with rings, a gate open on the right, blue and orange ink"><figcaption>Gates, and a source that changes colour.</figcaption></figure>
+</div>
+<p>Each of these is something to understand and work with, and together they turn a level into a structured exploration. Some steps cannot be solved before others: the lamp has to be lit before its ring counts anything, the right mix has to exist before a portal can carry it to the ring that wants it. A level becomes a sequence of small discoveries, each one opening the next.</p>
+<figure><img class="shot" src="media/G/map_finale.jpg" alt="A large map with three pumps, two sources, gates, filters, a fogged chamber and a portal" style="max-width:460px"><figcaption>The finale puts most of them on one large map.</figcaption></figure>
+
+<h2>Iterative design</h2>
+<p>The Lab has been a test from its first day. Every version asks questions: a rating and a comment after each level, a short survey at the end. Players can also send an <b>action log</b> of their play: every swipe as a path, every change of tools, in level time. With it, an attempt can be replayed exactly as it was played, with real drags at the player's own pace, to see what they saw.</p>
+<p>Most of the game's rules exist because a tester got stuck, got bored, or did something nobody had expected. The power meter was rebuilt several times until it showed one number, the score, and a marker for the power right now. Levels were reordered, cut and moved, and rings were moved to where a fair solution could reach them.</p>
+
+<h2>Levels designed by an AI</h2>
+<p>Every level in the Lab was first designed by Claude. Marius chose with Claude which ones to keep and in what order, gave feedback, and reworked some of them; others are exactly as Claude made them.</p>
+<p>Claude also wrote a bot that plays them on a PC, with real swipes and real tool placement, much faster than a person can. It searches over random plans and keeps the best. So far it plays worse than Marius, because it misses narrow solutions. Several levels that it never solved in hundreds of runs were solved by Marius by hand, among them the last and largest. A level the bot cannot solve does not mean the level is too hard; it means the bot is not good enough yet, and judging difficulty still needs people.</p>
+<p>The aim is a loop: Claude designs levels, larger ones too, from a design philosophy Marius teaches it, tests them with a bot that plays well enough to judge them, and refines them before a person ever sees them. Making that loop work is part of designing the game.</p>
+
+<h2>Two kinds of game</h2>
+<p>Tools, power and the map make Eddy a tinkering game: place, watch, adjust, solve. That is one way to make fluid a game. Another would keep the puzzles easy and put the fun first: swiping, thick honey to stir, swirls that look beautiful, with the goals on the side. Both are possible with the same water. Which one Eddy becomes is still being found out.</p>
+<p><a class="btn" href="lab/">Play the Lab</a></p>
+</main>
+<footer>Eddy, by Marius Klug. Written with Claude, every word read and edited by Marius. MIT License. <a href="./">Home</a> · <a href="engine.html">The engine</a> · <a href="story.html">The story</a></footer>
+<script>
+// A mock of the level clock and ring, to show the meter; the real ring rules are above.
+(() => {
+  const P = 50, P2 = 75, MAX = 100, T0 = 3, RATE = .12;   // RATE: ring fill per second at power 100
+  const zone = v => v <= P ? 0 : v <= P2 ? 1 : 2, Z = ['ok', 'mid', 'hi'], X = q => Math.min(100, q / MAX * 100);
+  const $ = id => document.getElementById(id), pw = $('pw'), play = $('play');
+  let t = 0, fill = 0, sumW = 0, sumN = 0, raf = 0, last = 0;
+  const strip = v => {
+    const z = v === null ? -1 : zone(v);
+    let h = `<span class="strip" style="--b1:${X(P)}%;--b2:${X(P2)}%">`;
+    if (v) h += `<i class="fill ${Z[z]}" style="width:${X(v)}%"></i>`;
+    [[0, X(P), '★★★'], [X(P), X(P2), '★★'], [X(P2), 100, '★']].forEach(([a, b, s], i) => h += `<i class="band${i === z ? ' on' : ''}" style="left:${a}%;width:${b - a}%">${s}</i>`);
+    return h + '</span>';
+  };
+  const draw = () => {
+    const now = +pw.value, sc = sumN > .1 ? Math.round(sumW / sumN) : null;
+    $('pwv').textContent = now;
+    $('ringf').style.width = fill * 100 + '%';
+    $('state').innerHTML = `<span>${t.toFixed(1)} s · ring <b>${Math.round(fill * 100)}%</b> · ${t < T0 ? 'no ink in the ring yet' : fill < 1 ? 'ring filling' : 'ring full: final score'}</span>`;
+    $('hud').innerHTML = `<span class="pw"><b class="num ${sc === null ? 'wait' : Z[zone(sc)]}">${sc ?? '–'}<i>/${P}</i></b><span style="position:relative;display:block">${strip(sc)}<i class="hook ${Z[zone(now)]}" style="left:${X(now)}%"></i></span></span>`;
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; play.textContent = 'Play'; };
+  const go = n => {
+    const dt = Math.min(.1, (n - last) / 1000), now = +pw.value; last = n; t += dt;
+    if (t > T0 && fill < 1 && now > 0) { fill = Math.min(1, fill + RATE * now / 100 * dt); sumW += now * dt; sumN += dt; }
+    draw();
+    if (fill >= 1) stop(); else raf = requestAnimationFrame(go);
+  };
+  const reset = () => { stop(); t = fill = sumW = sumN = 0; draw(); };
+  play.onclick = () => { if (raf) return stop(); if (fill >= 1) reset(); play.textContent = 'Pause'; last = performance.now(); raf = requestAnimationFrame(go); };
+  $('reset').onclick = reset;
+  pw.oninput = draw;
+  draw();
+})();
+</script>
+</body>
+</html>

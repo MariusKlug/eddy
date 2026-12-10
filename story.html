@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Made together · Eddy</title>
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a class="brand" href="./">Eddy</a><a href="game.html">Game</a><a href="engine.html">Engine</a><a class="on" href="story.html">Story</a><a class="play" href="lab/">Play the Lab</a></nav>
+<main>
+<h1>Made together</h1>
+<p class="lede">Eddy was made by two parties with very different skills. Marius Klug, a neuroscientist with some background in game development and coding but none in fluid simulation, had the idea, asked the questions, tested everything and decided what stayed. Claude, Anthropic's AI, wrote every line of code. Neither could have made it alone.</p>
+
+<h2>Who did what</h2>
+<p>The game began with a question in a chat: how would you make a fluid simulation a game? Claude suggested rings, circles that count the ink inside them. Everything after that was back and forth.</p>
+<p>It was Marius, his phone, and a conversation with Claude, in a loop. Marius asked for things: a feature, a setting to tune, an explanation. Claude built or explained them. Marius tested them on his phone, tuned what could be tuned, and came back with new questions about what he had seen. He never wrote the code, but he asked Claude to explain how it worked, conceptually, until he understood it. That is how he learned what a pressure solve is, why a grid leaves patterns, and how colour curves shape what the eye reads as glow, and it let him ask better questions and test the right things. Turn by turn, that loop led to a smooth, working engine.</p>
+<p>Claude wrote the engine, the shaders, the interface, the translations, the build, the measuring tools and a playtest bot that plays levels with real swipes. It also designed the levels, which Marius chose from, ordered with Claude and reworked where he saw fit.</p>
+
+<h2>Two weeks</h2>
+<ul class="timeline">
+<li><b>26 November.</b> The first build: a fluid tank with rings and tools.</li>
+<li><b>27 to 29 November.</b> The Lab, a test version for friends, with a feedback form after every level. Most of the feedback was about the tutorial: it explained the game the way someone who already knew it would, and round after round it was rewritten from the view of a new player.</li>
+<li><b>30 November to 2 December.</b> The Lab becomes lessons with play levels in between. Star ratings, a power meter, English and German.</li>
+<li><b>3 and 4 December.</b> Seven attempts to fix the water and the ink count. None was kept; the <a href="engine.html#water">engine page</a> says why.</li>
+<li><b>5 December.</b> Pushed ink, then carried ink. The playtest bot. The action log that records every swipe.</li>
+<li><b>6 to 9 December.</b> Magical swirls, the last grid patterns in the ink, and making all of it fast enough for phones.</li>
+</ul>
+<p>In those fourteen days there were 188 commits. 52 of them were made between 11 p.m. and 3 a.m.</p>
+
+<h2>The details nobody asked for</h2>
+<p>Most of the engine work on the <a href="engine.html">engine page</a> is about flaws that no tester ever mentioned: a faint grid in calm water, a staircase along a disc's rim after fast swipes, crosshatching in swirls that the relief lighting made visible. Marius saw them on his phone and would not let them go. Claude's tendency was to offer a quick correction; Marius's standing instruction was to find the cause instead of patching the symptom. Several fixes on the engine page exist only because of that. The faint grid in calm water, for example, the "worms" on the engine page, came from a mismatch between how the ink read the water and how the pressure passes even it out; <a href="engine.html#move">one fix</a> removed it everywhere at once.</p>
+<p>The rest went the same way. Marius was not happy with how the ink looked and kept asking until he understood how colour on a screen works; the <a href="engine.html#colours">colour rules</a> came out of that. He did not want to just ask for better performance and trust the answer, so Claude built him a profiler that shows on his phone what each setting costs. And the <a href="engine.html#swirls">Magical swirls</a> began as a switch Claude gave him for a test while chasing a grid pattern. Marius turned it on, found the water amazing, and it became the default.</p>
+
+<h2>Craft, not slop</h2>
+<p>"AI slop" is content generated quickly, without intent, and published because it was cheap. Eddy is the opposite case. Marius took his reading of it from <a href="https://youtu.be/_Jm620Z6wyo">Kurzgesagt's video on AI slop</a>: art is the long work of pushing reality toward the picture in your head, including the frustration of seeing that it is not there yet. Eddy had all of that. The picture in the head, the judgment of whether reality matches it, and the persistence to keep going were human. Marius calls it <em>Herzblut</em>, the German word for work you pour yourself into.</p>
+<p>He describes the collaboration as "my mind and its skill". Without Claude he could not have written a fluid engine for phones. Without him, Claude would not have known that the water felt wrong, that a pattern was ugly, or that a game was hiding in a tech demo in the first place.</p>
+
+<h2>Always available</h2>
+<p>Claude does not get tired and does not need to stop for the day. For someone prone to hyperfocus that is a risk as much as a gift, and Marius set up a block that stops Claude from accepting his messages after a set time each day.</p>
+
+<h2>What it would have cost</h2>
+<p>A rough estimate of the same work done by a human developer: a fluid engine for phones with its own graphics code, the interface, build tools, the playtest bot, measuring tools and two languages. The ink transport alone, the <a href="engine.html#move">carried ink</a>, involved research-level numerical work. For a senior graphics developer that is roughly four to eight months, or about €50,000 to €100,000 at German freelance rates. Marius's own guess was €20,000 to €40,000. Either way, nobody would have paid it: without this way of working, Eddy would not exist.</p>
+
+<h2>The human in the loop</h2>
+<p>Eddy was built with rapid prototyping and iterative, user-centred design, compressed into days instead of months: build, try it on a phone, show testers, measure, find the cause, change it. Claude made each turn of that loop fast. Deciding what the next turn should be stayed with a person. The AI tools used here are the weakest they will ever be, but the part that made Eddy worth making was still the human one.</p>
+<p><a class="btn" href="lab/">Play the Lab</a></p>
+</main>
+<footer>Eddy, by Marius Klug. Written with Claude, every word read and edited by Marius. MIT License. <a href="./">Home</a> · <a href="game.html">The game</a> · <a href="engine.html">The engine</a></footer>
+</body>
+</html>
