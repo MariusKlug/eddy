@@ -34,7 +34,8 @@ A session file is JSON that the recording page loads with "Load session" in the 
 
 - `name`: shown on the start card and in the panel.
 - `record` (default true): starts the recording when the session starts and saves the XDF at its end. `false` leaves recording to the panel.
-- `devices`: `polar`, `muse`, `camera`, each `required`, `optional` or `off`. Start stays disabled until the participant number is filled in and every required device is on. The device panel stays usable above the start card.
+- `participant` (optional): prefills the participant field; the demo sets `demo`.
+- `devices`: `polar`, `muse`, `camera`, each `required`, `optional` or `off`. Start stays disabled until the participant field is filled in and every required device is on. The device panel stays usable above the start card.
 - `orders`: block orders, counted from 0. Participant number n (its digits, "P07" is 7) gets order (n − 1) mod the number of orders. Without `orders` the blocks run in file order.
 - `blocks`, each with:
   - `rest`: seconds of a fixation cross, after a card with `text` and a Start button. It comes before the block's levels.

@@ -103,7 +103,7 @@ const SESSION = (() => {
   const card = html => { ov.hidden = false; cardEl.innerHTML = html; return cardEl; };
 
   function startCard(resume) {
-    const c = card(`<p><b>${esc(S.cfg.name || '')}</b></p><p>${tr0('Participant')} <input class="pid" size="10" value="${resume ? esc(S.pid) : ''}" ${resume ? 'disabled' : ''}></p><p class="dv"></p>
+    const c = card(`<p><b>${esc(S.cfg.name || '')}</b></p><p>${tr0('Participant')} <input class="pid" size="10" value="${esc(resume ? S.pid : S.cfg.participant || '')}" ${resume ? 'disabled' : ''}></p><p class="dv"></p>
       <p><button class="go">${tr0(resume ? 'Resume' : 'Start')}</button><button class="no">${tr0('Cancel')}</button></p>`);
     const go = c.querySelector('.go'), pid = c.querySelector('.pid'), need = Object.entries(S.cfg.devices || {}).filter(([, v]) => v !== 'off');
     const tick = () => { c.querySelector('.dv').innerHTML = need.map(([k, v]) => `<span>${DEVS[k][1]() ? '✓' : '✗'} ${tr0(DEVS[k][0])}${v === 'optional' ? ' (' + tr0('optional') + ')' : ''}</span>`).join('');

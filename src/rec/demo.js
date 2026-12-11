@@ -7,6 +7,7 @@ const DEMO_SESSION = (() => {
   const sync = { type: 'rating', id: 'sync', text: { en: 'Did the glow beat with your heart?', de: 'Hat das Leuchten mit deinem Herzen geschlagen?' }, steps: 7, low: NO, high: { en: 'exactly', de: 'genau' } };
   return {
     name: { en: 'Demo session', de: 'Demo-Sitzung' },
+    participant: 'demo',
     devices: { polar: 'optional', muse: 'optional', camera: 'optional' },
     blocks: [
       { name: 'rest', rest: 20 },
