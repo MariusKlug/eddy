@@ -3,6 +3,7 @@ window.REC = (() => {
   const now = () => performance.now() / 1000;
   const streams = [];
   let sess = null;   // the recording in progress: { id, n (next chunk), info, start }
+  let tap = null;    // the LSL relay's feed (lsl.js), recording or not
 
   // ---- storage: a chunk of XDF bytes every 2 s, so a crash loses at most 2 s
   let dbP = null;
@@ -17,7 +18,7 @@ window.REC = (() => {
   function stream(o) {   // o: { name, type, rate, format, channels: [label or { label, unit, type }], desc }
     const s = { ...o, id: streams.length + 1, uid: Math.random().toString(36).slice(2), channels: o.channels.map(c => typeof c === 'string' ? { label: c } : c),
       ts: [], vals: [], first: null, last: null, count: 0, hdr: false, live: 0, hz: 0,
-      push(v, t = now()) { s.live++; if (sess) { s.ts.push(t); s.vals.push(v); } } };
+      push(v, t = now()) { s.live++; if (sess) { s.ts.push(t); s.vals.push(v); } if (tap) tap(s, v, t); } };
     streams.push(s); return s;
   }
   function flush() {
@@ -207,7 +208,7 @@ window.REC = (() => {
   }, 1000);
   ui();
 
-  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err,
+  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, set tap(f) { tap = f; },
     /*TEST*/ check() {   // the reductions against a full readback of the ink, and against a screen of known grey
       const g = ensureGs(); reduce(dye.read, g.a, 0);
       const rd = (o, w, h) => { const b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); return b; };

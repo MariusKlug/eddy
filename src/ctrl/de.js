@@ -266,7 +266,8 @@ Object.assign(DE, {
 "Not enough camera frames with open eyes. Check the light and try again.": "Zu wenige Kamerabilder mit offenen Augen. Prüfe das Licht und versuche es noch einmal.",
 "Accuracy": "Genauigkeit", "Precision": "Präzision", "distance": "Abstand",
 "Show gaze dot": "Blickpunkt zeigen", "Hide gaze dot": "Blickpunkt ausblenden",
-"Yellow: the check dots. Blue: where the gaze landed on average.": "Gelb: die Prüfpunkte. Blau: wo der Blick im Mittel landete."
+"Yellow: the check dots. Blue: where the gaze landed on average.": "Gelb: die Prüfpunkte. Blau: wo der Blick im Mittel landete.",
+"Turn off LSL": "LSL ausschalten", "LSL connected": "LSL verbunden", "LSL not connected": "LSL nicht verbunden"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
