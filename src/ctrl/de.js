@@ -254,7 +254,19 @@ Object.assign(DE, {
 "1 beat ahead": "1 Schlag voraus", "2 beats ahead": "2 Schläge voraus", "model": "Modell", "last interval": "letzter Abstand", "heart rate": "Puls", "beats": "Schläge",
 "EEG, last 5 s (±100 µV per row)": "EEG, letzte 5 s (±100 µV pro Zeile)", "band power (µV²/Hz, log)": "Bandleistung (µV²/Hz, log)",
 "delta": "Delta", "theta": "Theta", "alpha": "Alpha", "beta": "Beta", "gamma": "Gamma",
-"no signal": "kein Signal", "good": "gut", "so-so": "mittel", "poor": "schlecht"
+"no signal": "kein Signal", "good": "gut", "so-so": "mittel", "poor": "schlecht",
+"Camera": "Kamera", "Turn off": "Ausschalten", "loading face model…": "lade Gesichtsmodell…", "no face": "kein Gesicht",
+"The camera is not available:": "Die Kamera ist nicht verfügbar:", "Calibrate gaze": "Blick kalibrieren",
+"camera (mirrored), face mesh": "Kamera (gespiegelt), Gesichtsnetz", "head": "Kopf", "frown (brow down)": "Stirnrunzeln (Brauen runter)",
+"smile": "Lächeln", "blink": "Blinzeln", "blendshapes (0 to 1)": "Blendshapes (0 bis 1)",
+"Turn the camera on first.": "Schalte zuerst die Kamera ein.",
+"Hold a bank card against the screen and drag the slider until the frame matches it.": "Halte eine Bankkarte an den Bildschirm und schiebe den Regler, bis der Rahmen genau passt.",
+"Cancel": "Abbrechen", "Start": "Start", "Again": "Nochmal",
+"Sit as you will play. Keep your head still and look at the centre of each dot until it moves on.": "Setz dich so hin, wie du spielen wirst. Halte den Kopf still und schau auf die Mitte jedes Punkts, bis er weiterspringt.",
+"Not enough camera frames with open eyes. Check the light and try again.": "Zu wenige Kamerabilder mit offenen Augen. Prüfe das Licht und versuche es noch einmal.",
+"Accuracy": "Genauigkeit", "Precision": "Präzision", "distance": "Abstand",
+"Show gaze dot": "Blickpunkt zeigen", "Hide gaze dot": "Blickpunkt ausblenden",
+"Yellow: the check dots. Blue: where the gaze landed on average.": "Gelb: die Prüfpunkte. Blau: wo der Blick im Mittel landete."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
