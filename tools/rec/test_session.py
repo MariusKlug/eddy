@@ -11,7 +11,7 @@ DIS = "document.querySelectorAll('button').forEach(x => { if (x.offsetParent && 
 CFG = {'name': 'Test session', 'devices': {'polar': 'required', 'camera': 'off'}, 'orders': [[0, 1, 2, 3, 4], [0, 3, 2, 1, 4]],
        'blocks': [{'name': 'rest', 'rest': 3},
                   {'name': 'beat', 'levels': ['p-river'], 'pulse': {'mode': 'real'}, 'time_limit': LIM, 'ask': 'after', 'tags': {'sync': True}},
-                  {'name': 'late', 'levels': ['p-river'], 'pulse': {'mode': 'delayed', 'delay_ms': 300}, 'time_limit': LIM, 'ask': 'after'},
+                  {'name': 'late', 'levels': ['p-river'], 'pulse': {'mode': 'delayed'}, 'time_limit': LIM, 'ask': 'after'},
                   {'name': 'fixed', 'levels': ['p-river'], 'pulse': {'mode': 'fixed', 'bpm': 75}, 'time_limit': LIM, 'ask': 'after'},
                   {'name': 'end', 'ask': 'end'}],
        'questionnaires': {'after': [{'type': 'affect_grid'}, {'type': 'rating', 'id': 'sync', 'text': {'en': 'Did the ink beat with your heart?', 'de': 'Schlug die Tinte mit deinem Herzen?'}, 'steps': 7, 'low': 'not at all', 'high': 'exactly'}],
@@ -96,13 +96,13 @@ for t0, t1, name in spans:
     k = (pt > t0) & (pt < t1); t = pt[k]; v = pv[k]
     if not len(t): print(f'{name}: no pulses'); ok = False; continue
     near = np.array([truth[np.argmin(abs(truth - x))] for x in t])
-    prev = np.array([truth[truth <= x - .25][-1] if (truth <= x - .25).any() else np.nan for x in t])
+    prev = np.array([truth[truth <= x - .15][-1] if (truth <= x - .15).any() else np.nan for x in t])
     # each pulse: up to its gain near the peak (60 ms in, frames 17 ms apart), back to 0 after 220 ms and until the next
     pk = np.array([log[(log[:, 0] >= x) & (log[:, 0] < x + .22), 1].max(initial=0) for x in t[:-1]])
     gap = np.array([log[(log[:, 0] >= x + .23) & (log[:, 0] < y - .01), 1].max(initial=0) for x, y in zip(t[:-1], t[1:])])
     shape = pk.min() > .4 and pk.max() <= .5 and gap.max() == 0   # a dropped frame at the peak shows .43
-    if name == 'beat': e = (t - near) * 1000; good = abs(e.mean()) < 15 and e.std() < 30
-    elif name == 'late': e = (t - prev - .3) * 1000; good = abs(np.nanmean(e) - lag.mean()) < 8 and np.nanstd(e) < 30
+    if name in ('beat', 'late'):   # in sync R + 250, delayed R + 550 (the defaults): both wait for the detected beat, so they carry its lag
+        e = (t - prev) * 1000 - v[:, 1]; good = abs(np.nanmean(e) - lag.mean()) < 8 and np.nanstd(e) < 30 and abs(v[0, 1] - (250 if name == 'beat' else 550)) < 1
     else: e = np.diff(t) * 1000 - 800; good = abs(e.mean()) < 3 and e.std() < 12
     good = good and shape and len(t) > (t1 - t0 - 3) / 1.0
     ok = ok and good

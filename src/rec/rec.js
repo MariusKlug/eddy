@@ -180,13 +180,17 @@ window.REC = (() => {
   const el = document.createElement('div'); el.id = 'recp';
   el.innerHTML = `<style>#recp{position:fixed;left:8px;bottom:8px;z-index:60;background:rgba(10,13,24,.88);color:#dfe8ff;font:12px Outfit,sans-serif;border-radius:10px;padding:8px 10px;min-width:180px}
     #recp button{font:inherit;color:inherit;background:#26304d;border:0;border-radius:6px;padding:4px 10px;margin:0 6px 0 0;cursor:pointer}
-    #recp .on{background:#a32a3a} #recp .rows{margin-top:6px;opacity:.8;font-variant-numeric:tabular-nums} #recp .err{color:#ff9a9a}</style>
-    <div><button class="go">Record</button><span class="time" translate="no"></span></div><div class="old"></div><div class="devs"></div><div class="rows" translate="no"></div><div class="err"></div>`;
+    #recp .on{background:#a32a3a} #recp .rows{margin-top:6px;opacity:.8;font-variant-numeric:tabular-nums} #recp .err{color:#ff9a9a}
+    #recp.min>div:not(:first-of-type){display:none} #recp .fold{float:right;margin:0 0 0 6px}</style>
+    <div><button class="go">Record</button><span class="time" translate="no"></span><button class="fold" translate="no">–</button></div><div class="old"></div><div class="devs"></div><div class="rows" translate="no"></div><div class="err"></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s);
   let lastSaved = null;
   const err = e => { q('.err').textContent = String(e && e.message || e); };
   q('.go').onclick = () => (sess ? stop() : start()).catch(err);
+  const fold = m => { el.classList.toggle('min', m); q('.fold').textContent = m ? '+' : '–'; };
+  q('.fold').onclick = () => fold(!el.classList.contains('min'));
+  fold(innerWidth < 600);   // on a phone the open panel covers half the game
   const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function ui() {
     q('.go').textContent = tr0(sess ? 'Stop and save' : 'Record'); q('.go').classList.toggle('on', !!sess);

@@ -39,7 +39,7 @@ A session file is JSON that the recording page loads with "Load session" in the 
 - `blocks`, each with:
   - `rest`: seconds of a fixation cross, after a card with `text` and a Start button. It comes before the block's levels.
   - `levels`: Lab level names (`p-river`) or titles.
-  - `pulse`: `off` (default), `real` (on the predicted R wave), `delayed` (`delay_ms` after the detected R wave, default 300) or `fixed` (`bpm`; without it, the participant's median rate over the last 10 beats when the level starts). Optional `gain` (.5), `rise_ms` (60), `fall_ms` (160), `lead_ms` (see below).
+  - `pulse`: `off` (default), `real` ("in sync", `delay_ms` after the R wave, default 250: heartbeat-detection studies find a stimulus 200 to 300 ms after R felt as simultaneous), `delayed` (`delay_ms`, default 550) or `fixed` (`bpm`; without it, the participant's median rate over the last 10 beats when the level starts). Optional `gain` (.5), `rise_ms` (60), `fall_ms` (160), `lead_ms` (see below).
   - `time_limit`: seconds of level time. The level ends there even if unsolved. A solved level ends when the player presses "next".
   - `ask`: a questionnaire id, asked after each level of the block, or on its own in a block without levels.
   - `tags`: any object, copied into the block's events.
@@ -62,4 +62,6 @@ Each pulse brightens the ink and its glow, display only: water and ink are the s
 
 The envelope is anchored at the target time and sampled at each frame's expected screen time. `lead` is the time from a frame's start to the screen, assumed 1.5 frame intervals until the photodiode measurement replaces it with `lead_ms`. InkPulse has one sample per pulse, stamped with its onset on screen. Its channels are mode, delay (ms after the R wave), gain and lead. The "Photodiode square" in the panel turns a 48 px square at the bottom right white from each onset to the end of the fall.
 
-With the simulated H10 (three runs), on-beat onsets land −1 to +2 ms from the true R wave (SD 10 to 11 ms), and delayed onsets 14 to 16 ms after R + 300 (SD 10 to 14 ms). Most of the delayed offset is the detector's own lag, 10 to 12 ms in the simulator because of its radio delay. Delayed mode inherits it because it waits for the detected beat. The photodiode session (S5) measures the real offsets.
+The panel's ms field changes the delay at any time; a session sets it per block, so sync and delay can alternate between levels. "Simulated devices" (or `?demo` in the address) replaces Bluetooth with the simulated H10 and Muse, for demos without sensors.
+
+With the simulated H10, both modes wait for the detected beat, so onsets land the detector's lag after R + delay: 10 to 12 ms in the simulator, from its radio delay. A delay shorter than the lag would use the predicted beat instead. The photodiode session (S5) measures the real offsets.

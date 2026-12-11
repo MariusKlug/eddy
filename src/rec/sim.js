@@ -1,7 +1,7 @@
-/*TEST*/
-// Simulated Polar H10 and Muse for headless tests: synthetic signals sent as the devices' own packet bytes through a fake
-// navigator.bluetooth (installed when window.EDDY_SIM is set), with a drifting device clock and radio delays.
+// Simulated Polar H10 and Muse for tests and demos: synthetic signals sent as the devices' own packet bytes through a fake
+// navigator.bluetooth (installed when window.EDDY_SIM is set or the address has ?demo), with a drifting device clock and radio delays.
 const SIM = (() => {
+  if (typeof window !== 'undefined' && /[?&]demo\b/.test(location.search)) window.EDDY_SIM = 1;
   const rng = seed => { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32; };
   const gauss = r => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) * Math.SQRT2; };   // about N(0, 1)
   // R waves in device seconds: mean interval, odd/even alternation, breathing (RSA), slow wander, small beat noise
@@ -134,4 +134,9 @@ const SIM = (() => {
   return window.SIM = S;
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
-/*/TEST*/
+else if (window.REC) {   // panel switch: reloads with or without ?demo
+  const d = document.createElement('label'); d.style.display = 'block';
+  d.innerHTML = `<input type="checkbox"${window.EDDY_SIM ? ' checked' : ''}> ${tr0('Simulated devices')}`;
+  d.firstChild.onchange = () => { const u = new URL(location); if (d.firstChild.checked) u.searchParams.set('demo', ''); else u.searchParams.delete('demo'); location = u; };
+  REC.devs.prepend(d);
+}

@@ -90,7 +90,7 @@ them.
 **5. Session and feedback**
 - Session config file: level sequence, blocks, conditions, questionnaires, required devices.
 - Questionnaires after levels, affect grid.
-- Heartbeat glow: the ink brightens on the predicted beat (60 ms rise, 160 ms fall), display only; conditions real, delayed, fixed rate, off.
+- Heartbeat glow: the ink brightens 250 ms after R ("in sync", tunable per block; 60 ms rise, 160 ms fall), display only; conditions real, delayed, fixed rate, off.
 - `[M]` S5 also measures the pulse timing.
 
 **6. Levels**
