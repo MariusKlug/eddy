@@ -105,6 +105,7 @@ if (tune.blur === false) delete tune.blur;   // off is the default since 0.6.42
 // Swirls in the Look panel (Marius, 6 Dec): magical skips cell wiggles and fades the boost out within 2 world units of walls, which keeps the bigger swirls from acting up there; tuning overrides either part
 let swirlMagic = true; try { swirlMagic = LS.getItem('eddy-swirl') !== 'real'; } catch (e) {}   // Magical is the default (Marius, 7 Dec)
 const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = () => tune.pmp ?? 1;
+let srcBeat = 1;   // heartbeat ink: the recording page (src/rec/pulse.js) scales the sources' ink each frame; 1 in every other build
 // Magical's wiggles add a roughly fixed stirring that every tool must beat, so it gets a constant extra strength, in pump/drain p (Marius, 7 Dec: drain 20% needed 1.4×, 100% 1.1×; a source, which is a pump at p .4, 1.1×)
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
@@ -1162,7 +1163,7 @@ function applyForces() {
       // everything the drain takes comes out here: the ink it eats (DRAIN_EAT over ~0.40 of area) and the ink in the water it swallows (DRAIN_S over ~1.13), spread over this splat (0.45)
       const k = on * dt * (CFG.DRAIN_EAT * .403 + CFG.DRAIN_S * 1.131) / (Math.PI * CFG.SRC_R * CFG.SRC_R); c[0] = a[0] * k; c[1] = a[1] * k; c[2] = a[2] * k;
       splatDye(src.x, src.y, CFG.SRC_R, c); continue;
-    } else c[srcInk(src)] = e;
+    } else c[srcInk(src)] = e * srcBeat;
     const sv = CFG.SRC_SPEED * srcNow() + CFG.PUMP_SPEED * pushOff(); force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * sv, src.dy / m * sv, .3);
     splatDye(src.x, src.y, CFG.SRC_R, c);
   }
@@ -4427,6 +4428,7 @@ function loop(now) {
     }
   } else { perfSteps0 = stepCount; perfT = perfN = 0; }   // a paused stretch must not count in the next window (it read as water behind)
   if (act && !done && !ptrs.size) { const k = actSet(); if (k !== actKey) { actKey = k; act.ev.push({ t: r2(levelTime), ...JSON.parse(k) }); } }   // tools and gates as they stand once the finger is off
+  if (window.REC && REC.before) REC.before(now);   // the recording page's heartbeat ink sets srcBeat for this frame's steps
   if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
     if (!waterHeld()) {
     acc += real;

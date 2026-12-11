@@ -267,7 +267,15 @@ Object.assign(DE, {
 "Accuracy": "Genauigkeit", "Precision": "Präzision", "distance": "Abstand",
 "Show gaze dot": "Blickpunkt zeigen", "Hide gaze dot": "Blickpunkt ausblenden",
 "Yellow: the check dots. Blue: where the gaze landed on average.": "Gelb: die Prüfpunkte. Blau: wo der Blick im Mittel landete.",
-"Turn off LSL": "LSL ausschalten", "LSL connected": "LSL verbunden", "LSL not connected": "LSL nicht verbunden"
+"Turn off LSL": "LSL ausschalten", "LSL connected": "LSL verbunden", "LSL not connected": "LSL nicht verbunden",
+"Heartbeat ink": "Herzschlag-Tinte", "on the beat": "im Herzschlag", "delayed": "verzögert", "fixed rate": "fester Takt", "Photodiode square": "Photodioden-Feld",
+"Load session": "Sitzung laden", "The session file is not valid JSON:": "Die Sitzungsdatei ist kein gültiges JSON:",
+"Stop session": "Sitzung beenden", "Stop the session?": "Sitzung beenden?", "Skip level": "Level überspringen", "Resume": "Fortsetzen",
+"Participant": "Teilnehmer*in", "optional": "optional", "Continue": "Weiter", "Thank you, that was all.": "Danke, das war alles.",
+"Sit still and look at the cross until it disappears.": "Sitz still und schau auf das Kreuz, bis es verschwindet.",
+"How do you feel right now? Choose one square: from unpleasant on the left to pleasant on the right, from sleepy at the bottom to wide awake at the top.": "Wie fühlst du dich gerade? Wähle ein Feld: links unangenehm, rechts angenehm, unten schläfrig, oben hellwach.",
+"Stress": "Stress", "High arousal": "Hohe Erregung", "Excitement": "Begeisterung", "Unpleasant feelings": "Unangenehme Gefühle", "Pleasant feelings": "Angenehme Gefühle",
+"Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

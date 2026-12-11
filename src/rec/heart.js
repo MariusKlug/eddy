@@ -102,9 +102,9 @@ const HEART = (() => {
       return [ms(ibi), ms(p[0]), ms(p[1]), ms(last), clean ? 0 : back ? 2 : 1];
     };
     h.cut = () => { h.gap = true; };
-    h.next = (t, k = 0) => {   // the first predicted beat after t (k = 0), or the one after it (k = 1)...
+    h.next = (t, k = 0) => {   // the first beat after t (k = 0), or the one after it (k = 1)...: the last detected one, then the predictions
       const b = h.beats[h.beats.length - 1]; if (!b) return NaN;
-      const f = b.ar.filter(x => x > t); return f.length > k ? f[k] : NaN;
+      const f = [b.t, ...b.ar].filter(x => x > t); return f.length > k ? f[k] : NaN;
     };
     return h;
   }
@@ -121,6 +121,7 @@ const HEART = (() => {
   let det = fresh(), lastT = -Infinity;
   H.push = (x, t) => { if (t - lastT > .1) { det = fresh(); pr.cut(); } lastT = t; det.push(x, t); };
   H.next = pr.next;
+  H.ibi = () => pr.I.length ? median(pr.I.slice(-10)) : NaN;
 
   // Live view for teaching: every stage of the detector, the intervals with the predictions, the prediction errors.
   const box = document.createElement('div'); box.id = 'heartv'; box.hidden = true; box.setAttribute('translate', 'no');
