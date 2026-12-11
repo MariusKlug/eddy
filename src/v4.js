@@ -105,7 +105,7 @@ if (tune.blur === false) delete tune.blur;   // off is the default since 0.6.42
 // Swirls in the Look panel (Marius, 6 Dec): magical skips cell wiggles and fades the boost out within 2 world units of walls, which keeps the bigger swirls from acting up there; tuning overrides either part
 let swirlMagic = true; try { swirlMagic = LS.getItem('eddy-swirl') !== 'real'; } catch (e) {}   // Magical is the default (Marius, 7 Dec)
 const srcNow = () => tune.srcv ?? 1, drainNow = () => tune.drn ?? 1, pumpNow = () => tune.pmp ?? 1;
-let srcBeat = 1;   // heartbeat ink: the recording page (src/rec/pulse.js) scales the sources' ink each frame; 1 in every other build
+let beatGlow = 0;   // heartbeat glow: the recording page (src/rec/pulse.js) brightens the ink each frame; 0 in every other build
 // Magical's wiggles add a roughly fixed stirring that every tool must beat, so it gets a constant extra strength, in pump/drain p (Marius, 7 Dec: drain 20% needed 1.4×, 100% 1.1×; a source, which is a pump at p .4, 1.1×)
 const pushOff = () => tune.pushx ?? (swirlMagic ? .07 : 0), pullOff = () => tune.pullx ?? (swirlMagic ? .18 : 0);
 const drainP = t => (t.p ?? 1) > 0 ? (t.p ?? 1) * drainNow() + pullOff() : 0;
@@ -528,14 +528,14 @@ const P = {
     void main(){ vec2 o=floor(gl_FragCoord.xy)/vec2(16.,32.); vec3 s=vec3(0.);
       for(int i=0;i<8;i++) for(int j=0;j<8;j++) s+=texture(uTexture,o+(vec2(float(i),float(j))+.5)/vec2(128.,256.)).rgb;
       fragColor=vec4(clamp(s/64./4.,0.,1.),1.); }`),   // test only: the board's ink, in 16x32 block averages
-  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec3 relief; uniform float pxK;` + HASH + `
+  display: program(INK + CAM + DYN + `uniform vec2 dyeTexel; uniform sampler2D uTexture; uniform sampler2D uBloom; uniform sampler2D uMask; uniform vec2 maskTexel; uniform float time; uniform float look; uniform float raw; uniform float glowK; uniform float wtint; uniform vec3 relief; uniform float pxK; uniform float beat;` + HASH + `
     void main(){ vec2 uv=worldUv(vUv);
       vec3 bg=vec3(.012,.012,.022);
       if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){ fragColor=vec4(bg+(hash(vUv*900.+fract(time))-.5)*.006,1.); return; }
       vec3 d0=texture(uTexture,uv).rgb, c=ink(d0);
       float l0=length(texture(uTexture,uv-vec2(dyeTexel.x,0.)).rgb), r0=length(texture(uTexture,uv+vec2(dyeTexel.x,0.)).rgb);
       float t0=length(texture(uTexture,uv+vec2(0.,dyeTexel.y)).rgb), b0=length(texture(uTexture,uv-vec2(0.,dyeTexel.y)).rgb);
-      c*=.8;   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
+      c*=.8*(1.+beat);   /* beat: heartbeat glow, 0 outside the recording page */   /* was slope shading clamp(n.z+.7,.7,1.), but real ink slopes are ~20x its scale: it lit only flat spots, so every eddy's still centre became a bright eye and the faint cell pattern became hatching (6 Dec); .8 is its average */
       float nr=relief.z>0.?smoothstep(0.,relief.z,1.-texture(uMask,uv).b):1.;   // mask b: 1 at a level shape's rim, 0 from NEAR_REACH on; Relief and Lines amplify the ink's axis-splitting hatch along obstacle staircases
       if(relief.x>0.){   // lit relief (curve panel): height log(1+ink), so thick cores don't swamp the slopes, times relief.y; light from the top left, flat ink stays as it is
         vec3 n=normalize(vec3(log((1.+l0)/(1.+r0)),log((1.+b0)/(1.+t0)),2./(relief.y*pxK))), L=normalize(vec3(-1.,1.,1.4));
@@ -545,7 +545,7 @@ const P = {
         vec3 hue=c/max(m,1e-3)*min(m,1.);
         c=mix(c,hue*(.2+2.8*clamp(g*8.,0.,1.)),look*nr);
       }
-      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
+      vec3 bloom=texture(uBloom,uv).rgb; if(raw>.5){ c=ink(d0)*.5; bloom*=0.; } else { vec3 g=bloom*mix(glowK,.45,look)*(1.+beat); c+=g; c=tone(c,mix(wcap.x,wcap.y,mx3(g)/max(mx3(c),1e-4))); }   /* glow and ink each have their own whiteness, mixed by how much of the light is glow */   /* raw (test only): brightness straight from the amount of ink, no glow, no soft clip */   /* every ink glows the same way: no clipping into cyan or white-yellow */
       c+=vec3(.1,.17,.24)*wtint*(1.-clamp(mx3(c),0.,1.));   // the water's own dark colour (curve panel "water tint"), fading out under bright ink so cores stay white
       float m=texture(uMask,uv).g; vec2 e=maskTexel*1.5;   // g: the walls grown over the ink's cell staircase
       float gx=texture(uMask,uv+vec2(e.x,0.)).g-texture(uMask,uv-vec2(e.x,0.)).g;
@@ -1163,7 +1163,7 @@ function applyForces() {
       // everything the drain takes comes out here: the ink it eats (DRAIN_EAT over ~0.40 of area) and the ink in the water it swallows (DRAIN_S over ~1.13), spread over this splat (0.45)
       const k = on * dt * (CFG.DRAIN_EAT * .403 + CFG.DRAIN_S * 1.131) / (Math.PI * CFG.SRC_R * CFG.SRC_R); c[0] = a[0] * k; c[1] = a[1] * k; c[2] = a[2] * k;
       splatDye(src.x, src.y, CFG.SRC_R, c); continue;
-    } else c[srcInk(src)] = e * srcBeat;
+    } else c[srcInk(src)] = e;
     const sv = CFG.SRC_SPEED * srcNow() + CFG.PUMP_SPEED * pushOff(); force(src.x, src.y, CFG.SRC_R * 1.4, src.dx / m * sv, src.dy / m * sv, .3);
     splatDye(src.x, src.y, CFG.SRC_R, c);
   }
@@ -1430,7 +1430,7 @@ function render(t) {
   gl.uniform1i(P.display.u.uTexture, dye.read.attach(0));
   gl.uniform1i(P.display.u.uBloom, bloomA.attach(1));
   gl.uniform1i(P.display.u.uMask, bindMask(2)); setDyn(P.display);
-  gl.uniform1f(P.display.u.time, t);
+  gl.uniform1f(P.display.u.time, t); gl.uniform1f(P.display.u.beat, beatGlow);
   gl.uniform1f(P.display.u.raw, inkTest.raw ? 1 : 0);
   let pk = pxK(); /*TEST*/if (inkTest.pxK !== undefined) pk = inkTest.pxK;/*/TEST*/ gl.uniform1f(P.display.u.pxK, pk);
   blit(null);
@@ -4428,7 +4428,7 @@ function loop(now) {
     }
   } else { perfSteps0 = stepCount; perfT = perfN = 0; }   // a paused stretch must not count in the next window (it read as water behind)
   if (act && !done && !ptrs.size) { const k = actSet(); if (k !== actKey) { actKey = k; act.ev.push({ t: r2(levelTime), ...JSON.parse(k) }); } }   // tools and gates as they stand once the finger is off
-  if (window.REC && REC.before) REC.before(now);   // the recording page's heartbeat ink sets srcBeat for this frame's steps
+  if (window.REC && REC.before) REC.before(now);   // the recording page's heartbeat glow sets beatGlow for this frame's picture
   if (!window.__eddyPause) {   // the picture is always drawn; only the water's steps wait while something holds it (a card, the start card, a lesson pause)
     if (!waterHeld()) {
     acc += real;

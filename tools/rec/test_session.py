@@ -50,6 +50,9 @@ with sync_playwright() as p:
             if pg.is_visible('#parcard'): pg.click('#parcard')
             pg.wait_for_timeout(300)
         pg.wait_for_timeout(LIM * 500)
+        pg.wait_for_function('(l => l.length && l[l.length - 1][1] > .45)(window.__pulseLog)', polling='raf')
+        pg.screenshot(path=os.path.join(OUT, f'rec_sess_level{lv}_peak.png'))
+        pg.wait_for_function('(l => l.length && l[l.length - 1][1] == 0)(window.__pulseLog)', polling='raf')
         pg.screenshot(path=os.path.join(OUT, f'rec_sess_level{lv}.png'))
         pg.wait_for_selector('#sessq .ag', timeout=(LIM + 20) * 1000)
         if lv == 0: pg.screenshot(path=os.path.join(OUT, 'rec_sess_ask.png'))
@@ -94,11 +97,14 @@ for t0, t1, name in spans:
     if not len(t): print(f'{name}: no pulses'); ok = False; continue
     near = np.array([truth[np.argmin(abs(truth - x))] for x in t])
     prev = np.array([truth[truth <= x - .25][-1] if (truth <= x - .25).any() else np.nan for x in t])
-    m = log[(log[:, 0] > t[0]) & (log[:, 0] < t[-1])]; dt = np.diff(m[:, 0]); mean_k = (m[:-1, 1] * dt).sum() / dt.sum()
+    # each pulse: up to its gain near the peak (60 ms in, frames 17 ms apart), back to 0 after 220 ms and until the next
+    pk = np.array([log[(log[:, 0] >= x) & (log[:, 0] < x + .22), 1].max(initial=0) for x in t[:-1]])
+    gap = np.array([log[(log[:, 0] >= x + .23) & (log[:, 0] < y - .01), 1].max(initial=0) for x, y in zip(t[:-1], t[1:])])
+    shape = pk.min() > .4 and pk.max() <= .5 and gap.max() == 0   # a dropped frame at the peak shows .43
     if name == 'beat': e = (t - near) * 1000; good = abs(e.mean()) < 15 and e.std() < 30
     elif name == 'late': e = (t - prev - .3) * 1000; good = abs(np.nanmean(e) - lag.mean()) < 8 and np.nanstd(e) < 30
     else: e = np.diff(t) * 1000 - 800; good = abs(e.mean()) < 3 and e.std() < 12
-    good = good and abs(mean_k - 1) < .02 and len(t) > (t1 - t0 - 3) / 1.0
+    good = good and shape and len(t) > (t1 - t0 - 3) / 1.0
     ok = ok and good
-    print(f'{name}: {len(t)} pulses in {t1 - t0:.1f} s, error {e.mean():+.1f} ± {np.nanstd(e):.1f} ms (fixed: interval - 800), offset channel {np.nanmean(v[:, 1]):.0f} ms, peak {v[:, 2].mean():.2f}, base {v[:, 3].mean():.2f}, mean ink factor {mean_k:.3f}', '' if good else 'FAIL')
+    print(f'{name}: {len(t)} pulses in {t1 - t0:.1f} s, error {e.mean():+.1f} ± {np.nanstd(e):.1f} ms (fixed: interval - 800), delay channel {np.nanmean(v[:, 1]):.0f} ms, gain {v[:, 2].mean():.2f}, peak glow {pk.min():.2f} to {pk.max():.2f}, glow between pulses {gap.max():.2f}', '' if good else 'FAIL')
 print('ok' if ok else 'FAIL')

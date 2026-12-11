@@ -29,7 +29,7 @@ device the camera alone works. A Python relay is needed only to pass the streams
 | MuseACC | Accelerometer | 52 | x, y, z | Muse |
 | Face | Face | camera rate | 52 blendshapes, head pose, iris, eyelid | MediaPipe |
 | Gaze | Gaze | camera rate | x, y (px), valid | calibration |
-| Beats | Markers | irregular | R-peak, predicted beat, ink pulse | processing |
+| Beats | Markers | irregular | R-peak, predicted beat | processing |
 | EEGBands | EEG | 4 | delta to gamma per channel | processing |
 | Game | Game | frame rate | ring fills, power, ink-weighted water speed, screen brightness | engine |
 | Events | Markers | irregular | JSON events (vocabulary below) | engine, UI |
@@ -90,7 +90,7 @@ them.
 **5. Session and feedback**
 - Session config file: level sequence, blocks, conditions, questionnaires, required devices.
 - Questionnaires after levels, affect grid.
-- Heartbeat ink: pulse on the predicted beat; conditions real, delayed, fixed rate, off.
+- Heartbeat glow: the ink brightens on the predicted beat (60 ms rise, 160 ms fall), display only; conditions real, delayed, fixed rate, off.
 - `[M]` S5 also measures the pulse timing.
 
 **6. Levels**

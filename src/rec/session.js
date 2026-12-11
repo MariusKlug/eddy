@@ -14,7 +14,7 @@ const SESSION = (() => {
       for (const n of b.levels || []) if (lvIndex(n) < 0) p.push(at + `no level "${n}".`);
       if (b.ask && !Array.isArray(Q[b.ask])) p.push(at + `no questionnaire "${b.ask}".`);
       const m = b.pulse && (b.pulse.mode ?? b.pulse);
-      if (m && !PULSE.MODES.includes(m)) p.push(at + `heartbeat ink must be one of ${PULSE.MODES.join(', ')}.`);
+      if (m && !PULSE.MODES.includes(m)) p.push(at + `pulse must be one of ${PULSE.MODES.join(', ')}.`);
       if (!b.rest && !(b.levels || []).length && !b.ask) p.push(at + 'needs levels, rest or ask.');
     });
     for (const [k, v] of Object.entries(c.devices || {})) if (!DEVS[k] || !['required', 'optional', 'off'].includes(v)) p.push(`Devices: "${k}": "${v}" is not a device (${Object.keys(DEVS).join(', ')}) set to required, optional or off.`);

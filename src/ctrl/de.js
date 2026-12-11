@@ -268,7 +268,7 @@ Object.assign(DE, {
 "Show gaze dot": "Blickpunkt zeigen", "Hide gaze dot": "Blickpunkt ausblenden",
 "Yellow: the check dots. Blue: where the gaze landed on average.": "Gelb: die Prüfpunkte. Blau: wo der Blick im Mittel landete.",
 "Turn off LSL": "LSL ausschalten", "LSL connected": "LSL verbunden", "LSL not connected": "LSL nicht verbunden",
-"Heartbeat ink": "Herzschlag-Tinte", "on the beat": "im Herzschlag", "delayed": "verzögert", "fixed rate": "fester Takt", "Photodiode square": "Photodioden-Feld",
+"Heartbeat glow": "Herzschlag-Leuchten", "on the beat": "im Herzschlag", "delayed": "verzögert", "fixed rate": "fester Takt", "Photodiode square": "Photodioden-Feld",
 "Load session": "Sitzung laden", "The session file is not valid JSON:": "Die Sitzungsdatei ist kein gültiges JSON:",
 "Stop session": "Sitzung beenden", "Stop the session?": "Sitzung beenden?", "Skip level": "Level überspringen", "Resume": "Fortsetzen",
 "Participant": "Teilnehmer*in", "optional": "optional", "Continue": "Weiter", "Thank you, that was all.": "Danke, das war alles.",
