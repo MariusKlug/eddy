@@ -177,6 +177,13 @@ Dragging a pump's dot sets aim and strength (`t.p` .3 to 2 in 5% steps). Tapping
 - **Feedback export:** action log (`eddy-actlog`, last 12 attempts per level: tool sets, gates, swipe paths) after `=== Action log (JSON) ===`. Send splits exports over 25,000 characters into parts (`[part k/n <time>]`): Google Forms silently drops large answers and `no-cors` hides it. `battStr()` adds battery level and charging where Chrome offers it.
 - **Data choices** (GDPR): three ticks in `<ns>eddy-share` (`p` how you played, `s` swipes and tool moves, `d` phone and performance). `exportRound` marks pieces with `sh(c, text)`; `buildExport` runs `shareFilter` over all rounds. Rounds archived before 0.6.42 go only while all three are ticked. Answers, ratings and comments always go.
 
+## Rec (recording page, branch `rec`)
+
+- Plan `docs/rec-plan.md`, session files `docs/rec-session.md`. `src/rec/*.js` are pasted into `v4.js`'s scope by `build4.py` in its list order (`demo.js` before `session.js`); output `src/rec/index.html` and `deploy.html`. Saves under `rec:` (`recdev:` on dev).
+- `tools/pubrec.sh` publishes to `/eddy/rec/dev/`; `?demo` there (or `EDDY_SIM=1` in tests) uses the simulated H10 and Muse.
+- The chapter "Rec" (`src/rec/levels.js`, landscape 32 × 20) exists only on the Rec page. `bot.py` loads `ink_test.html`, which lacks it: test a Rec level by swapping it into a Lab level with `EDDY_PRE`; `EDDY_TMAX` raises the 120 s run limit.
+- Tests: `tools/rec/test_session.py` (whole session against the simulator's true R waves).
+
 ## Local setup (Windows)
 
 - Python: `d:\projects\eddy\.venv\Scripts\python.exe` (Playwright, numpy, Pillow, Chromium); `.venv/` is in `.git/info/exclude`. `python3` is the Microsoft Store 3.10: don't use it.

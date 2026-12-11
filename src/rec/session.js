@@ -20,7 +20,7 @@ const SESSION = (() => {
     for (const [k, v] of Object.entries(c.devices || {})) if (!DEVS[k] || !['required', 'optional', 'off'].includes(v)) p.push(`Devices: "${k}": "${v}" is not a device (${Object.keys(DEVS).join(', ')}) set to required, optional or off.`);
     for (const o of c.orders || []) if (!Array.isArray(o) || o.some(i => !c.blocks[i])) p.push(`Orders: ${JSON.stringify(o)} names a block that does not exist (counted from 0).`);
     for (const [k, q] of Object.entries(Q)) (Array.isArray(q) ? q : [null]).forEach((it, j) => {
-      if (!it || !['affect_grid', 'rating', 'choice', 'text'].includes(it.type)) p.push(`Questionnaire "${k}", item ${j + 1}: type must be affect_grid, rating, choice or text.`);
+      if (!it || !['affect_grid', 'rating', 'scale', 'choice', 'text'].includes(it.type)) p.push(`Questionnaire "${k}", item ${j + 1}: type must be affect_grid, rating, scale, choice or text.`);
       else if (it.type !== 'affect_grid' && !it.id) p.push(`Questionnaire "${k}", item ${j + 1}: needs an id.`);
     });
     return p;
@@ -48,11 +48,11 @@ const SESSION = (() => {
   }
   function step(k) {
     if (!live) return;   // stopped during a rest or a questionnaire
-    S.k = k; keep(); row();
+    S.k = k; keep();
     if (k >= S.list.length) return finish();
     const s = S.list[k], b = S.cfg.blocks[s.b];
     PULSE.set(s.level ? b.pulse || 'off' : 'off');
-    run = { ...s, t0: now() };
+    run = { ...s, t0: now() }; row();
     REC.ev('session_step', { k, n: S.list.length, block: b.name ?? s.b, level: s.level, rest: s.rest, ask: s.ask, tags: b.tags, time_limit: b.time_limit });
     if (s.rest) rest(s.rest, b.text).then(() => step(k + 1));
     else if (s.ask) ask(s.ask).then(() => step(k + 1));
@@ -76,20 +76,28 @@ const SESSION = (() => {
     S = { cfg: S.cfg }; keep(); row();
   }
   document.addEventListener('click', e => { if (run && run.level && e.target.closest('#done')) { e.stopImmediatePropagation(); over('next'); } }, true);   // the session decides what comes next, not the Lab
-  setInterval(() => { const lim = run && run.level && S.cfg.blocks[run.b].time_limit; if (lim && levelTime >= lim) over('time'); }, 200);
+  const clock = document.createElement('div'); clock.id = 'sesst'; clock.hidden = true; clock.translate = false; document.body.appendChild(clock);
+  setInterval(() => {
+    const lim = run && run.level && S.cfg.blocks[run.b].time_limit, r = Math.max(0, Math.ceil(lim - levelTime));
+    clock.hidden = !lim; if (!lim) return;
+    clock.textContent = (r / 60 | 0) + ':' + String(r % 60).padStart(2, '0'); clock.classList.toggle('low', r <= 30);
+    if (levelTime >= lim) over('time');
+  }, 200);
 
   // ---- overlay: participant and devices, rest, questionnaires, the end
   const ov = document.createElement('div'); ov.id = 'sessq'; ov.hidden = true; ov.setAttribute('translate', 'no');   // tr0 does the page's words, the file's come as written
   ov.innerHTML = `<style>#sessq{position:fixed;inset:0;z-index:70;background:#0a0d18;color:#dfe8ff;font:16px Outfit,sans-serif;overflow:auto}
-    #sessq .card{max-width:640px;margin:6vh auto;padding:0 20px;text-align:center} #sessq .it{margin:26px 0}
+    #sessq .card{max-width:760px;margin:6vh auto;padding:0 20px;text-align:center} #sessq .it{margin:26px 0}
     #sessq button{font:inherit;color:inherit;background:#26304d;border:0;border-radius:8px;padding:7px 16px;margin:4px;cursor:pointer} #sessq button:disabled{opacity:.35;cursor:default}
-    #sessq .o.on,#sessq .ag .g button.on{background:#ffd36b;color:#0a0d18} #sessq .sc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap} #sessq .sc small{opacity:.7;max-width:120px}
+    #sessq .o.on,#sessq .ag .g button.on{background:#ffd36b;color:#0a0d18} #sessq .sc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap} #sessq .sc small{opacity:.7;max-width:120px} #sessq .sc .o{padding:7px 10px;min-width:38px;margin:3px}
     #sessq input,#sessq textarea{font:inherit;color:inherit;background:#141a2e;border:1px solid #3a4568;border-radius:6px;padding:6px 8px} #sessq textarea{width:100%;height:80px}
     #sessq .ag{display:inline-grid;grid-template-columns:96px 360px 96px;grid-template-rows:auto 360px auto;gap:6px;align-items:center;justify-items:center;font-size:13px}
     #sessq .ag .c{opacity:.6} #sessq .ag .g{display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);width:360px;height:360px;gap:2px}
     #sessq .ag .g button{margin:0;padding:0;border-radius:3px;min-width:0;min-height:0} #sessq .ag .g button.mid{background:#34406a}
     #sessq .cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:300 64px Outfit,sans-serif;opacity:.8}
-    #sessq .dv span{display:inline-block;margin:0 10px}</style><div class="card"></div>`;
+    #sessq .dv span{display:inline-block;margin:0 10px}
+    #sessq input[type=range]{width:320px;padding:0;border:0;background:none;accent-color:#ffd36b} #sessq input.un{opacity:.4} #sessq .v{margin:4px 0;min-height:1.2em}
+    #sesst{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;font:600 22px Outfit,sans-serif;color:#dfe8ff;background:#0a0d18cc;padding:3px 12px;border-radius:8px;pointer-events:none} #sesst.low{color:#ffb35b}</style><div class="card"></div>`;
   document.body.appendChild(ov);
   const cardEl = ov.querySelector('.card');
   const card = html => { ov.hidden = false; cardEl.innerHTML = html; return cardEl; };
@@ -128,6 +136,7 @@ const SESSION = (() => {
         ? `<div class="g">${[...Array(81)].map((_, k) => `<button class="${k % 9 === 4 || (k / 9 | 0) === 4 ? 'mid' : ''}" data-v="${k % 9 + 1},${9 - (k / 9 | 0)}"></button>`).join('')}</div>`
         : `<span class="${i % 2 ? '' : 'c'}">${tr0(s)}</span>`).join('')}</div></div>`;
       if (it.type === 'rating') return `<div class="it" data-j="${j}">${q}<div class="sc"><small>${esc(it.low || '')}</small>${[...Array(it.steps || 7)].map((_, k) => `<button class="o" data-v="${k + 1}">${k + 1}</button>`).join('')}<small>${esc(it.high || '')}</small></div></div>`;
+      if (it.type === 'scale') return `<div class="it" data-j="${j}">${q}<div class="sc"><small>${esc(it.low || '')}</small><input type="range" class="un" min="${it.min ?? 0}" max="${it.max ?? 100}" step="${it.step ?? 1}"><small>${esc(it.high || '')}</small></div><p class="v"></p></div>`;
       if (it.type === 'choice') return `<div class="it" data-j="${j}">${q}<div class="sc">${it.options.map((o, k) => `<button class="o" data-v="${k + 1}">${esc(o)}</button>`).join('')}</div></div>`;
       return `<div class="it" data-j="${j}">${q}<textarea></textarea></div>`;
     }).join('');
@@ -141,6 +150,8 @@ const SESSION = (() => {
         const v = b.dataset.v.split(',').map(Number); ans[k] = it.type === 'affect_grid' ? { valence: v[0], arousal: v[1] } : v[0];
         rt[k] = Math.round((now() - t0) * 1000); tick(); });
       const ta = el.querySelector('textarea'); if (ta) ta.oninput = () => { ans[k] = ta.value; rt[k] = Math.round((now() - t0) * 1000); };
+      const rg = el.querySelector('input[type=range]');   // pointerup too: a click on the starting value fires no input
+      if (rg) rg.oninput = rg.onpointerup = () => { ans[k] = +rg.value; rg.classList.remove('un'); el.querySelector('.v').textContent = rg.value; rt[k] = Math.round((now() - t0) * 1000); tick(); };
     });
     tick();
     return new Promise(ok => { go.onclick = () => { REC.ev('questionnaire', { id, answers: ans, rt_ms: rt }); ov.hidden = true; ok(); }; });
@@ -148,23 +159,25 @@ const SESSION = (() => {
 
   // ---- panel row
   const d = document.createElement('div'); d.translate = false;
-  d.innerHTML = `<button class="ld">${tr0('Load session')}</button><span class="nm" translate="no"></span> <button class="st"></button><button class="rs"></button><input type="file" accept=".json,application/json" hidden>`;
-  const [ld, st, rs] = d.querySelectorAll('button'), file = d.querySelector('input');
+  d.innerHTML = `<button class="ld">${tr0('Load session')}</button><button class="dm">${tr0('Demo session')}</button><span class="nm" translate="no"></span> <button class="st"></button><button class="rs"></button><input type="file" accept=".json,application/json" hidden>`;
+  const [ld, dm, st, rs] = d.querySelectorAll('button'), file = d.querySelector('input');
+  const use = c => { S = { cfg: c }; keep(); REC.err(''); row(); };
   ld.onclick = () => file.click();
+  dm.onclick = () => use(DEMO_SESSION);
   file.onchange = async () => {
     const f = file.files[0]; file.value = ''; if (!f) return;
     let c; try { c = JSON.parse(await f.text()); } catch (e) { return REC.err(tr0('The session file is not valid JSON:') + ' ' + e.message); }
     const p = check(c); if (p.length) return REC.err(p.join(' '));
-    S = { cfg: c }; keep(); REC.err(''); row();
+    use(c);
   };
   st.onclick = () => live ? confirm(tr0('Stop the session?')) && abort() : startCard(false);
   rs.onclick = () => live ? over('skip') : startCard(true);
   function row() {
     const open = S && S.list && S.k < S.list.length;   // not finished: running here, or cut off by a crash or reload
-    d.querySelector('.nm').textContent = S ? ' ' + (S.cfg.name || '') + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
+    d.querySelector('.nm').textContent = S ? ' ' + txt(S.cfg.name) + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
     st.hidden = !S; st.textContent = tr0(live ? 'Stop session' : 'Start');
     rs.hidden = live ? !(run && run.level) : !open; rs.textContent = tr0(live ? 'Skip level' : 'Resume');
-    ld.hidden = live;
+    ld.hidden = dm.hidden = live;
   }
   REC.devs.appendChild(d); row();
   return { check, steps, get state() { return S; }, get step() { return run; } };

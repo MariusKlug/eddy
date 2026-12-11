@@ -20,8 +20,9 @@ const BRAIN = (() => {
     if (eeg.tapped) return; eeg.tapped = true;
     const push = eeg.push;
     eeg.push = (v, t) => { push(v, t); for (let c = 0; c < 4; c++) buf[c][n % buf[c].length] = v[c]; n++; lastT = t; };
-    setInterval(() => {
-      if (n < N) return;
+    let n0 = 0;
+    setInterval(() => {   // only while samples arrive: a disconnected Muse must not keep repeating its last second
+      if (n < N || n === n0) return; n0 = n;
       B.now = CH.map((_, c) => bands(c)); B.quality = CH.map((_, c) => sd(c));
       S.push(B.now.flat().map(v => Math.log10(v)), lastT);
     }, 250);

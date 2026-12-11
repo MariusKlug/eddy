@@ -275,7 +275,8 @@ Object.assign(DE, {
 "Sit still and look at the cross until it disappears.": "Sitz still und schau auf das Kreuz, bis es verschwindet.",
 "How do you feel right now? Choose one square: from unpleasant on the left to pleasant on the right, from sleepy at the bottom to wide awake at the top.": "Wie fühlst du dich gerade? Wähle ein Feld: links unangenehm, rechts angenehm, unten schläfrig, oben hellwach.",
 "Stress": "Stress", "High arousal": "Hohe Erregung", "Excitement": "Begeisterung", "Unpleasant feelings": "Unangenehme Gefühle", "Pleasant feelings": "Angenehme Gefühle",
-"Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung"
+"Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung",
+"Demo session": "Demo-Sitzung", "Rec": "Rec", "Two large levels for a computer screen.": "Zwei große Level für einen Computerbildschirm."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

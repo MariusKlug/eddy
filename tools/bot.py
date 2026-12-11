@@ -11,7 +11,7 @@ from playwright.async_api import async_playwright
 
 URL = pathlib.Path(__file__).resolve().parent.parent.joinpath('src', 'ink_test.html').as_uri()
 OUT = pathlib.Path(__file__).resolve().parent / 'bot_out'
-WORKERS, T_MAX = 4, 120
+WORKERS, T_MAX = 4, int(os.environ.get('EDDY_TMAX', 120))   # EDDY_TMAX: level seconds before a run gives up
 INIT = "localStorage.setItem('eddy-lang', 'en'); for (const n of ['', 'ctrl:']) { localStorage.setItem(n + 'eddy-q', '%d'); localStorage.setItem(n + 'eddy-phys', '0'); localStorage.setItem(n + 'eddy-speed', 'off');localStorage.setItem(n + 'eddy-tune', JSON.stringify({ink: %g, ...%s})); }"   # EDDY_TUNE='{"macn": 2}' adds tuning
 BOT_JS = r"""
 window.__bot = {
