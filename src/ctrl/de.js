@@ -260,7 +260,7 @@ Object.assign(DE, {
 "camera (mirrored), face mesh": "Kamera (gespiegelt), Gesichtsnetz", "head": "Kopf", "frown (brow down)": "Stirnrunzeln (Brauen runter)",
 "smile": "Lächeln", "blink": "Blinzeln", "blendshapes (0 to 1)": "Blendshapes (0 bis 1)",
 "Turn the camera on first.": "Schalte zuerst die Kamera ein.",
-"Hold a bank card against the screen and drag the slider until the frame matches it.": "Halte eine Bankkarte an den Bildschirm und schiebe den Regler, bis der Rahmen genau passt.",
+"Hold a bank card or ID card against the screen and drag the slider until the frame matches its size.": "Halte eine Bankkarte oder deinen Ausweis an den Bildschirm und schiebe den Regler, bis der Rahmen genau so groß ist.",
 "Cancel": "Abbrechen", "Start": "Start", "Again": "Nochmal",
 "Sit as you will play. Keep your head still and look at the centre of each dot until it moves on.": "Setz dich so hin, wie du spielen wirst. Halte den Kopf still und schau auf die Mitte jedes Punkts, bis er weiterspringt.",
 "Not enough camera frames with open eyes. Check the light and try again.": "Zu wenige Kamerabilder mit offenen Augen. Prüfe das Licht und versuche es noch einmal.",

@@ -61,8 +61,8 @@ const GAZE = (() => {
   // overlay: card size, then the dots, then the result
   const ov = document.createElement('div'); ov.id = 'gazec'; ov.hidden = true; ov.setAttribute('translate', 'no');   // tr0 does it
   ov.innerHTML = `<style>#gazec{position:fixed;inset:0;z-index:70;background:#0a0d18;color:#dfe8ff;font:15px Outfit,sans-serif}
-    #gazec .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:560px}
-    #gazec .bc{margin:18px auto;border:2px solid #9fd0ff;border-radius:3.5%/5.6%} #gazec input{width:320px}
+    #gazec .card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(560px,92vw)}
+    #gazec .bc{margin:18px auto;border:2px solid #9fd0ff;border-radius:3.5%/5.6%} #gazec input{width:min(320px,80vw)}
     #gazec button{font:inherit;color:inherit;background:#26304d;border:0;border-radius:8px;padding:7px 16px;margin:6px;cursor:pointer}
     #gazec .dot{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:#ffd36b} #gazec .dot::after{content:'';position:absolute;left:10px;top:10px;width:4px;height:4px;background:#0a0d18;border-radius:50%}
     #gazec canvas{position:static;display:block;margin:10px auto}</style><div class="card"></div><div class="dot" hidden></div>`;
@@ -73,10 +73,10 @@ const GAZE = (() => {
   G.calibrate = () => {
     if (!FACE.st.on) return REC.err(tr0('Turn the camera on first.'));
     ov.hidden = false; const k = +localStorage.getItem(KEY) || 96 / 2.54;
-    card.innerHTML = `<p>${tr0('Hold a bank card against the screen and drag the slider until the frame matches it.')}</p><div class="bc"></div>
+    card.innerHTML = `<p>${tr0('Hold a bank card or ID card against the screen and drag the slider until the frame matches its size.')}</p><div class="bc"></div>
       <input type="range" min="15" max="90" step=".1" value="${k}"><p><button class="go">${tr0('Next')}</button><button class="no">${tr0('Cancel')}</button></p>`;
-    const r = card.querySelector('input'), bc = card.querySelector('.bc');
-    const size = () => { bc.style.width = CARD * r.value + 'px'; bc.style.height = 5.398 * r.value + 'px'; };
+    const r = card.querySelector('input'), bc = card.querySelector('.bc'), up = innerHeight > innerWidth;   // upright on a phone: a card is wider than its screen
+    const size = () => { bc.style.width = (up ? 5.398 : CARD) * r.value + 'px'; bc.style.height = (up ? CARD : 5.398) * r.value + 'px'; bc.style.borderRadius = up ? '5.6%/3.5%' : ''; };
     r.oninput = size; size();
     card.querySelector('.no').onclick = close;
     card.querySelector('.go').onclick = () => { localStorage.setItem(KEY, r.value); intro(+r.value); };
@@ -115,7 +115,7 @@ const GAZE = (() => {
       REC.ev('calib_result', { ok: false, frames: n0 });
     } else {
       const m = fit(S, T), sc = score(CHECK.map((_, j) => ({ target: all[FIT.length + j], P: at(FIT.length + j).map(f => predict(m, f.s)) })), k, dist);
-      model = m;
+      model = m; show = true;
       REC.ev('calib_result', { ok: true, accuracy_deg: sc.accuracy, precision_deg: sc.precision, dist_cm: dist, px_per_cm: k, model: m, check: sc.per, frames: n0 });
       const f = x => isFinite(x) ? x.toFixed(1) : '–';
       card.innerHTML = `<p translate="no">${tr0('Accuracy')} <b>${f(sc.accuracy)}°</b> · ${tr0('Precision')} <b>${f(sc.precision)}°</b> · ${tr0('distance')} ${Math.round(dist)} cm</p><canvas></canvas><p style="opacity:.6;font-size:13px">${tr0('Yellow: the check dots. Blue: where the gaze landed on average.')}</p>
@@ -130,7 +130,17 @@ const GAZE = (() => {
     card.querySelector('.go').onclick = () => intro(k);
     card.querySelector('.no').onclick = close;
   }
-  (function tick() { requestAnimationFrame(tick); gd.hidden = !(show && last && model && ov.hidden); if (!gd.hidden) { gd.style.left = last[0] + 'px'; gd.style.top = last[1] + 'px'; } })();
+  // panel row under the camera: calibrate, and the live gaze dot over the game
+  const pr = document.createElement('div'); pr.translate = false; pr.hidden = true;
+  pr.innerHTML = `<button></button><button hidden></button>`;
+  const [cb, sb] = pr.querySelectorAll('button');
+  cb.textContent = tr0('Calibrate gaze'); cb.onclick = () => G.calibrate();
+  sb.onclick = () => { show = !show; };
+  REC.devs.appendChild(pr);
+  setInterval(() => { pr.hidden = FACE.st.state !== 'on'; sb.hidden = !model; sb.textContent = tr0(show ? 'Hide gaze dot' : 'Show gaze dot'); }, 300);
+  const sm = [0, 0];   // display only: the dot follows the gaze with a ~100 ms lag, raw webcam gaze jitters by several degrees
+  (function tick() { requestAnimationFrame(tick); gd.hidden = !(show && last && model && ov.hidden);
+    if (!gd.hidden) { sm[0] += (last[0] - sm[0]) * .25; sm[1] += (last[1] - sm[1]) * .25; gd.style.left = sm[0] + 'px'; gd.style.top = sm[1] + 'px'; } })();
   return Object.assign(G, { get model() { return model; }, close });
 })();
 if (typeof module !== 'undefined') module.exports = GAZE;
