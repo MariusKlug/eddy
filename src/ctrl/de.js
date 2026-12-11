@@ -272,7 +272,7 @@ Object.assign(DE, {
 "Load session": "Sitzung laden", "The session file is not valid JSON:": "Die Sitzungsdatei ist kein gültiges JSON:",
 "Stop session": "Sitzung beenden", "Stop the session?": "Sitzung beenden?", "Skip level": "Level überspringen", "Resume": "Fortsetzen",
 "Participant": "Teilnehmer*in", "optional": "optional", "Continue": "Weiter", "Thank you, that was all.": "Danke, das war alles.",
-"Sit still and look at the cross until it disappears.": "Sitz still und schau auf das Kreuz, bis es verschwindet.",
+"Sit still and look at the cross. It disappears by itself after {s} seconds.": "Sitz still und schau auf das Kreuz. Es verschwindet nach {s} Sekunden von selbst.",
 "How do you feel right now? Choose one square: from unpleasant on the left to pleasant on the right, from sleepy at the bottom to wide awake at the top.": "Wie fühlst du dich gerade? Wähle ein Feld: links unangenehm, rechts angenehm, unten schläfrig, oben hellwach.",
 "Stress": "Stress", "High arousal": "Hohe Erregung", "Excitement": "Begeisterung", "Unpleasant feelings": "Unangenehme Gefühle", "Pleasant feelings": "Angenehme Gefühle",
 "Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung",

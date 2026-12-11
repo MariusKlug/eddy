@@ -118,7 +118,7 @@ const SESSION = (() => {
   function rest(sec, text) {
     midHold = true;
     return new Promise(ok => {
-      card(`<p>${text ? esc(text) : tr0('Sit still and look at the cross until it disappears.')}</p><p><button class="go">${tr0('Start')}</button></p>`).querySelector('.go').onclick = () => {
+      card(`<p>${text ? esc(text) : tr0('Sit still and look at the cross. It disappears by itself after {s} seconds.').replace('{s}', sec)}</p><p><button class="go">${tr0('Start')}</button></p>`).querySelector('.go').onclick = () => {
         cardEl.innerHTML = '<div class="cross">+</div>'; REC.ev('rest_start', { s: sec });
         setTimeout(() => { REC.ev('rest_end', {}); ok(); }, sec * 1000);
       };
