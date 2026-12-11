@@ -1436,7 +1436,7 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-11 20:03 UTC 7fe957a';
+const BUILD = '2026-12-11 21:36 UTC 7fe957a';
 const VERSION = '0.6.48';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
@@ -7252,6 +7252,7 @@ const DEMO_SESSION = (() => {
   const sync = { type: 'rating', id: 'sync', text: { en: 'Did the glow beat with your heart?', de: 'Hat das Leuchten mit deinem Herzen geschlagen?' }, steps: 7, low: NO, high: { en: 'exactly', de: 'genau' } };
   return {
     name: { en: 'Demo session', de: 'Demo-Sitzung' },
+    participant: 'demo',
     devices: { polar: 'optional', muse: 'optional', camera: 'optional' },
     blocks: [
       { name: 'rest', rest: 20 },
@@ -7386,7 +7387,7 @@ const SESSION = (() => {
   const card = html => { ov.hidden = false; cardEl.innerHTML = html; return cardEl; };
 
   function startCard(resume) {
-    const c = card(`<p><b>${esc(S.cfg.name || '')}</b></p><p>${tr0('Participant')} <input class="pid" size="10" value="${resume ? esc(S.pid) : ''}" ${resume ? 'disabled' : ''}></p><p class="dv"></p>
+    const c = card(`<p><b>${esc(S.cfg.name || '')}</b></p><p>${tr0('Participant')} <input class="pid" size="10" value="${esc(resume ? S.pid : S.cfg.participant || '')}" ${resume ? 'disabled' : ''}></p><p class="dv"></p>
       <p><button class="go">${tr0(resume ? 'Resume' : 'Start')}</button><button class="no">${tr0('Cancel')}</button></p>`);
     const go = c.querySelector('.go'), pid = c.querySelector('.pid'), need = Object.entries(S.cfg.devices || {}).filter(([, v]) => v !== 'off');
     const tick = () => { c.querySelector('.dv').innerHTML = need.map(([k, v]) => `<span>${DEVS[k][1]() ? '✓' : '✗'} ${tr0(DEVS[k][0])}${v === 'optional' ? ' (' + tr0('optional') + ')' : ''}</span>`).join('');
