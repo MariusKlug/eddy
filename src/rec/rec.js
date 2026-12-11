@@ -180,7 +180,7 @@ window.REC = (() => {
   el.innerHTML = `<style>#recp{position:fixed;left:8px;bottom:8px;z-index:60;background:rgba(10,13,24,.88);color:#dfe8ff;font:12px Outfit,sans-serif;border-radius:10px;padding:8px 10px;min-width:180px}
     #recp button{font:inherit;color:inherit;background:#26304d;border:0;border-radius:6px;padding:4px 10px;margin:0 6px 0 0;cursor:pointer}
     #recp .on{background:#a32a3a} #recp .rows{margin-top:6px;opacity:.8;font-variant-numeric:tabular-nums} #recp .err{color:#ff9a9a}</style>
-    <div><button class="go">Record</button><span class="time" translate="no"></span></div><div class="old"></div><div class="rows" translate="no"></div><div class="err"></div>`;
+    <div><button class="go">Record</button><span class="time" translate="no"></span></div><div class="old"></div><div class="devs"></div><div class="rows" translate="no"></div><div class="err"></div>`;
   document.body.appendChild(el);
   const q = s => el.querySelector(s);
   let lastSaved = null;
@@ -207,7 +207,7 @@ window.REC = (() => {
   }, 1000);
   ui();
 
-  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams,
+  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err,
     /*TEST*/ check() {   // the reductions against a full readback of the ink, and against a screen of known grey
       const g = ensureGs(); reduce(dye.read, g.a, 0);
       const rd = (o, w, h) => { const b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); return b; };

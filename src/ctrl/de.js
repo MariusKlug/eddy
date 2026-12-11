@@ -241,7 +241,20 @@ Object.assign(DE, {
 "Up to a second while a level loads, under its start card": "Bis zu einer Sekunde, während ein Level lädt, unter seiner Startkarte",
 "While a level loads, Eddy can test for up to a second how fast your phone runs the water, under the level's start card. That helps Marius make the game run smoothly on every phone. It measures only the phone, nothing about you.</p><p>You can change this anytime in Settings. The Feedback page lists everything that would be sent, and you can untick parts of it.": "Während ein Level lädt, kann Eddy bis zu eine Sekunde lang testen, wie schnell dein Handy das Wasser berechnet, unter der Startkarte des Levels. Das hilft Marius, das Spiel auf jedem Handy flüssig laufen zu lassen. Gemessen wird nur das Handy, nichts über dich.</p><p>Du kannst das jederzeit in den Einstellungen ändern. Die Feedback-Seite zeigt alles, was gesendet würde, und du kannst Teile davon abwählen.",
 "Yes, test": "Ja, testen", "No, thanks": "Nein, danke",
-"More about Eddy and how it is made": "Mehr über Eddy und wie es entsteht"
+"More about Eddy and how it is made": "Mehr über Eddy und wie es entsteht",
+"Record": "Aufnehmen", "Stop and save": "Stoppen und speichern", "Last recording": "Letzte Aufnahme", "Unsaved recording": "Ungespeicherte Aufnahme",
+"Save again": "Nochmal speichern", "Save": "Speichern", "Discard": "Verwerfen",
+"Disconnect": "Trennen", "Live view": "Live-Ansicht", "connecting…": "verbinde…", "reconnecting…": "verbinde neu…", "lost packets": "verlorene Pakete",
+"Bluetooth needs Chrome or Edge.": "Bluetooth braucht Chrome oder Edge.",
+"The H10 sent ECG in an unknown format:": "Der H10 sendet EKG in einem unbekannten Format:",
+"The H10 did not start the stream. Close other apps that use it and try again.": "Der H10 hat den Datenstrom nicht gestartet. Schließe andere Apps, die ihn nutzen, und versuche es noch einmal.",
+"ECG (µV), R waves found, beats predicted": "EKG (µV), gefundene R-Zacken, vorhergesagte Schläge", "bandpass 5–15 Hz": "Bandpass 5–15 Hz",
+"slope squared, summed over 150 ms; threshold": "Steigung quadriert, über 150 ms summiert; Schwelle",
+"beat intervals (ms): measured, model, last interval": "Schlagabstände (ms): gemessen, Modell, letzter Abstand",
+"1 beat ahead": "1 Schlag voraus", "2 beats ahead": "2 Schläge voraus", "model": "Modell", "last interval": "letzter Abstand", "heart rate": "Puls", "beats": "Schläge",
+"EEG, last 5 s (±100 µV per row)": "EEG, letzte 5 s (±100 µV pro Zeile)", "band power (µV²/Hz, log)": "Bandleistung (µV²/Hz, log)",
+"delta": "Delta", "theta": "Theta", "alpha": "Alpha", "beta": "Beta", "gamma": "Gamma",
+"no signal": "kein Signal", "good": "gut", "so-so": "mittel", "poor": "schlecht"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
