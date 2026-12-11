@@ -54,3 +54,11 @@ os.makedirs(ROOT + '/game', exist_ok=True)
 open(ROOT + '/game/index.html', 'w').write(game)
 open(ROOT + '/game/deploy.html', 'w').write(deploy(game, 'game:', 'gamedev:'))   # the game as / and /dev/ on the site
 print('game built')
+# the recording page (docs/rec-plan.md): the Lab plus src/rec/, which goes inside the engine's block so it reads the engine's state directly. No manifest or offline cache
+rec_head = ctrl_head.replace('<title>Eddy Lab</title>', '<title>Eddy Rec</title>').replace('window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;', 'window.EDDY_NS = "rec:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_REC = 1;')
+rec = page(rec_head, ctrl_lv).replace(tail, '\n' + ''.join(open(ROOT + '/rec/' + f).read() for f in ['xdf.js', 'rec.js']) + tail)
+assert 'window.REC = ' in rec
+os.makedirs(ROOT + '/rec', exist_ok=True)
+open(ROOT + '/rec/index.html', 'w').write(rec)
+open(ROOT + '/rec/deploy.html', 'w').write(deploy(rec, 'rec:', 'recdev:').replace('document.querySelector("link[rel=manifest]").remove(); ', ''))   # /rec/ and /rec/dev/ on the site
+print('rec built')

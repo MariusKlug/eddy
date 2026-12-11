@@ -4444,6 +4444,7 @@ function loop(now) {
     updatePower();
     drawUI(simTime);
   }
+  if (window.REC) REC.frame(now);   // the recording page only (src/rec/)
   perfTick(lt, real);
   if (L.goals && !window.__eddyPause && real > 0 && real < .5 && $('menu').hidden && lvFT.length < 30000) { lvFT.push(real * 1000); lvTouch.push(ptrs.size > 0 || now - lastPtrT < 150 ? 1 : 0); }
   if (L.goals && !window.__eddyPause && real > 0) { const S = st0(); S.frames++; S.ftime += real; if (S.frames % 600 === 0) saveStats(); }
