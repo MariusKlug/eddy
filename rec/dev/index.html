@@ -706,7 +706,8 @@ Object.assign(DE, {
 "Sit still and look at the cross until it disappears.": "Sitz still und schau auf das Kreuz, bis es verschwindet.",
 "How do you feel right now? Choose one square: from unpleasant on the left to pleasant on the right, from sleepy at the bottom to wide awake at the top.": "Wie fühlst du dich gerade? Wähle ein Feld: links unangenehm, rechts angenehm, unten schläfrig, oben hellwach.",
 "Stress": "Stress", "High arousal": "Hohe Erregung", "Excitement": "Begeisterung", "Unpleasant feelings": "Unangenehme Gefühle", "Pleasant feelings": "Angenehme Gefühle",
-"Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung"
+"Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung",
+"Demo session": "Demo-Sitzung", "Rec": "Rec", "Two large levels for a computer screen.": "Zwei große Level für einen Computerbildschirm."
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {
@@ -1435,7 +1436,7 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-11 10:27 UTC 9b55f54';
+const BUILD = '2026-12-11 20:03 UTC 7fe957a';
 const VERSION = '0.6.48';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
@@ -2076,9 +2077,25 @@ const CHAPTERS = [   // the Lab: the lessons with their play levels, up to the f
     { name: "p-seesaw", par: 1.4, hold: true, src: [{ x: 3.4, y: 2.5, dx: 0, dy: 1, ink: 2 }], goals: [{ x: 3.1, y: 12.5, r: 1.2, leak: 0.1 }, { x: 7.4, y: 13, r: 1.2, leak: 0.1 }], obs: [{ t: "r", x: 5, y: 14.5, w: 0.5, h: 9 }], tools: { pump: 2 }, title: "Seesaw", play: true }] },
   { name: "Finale", blurb: "Your look, and one big level.", levels: [
     { name: "p-everything", par: 6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 3, drain: 1 }, title: "Everything", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const f = L.fx[0]; return [f.x + f.w / 2, f.y + f.h / 2, f.w / 2 + .3]; }, title: "Filters", text: "One last new thing: this band <b>lets no gold through</b>. Everything else you know already." }, { t: () => { const s = L.src[2]; return [s.x, s.y + .8, 1.7]; }, title: "Light ink", text: "Ink with <b>bubbles</b> in it is light and rises." }], whole: true },
-    { name: "p-everything2", par: 2.6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 1, drain: 1 }, title: "Hands and Tools", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2, Math.max(z.w, z.h) / 2 + .3]; }, title: "By hand", text: "Once more, with <b>one pump and one drain</b>, and your hands: swiping works in the <b>framed areas</b>." }], zones: [{ x: 11.6, y: 16.2, w: 7.2, h: 3.3 }, { x: 1.2, y: 18.5, w: 4.6, h: 5.5 }, { x: 2, y: 10.4, w: 5, h: 3.2 }, { x: 7.2, y: 4, w: 6.8, h: 3.4 }], whole: true, fin: true }] }
-]
-;
+    { name: "p-everything2", par: 2.6, w: 20, h: 30, dens: [0, 0, -1], src: [{ x: 3, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 17, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 10, y: 28.6, dx: 0, dy: -1, ink: 2 }, { x: 17, y: 27.4, dx: 0, dy: -1, ink: 0, portal: true }], goals: [{ x: 10, y: 9, r: 1.4, req: [[0.1, 1], [0.1, 1], [0.1, 1]] }, { x: 4, y: 15.5, r: 1.3, req: [[0.4, 1], [0, 0.1], [0.1, 1]] }, { x: 17, y: 22.5, r: 1.3, req: [[0.3, 0.85], [0.15, 0.7]] }], cur: [{ type: "drain", x: 1.4, y: 21, p: 0.45, to: 3 }, { type: "pump", x: 16.5, y: 13, a: 1.5707963267948966, p: 0.6, r: 1.2, pulse: 0.5, per: 7 }], lights: [{ x: 13.3, y: 23.8 }], fog: [{ x: 14.45, y: 20.15, w: 5.25, h: 9.55, lamp: 0 }], obs: [{ t: "c", x: 7.4, y: 14.5, r: 0.6 }, { t: "c", x: 10, y: 15.6, r: 0.6 }, { t: "c", x: 12.6, y: 14.5, r: 0.6 }, { t: "c", x: 8.7, y: 17.4, r: 0.55 }, { t: "c", x: 11.3, y: 17.4, r: 0.55 }, { t: "r", x: 10, y: 21.5, w: 6, h: 0.45, spin: 0.4 }, { t: "r", x: 14.2, y: 24.75, w: 0.45, h: 10 }, { t: "r", x: 17.1, y: 19.9, w: 5.4, h: 0.45 }, { t: "r", x: 10, y: 25.5, w: 6, h: 0.45, gate: { goal: 2 } }, { t: "r", x: 3.65, y: 25.5, w: 6.7, h: 0.45 }, { t: "r", x: 13.6, y: 25.5, w: 1.6, h: 0.45 }], tools: { pump: 1, drain: 1 }, title: "Hands and Tools", play: true, easy: true, fx: [{ t: "filter", ink: 2, x: 6.2, y: 11.2, w: 7.6, h: 1 }, { t: "filter", ink: 1, x: 5.9, y: 0.3, w: 0.9, h: 9.7 }], spot: [{ t: () => { const z = L.zones[0]; return [z.x + z.w / 2, z.y + z.h / 2, Math.max(z.w, z.h) / 2 + .3]; }, title: "By hand", text: "Once more, with <b>one pump and one drain</b>, and your hands: swiping works in the <b>framed areas</b>." }], zones: [{ x: 11.6, y: 16.2, w: 7.2, h: 3.3 }, { x: 1.2, y: 18.5, w: 4.6, h: 5.5 }, { x: 2, y: 10.4, w: 5, h: 3.2 }, { x: 7.2, y: 4, w: 6.8, h: 3.4 }], whole: true, fin: true }] },
+  // the recording page's own chapter: two landscape levels sized for a 16:10 screen (build4.py appends it to the Lab's chapters)
+  { name: "Rec", blurb: "Two large levels for a computer screen.", levels: [
+    { name: "r-garden", title: "Garden", play: true, easy: true, whole: true, par: 4, w: 32, h: 20,
+      src: [{ x: 4, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 12, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 20, y: 2.5, dx: 0, dy: 1, ink: 2 }, { x: 28, y: 2.5, dx: 0, dy: 1, ink: 0 }],
+      goals: [{ x: 6, y: 12.5, r: 1.6 }, { x: 13, y: 13.5, r: 1.6 }, { x: 19, y: 13.5, r: 1.6 }, { x: 26, y: 12.5, r: 1.6 }],
+      cur: [{ type: "pump", x: 16, y: 10, a: 1.5707963267948966, p: 0.3, r: 1.6, sweep: 0.9, per: 12 }],
+      obs: [{ t: "c", x: 8, y: 9, r: 0.9 }, { t: "c", x: 24, y: 9, r: 0.9 }, { t: "r", x: 16, y: 6, w: 4.5, h: 0.45, spin: 0.2 }],
+      zones: [{ x: 0.3, y: 0.3, w: 31.4, h: 19.4 }], tools: { pump: 2, drain: 4 } },
+    { name: "r-locks", title: "Locks", play: true, whole: true, par: 3, w: 32, h: 20, dens: [0, 0, 1],
+      src: [{ x: 2, y: 2.5, dx: 0, dy: 1, ink: 0 }, { x: 12.5, y: 2.5, dx: 0, dy: 1, ink: 1 }, { x: 22.5, y: 9, dx: 0, dy: -1, ink: 2 }, { x: 30, y: 2.5, dx: 0, dy: 1, ink: 0 }],
+      goals: [{ x: 4.5, y: 15.5, r: 1.3 }, { x: 12, y: 10, r: 1.3, req: [[0.3, 1], [0.3, 1]] }, { x: 19.5, y: 5, r: 1.3, req: [null, null, [0.7, 1]] }, { x: 27, y: 9, r: 1.3, req: [[0.25, 0.75], null, [0.25, 0.75]] }],
+      lights: [{ x: 17.3, y: 17.5 }], fog: [{ x: 16.3, y: 0.3, w: 7.5, h: 19.4, lamp: 0 }],
+      obs: [{ t: "r", x: 8, y: 4, w: 0.45, h: 8 }, { t: "r", x: 8, y: 9.5, w: 0.45, h: 3, gate: { goal: 0 } }, { t: "r", x: 8, y: 15.5, w: 0.45, h: 9 },
+        { t: "r", x: 16, y: 7.25, w: 0.45, h: 14.5 }, { t: "r", x: 16, y: 16.25, w: 0.45, h: 3.5, gate: { goal: 1 } }, { t: "r", x: 16, y: 19, w: 0.45, h: 2 },
+        { t: "r", x: 24, y: 1, w: 0.45, h: 2 }, { t: "r", x: 24, y: 3.5, w: 0.45, h: 3, gate: { goal: 2 } }, { t: "r", x: 24, y: 12.5, w: 0.45, h: 15 },
+        { t: "c", x: 4, y: 7, r: 0.8 }, { t: "r", x: 12, y: 15, w: 3.5, h: 0.45, spin: 0.35 }, { t: "c", x: 27.5, y: 15, r: 0.9 }],
+      zones: [{ x: 0.3, y: 0.3, w: 7.4, h: 19.4 }], tools: { pump: 3, drain: 2 } }] }
+];
 const YOURS = { name: 'Your levels', blurb: 'Levels you made or got from friends.', levels: [], custom: true };
 try { YOURS.levels = JSON.parse(LS.getItem('eddy-custom') || '[]').map(l => Object.assign(l, { custom: true })); } catch (e) {}
 CHAPTERS.push(YOURS);
@@ -6604,8 +6621,9 @@ const BRAIN = (() => {
     if (eeg.tapped) return; eeg.tapped = true;
     const push = eeg.push;
     eeg.push = (v, t) => { push(v, t); for (let c = 0; c < 4; c++) buf[c][n % buf[c].length] = v[c]; n++; lastT = t; };
-    setInterval(() => {
-      if (n < N) return;
+    let n0 = 0;
+    setInterval(() => {   // only while samples arrive: a disconnected Muse must not keep repeating its last second
+      if (n < N || n === n0) return; n0 = n;
       B.now = CH.map((_, c) => bands(c)); B.quality = CH.map((_, c) => sd(c));
       S.push(B.now.flat().map(v => Math.log10(v)), lastT);
     }, 250);
@@ -7225,6 +7243,44 @@ const PULSE = (() => {
   REC.devs.appendChild(d);
   return { set, MODES, get mode() { return o; } };
 })();
+// the panel's "Demo session": every questionnaire type, both Rec levels, the locks once timed (format: docs/rec-session.md)
+const DEMO_SESSION = (() => {
+  const VL = { en: 'very low', de: 'sehr niedrig' }, VH = { en: 'very high', de: 'sehr hoch' }, NO = { en: 'not at all', de: 'gar nicht' };
+  const tlx = (id, en, de, low = VL, high = VH) => ({ type: 'scale', id: 'tlx_' + id, text: { en, de }, min: 0, max: 100, step: 5, low, high });
+  const sam = (id, en, de, low, high) => ({ type: 'rating', id: 'sam_' + id, text: { en, de }, steps: 9, low, high });
+  const flow = (id, en, de) => ({ type: 'rating', id: 'flow_' + id, text: { en, de }, steps: 7, low: NO, high: { en: 'completely', de: 'völlig' } });
+  const sync = { type: 'rating', id: 'sync', text: { en: 'Did the glow beat with your heart?', de: 'Hat das Leuchten mit deinem Herzen geschlagen?' }, steps: 7, low: NO, high: { en: 'exactly', de: 'genau' } };
+  return {
+    name: { en: 'Demo session', de: 'Demo-Sitzung' },
+    devices: { polar: 'optional', muse: 'optional', camera: 'optional' },
+    blocks: [
+      { name: 'rest', rest: 20 },
+      { name: 'garden', levels: ['r-garden'], pulse: 'real', ask: 'calm' },
+      { name: 'locks timed', levels: ['r-locks'], pulse: 'delayed', time_limit: 240, ask: 'hard' },
+      { name: 'locks', levels: ['r-locks'], pulse: 'fixed', ask: 'hard' },
+      { name: 'end', ask: 'end' }],
+    questionnaires: {
+      calm: [{ type: 'affect_grid' },
+        sam('valence', 'How did you feel during the level?', 'Wie hast du dich im Level gefühlt?', { en: 'unhappy', de: 'unglücklich' }, { en: 'happy', de: 'glücklich' }),
+        sam('arousal', 'How calm or excited were you?', 'Wie ruhig oder aufgeregt warst du?', { en: 'calm', de: 'ruhig' }, { en: 'excited', de: 'aufgeregt' }),
+        sam('dominance', 'How much were you in control?', 'Wie sehr hattest du die Kontrolle?', { en: 'the game controlled me', de: 'das Spiel hatte die Kontrolle' }, { en: 'I was in control', de: 'ich hatte die Kontrolle' }),
+        flow('absorbed', 'I was fully absorbed in what I was doing.', 'Ich war ganz in das vertieft, was ich tat.'),
+        flow('clear', 'At each moment I knew what to do next.', 'Ich wusste in jedem Moment, was als Nächstes zu tun war.'),
+        flow('time', 'I lost track of time.', 'Ich habe die Zeit vergessen.'),
+        sync],
+      hard: [{ type: 'affect_grid' },
+        tlx('mental', 'How mentally demanding was the level?', 'Wie geistig anstrengend war das Level?'),
+        tlx('physical', 'How physically demanding was the level?', 'Wie körperlich anstrengend war das Level?'),
+        tlx('temporal', 'How hurried or rushed was the pace?', 'Wie gehetzt war das Tempo?'),
+        tlx('performance', 'How successful were you at what you were asked to do?', 'Wie erfolgreich warst du bei dem, was du tun solltest?', { en: 'perfect', de: 'perfekt' }, { en: 'failure', de: 'gescheitert' }),
+        tlx('effort', 'How hard did you have to work for that result?', 'Wie sehr musstest du dich für dieses Ergebnis anstrengen?'),
+        tlx('frustration', 'How insecure, discouraged, irritated, stressed and annoyed were you?', 'Wie unsicher, entmutigt, gereizt, gestresst und verärgert warst du?'),
+        sync],
+      end: [{ type: 'choice', id: 'liked', text: { en: 'Which level did you enjoy most?', de: 'Welches Level hat dir am meisten Spaß gemacht?' },
+          options: [{ en: 'Garden', de: 'Garten' }, { en: 'Locks with a timer', de: 'Schleusen mit Zeitlimit' }, { en: 'Locks without a timer', de: 'Schleusen ohne Zeitlimit' }] },
+        { type: 'text', id: 'note', text: { en: 'Anything else?', de: 'Sonst noch etwas?' } }] },
+    end: { en: 'Thank you, that was the demo.', de: 'Danke, das war die Demo.' } };
+})();
 // Sessions: a JSON file sets the blocks, levels, heartbeat-ink conditions, questionnaires and devices of an experiment (format: docs/rec-session.md).
 const SESSION = (() => {
   const KEY = NS + 'eddy-session', now = () => performance.now() / 1000;
@@ -7247,7 +7303,7 @@ const SESSION = (() => {
     for (const [k, v] of Object.entries(c.devices || {})) if (!DEVS[k] || !['required', 'optional', 'off'].includes(v)) p.push(`Devices: "${k}": "${v}" is not a device (${Object.keys(DEVS).join(', ')}) set to required, optional or off.`);
     for (const o of c.orders || []) if (!Array.isArray(o) || o.some(i => !c.blocks[i])) p.push(`Orders: ${JSON.stringify(o)} names a block that does not exist (counted from 0).`);
     for (const [k, q] of Object.entries(Q)) (Array.isArray(q) ? q : [null]).forEach((it, j) => {
-      if (!it || !['affect_grid', 'rating', 'choice', 'text'].includes(it.type)) p.push(`Questionnaire "${k}", item ${j + 1}: type must be affect_grid, rating, choice or text.`);
+      if (!it || !['affect_grid', 'rating', 'scale', 'choice', 'text'].includes(it.type)) p.push(`Questionnaire "${k}", item ${j + 1}: type must be affect_grid, rating, scale, choice or text.`);
       else if (it.type !== 'affect_grid' && !it.id) p.push(`Questionnaire "${k}", item ${j + 1}: needs an id.`);
     });
     return p;
@@ -7275,11 +7331,11 @@ const SESSION = (() => {
   }
   function step(k) {
     if (!live) return;   // stopped during a rest or a questionnaire
-    S.k = k; keep(); row();
+    S.k = k; keep();
     if (k >= S.list.length) return finish();
     const s = S.list[k], b = S.cfg.blocks[s.b];
     PULSE.set(s.level ? b.pulse || 'off' : 'off');
-    run = { ...s, t0: now() };
+    run = { ...s, t0: now() }; row();
     REC.ev('session_step', { k, n: S.list.length, block: b.name ?? s.b, level: s.level, rest: s.rest, ask: s.ask, tags: b.tags, time_limit: b.time_limit });
     if (s.rest) rest(s.rest, b.text).then(() => step(k + 1));
     else if (s.ask) ask(s.ask).then(() => step(k + 1));
@@ -7303,20 +7359,28 @@ const SESSION = (() => {
     S = { cfg: S.cfg }; keep(); row();
   }
   document.addEventListener('click', e => { if (run && run.level && e.target.closest('#done')) { e.stopImmediatePropagation(); over('next'); } }, true);   // the session decides what comes next, not the Lab
-  setInterval(() => { const lim = run && run.level && S.cfg.blocks[run.b].time_limit; if (lim && levelTime >= lim) over('time'); }, 200);
+  const clock = document.createElement('div'); clock.id = 'sesst'; clock.hidden = true; clock.translate = false; document.body.appendChild(clock);
+  setInterval(() => {
+    const lim = run && run.level && S.cfg.blocks[run.b].time_limit, r = Math.max(0, Math.ceil(lim - levelTime));
+    clock.hidden = !lim; if (!lim) return;
+    clock.textContent = (r / 60 | 0) + ':' + String(r % 60).padStart(2, '0'); clock.classList.toggle('low', r <= 30);
+    if (levelTime >= lim) over('time');
+  }, 200);
 
   // ---- overlay: participant and devices, rest, questionnaires, the end
   const ov = document.createElement('div'); ov.id = 'sessq'; ov.hidden = true; ov.setAttribute('translate', 'no');   // tr0 does the page's words, the file's come as written
   ov.innerHTML = `<style>#sessq{position:fixed;inset:0;z-index:70;background:#0a0d18;color:#dfe8ff;font:16px Outfit,sans-serif;overflow:auto}
-    #sessq .card{max-width:640px;margin:6vh auto;padding:0 20px;text-align:center} #sessq .it{margin:26px 0}
+    #sessq .card{max-width:760px;margin:6vh auto;padding:0 20px;text-align:center} #sessq .it{margin:26px 0}
     #sessq button{font:inherit;color:inherit;background:#26304d;border:0;border-radius:8px;padding:7px 16px;margin:4px;cursor:pointer} #sessq button:disabled{opacity:.35;cursor:default}
-    #sessq .o.on,#sessq .ag .g button.on{background:#ffd36b;color:#0a0d18} #sessq .sc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap} #sessq .sc small{opacity:.7;max-width:120px}
+    #sessq .o.on,#sessq .ag .g button.on{background:#ffd36b;color:#0a0d18} #sessq .sc{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap} #sessq .sc small{opacity:.7;max-width:120px} #sessq .sc .o{padding:7px 10px;min-width:38px;margin:3px}
     #sessq input,#sessq textarea{font:inherit;color:inherit;background:#141a2e;border:1px solid #3a4568;border-radius:6px;padding:6px 8px} #sessq textarea{width:100%;height:80px}
     #sessq .ag{display:inline-grid;grid-template-columns:96px 360px 96px;grid-template-rows:auto 360px auto;gap:6px;align-items:center;justify-items:center;font-size:13px}
     #sessq .ag .c{opacity:.6} #sessq .ag .g{display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);width:360px;height:360px;gap:2px}
     #sessq .ag .g button{margin:0;padding:0;border-radius:3px;min-width:0;min-height:0} #sessq .ag .g button.mid{background:#34406a}
     #sessq .cross{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font:300 64px Outfit,sans-serif;opacity:.8}
-    #sessq .dv span{display:inline-block;margin:0 10px}</style><div class="card"></div>`;
+    #sessq .dv span{display:inline-block;margin:0 10px}
+    #sessq input[type=range]{width:320px;padding:0;border:0;background:none;accent-color:#ffd36b} #sessq input.un{opacity:.4} #sessq .v{margin:4px 0;min-height:1.2em}
+    #sesst{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:60;font:600 22px Outfit,sans-serif;color:#dfe8ff;background:#0a0d18cc;padding:3px 12px;border-radius:8px;pointer-events:none} #sesst.low{color:#ffb35b}</style><div class="card"></div>`;
   document.body.appendChild(ov);
   const cardEl = ov.querySelector('.card');
   const card = html => { ov.hidden = false; cardEl.innerHTML = html; return cardEl; };
@@ -7355,6 +7419,7 @@ const SESSION = (() => {
         ? `<div class="g">${[...Array(81)].map((_, k) => `<button class="${k % 9 === 4 || (k / 9 | 0) === 4 ? 'mid' : ''}" data-v="${k % 9 + 1},${9 - (k / 9 | 0)}"></button>`).join('')}</div>`
         : `<span class="${i % 2 ? '' : 'c'}">${tr0(s)}</span>`).join('')}</div></div>`;
       if (it.type === 'rating') return `<div class="it" data-j="${j}">${q}<div class="sc"><small>${esc(it.low || '')}</small>${[...Array(it.steps || 7)].map((_, k) => `<button class="o" data-v="${k + 1}">${k + 1}</button>`).join('')}<small>${esc(it.high || '')}</small></div></div>`;
+      if (it.type === 'scale') return `<div class="it" data-j="${j}">${q}<div class="sc"><small>${esc(it.low || '')}</small><input type="range" class="un" min="${it.min ?? 0}" max="${it.max ?? 100}" step="${it.step ?? 1}"><small>${esc(it.high || '')}</small></div><p class="v"></p></div>`;
       if (it.type === 'choice') return `<div class="it" data-j="${j}">${q}<div class="sc">${it.options.map((o, k) => `<button class="o" data-v="${k + 1}">${esc(o)}</button>`).join('')}</div></div>`;
       return `<div class="it" data-j="${j}">${q}<textarea></textarea></div>`;
     }).join('');
@@ -7368,6 +7433,8 @@ const SESSION = (() => {
         const v = b.dataset.v.split(',').map(Number); ans[k] = it.type === 'affect_grid' ? { valence: v[0], arousal: v[1] } : v[0];
         rt[k] = Math.round((now() - t0) * 1000); tick(); });
       const ta = el.querySelector('textarea'); if (ta) ta.oninput = () => { ans[k] = ta.value; rt[k] = Math.round((now() - t0) * 1000); };
+      const rg = el.querySelector('input[type=range]');   // pointerup too: a click on the starting value fires no input
+      if (rg) rg.oninput = rg.onpointerup = () => { ans[k] = +rg.value; rg.classList.remove('un'); el.querySelector('.v').textContent = rg.value; rt[k] = Math.round((now() - t0) * 1000); tick(); };
     });
     tick();
     return new Promise(ok => { go.onclick = () => { REC.ev('questionnaire', { id, answers: ans, rt_ms: rt }); ov.hidden = true; ok(); }; });
@@ -7375,23 +7442,25 @@ const SESSION = (() => {
 
   // ---- panel row
   const d = document.createElement('div'); d.translate = false;
-  d.innerHTML = `<button class="ld">${tr0('Load session')}</button><span class="nm" translate="no"></span> <button class="st"></button><button class="rs"></button><input type="file" accept=".json,application/json" hidden>`;
-  const [ld, st, rs] = d.querySelectorAll('button'), file = d.querySelector('input');
+  d.innerHTML = `<button class="ld">${tr0('Load session')}</button><button class="dm">${tr0('Demo session')}</button><span class="nm" translate="no"></span> <button class="st"></button><button class="rs"></button><input type="file" accept=".json,application/json" hidden>`;
+  const [ld, dm, st, rs] = d.querySelectorAll('button'), file = d.querySelector('input');
+  const use = c => { S = { cfg: c }; keep(); REC.err(''); row(); };
   ld.onclick = () => file.click();
+  dm.onclick = () => use(DEMO_SESSION);
   file.onchange = async () => {
     const f = file.files[0]; file.value = ''; if (!f) return;
     let c; try { c = JSON.parse(await f.text()); } catch (e) { return REC.err(tr0('The session file is not valid JSON:') + ' ' + e.message); }
     const p = check(c); if (p.length) return REC.err(p.join(' '));
-    S = { cfg: c }; keep(); REC.err(''); row();
+    use(c);
   };
   st.onclick = () => live ? confirm(tr0('Stop the session?')) && abort() : startCard(false);
   rs.onclick = () => live ? over('skip') : startCard(true);
   function row() {
     const open = S && S.list && S.k < S.list.length;   // not finished: running here, or cut off by a crash or reload
-    d.querySelector('.nm').textContent = S ? ' ' + (S.cfg.name || '') + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
+    d.querySelector('.nm').textContent = S ? ' ' + txt(S.cfg.name) + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
     st.hidden = !S; st.textContent = tr0(live ? 'Stop session' : 'Start');
     rs.hidden = live ? !(run && run.level) : !open; rs.textContent = tr0(live ? 'Skip level' : 'Resume');
-    ld.hidden = live;
+    ld.hidden = dm.hidden = live;
   }
   REC.devs.appendChild(d); row();
   return { check, steps, get state() { return S; }, get step() { return run; } };
