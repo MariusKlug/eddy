@@ -2,6 +2,12 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 14 Dec 2026: Rec glow sources, curve fits on real intervals
+
+- **Glow sources, corrected:** the session test counted a pulse within 20 ms of a detected beat as detected, but accurate predictions land there too, so it reported 1 to 3 (earlier 10 to 13) of 30 from predictions. The InkPulse `from` channel says in sync (250 ms) 23 to 27 of 30 to 31 from predictions, delayed (550 ms) 9 of 31. ECG packets are 73 samples (.56 s), so the R wave reaches the page 0 to .56 s late. The test now reads `from`.
+- **Alternation** (Marius): a slightly faster and slower beat in turn is common in healthy people, not only bigeminy or alternans.
+- **Curve fits on the real recording** (reference beats, regular stretches, 541 predictions, mean 891 ms, sd 54 ms; the change between intervals flips sign in 55% of pairs), next interval rms: last interval 29.8 ms, ridge on last 2 28.5, last 4 28.7; last + half the last change 31.3, + the whole change 37.9; line through last 3 / 5 38.8 / 38.7; parabola through last 4 / 6 52.7 / 49.1; sinusoid + line over last 8 / 15 41.5 / 43.1; mean of last 2 / 3 34.1 / 36.3. Beat-to-beat noise is larger than the breathing change per beat, so every extrapolation loses. Breathing condition of that recording unknown.
+
 ## 14 Dec 2026: Rec predictors, eye cleaning, settings, simulated Muse
 
 - **Predictors** (simulator, `test_heart.js`, 1 ahead rms): nv / ar / rsa / acc. Fast 110 bpm 24.9 / 20.9 / 17.6 / 10.3 ms; slow 50 bpm 69.4 / 30.7 / 25.4 / 19.0; noisy 51.8 / 38.9 / 21.3 / 15.9; alternation only (30 ms) 61.1 / 11.7 / 9.1 / 12.7; strap moving 8% of the time 35.2 / 18.1 / 17.8 / 13.8. The glow's pick matches the best model within 1 ms except with motion (14.6 vs 13.8). On the real recording nv stays best, so the pick falls back to it.
