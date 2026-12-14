@@ -10,7 +10,7 @@ A session file is JSON that the recording page loads with "Load session" in the 
   "devices": { "polar": "required", "muse": "optional", "camera": "off" },
   "orders": [[0, 1, 2, 3, 4], [0, 3, 2, 1, 4]],
   "blocks": [
-    { "name": "rest", "rest": 120, "text": { "en": "Sit still and look at the cross.", "de": "Sitz still und schau auf das Kreuz." } },
+    { "name": "rest", "rest": 120, "text": "Sit still and look at the cross." },
     { "name": "sync", "levels": ["p-river"], "pulse": { "mode": "real" }, "time_limit": 180, "ask": "after", "tags": { "sync": true } },
     { "name": "late", "levels": ["p-river"], "pulse": { "mode": "delayed", "delay_ms": 300 }, "time_limit": 180, "ask": "after" },
     { "name": "fixed", "levels": ["p-river"], "pulse": { "mode": "fixed", "bpm": 70 }, "time_limit": 180, "ask": "after" },
@@ -52,7 +52,7 @@ A session file is JSON that the recording page loads with "Load session" in the 
   - `text`: free text, optional. Other items are required unless `"required": false`.
 - `end`: the text of the end card.
 
-Any text in the file can be a string or `{"en": …, "de": …}`; the page's language picks one.
+Texts are plain strings, shown as written; the Rec page is English only.
 
 ## Demo session
 

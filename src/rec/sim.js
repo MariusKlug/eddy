@@ -6,32 +6,54 @@ const SIM = (() => {
   const gauss = r => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) * Math.SQRT2; };   // about N(0, 1)
   // breathing phase in cycles at time t: period o.br, wandering by ±o.brv s over o.brp s
   function breath(o) {
-    const dt = .1, ph = [0];
-    return t => {
+    const dt = .1, ph = [0], per = t => o.br + (o.brv || 0) * Math.sin(2 * Math.PI * t / (o.brp || 90));
+    const f = t => {
       const x = Math.max(0, t / dt), i = Math.floor(x);
-      while (ph.length < i + 2) { const k = ph.length; ph.push(ph[k - 1] + dt / (o.br + (o.brv || 0) * Math.sin(2 * Math.PI * k * dt / (o.brp || 90)))); }
+      while (ph.length < i + 2) { const k = ph.length; ph.push(ph[k - 1] + dt / per(k * dt)); }
       return ph[i] + (ph[i + 1] - ph[i]) * (x - i);
     };
+    f.per = per; return f;
   }
-  // R waves in device seconds: mean interval, odd/even alternation, breathing (RSA), slow wander, small beat noise
+  // chest filling, -1 to 1 at the mean period; slower breaths are deeper
+  function chest(o) { const ph = breath(o); return t => ph.per(t) / o.br * Math.sin(2 * Math.PI * ph(t)); }
+  // Movement bouts, one every 40 to 90 s, 2 to 6 s long. At t: envelope e (0 to 1), shaking frequencies f (1 to 3 Hz),
+  // posture pos moving during each bout to a new one (±amp/2 per axis).
+  function bouts(seed, amp) {
+    const r = rng(seed), B = []; let end = -25, p = amp.map(() => 0);
+    return t => {
+      while (end < t) { const s = end + 40 + 50 * r(), d = 2 + 4 * r(), q = amp.map(a => a * (r() - .5)); B.push({ s, d, p0: p, p1: q, f: amp.map(() => 1 + 2 * r()) }); p = q; end = s + d; }
+      let b = null; for (let i = B.length - 1; i >= 0 && !b; i--) if (B[i].s <= t) b = B[i];
+      if (!b) return { e: 0, f: amp.map(() => 1), pos: amp.map(() => 0) };
+      const x = Math.min(1, (t - b.s) / b.d), sm = x * x * (3 - 2 * x);
+      return { e: x < 1 ? Math.sin(Math.PI * x) : 0, f: b.f, pos: b.p0.map((v, a) => v + (b.p1[a] - v) * sm) };
+    };
+  }
+  // R waves in device seconds. Breathing (RSA): the interval shortens as the chest fills and lengthens as it empties, .5 s
+  // behind the chest, by o.rsa s at the mean period and more for slower, deeper breaths. Plus odd/even alternation o.alt,
+  // a .1 Hz Mayer wave (o.mayer), slow wander and beat noise.
   function beats(dur, o) {
-    const r = rng(o.seed), R = [], ph = breath(o); let t = .7, k = 0, w = 0;
-    while (t < dur) { R.push(t); w = .97 * w + .006 * gauss(r); t += o.ibi + (k++ % 2 ? o.alt : -o.alt) + o.rsa * Math.sin(2 * Math.PI * ph(t)) + w + .004 * gauss(r); }
+    const r = rng(o.seed), R = [], ch = chest(o); let t = .7, k = 0, w = 0;
+    while (t < dur) { R.push(t); w = .995 * w + .002 * gauss(r); t += o.ibi + (k++ % 2 ? o.alt : -o.alt) - o.rsa * ch(t - .5) + (o.mayer ?? .015) * Math.sin(2 * Math.PI * .1 * t) + w + .003 * gauss(r); }
     return R;
   }
-  // the strap's accelerometer (mg) at sample i of 200 Hz: breathing tilts it a little, plus sensor noise
+  // the strap's accelerometer (mg) at sample i of 200 Hz: breathing tilts it a little, sensor noise; with o.move, movement bouts
   function acc(o) {
-    const ph = breath(o), r = rng(o.seed + 11);
-    return i => { const b = Math.cos(2 * Math.PI * (ph(i / 200) - .1)); return [3 * gauss(r), -8 + 20 * b + 3 * gauss(r), 990 + 6 * b + 3 * gauss(r)]; };
+    const ch = chest(o), r = rng(o.seed + 11), mo = o.move && bouts(o.seed + 13, [160, 160, 20]);
+    return i => {
+      const t = i / 200, b = ch(t), v = [3 * gauss(r), -8 + 20 * b + 3 * gauss(r), 990 + 6 * b + 3 * gauss(r)];
+      if (mo) { const m = mo(t); for (let a = 0; a < 3; a++) v[a] += m.pos[a] + 200 * m.e * Math.sin(2 * Math.PI * m.f[a] * t + a); }
+      return v;
+    };
   }
   const WAVES = [[-.2, 120, .025], [-.03, -90, .008], [0, 1100, .009], [.03, -280, .01], [.27, 280, .045]];   // P Q R S T: offset s, µV, width s
-  function ecg(R, o) {   // call with increasing t
-    const r = rng(o.seed + 7), ph = breath(o); let j = 0;
+  function ecg(R, o) {   // call with increasing t; with o.move, muscle noise and baseline swings during the strap's movement bouts
+    const r = rng(o.seed + 7), ch = chest(o), mo = o.move && bouts(o.seed + 13, [160, 160, 20]); let j = 0;
     return t => {
       while (j < R.length - 1 && R[j + 1] < t - .6) j++;
       let v = 0;
-      for (let i = j; i < R.length && R[i] < t + .6; i++) for (const [d, a, s] of WAVES) { const x = (t - R[i] - d) / s; if (x * x < 40) v += a * (1 + .1 * Math.sin(2 * Math.PI * ph(R[i]))) * Math.exp(-x * x / 2); }
-      return v + 150 * Math.sin(2 * Math.PI * .3 * t) + 25 * Math.sin(2 * Math.PI * 50 * t) + (o.noise ?? 15) * gauss(r) + 300;
+      for (let i = j; i < R.length && R[i] < t + .6; i++) for (const [d, a, s] of WAVES) { const x = (t - R[i] - d) / s; if (x * x < 40) v += a * (1 + .05 * ch(R[i])) * Math.exp(-x * x / 2); }
+      const e = mo ? mo(t).e : 0;
+      return v + 150 * Math.sin(2 * Math.PI * .3 * t) + 25 * Math.sin(2 * Math.PI * 50 * t) + ((o.noise ?? 15) + 40 * e) * gauss(r) + 250 * e * Math.sin(2 * Math.PI * 1.3 * t) + 300;
     };
   }
   const S = { beats, ecg, acc, rng, gauss };
@@ -67,7 +89,7 @@ const SIM = (() => {
 
   // ---- H10: device clock 40 ppm fast, starts at an arbitrary epoch
   const DRIFT = 40e-6, T0 = now(), EPOCH = 6e8, pd = t => (t - T0) * (1 + DRIFT);   // page time to device time
-  const OPT = { seed: 3, ibi: .82, alt: .02, rsa: .05, br: 5, brv: 2, brp: 80 };
+  const OPT = { seed: 3, ibi: .82, alt: 0, rsa: .05, br: 5, brv: 2, brp: 80, move: 1 };
   const R = beats(3600, OPT), ecgAt = ecg(R, OPT), accAt = acc(OPT);
   S.truth = () => R.map(d => d / (1 + DRIFT) + T0).filter(t => t < now());   // R waves in page time
   const PMD = 'fb005c80-02e7-f387-1cad-8acd2d8df0c8', CP = 'fb005c81-02e7-f387-1cad-8acd2d8df0c8', DATA = 'fb005c82-02e7-f387-1cad-8acd2d8df0c8';
@@ -107,35 +129,71 @@ const SIM = (() => {
     return dev;
   }
 
-  // ---- Muse: alpha at 10 Hz on all channels, one whole packet in 200 lost, one channel's notification in 300
+  // ---- Muse EEG (µV) on TP9, AF7, AF8, TP10, AUX at page time t: alpha (strongest at the ears), brown and white noise;
+  // blinks every 3 to 6 s (.2 to .35 s, 100 to 200 µV at AF7/AF8, a tenth at the ears); saccades every .4 to 2.5 s to a new
+  // horizontal gaze, a 40 ms step of up to ±30 µV, opposite on AF7 and AF8 and a fifth at the ears; electrode swings during head bouts.
+  const head = bouts(17, [.5, .4]), re = rng(23), BL = S.blinks = [], SC = [[0, 0]];   // BL: [start, duration, µV] in page time
+  let bEnd = 2;
+  function eye(t) {   // [vertical, horizontal] eye potential at the frontal electrodes, µV
+    while (bEnd < t + 1) { bEnd += 3 + 3 * re(); BL.push([bEnd, .2 + .15 * re(), 100 + 100 * re()]); }
+    while (SC[SC.length - 1][0] < t + 1) SC.push([SC[SC.length - 1][0] + .4 + 2.1 * re(), 30 * (2 * re() - 1)]);
+    let v = 0, h = 0;
+    for (let i = BL.length - 1; i >= 0 && BL[i][0] > t - 1; i--) { const [s, d, a] = BL[i], x = (t - s) / d; if (x > 0 && x < 1) v += a * (1 - Math.cos(2 * Math.PI * x)) / 2; }
+    for (let i = SC.length - 1; i > 0; i--) if (SC[i][0] <= t) { const x = Math.min(1, (t - SC[i][0]) / .04); h = SC[i - 1][1] + (SC[i][1] - SC[i - 1][1]) * x; break; }
+    return [v, h];
+  }
+  const brown = [0, 0, 0, 0, 0], rm = rng(5), ALPHA = [15, 6, 6, 15, 3], VK = [.1, 1, 1, .1, 0], HK = [.2, 1, -1, -.2, 0];
+  function eegAt(c, t) {   // call per channel with increasing t
+    const [v, h] = eye(t), m = head(t);
+    brown[c] = .98 * brown[c] + 1.5 * gauss(rm);
+    return ALPHA[c] * Math.sin(2 * Math.PI * 10 * t + c) + brown[c] + 4 * gauss(rm) + VK[c] * v + HK[c] * h + (c === 4 ? 0 : (c % 3 ? 30 : 70) * m.e * Math.sin(2 * Math.PI * m.f[0] * t + c));
+  }
+  // PPG: a pulse wave peaking 350 ms after each R wave (250 ms to the forehead, 100 ms rise); ACC: gravity tilted by the head's
+  // pitch and roll (slow sway, new postures and nods during head bouts) plus noise
+  const PT = R.map(d => d / (1 + DRIFT) + T0 + .25); let pk = 0;
+  function ppgAt(t) {
+    let k = pk; while (k + 1 < PT.length && PT[k + 1] <= t) k++; pk = k;
+    let s = 0; for (let i = Math.max(0, k - 2); i <= k; i++) { const x = (t - PT[i]) / .1; if (x > 0) s += x * Math.exp(1 - x); }
+    return s;
+  }
+  function headAcc(t) {
+    const m = head(t), th = m.pos[0] + .03 * Math.sin(2 * Math.PI * .07 * t) + .15 * m.e * Math.sin(2 * Math.PI * m.f[0] * t), ph = m.pos[1] + .1 * m.e * Math.sin(2 * Math.PI * m.f[1] * t);
+    return [-Math.sin(th), Math.sin(ph) * Math.cos(th), Math.cos(ph) * Math.cos(th)].map(g => g + .005 * gauss(rm));
+  }
+
+  // one whole packet in 200 lost, one channel's notification in 300
   function muse() {
     const id = n => `273e${n}-4c4d-454d-96be-f03bac821358`, EEG = ['0003', '0004', '0005', '0006', '0007'].map(id);
     const dev = device('Muse-SIM', { [full(0xfe8d)]: ['0001', '0003', '0004', '0005', '0006', '0007', '0009', '000a', '000b', '000f', '0010', '0011'].map(id) });
-    const r = rng(5); let timer = null, seq = 65500, eegSeq = 0, accSeq = 0, ppgSeq = 0, t0 = 0, sent = { lostWhole: 0, lostOne: 0 };
+    let timer = null, seq = 65500, eegSeq = 0, accSeq = 0, ppgSeq = 0, t0 = 0, sent = { lostWhole: 0, lostOne: 0 };
     S.muse = sent;
     dev.write = (u, b) => { const c = new TextDecoder().decode(b.slice(1)).trim(); if (c === 'd') { t0 = now(); eegSeq = accSeq = ppgSeq = 0; timer = timer || setInterval(tick, 10); } if (c === 'h') { clearInterval(timer); timer = null; } };
     dev.stopAll = () => { clearInterval(timer); timer = null; };
-    const brown = [0, 0, 0, 0, 0];
     function tick() {
       const d = (now() - t0);
       while ((eegSeq + 1) * 12 / 256 <= d) {
         const q = (seq + eegSeq) & 65535, whole = eegSeq % 200 === 199;
         if (whole) sent.lostWhole++;
         EEG.forEach((u, c) => {
-          const x = []; for (let i = 0; i < 12; i++) { const t = (eegSeq * 12 + i) / 256; brown[c] = .98 * brown[c] + 1.5 * gauss(r); x.push(Math.max(0, Math.min(4095, Math.round((15 * Math.sin(2 * Math.PI * 10 * t + c) + brown[c] + 4 * gauss(r)) / .48828125) + 0x800))); }
+          const x = []; for (let i = 0; i < 12; i++) x.push(Math.max(0, Math.min(4095, Math.round(eegAt(c, t0 + (eegSeq * 12 + i) / 256) / .48828125) + 0x800)));
           const bytes = [q >> 8, q & 255]; for (let i = 0; i < 12; i += 2) bytes.push(x[i] >> 4, (x[i] & 15) << 4 | x[i + 1] >> 8, x[i + 1] & 255);
           const one = eegSeq % 300 === 150 && c === 2; if (one) sent.lostOne++;
           if (!whole && !one) dev.deliver(u, bytes);
         });
         eegSeq++;
       }
-      while ((ppgSeq + 1) * 6 / 64 <= d) {   // a pulse wave at 72 bpm on top of each channel's level
+      while ((ppgSeq + 1) * 6 / 64 <= d) {   // the pulse wave on top of each channel's level
+        const w = [0, 1, 2, 3, 4, 5].map(i => ppgAt(t0 + (ppgSeq * 6 + i) / 64));
         ['000f', '0010', '0011'].forEach((u, c) => { const bytes = [ppgSeq >> 8 & 255, ppgSeq & 255];
-          for (let i = 0; i < 6; i++) { const t = (ppgSeq * 6 + i) / 64, v = Math.round([2e4, 3e5, 2e5][c] * (1 + .02 * Math.sin(2 * Math.PI * 1.2 * t))); bytes.push(v >> 16 & 255, v >> 8 & 255, v & 255); }
+          for (let i = 0; i < 6; i++) { const v = Math.round([2e4, 3e5, 2e5][c] * (1 + .02 * w[i])); bytes.push(v >> 16 & 255, v >> 8 & 255, v & 255); }
           dev.deliver(id(u), bytes); });
         ppgSeq++;
       }
-      while ((accSeq + 1) * 3 / 52 <= d) { const bytes = [accSeq >> 8 & 255, accSeq & 255]; for (let i = 0; i < 3; i++) for (const g of [0, 0, 1]) { const v = Math.round(g / .0000610352); bytes.push(v >> 8 & 255, v & 255); } dev.deliver(id('000a'), bytes); accSeq++; }
+      while ((accSeq + 1) * 3 / 52 <= d) {
+        const bytes = [accSeq >> 8 & 255, accSeq & 255];
+        for (let i = 0; i < 3; i++) for (const g of headAcc(t0 + (accSeq * 3 + i) / 52)) { const v = Math.round(g / .0000610352); bytes.push(v >> 8 & 255, v & 255); }
+        dev.deliver(id('000a'), bytes); accSeq++;
+      }
     }
     return dev;
   }

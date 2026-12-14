@@ -164,6 +164,6 @@ const FACE = (() => {
       cx.font = '12px Outfit,sans-serif'; txt(tr0('blendshapes (0 to 1)'), bx, 16);
     }
   }
-  return Object.assign(F, { st, col, show, start, stop, get video() { return video; } });
+  return Object.assign(F, { st, col, show, start, stop, hist, get video() { return video; } });
 })();
 if (typeof module !== 'undefined') module.exports = FACE;

@@ -2,6 +2,17 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 14 Dec 2026: Rec predictors, eye cleaning, settings, simulated Muse
+
+- **Predictors** (simulator, `test_heart.js`, 1 ahead rms): nv / ar / rsa / acc. Fast 110 bpm 24.9 / 20.9 / 17.6 / 10.3 ms; slow 50 bpm 69.4 / 30.7 / 25.4 / 19.0; noisy 51.8 / 38.9 / 21.3 / 15.9; alternation only (30 ms) 61.1 / 11.7 / 9.1 / 12.7; strap moving 8% of the time 35.2 / 18.1 / 17.8 / 13.8. The glow's pick matches the best model within 1 ms except with motion (14.6 vs 13.8). On the real recording nv stays best, so the pick falls back to it.
+- **Alternation:** odd/even intervals come from ectopic bigeminy (premature beat and compensatory pause), electrical or pulsus alternans, breathing at half the heart rate, or detector timing on alternating R amplitude. ar (last two intervals) captures it.
+- **Lowpass:** one 65-tap Hamming FIR at 40 Hz: 0.0 / −0.3 / −6.0 / −29.6 / −62.3 / −59.4 dB at 30 / 35 / 40 / 45 / 50 / 60 Hz, 125 ms delay. No notch needed.
+- **Eye cleaning** (`test_eog.js`, 120 s synthetic, blinks 150 µV every 4 s, gaze jumps; artifact left vs uncleaned in blinks / between blinks, error vs the brain-only run between blinks): frontal TP9 48% / 179% / 26% (it also removes correlated alpha); camera TP9 10% / 27% / 4%, AF7 6% / 31% / 66%; wavelet TP9 54% / 84% / 12%, AF7 13% / 70% / 150% (leftover saccades). Wavelet sweep (TP9 / AF7 in blinks): top level 16 Hz 64% / 12%, 8 Hz 54% / 13%, clip 71% / 32%, sym4 35% / 14% but 117% between blinks, threshold ×1.5 63% / 16%. Kept db4, 8 Hz, zero.
+- **Eye flag** at 70 µV missed 4 of 21 simulated blinks: the .5 Hz highpass, alpha and drift shrink 100 to 112 µV blinks to 57 to 69 µV. 60 µV flags 20 of 21 in the browser and 0.1% stray samples in `test_eog`; 50 µV gave 0.8% stray.
+- **Wavelet and dropouts:** a 12-sample AF8 gap blanked ~1.5 s of wavelet output (a block with any NaN was dropped whole); gaps now count as 0 in the transform and stay NaN in the output.
+- **Browser** (`test_ble.py 90`): beats 110/110, 10.5 ± 1.0 ms; next interval rms nv 35.3, ar 18.2, rsa 17.8, acc 13.5 ms; inside blinks AF7 63 µV raw, 10 µV wavelet; TP9 16 / 14 frontal / 12 wavelet.
+- **Session test** broke on the Rec page without i18n (`LANG` undefined in the questionnaire); session texts are plain strings now.
+
 ## 14 Dec 2026: Rec live views, breathing, HRV, chest EMG, EEG ratios
 
 - **Detector** against an offline reference on a real H10 recording: found 95.9%, 34 extra, 2.8 ms rms (before: 34.8%, 323 extra, 23.7 ms). T-wave slope rule, same-beat merge under 250 ms, relearning after 3 s without a beat.

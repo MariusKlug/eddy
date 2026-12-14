@@ -67,50 +67,62 @@ const HEART = (() => {
 
   // Breathing from the strap's accelerometer: the chest's rise and fall tilts the strap by a few mg against gravity.
   // 10 Hz means, each axis bandpassed .05 to .7 Hz, projected on the direction that moved most over the last 30 s
-  // (power iteration on the 3×3 covariance once a second, sign kept), in SDs of the last 30 s. Movement swamps it;
-  // the predictor then gives it no weight. onOut(level, slope, breaths per minute, t) at 10 Hz.
-  function breather(onOut) {
-    const D = 20, N = 300, X = [0, 1, 2].map(() => new Float32Array(N)), y = new Float32Array(N), tt = new Float64Array(N);
+  // (power iteration on the 3×3 covariance once a second, sign kept), in SDs of the last 30 s.
+  // Movement swamps it: a 0.1 s block whose own SD (over the axes) or step from the last block exceeds P.motion mg marks
+  // movement, held P.hold s. Meanwhile the filters get the last still level, and afterwards the new level is offset to it, so
+  // a new posture is no step. onOut(level, slope, breaths per minute, moving, t) at 10 Hz; level and slope NaN while moving.
+  function breather(onOut, P = { motion: 30, hold: 2 }) {
+    const D = 20, N = 300, X = [0, 1, 2].map(() => new Float32Array(N)), y = new Float32Array(N), tt = new Float64Array(N), mv = new Uint8Array(N);
     const f = [0, 1, 2].map(() => { const h = biquad('hp', .05, 10), l = biquad('lp', .7, 10); return x => l(h(x)); });
-    const b = { n: 0, y, tt, N, sd: 0, sdd: 0, rate: NaN, ups: [] };
-    let s = [0, 0, 0], k = 0, ts = 0, x0 = null, u = [0, 0, 1], hi = false;
+    const b = { n: 0, y, tt, mv, N, sd: 0, sdd: 0, rate: NaN, ups: [] };
+    let s = [0, 0, 0], s2 = [0, 0, 0], k = 0, ts = 0, x0 = null, u = [0, 0, 1], hi = false, pm = null, held = -Infinity, feed = null, off = [0, 0, 0], was = false;
     const slope = q => (y[q % N] - y[(q - 2) % N]) / b.sdd;
     b.push = (v, t) => {
       if (!x0) x0 = v.slice();   // relative to the first sample, so gravity is no step for the highpass
-      for (let a = 0; a < 3; a++) s[a] += v[a] - x0[a];
+      for (let a = 0; a < 3; a++) { const d = v[a] - x0[a]; s[a] += d; s2[a] += d * d; }
       ts += t; if (++k < D) return;
-      const q = b.n++, i = q % N, xs = s.map((v, a) => f[a](v / D)), T = ts / D; s = [0, 0, 0]; k = 0; ts = 0;
+      const T = ts / D, m = s.map(x => x / D), sdv = Math.sqrt(s2.reduce((q, x, a) => q + Math.max(0, x / D - m[a] ** 2), 0)), jump = pm ? Math.hypot(...m.map((x, a) => x - pm[a])) : 0;
+      pm = m; s = [0, 0, 0]; s2 = [0, 0, 0]; k = 0; ts = 0;
+      if (sdv > P.motion || jump > P.motion) held = T + P.hold;
+      const moving = T < held;
+      if (!moving) { if (was && feed) off = feed.map((x, a) => x - m[a]); feed = m.map((x, a) => x + off[a]); }
+      was = moving;
+      const q = b.n++, i = q % N, xs = (feed || m).map((v, a) => f[a](v));
       for (let a = 0; a < 3; a++) X[a][i] = xs[a];
-      y[i] = u[0] * xs[0] + u[1] * xs[1] + u[2] * xs[2]; tt[i] = T;
-      const m = Math.min(b.n, N);
+      y[i] = u[0] * xs[0] + u[1] * xs[1] + u[2] * xs[2]; tt[i] = T; mv[i] = moving ? 1 : 0;
+      const n = Math.min(b.n, N);
       if (b.n % 10 === 0 && b.n >= 50) {
-        const C = [0, 1, 2].map(p => [0, 1, 2].map(r => { let c = 0; for (let j = 0; j < m; j++) c += X[p][j] * X[r][j]; return c; }));
+        const C = [0, 1, 2].map(p => [0, 1, 2].map(r => { let c = 0; for (let j = 0; j < n; j++) c += X[p][j] * X[r][j]; return c; }));
         let w = u; for (let it = 0; it < 20; it++) { const z = C.map(r => r[0] * w[0] + r[1] * w[1] + r[2] * w[2]), l = Math.hypot(...z) || 1; w = z.map(c => c / l); }
         if (w[0] * u[0] + w[1] * u[1] + w[2] * u[2] < 0) w = w.map(c => -c);
         u = w;
-        let v2 = 0, d2 = 0; for (let j = b.n - m + 2; j < b.n; j++) { v2 += y[j % N] ** 2; d2 += (y[j % N] - y[(j - 2) % N]) ** 2; }
-        b.sd = Math.sqrt(v2 / (m - 2)); b.sdd = Math.sqrt(d2 / (m - 2));
+        let v2 = 0, d2 = 0; for (let j = b.n - n + 2; j < b.n; j++) { v2 += y[j % N] ** 2; d2 += (y[j % N] - y[(j - 2) % N]) ** 2; }
+        b.sd = Math.sqrt(v2 / (n - 2)); b.sdd = Math.sqrt(d2 / (n - 2));
       }
       if (!b.sd) return;
-      if (!hi && y[i] > .3 * b.sd) { hi = true; b.ups.push(T); } else if (hi && y[i] < -.3 * b.sd) hi = false;
+      if (!moving) { if (!hi && y[i] > .3 * b.sd) { hi = true; b.ups.push(T); } else if (hi && y[i] < -.3 * b.sd) hi = false; }
       while (b.ups.length && b.ups[0] < T - 30) b.ups.shift();
       const U = b.ups; b.rate = U.length >= 3 ? 60 * (U.length - 1) / (U[U.length - 1] - U[0]) : NaN;
-      onOut(y[i] / b.sd, slope(q), b.rate, T);
+      onOut(moving ? NaN : y[i] / b.sd, moving ? NaN : slope(q), b.rate, moving ? 1 : 0, T);
     };
-    b.at = t => {   // [level, slope] from the last sample not after t; null if that is over .5 s old or the scales aren't known yet
+    b.at = t => {   // [level, slope] from the last sample not after t; null if that is over .5 s old, moving, or the scales aren't known yet
       if (b.n < 100 || !b.sd) return null;
-      for (let q = b.n - 1; q >= b.n - 20; q--) if (tt[q % N] <= t) return t - tt[q % N] < .5 ? [y[q % N] / b.sd, slope(q)] : null;
+      for (let q = b.n - 1; q >= b.n - 20; q--) if (tt[q % N] <= t) return t - tt[q % N] < .5 && !mv[q % N] ? [y[q % N] / b.sd, slope(q)] : null;
       return null;
     };
     return b;
   }
 
-  // Beat intervals and their prediction. On a VR participant's 30 min ECG (CLAUDE-LOG) no model of the intervals alone beat
-  // "the last interval again" one beat ahead; the AR(4) used before erred 9% more. Breathing drives most of the variation
-  // (RSA), so the next interval and the one after are regressed on the last interval and the breathing's level and slope at
-  // the last beat (ridge on standardised columns over the last 20 intervals, refit every beat). Without breathing that is a
-  // plain AR(1). The heartbeat glow follows whichever of model and last interval erred less over the last 30 beats.
-  const HIST = 20, CMP = 30;
+  // Beat intervals and their prediction, 1 and 2 beats ahead, by four models refitted every beat on the last P.hist intervals:
+  //  nv   the last interval again;
+  //  ar   ridge on the last two intervals: an alternation of short and long beats shows as I(n+1) ≈ I(n-1), I(n+2) ≈ I(n);
+  //  rsa  ar plus the breathing wave in the intervals themselves: a sinusoid (.1 to .5 Hz) plus line fitted to the last P.rsaw
+  //       intervals against beat time, its wave at the next beats; works when the strap moves;
+  //  acc  ar plus the strap's breathing level and slope at the beat; unavailable while the strap moves.
+  // Ridge on standardised columns, λ .1. On a VR participant's 30 min ECG (CLAUDE-LOG) none beat nv one beat ahead (nv 37.6 ms
+  // rms, ar 38.9 to 40.4, ar plus a fitted sinusoid 38.6). The glow follows the model whose rms error over the last P.cmp beats,
+  // relative to nv's on the same beats, is lowest and below 1; otherwise nv.
+  const MODELS = ['nv', 'ar', 'rsa', 'acc'], PDEF = { hist: 20, cmp: 30, rsaw: 15, force: 'auto' };
   function solve(A, b) {   // Gauss with partial pivoting; A is small
     const n = b.length; A = A.map((r, i) => [...r, b[i]]);
     for (let c = 0; c < n; c++) {
@@ -129,210 +141,270 @@ const HEART = (() => {
     const w = solve(A, b);
     return x => my + x.reduce((s, v, j) => s + w[j] * (v - mx[j]) / sx[j], 0);
   }
-  function model(I, F, k) {   // the interval k beats after the last one; F[j]: breathing at the beat that ends interval j
-    const X = [], y = [], L = I.length - 1;
-    for (let j = 0; j + k <= L; j++) { X.push([I[j], ...F[j]]); y.push(I[j + k]); }
-    return ridge(X, y, .1)([I[L], ...F[L]]);
+  function pred(I, fe, k) {   // interval k beats after the last, regressed on the features fe(j, k) of interval j (null: no row)
+    const L = I.length - 1, cur = fe(L, k), X = [], y = [];
+    if (!cur) return NaN;
+    for (let j = 0; j + k <= L; j++) { const x = fe(j, k); if (x) { X.push(x); y.push(I[j + k]); } }
+    return X.length >= 8 ? ridge(X, y, .1)(cur) : NaN;
+  }
+  function osc(T, I, W, t1, t2) {   // the breathing wave in the last W intervals (ending at times T), at times t1 and t2
+    const n = I.length; if (n < W || W < 6) return null;
+    const t0 = T[n - 1]; let best = null;
+    for (let f = .1; f < .505; f += .01) {
+      const w = 2 * Math.PI * f, A = [...Array(4)].map(() => Array(4).fill(0)), b = Array(4).fill(0), R = [];
+      for (let j = n - W; j < n; j++) { const s = T[j] - t0, x = [1, s, Math.cos(w * s), Math.sin(w * s)]; R.push([x, I[j]]); for (let p = 0; p < 4; p++) { b[p] += x[p] * I[j]; for (let q = 0; q < 4; q++) A[p][q] += x[p] * x[q]; } }
+      for (let p = 0; p < 4; p++) A[p][p] += 1e-9;
+      const c = solve(A, b), rss = R.reduce((s, [x, v]) => s + (v - x.reduce((a, xi, p) => a + xi * c[p], 0)) ** 2, 0);
+      if (!best || rss < best.rss) best = { rss, w, c };
+    }
+    const o = t => best.c[2] * Math.cos(best.w * (t - t0)) + best.c[3] * Math.sin(best.w * (t - t0));
+    return [o(t1), o(t2)];
   }
   const median = x => { const s = [...x].sort((a, b) => a - b); return s[s.length >> 1]; };
   const rms = e => e.length ? Math.sqrt(e.reduce((s, x) => s + x * x, 0) / e.length) : NaN;
 
-  function predictor() {
-    const h = { I: [], F: [], beats: [], err: { m1: [], m2: [], nv1: [], nv2: [] }, use: 'nv' };
+  function predictor(P = PDEF) {
+    // err[m][k-1]: [error of m, error of nv] k beats ahead, on the same beats; err.use: the same for the model the glow followed
+    const h = { I: [], T: [], F: [], O: [], beats: [], err: { use: [] }, use: 'nv', from: 0 };
+    for (const m of MODELS) h.err[m] = [[], []];
+    h.score = m => { const e = h.err[m][0].slice(-P.cmp); return e.length >= 10 ? rms(e.map(x => x[0])) / rms(e.map(x => x[1])) : NaN; };
     h.beat = (t, back, f) => {   // f: breathing [level, slope] at t, or null; returns the row for the Beats stream
       const B = h.beats, prev = h.gap ? null : B[B.length - 1], ibi = prev ? t - prev.t : NaN; h.gap = false;
       const med = h.I.length >= 5 ? median(h.I.slice(-9)) : NaN;
       const clean = ibi > .3 && ibi < 2 && !(Math.abs(ibi - med) > .25 * med) && !back;
-      if (prev) { h.I.push(clean ? ibi : (med || ibi)); h.F.push(f || [0, 0]); }   // an artefact keeps the history's rhythm with the median
-      if (h.I.length > HIST) { h.I.shift(); h.F.shift(); }
-      const I = h.I, last = I[I.length - 1], mean = I.reduce((a, b) => a + b, 0) / I.length;
-      const p = I.length >= 12 ? [model(I, h.F, 1), model(I, h.F, 2)] : [last, last];
-      const b = { t, ibi, clean, f, m: I.length ? [1, 2, 3, 4, 5, 6].map(j => t + p[0] + (j > 1 ? p[1] : 0) + Math.max(0, j - 2) * mean) : [], nv: I.length ? [1, 2, 3, 4, 5, 6].map(j => t + j * last) : [] };
+      const I = h.I, T = h.T, F = h.F, O = h.O;
+      if (prev) {   // an artefact keeps the history's rhythm with the median
+        I.push(clean ? ibi : (med || ibi)); T.push(t); F.push(f);
+        const l = I[I.length - 1]; O.push(osc(T, I, P.rsaw, t + l, t + 2 * l));
+      }
+      while (I.length > P.hist) { I.shift(); T.shift(); F.shift(); O.shift(); }
+      const L = I.length - 1, last = I[L], mean = I.reduce((a, b) => a + b, 0) / I.length;
+      const fe = { ar: j => j >= 1 ? [I[j], I[j - 1]] : null, rsa: (j, k) => j >= 1 && O[j] ? [I[j], I[j - 1], O[j][k - 1]] : null, acc: j => j >= 1 && F[j] ? [I[j], I[j - 1], ...F[j]] : null };
+      const b = { t, ibi, clean, f, p: {} };
+      for (const m of MODELS) {
+        const p = m === 'nv' ? (L >= 0 ? [last, last] : [NaN]) : [pred(I, fe[m], 1), pred(I, fe[m], 2)];
+        b.p[m] = p.every(x => x === x) ? [1, 2, 3, 4, 5, 6].map(j => t + p[0] + (j > 1 ? p[1] : 0) + Math.max(0, j - 2) * mean) : null;
+      }
       const ok = clean && B.length >= 2 && B.slice(-2).every(x => x.clean), E = h.err;
-      if (ok && B[B.length - 1].m.length) { E.m1.push(t - B[B.length - 1].m[0]); E.nv1.push(t - B[B.length - 1].nv[0]); }
-      if (ok && B[B.length - 2].m.length) { E.m2.push(t - B[B.length - 2].m[1]); E.nv2.push(t - B[B.length - 2].nv[1]); }
-      for (const k in E) if (E[k].length > 300) E[k].shift();
-      h.use = E.m1.length >= 10 && rms(E.m1.slice(-CMP)) < rms(E.nv1.slice(-CMP)) ? 'm' : 'nv';
-      B.push(b); if (B.length > 400) B.shift();
-      const ms = v => v === undefined ? NaN : v * 1000;
-      return [ms(ibi), I.length ? ms(p[0]) : NaN, I.length ? ms(p[1]) : NaN, ms(last), clean ? 0 : back ? 2 : 1, f ? f[0] : NaN, h.use === 'm' ? 1 : 0];
+      for (const k of [1, 2]) { const q = B[B.length - k]; if (ok && q.p.nv) for (const m of MODELS) if (q.p[m]) E[m][k - 1].push([t - q.p[m][k - 1], t - q.p.nv[k - 1]]); }
+      if (ok && prev && prev.p[prev.use]) E.use.push([t - prev.p[prev.use][0], t - prev.p.nv[0]]);
+      for (const m of MODELS) for (const e of E[m]) if (e.length > 300) e.shift();
+      if (E.use.length > 300) E.use.shift();
+      h.use = P.force !== 'auto' ? (b.p[P.force] ? P.force : 'nv') : MODELS.reduce((u, m) => b.p[m] && h.score(m) < (u === 'nv' ? 1 : h.score(u)) ? m : u, 'nv');
+      b.use = h.use; B.push(b); if (B.length > 400) B.shift();
+      const ms = (m, k) => b.p[m] ? (k ? b.p[m][1] - b.p[m][0] : b.p[m][0] - t) * 1000 : NaN;
+      return [ibi * 1000, clean ? 0 : back ? 2 : 1, f ? f[0] : NaN, MODELS.indexOf(h.use), ...MODELS.flatMap(m => [ms(m, 0), ms(m, 1)])];
     };
     h.cut = () => { h.gap = true; };
-    h.next = (t, k = 0) => {   // the first beat after t (k = 0), or the one after it (k = 1)...: the last detected one, then the predictions
+    h.next = (t, k = 0) => {   // the first beat after t (k = 0), or the one after it (k = 1)...: the last detected one, then the predictions; h.from: 0 detected, 1 + model index
       const b = h.beats[h.beats.length - 1]; if (!b) return NaN;
-      const f = [b.t, ...b[h.use]].filter(x => x > t); return f.length > k ? f[k] : NaN;
+      const f = [b.t, ...(b.p[h.use] || [])].filter(x => x > t); if (f.length <= k) return NaN;
+      h.from = f[k] === b.t ? 0 : MODELS.indexOf(h.use) + 1; return f[k];
     };
     return h;
   }
 
   // HRV over clean intervals (successive differences only between neighbouring clean ones). Heart rate from the last beat and
-  // as the 10 s mean of 60/IBI (the IK25 PolarBelt hackathon code's); RMSSD, SDNN, pNN50, SD1, SD2 over 60 s; that code's score
-  // ln(RMSSD in ms) / 6.5 × 100; LF (.04-.15 Hz), HF (.15-.4 Hz) and LF/HF over 120 s like that code: intervals linearly
-  // resampled at 4 Hz, Welch with 32 s Hann segments, half overlapping, trapezoid sums. Shown once 60 s of beats are in.
-  function hrv(B, now) {
+  // as the mean of 60/IBI over P.hrw s (the IK25 PolarBelt hackathon code's, 10 s); RMSSD, SDNN, pNN50, SD1, SD2 over P.tw s; that
+  // code's score ln(RMSSD in ms) / 6.5 × 100; LF and HF power and LF/HF over P.fw s like that code: intervals linearly resampled at
+  // 4 Hz, Welch with P.seg s Hann segments, half overlapping, trapezoid sums. Frequency values once half the window is in.
+  function hrv(B, now, P = { hrw: 10, tw: 60, fw: 120, seg: 32, lf0: .04, lf1: .15, hf1: .4 }) {
     const o = {}, mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
-    const ok = B.filter(b => b.clean), L = ok[ok.length - 1], w10 = ok.filter(b => b.t > now - 10);
+    const ok = B.filter(b => b.clean), L = ok[ok.length - 1], wh = ok.filter(b => b.t > now - P.hrw);
     o.hr = L && L.t > now - 5 ? 60 / L.ibi : NaN;
-    o.hr10 = w10.length ? mean(w10.map(b => 60 / b.ibi)) : NaN;
-    const W = B.filter(b => b.t > now - 60), I = W.filter(b => b.clean).map(b => b.ibi * 1000), d = [];
+    o.hr10 = wh.length ? mean(wh.map(b => 60 / b.ibi)) : NaN;
+    const W = B.filter(b => b.t > now - P.tw), I = W.filter(b => b.clean).map(b => b.ibi * 1000), d = [];
     for (let i = 1; i < W.length; i++) if (W[i].clean && W[i - 1].clean) d.push((W[i].ibi - W[i - 1].ibi) * 1000);
-    if (I.length >= 20 && d.length >= 10) {
+    if (I.length >= 8 && d.length >= 5) {
       o.rmssd = Math.sqrt(mean(d.map(v => v * v))); o.sdnn = sd(I); o.pnn50 = 100 * d.filter(v => Math.abs(v) > 50).length / d.length;
       o.score = Math.max(0, Math.min(100, Math.log(o.rmssd) / 6.5 * 100)); o.sd1 = sd(d) / Math.SQRT2; o.sd2 = Math.sqrt(Math.max(0, 2 * o.sdnn ** 2 - o.sd1 ** 2));
     }
-    const T = B.filter(b => b.clean && b.t > now - 120);
-    if (T.length > 20 && T[T.length - 1].t - T[0].t >= 60) {
-      const fs = 4, S = 128, n = Math.floor((T[T.length - 1].t - T[0].t) * fs), x = new Float64Array(n);
+    const T = B.filter(b => b.clean && b.t > now - P.fw), fs = 4, S = Math.round(P.seg * fs);
+    if (T.length > 20 && T[T.length - 1].t - T[0].t >= Math.max(P.seg, P.fw / 2)) {
+      const n = Math.floor((T[T.length - 1].t - T[0].t) * fs), x = new Float64Array(n), nb = Math.ceil(P.hf1 * S / fs) + 1;
       for (let i = 0, j = 0; i < n; i++) { const t = T[0].t + i / fs; while (T[j + 1].t < t) j++; x[i] = 1000 * (T[j].ibi + (T[j + 1].ibi - T[j].ibi) * (t - T[j].t) / (T[j + 1].t - T[j].t)); }
-      const P = new Float64Array(14); let k = 0, U = 0;
+      const Pw = new Float64Array(nb + 1); let k = 0, U = 0;
       for (let i = 0; i < S; i++) U += (.5 - .5 * Math.cos(2 * Math.PI * i / S)) ** 2;
-      for (let s0 = 0; s0 + S <= n; s0 += S / 2, k++) {
+      for (let s0 = 0; s0 + S <= n; s0 += S >> 1, k++) {
         let m = 0; for (let i = 0; i < S; i++) m += x[s0 + i]; m /= S;
-        for (let f = 1; f < 14; f++) { let re = 0, im = 0; for (let i = 0; i < S; i++) { const v = (x[s0 + i] - m) * (.5 - .5 * Math.cos(2 * Math.PI * i / S)); re += v * Math.cos(2 * Math.PI * f * i / S); im -= v * Math.sin(2 * Math.PI * f * i / S); } P[f] += 2 * (re * re + im * im) / (fs * U); }
+        for (let f = 1; f <= nb; f++) { let re = 0, im = 0; for (let i = 0; i < S; i++) { const v = (x[s0 + i] - m) * (.5 - .5 * Math.cos(2 * Math.PI * i / S)); re += v * Math.cos(2 * Math.PI * f * i / S); im -= v * Math.sin(2 * Math.PI * f * i / S); } Pw[f] += 2 * (re * re + im * im) / (fs * U); }
       }
-      const band = (a, b) => { const f = []; for (let i = 1; i < 14; i++) if (i * fs / S >= a && i * fs / S <= b) f.push(i); let s = 0; for (let i = 1; i < f.length; i++) s += (P[f[i]] + P[f[i - 1]]) / 2 / k * fs / S; return s; };
-      o.lf = band(.04, .15); o.hf = band(.15, .4); o.lfhf = o.lf / o.hf;
+      const band = (a, b) => { const f = []; for (let i = 1; i <= nb; i++) if (i * fs / S >= a && i * fs / S <= b) f.push(i); let s = 0; for (let i = 1; i < f.length; i++) s += (Pw[f[i]] + Pw[f[i - 1]]) / 2 / k * fs / S; return s; };
+      o.lf = band(P.lf0, P.lf1); o.hf = band(P.lf1, P.hf1); o.lfhf = o.lf / o.hf;
     }
     return o;
   }
 
-  // Chest muscle activity from the ECG (after the IK25 PolarBelt hackathon code): 40 Hz highpass (4th order), mains notch, then the mean |x|
-  // over the last second, leaving out -50 to +100 ms around each R wave. Measured on a VR recording's ECG (CLAUDE-LOG): the QRS
-  // raises the highpassed |x| 1.5 to 7 times from -40 to +65 ms; that code's interpolation from -75 to +25 ms misses the S wave,
-  // and filling the gap with a line puts a dip into the envelope every beat. Runs .5 s behind, so a beat found late is still
-  // left out. onOut(µV, t) at 10 Hz.
-  function emg(onOut) {
-    const N = 512, M = N - 1, DL = Math.round(.5 * FS), y = new Float32Array(N), tt = new Float64Array(N), g = new Uint8Array(N);
-    const a = biquad('hp', 40, FS, .5412), c = biquad('hp', 40, FS, 1.3066), no = biquad('notch', 50, FS, 10), e = { n: 0, y, tt, g, M, DL, R: [], s: 0, k: 0 };
+  // Chest muscle activity from the ECG (after the IK25 PolarBelt hackathon code): 40 Hz highpass (4th order), mains notch, then the
+  // mean |x| over the last P.ew s. Around each R wave (P.pre ms before to P.post after), P.emode: 'gate' leaves those samples out,
+  // 'interp' replaces the raw ECG there by a line before filtering (that code's way, which used -75 to +25 ms), 'none' keeps them.
+  // Measured on a VR recording's ECG (CLAUDE-LOG): the QRS raises the highpassed |x| 1.5 to 7 times from -40 to +65 ms, and
+  // a line puts a dip into the envelope every beat; over 1 s the mean hides both. Runs .5 s behind, so a beat found late is
+  // still covered. onOut(µV, t) at 10 Hz.
+  function emg(onOut, P = { ew: 1, emode: 'gate', pre: 50, post: 100 }) {
+    const N = 2048, M = N - 1, DL = Math.round(.5 * FS), raw = new Float32Array(N), y = new Float32Array(N), tt = new Float64Array(N), g = new Uint8Array(N);
+    const a = biquad('hp', 40, FS, .5412), c = biquad('hp', 40, FS, 1.3066), no = biquad('notch', 50, FS, 10), e = { n: 0, y, tt, g, M, DL, R: [] };
     e.beat = t => { e.R.push(t); if (e.R.length > 8) e.R.shift(); };
     e.push = (x, t) => {
-      const n = e.n++; y[n & M] = no(c(a(x))); tt[n & M] = t;
+      const n = e.n++; raw[n & M] = x; tt[n & M] = t;
       const j = n - DL; if (j < 0) return;
-      const tj = tt[j & M]; g[j & M] = e.R.some(r => tj > r - .05 && tj < r + .1) ? 1 : 0;
-      if (!g[j & M]) { e.s += Math.abs(y[j & M]); e.k++; }
-      const o = j - FS; if (o >= 0 && !g[o & M]) { e.s -= Math.abs(y[o & M]); e.k--; }
-      if (j % 13 === 0) onOut(e.k > FS / 4 ? e.s / e.k : NaN, tj);
+      const tj = tt[j & M], pre = P.pre / 1000, post = Math.min(P.post / 1000, .45), r = e.R.find(r => tj > r - pre && tj < r + post);
+      let v = raw[j & M];
+      if (r !== undefined && P.emode === 'interp') { const ia = j - Math.round((tj - r + pre) * FS), ib = j + Math.round((r + post - tj) * FS); v = raw[ia & M] + (raw[ib & M] - raw[ia & M]) * (j - ia) / (ib - ia); }
+      y[j & M] = no(c(a(v))); g[j & M] = r !== undefined ? 1 : 0;
+      if (j % 13) return;
+      const w = Math.min(Math.round(P.ew * FS), N - DL - 2); let s = 0, k = 0;
+      for (let i = Math.max(0, j - w + 1); i <= j; i++) if (P.emode !== 'gate' || !g[i & M]) { s += Math.abs(y[i & M]); k++; }
+      onOut(k > w / 4 ? s / k : NaN, tj);
     };
     return e;
   }
 
-  const H = { detector, breather, predictor, hrv, emg, biquad, FS };
+  const H = { detector, breather, predictor, hrv, emg, biquad, FS, MODELS };
   if (typeof REC === 'undefined') return H;
 
-  // ---- in the page: streams, the live view
-  const now = () => performance.now() / 1000, mk = a => a.map(([label, unit]) => ({ label, unit }));
+  // ---- in the page: settings, streams, the live view
+  const NAMES = { nv: 'last interval', ar: 'last two intervals', rsa: 'breathing wave in the intervals', acc: 'breathing from the strap' };
+  const pp = REC.params('heartv', [
+    'Beat prediction',
+    ['hist', 'intervals each model is fitted on', 20, 1],
+    ['cmp', 'beats the models are compared over', 30, 1],
+    ['rsaw', 'intervals the breathing wave is fitted on', 15, 1],
+    ['force', 'the glow follows', 'auto', [['auto', 'the best model'], ...MODELS.map(m => [m, NAMES[m]])]],
+    'Breathing from the strap',
+    ['motion', 'movement above (mg, per 0.1 s)', 30, 5],
+    ['hold', 'ignored after movement (s)', 2, .5],
+    'HRV',
+    ['hrw', 'heart rate, mean over (s)', 10, 1],
+    ['tw', 'RMSSD, SDNN, pNN50, SD1, SD2 over (s)', 60, 10],
+    ['fw', 'LF and HF over (s)', 120, 10],
+    ['seg', 'Welch segment (s)', 32, 4],
+    ['lf0', 'LF from (Hz)', .04, .01], ['lf1', 'LF to, HF from (Hz)', .15, .01], ['hf1', 'HF to (Hz)', .4, .05],
+    'Chest muscles',
+    ['ew', 'mean over (s)', 1, .1],
+    ['emode', 'around each R wave', 'gate', [['gate', 'leave out'], ['interp', 'replace by a line (raw ECG)'], ['none', 'keep']]],
+    ['pre', 'from before R (ms)', 50, 5], ['post', 'to after R (ms, at most 450)', 100, 5],
+  ]), P = pp.P;
+  const now = () => performance.now() / 1000, mk = a => a.map(([label, unit]) => ({ label, unit })), see = 'settings: the params events of view heartv';
   const S = REC.stream({ name: 'Beats', type: 'Beats', rate: 0, format: 'float32',
-    channels: mk([['ibi', 'ms'], ['pred1', 'ms, next interval, model'], ['pred2', 'ms, the one after, model'], ['naive', 'ms, last clean interval'], ['flag', '0 clean, 1 artefact, 2 searchback'],
-      ['breath', 'breathing level at this beat, SD'], ['use', '1 model, 0 last interval: what the heartbeat glow follows']]),
-    desc: { note: 'one sample per detected R wave, stamped with its time; predictions are made at this beat (ridge regression on the last 20 intervals and the breathing)' } });
+    channels: mk([['ibi', 'ms'], ['flag', '0 clean, 1 artefact, 2 searchback'], ['breath', 'strap breathing level at this beat, SD'], ['use', 'model the glow follows: 0 nv, 1 ar, 2 rsa, 3 acc'],
+      ...MODELS.flatMap(m => [[m + '1', 'ms, next interval, ' + NAMES[m]], [m + '2', 'ms, the one after']])]),
+    desc: { note: 'one sample per detected R wave, stamped with its time; predictions are made at this beat; ' + see } });
   const SH = REC.stream({ name: 'HRV', type: 'HRV', rate: 1, format: 'float32',
-    channels: mk([['hr', 'bpm, last beat'], ['hr10', 'bpm, mean of 60/IBI over 10 s'], ['strap', 'bpm, from the strap'], ['rmssd', 'ms, 60 s'], ['sdnn', 'ms, 60 s'], ['pnn50', '%, 60 s'],
-      ['score', 'ln(RMSSD)/6.5*100'], ['sd1', 'ms, 60 s'], ['sd2', 'ms, 60 s'], ['lf', 'ms², 120 s'], ['hf', 'ms², 120 s'], ['lfhf', 'ratio']]),
-    desc: { note: 'clean intervals only; LF/HF from intervals resampled at 4 Hz, Welch with 32 s Hann segments' } });
+    channels: mk([['hr', 'bpm, last beat'], ['hr10', 'bpm, mean of 60/IBI over hrw s'], ['strap', 'bpm, from the strap'], ['rmssd', 'ms, tw s'], ['sdnn', 'ms, tw s'], ['pnn50', '%, tw s'],
+      ['score', 'ln(RMSSD)/6.5*100'], ['sd1', 'ms, tw s'], ['sd2', 'ms, tw s'], ['lf', 'ms², fw s'], ['hf', 'ms², fw s'], ['lfhf', 'ratio']]),
+    desc: { note: 'clean intervals only; LF/HF from intervals resampled at 4 Hz, Welch with seg s Hann segments; ' + see } });
   const SE = REC.stream({ name: 'ChestEMG', type: 'EMG', rate: 10, format: 'float32', channels: mk([['emg', 'microvolts']]),
-    desc: { note: 'mean |ECG highpassed at 40 Hz, 50 Hz notched| over the last 1 s, leaving out -50 to +100 ms around each R wave; stamped with the last sample used (0.5 s behind)' } });
-  const SB = REC.stream({ name: 'Breathing', type: 'Respiration', rate: 10, format: 'float32', channels: mk([['level', 'SD of the last 30 s'], ['slope', 'SD'], ['rate', 'breaths per minute']]),
-    desc: { note: 'strap accelerometer, 10 Hz means bandpassed .05 to .7 Hz, projected on the direction that moved most over the last 30 s' } });
-  const pr = predictor(), acc = REC.ring(3, 2048), em = REC.ring(1, 700);
-  const br = breather((l, s, r, t) => SB.push([l, s, r], t));
+    desc: { note: 'mean |ECG highpassed at 40 Hz, 50 Hz notched| over the last ew s, R waves handled by emode; stamped with the last sample used (0.5 s behind); ' + see } });
+  const SB = REC.stream({ name: 'Breathing', type: 'Respiration', rate: 10, format: 'float32', channels: mk([['level', 'SD of the last 30 s'], ['slope', 'SD'], ['rate', 'breaths per minute'], ['moving', '1 while the strap moves']]),
+    desc: { note: 'strap accelerometer, 10 Hz means bandpassed .05 to .7 Hz, projected on the direction that moved most over the last 30 s; ' + see } });
+  const pr = predictor(P), acc = REC.ring(3, 2048), em = REC.ring(1, 700);
+  const br = breather((l, s, r, m, t) => SB.push([l, s, r, m], t), P);
   // after a gap in the ECG (dropout, lost frame) the detector learns afresh and the interval across the gap is not a beat
   let det, mg;
-  const fresh = () => { mg = emg((v, t) => { SE.push([v], t); em.push([v], t); }); det = detector((t, back) => { mg.beat(t); S.push(pr.beat(t, back, br.at(t)), t); }); };
+  const fresh = () => { mg = emg((v, t) => { SE.push([v], t); em.push([v], t); }, P); det = detector((t, back) => { mg.beat(t); S.push(pr.beat(t, back, br.at(t)), t); }); };
   fresh(); let lastT = -Infinity;
   H.push = (x, t) => { if (t - lastT > .1) { fresh(); pr.cut(); } lastT = t; det.push(x, t); mg.push(x, t); };
   H.acc = (v, t) => { br.push(v, t); acc.push(v, t); };
   H.next = pr.next;
+  Object.defineProperty(H, 'from', { get: () => pr.from });
   H.ibi = () => pr.I.length ? median(pr.I.slice(-10)) : NaN;
   H.strap = NaN;
+  H.marks = [];   // glow onsets from pulse.js: [onset, from (0 detected, 1 + model index, NaN fixed), delay s]
   let hv = {};
   setInterval(() => {   // only while beats arrive
     const B = pr.beats, t = now(); if (!B.length || B[B.length - 1].t < t - 3) return;
-    hv = hrv(B, t);
+    hv = hrv(B, t, P);
     SH.push(['hr', 'hr10', 'strap', 'rmssd', 'sdnn', 'pnn50', 'score', 'sd1', 'sd2', 'lf', 'hf', 'lfhf'].map(k => k === 'strap' ? H.strap : hv[k] ?? NaN), t);
   }, 1000);
 
-  // Live view for teaching: the detector's stages, the prediction and its errors, breathing, HRV, chest muscles.
-  const COL = { tx: '#dfe8ff', dim: 'rgba(223,232,255,.45)', ecg: '#9fd0ff', r: '#ff6b7a', m: '#ffd36b', nv: '#8be0a4', thr: '#ff9a9a' }, AX = ['#9fd0ff', '#8be0a4', '#ffd36b'];
+  // Live view for teaching: the detector's stages with the glow onsets, the prediction and its errors, breathing, HRV, chest muscles.
+  const COL = { tx: '#dfe8ff', dim: 'rgba(223,232,255,.45)', ecg: '#9fd0ff', r: '#ff6b7a', thr: '#ff9a9a' }, AX = ['#9fd0ff', '#8be0a4', '#ffd36b'];
+  const MC = { nv: '#8be0a4', ar: '#ffd36b', rsa: '#c9a0ff', acc: '#7fd8e0' }, FROM = f => f === 0 ? COL.r : f > 0 ? MC[MODELS[f - 1]] : COL.dim;
   const SPAN = 6, AHEAD = 1.5;
   H.show = REC.view('heartv', ['Detector', 'Prediction', 'Breathing', 'HRV', 'Muscles'], (cx, W, Hh, tab, t) => {
-    const label = (s, x, y, c) => { cx.fillStyle = c || COL.tx; cx.fillText(tr0(s), x, y); };
+    const label = (s, x, y, c) => { cx.fillStyle = c || COL.tx; cx.fillText(s, x, y); return x + cx.measureText(s).width; };
     const x0 = 10, x1 = W - 10, lb = pr.beats[pr.beats.length - 1], Y = f => 18 + f * (Hh - 36);
     const foot = lb && lb.ibi > 0 ? Math.round(60 / lb.ibi) : '–';
-    label(`${tr0('heart rate')} ${foot} · ${tr0('beats')} ${pr.beats.length} · ${tr0('the glow follows')} ${tr0(pr.use === 'm' ? 'the model' : 'the last interval')}`, x0, Hh - 6, COL.dim);
+    label(`heart rate ${foot} · beats ${pr.beats.length} · the glow follows: ${NAMES[pr.use]}`, x0, Hh - 6, COL.dim);
     if (tab === 0) {
       const tx = s => x0 + (s - (t - SPAN)) / (SPAN + AHEAD) * (x1 - x0), rg = { n: det.n, N: det.M + 1, t: det.tt, v: [det.raw, det.bp, det.mw] };
       cx.strokeStyle = COL.dim; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(tx(t), Y(0)); cx.lineTo(tx(t), Y(1)); cx.stroke(); cx.setLineDash([]);
       label('now', tx(t) + 4, 12, COL.dim);
-      const rows = [[.04, .3], [.38, .6], [.68, .98]].map(([a, b]) => [Y(a), Y(b)]);
+      const rows = [[.04, .3], [.38, .6], [.68, .98]].map(([a, b]) => [Y(a), Y(b)]), [r0, r1] = rows[0];
       const tr = (c, [y0, y1]) => REC.plot(cx, rg, c, t - SPAN, t + AHEAD, x0, x1, y0, y1, COL.ecg);
-      tr(0, rows[0]); label('ECG (µV), R waves found, beats predicted', x0, rows[0][0] - 4);
-      for (const b of pr.beats) if (b.t > t - SPAN) { cx.fillStyle = COL.r; cx.beginPath(); cx.arc(tx(b.t), rows[0][0] + 6, 3.5, 0, 7); cx.fill(); }
-      if (lb) for (const [arr, col, dy] of [[lb.m, COL.m, 0], [lb.nv, COL.nv, 8]]) for (const s of arr) if (s < t + AHEAD) {
-        cx.strokeStyle = col; cx.beginPath(); cx.moveTo(tx(s), rows[0][0] + dy); cx.lineTo(tx(s), rows[0][0] + 6 + dy); cx.stroke(); }
+      // glow onsets as lines through the ECG, coloured by what set them; with the glow's delay at 0 they should sit on the R waves
+      for (const [s, f] of H.marks) if (s > t - SPAN && s < t + AHEAD) { cx.strokeStyle = FROM(f); cx.globalAlpha = .7; cx.beginPath(); cx.moveTo(tx(s), r0); cx.lineTo(tx(s), r1); cx.stroke(); cx.globalAlpha = 1; }
+      tr(0, rows[0]);
+      label('ECG (µV), R waves found, next beats predicted', x0, r0 - 4);
+      let x = x0, y = r1 + 14;
+      for (const [s, c] of [['glow onsets from: ', COL.dim], ['detected beat · ', COL.r], ...MODELS.map(m => [NAMES[m] + (m === 'acc' ? '' : ' · '), MC[m]])]) {
+        if (x + cx.measureText(s).width > x1) { x = x0; y += 14; }
+        x = label(s, x, y, c);
+      }
+      for (const b of pr.beats) if (b.t > t - SPAN) { cx.fillStyle = COL.r; cx.beginPath(); cx.arc(tx(b.t), r0 + 6, 3.5, 0, 7); cx.fill(); }
+      if (lb && lb.p[pr.use]) for (const s of lb.p[pr.use]) if (s < t + AHEAD) { cx.strokeStyle = MC[pr.use]; cx.beginPath(); cx.moveTo(tx(s), r0); cx.lineTo(tx(s), r0 + 8); cx.stroke(); }
       tr(1, rows[1]); label('bandpass 5–15 Hz', x0, rows[1][0] - 4);
       const ty = tr(2, rows[2]); label('slope squared, summed over 150 ms; threshold', x0, rows[2][0] - 4);
       if (ty && det.thr < Infinity) { cx.strokeStyle = COL.thr; cx.setLineDash([5, 4]); cx.beginPath(); cx.moveTo(x0, ty(det.thr)); cx.lineTo(tx(t), ty(det.thr)); cx.stroke(); cx.setLineDash([]); }
     } else if (tab === 1) {
-      // the last 40 intervals and the next two as predicted; below, the errors 1 and 2 beats ahead
+      // the last 40 intervals and each model's next two; below, each model's error against the last interval's on the same beats
       const y0 = Y(.06), y1 = Y(.5), B = pr.beats.slice(-41).filter(b => b.ibi > 0);
-      label('beat intervals (ms): measured, model, last interval', x0, y0 - 6);
+      label('beat intervals (ms): measured, and the next two by each model', x0, y0 - 6);
       if (B.length > 1) {
-        const vals = B.map(b => b.ibi), lo = Math.min(...vals) - .03, hi = Math.max(...vals) + .03, iy = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), ix = i => x0 + 30 + i / 42 * (x1 - x0 - 30);
+        const vals = B.map(b => b.ibi), lo = Math.min(...vals) - .03, hi = Math.max(...vals) + .03, iy = v => y1 - (v - lo) / (hi - lo) * (y1 - y0), ix = i => x0 + 30 + i / 43 * (x1 - x0 - 30);
         cx.fillStyle = COL.dim; cx.fillText(Math.round(hi * 1000), x0, y0 + 10); cx.fillText(Math.round(lo * 1000), x0, y1);
+        cx.strokeStyle = COL.dim; cx.beginPath(); B.forEach((b, i) => i ? cx.lineTo(ix(i), iy(b.ibi)) : cx.moveTo(ix(i), iy(b.ibi))); cx.stroke();
         B.forEach((b, i) => { cx.fillStyle = b.clean ? COL.ecg : COL.r; cx.beginPath(); cx.arc(ix(i), iy(b.ibi), 2.6, 0, 7); cx.fill(); });
         const L = B[B.length - 1];
-        if (L.m.length) {
-          [L.m[0] - L.t, L.m[1] - L.m[0]].forEach((v, j) => { cx.strokeStyle = COL.m; cx.beginPath(); cx.arc(ix(B.length + j), iy(v), 3.5, 0, 7); cx.stroke(); });
-          [0, 1].forEach(j => { cx.strokeStyle = COL.nv; cx.strokeRect(ix(B.length + j) - 3, iy(L.nv[0] - L.t) - 3, 6, 6); });
-        }
+        MODELS.forEach((m, k) => { const p = L.p[m]; if (p) [p[0] - L.t, p[1] - p[0]].forEach((v, j) => { cx.strokeStyle = MC[m]; cx.lineWidth = m === pr.use ? 2.5 : 1; cx.beginPath(); cx.arc(ix(B.length + j) + (k - 1.5) * 5, iy(v), 3.5, 0, 7); cx.stroke(); cx.lineWidth = 1; }); });
       }
-      const hw = (x1 - x0) / 2;
-      [['1 beat ahead', 'm1', 'nv1'], ['2 beats ahead', 'm2', 'nv2']].forEach(([s, a, v], j) => {
-        const X0 = x0 + j * hw, X1 = X0 + hw - 16, Y0 = Y(.6), Y1 = Y(.82), R = .15;
-        label(s, X0, Y0 - 6);
-        for (const [k, col, dy] of [[a, COL.m, 0], [v, COL.nv, 1]]) {
-          const e = pr.err[k], bins = Array(15).fill(0); for (const x of e) bins[Math.max(0, Math.min(14, Math.floor((x + R) / (2 * R) * 15)))]++;
-          const m = Math.max(1, ...bins), bw = (X1 - X0) / 15;
-          cx.fillStyle = col; cx.globalAlpha = .55; bins.forEach((c, i) => cx.fillRect(X0 + i * bw + dy * bw / 2, Y1 - c / m * (Y1 - Y0), bw / 2 - 1, c / m * (Y1 - Y0))); cx.globalAlpha = 1;
-          const r = rms(e) * 1000;
-          cx.fillStyle = col; cx.fillText(tr0(dy ? 'last interval' : 'model') + ' ' + (isNaN(r) ? '–' : Math.round(r) + ' ms'), X0, Y1 + 30 + dy * 14);
-        }
-        cx.fillStyle = COL.dim; cx.fillText('−150', X0, Y1 + 14); cx.fillText('+150 ms', X1 - 44, Y1 + 14);
+      const E = pr.err, f = (e, i) => { const r = rms(e.map(x => x[i])) * 1000; return isNaN(r) ? '–' : Math.round(r) + ''; };
+      const cols = [x0, x0 + 230, x0 + 330, x0 + 430, x0 + 540], y = Y(.62);
+      ['model', '1 ahead (ms)', '2 ahead (ms)', 'vs last, 1 ahead', `last ${P.cmp} beats`].forEach((s, i) => label(s, cols[i], y - 8, COL.dim));
+      MODELS.forEach((m, i) => {
+        const e = E[m], yy = y + 12 + i * 18, s = pr.score(m);
+        label((m === pr.use ? '▸ ' : '  ') + NAMES[m], cols[0], yy, MC[m]); label(f(e[0], 0), cols[1], yy); label(f(e[1], 0), cols[2], yy);
+        label(isNaN(s) ? '–' : s.toFixed(2), cols[3], yy); label(e[0].length + ' beats in all', cols[4], yy, COL.dim);
       });
+      label(`the glow, 1 ahead: ${f(E.use, 0)} ms (last interval on the same beats ${f(E.use, 1)} ms)`, x0, y + 12 + 4 * 18 + 8);
     } else if (tab === 2) {
-      const T0 = t - 30, y0 = Y(.06), y1 = Y(.52), rg = { n: br.n, N: br.N, t: br.tt, v: [br.y] };
-      label('breathing (strap tilt) and beat intervals, last 30 s', x0, y0 - 6);
-      REC.plot(cx, rg, 0, T0, t, x0, x1, y0, y1, COL.m);
+      const T0 = t - 30, y0 = Y(.06), y1 = Y(.52), xt = s => x0 + (s - T0) / 30 * (x1 - x0), rg = { n: br.n, N: br.N, t: br.tt, v: [br.y] };
+      label('breathing (strap tilt, yellow) and beat intervals (blue), last 30 s; shaded: strap moving', x0, y0 - 6);
+      cx.fillStyle = 'rgba(255,107,122,.18)';
+      for (let q = Math.max(0, br.n - br.N); q < br.n; q++) if (br.mv[q % br.N] && br.tt[q % br.N] > T0) cx.fillRect(xt(br.tt[q % br.N]) - 2, y0, 4, y1 - y0);
+      REC.plot(cx, rg, 0, T0, t, x0, x1, y0, y1, AX[2]);
       const B = pr.beats.filter(b => b.t > T0 && b.clean);
       if (B.length > 1) {
-        const lo = Math.min(...B.map(b => b.ibi)), hi = Math.max(...B.map(b => b.ibi)) + 1e-3;
-        cx.fillStyle = COL.ecg; for (const b of B) { cx.beginPath(); cx.arc(x0 + (b.t - T0) / 30 * (x1 - x0), y1 - (b.ibi - lo) / (hi - lo) * (y1 - y0), 2.6, 0, 7); cx.fill(); }
+        const lo = Math.min(...B.map(b => b.ibi)), hi = Math.max(...B.map(b => b.ibi)) + 1e-3, iy = v => y1 - (v - lo) / (hi - lo) * (y1 - y0);
+        cx.strokeStyle = COL.ecg; cx.beginPath(); B.forEach((b, i) => i ? cx.lineTo(xt(b.t), iy(b.ibi)) : cx.moveTo(xt(b.t), iy(b.ibi))); cx.stroke();
+        cx.fillStyle = COL.ecg; for (const b of B) { cx.beginPath(); cx.arc(xt(b.t), iy(b.ibi), 2.2, 0, 7); cx.fill(); }
       }
-      label(`${tr0('breaths per minute')} ${isNaN(br.rate) ? '–' : br.rate.toFixed(1)}`, x0, y1 + 16, COL.m);
+      label(`breaths per minute ${isNaN(br.rate) ? '–' : br.rate.toFixed(1)}`, x0, y1 + 16, AX[2]);
       label('strap accelerometer (mg), last 10 s', x0, Y(.66) - 6);
       [0, 1, 2].forEach(c => { const a = Y(.66 + c * .11); REC.plot(cx, acc, c, t - 10, t, x0 + 16, x1, a, a + Y(.1) - Y(0), AX[c]); label('xyz'[c], x0, a + 12, AX[c]); });
     } else if (tab === 3) {
       const f = (v, d = 0) => v === undefined || isNaN(v) ? '–' : v.toFixed(d);
-      const L = [['heart rate, last beat', f(hv.hr), 'bpm'], ['heart rate, mean over 10 s', f(hv.hr10), 'bpm'], ['heart rate from the strap', f(H.strap), 'bpm'],
-        ['RMSSD, 60 s', f(hv.rmssd), 'ms'], ['SDNN, 60 s', f(hv.sdnn), 'ms'], ['pNN50, 60 s', f(hv.pnn50), '%'], ['HRV score, ln(RMSSD) / 6.5', f(hv.score), ''],
-        ['SD1, 60 s', f(hv.sd1), 'ms'], ['SD2, 60 s', f(hv.sd2), 'ms'], ['LF .04–.15 Hz, 120 s', f(hv.lf), 'ms²'], ['HF .15–.4 Hz, 120 s', f(hv.hf), 'ms²'], ['LF/HF', f(hv.lfhf, 2), '']];
+      const L = [[`heart rate, last beat`, f(hv.hr), 'bpm'], [`heart rate, mean over ${P.hrw} s`, f(hv.hr10), 'bpm'], ['heart rate from the strap', f(H.strap), 'bpm'],
+        [`RMSSD, ${P.tw} s`, f(hv.rmssd), 'ms'], [`SDNN, ${P.tw} s`, f(hv.sdnn), 'ms'], [`pNN50, ${P.tw} s`, f(hv.pnn50), '%'], ['HRV score, ln(RMSSD) / 6.5', f(hv.score), ''],
+        [`SD1, ${P.tw} s`, f(hv.sd1), 'ms'], [`SD2, ${P.tw} s`, f(hv.sd2), 'ms'], [`LF ${P.lf0}–${P.lf1} Hz, ${P.fw} s`, f(hv.lf), 'ms²'], [`HF ${P.lf1}–${P.hf1} Hz, ${P.fw} s`, f(hv.hf), 'ms²'], ['LF/HF', f(hv.lfhf, 2), '']];
       const two = W > 520, rowH = Math.min(22, (Hh - 50) / (two ? 6 : 12));
       L.forEach(([s, v, u], i) => { const c = two && i >= 6 ? 1 : 0, x = x0 + c * W / 2, y = 24 + (i - c * 6) * rowH; label(s, x, y, COL.dim); label(v + (u ? ' ' + u : ''), x + (two ? Math.min(190, W / 2 - 70) : Math.min(210, W - 110)), y); });
-      label('clean intervals only; frequency values after 60 s', x0, 24 + (two ? 6 : 12) * rowH + 8, COL.dim);
+      label(`clean intervals only; frequency values after ${Math.max(P.seg, P.fw / 2)} s; windows and bands under Settings`, x0, 24 + (two ? 6 : 12) * rowH + 8, COL.dim);
     } else {
       const y0 = Y(.06), y1 = Y(.44);
-      const v = em.n ? em.v[0][(em.n - 1) % em.N] : NaN;
-      label(`${tr0('chest muscles: mean |ECG above 40 Hz| (µV), last 60 s')}: ${isNaN(v) ? '–' : v.toFixed(1)}`, x0, y0 - 6);
-      REC.plot(cx, em, 0, t - 60, t, x0, x1, y0, y1, COL.m);
+      const v = em.n ? em.v[0][(em.n - 1) % em.N] : NaN, how = { gate: 'left out', interp: 'replaced by a line', none: 'kept' }[P.emode];
+      label(`chest muscles: mean |ECG above 40 Hz| over ${P.ew} s (µV), last 60 s: ${isNaN(v) ? '–' : v.toFixed(1)}`, x0, y0 - 6);
+      REC.plot(cx, em, 0, t - 60, t, x0, x1, y0, y1, AX[2]);
       const j = mg.n - 1 - mg.DL, T1 = mg.tt[j & mg.M], T0 = T1 - 3, a0 = Y(.56), a1 = Y(.96), xt = s => x0 + (s - T0) / 3 * (x1 - x0);
-      label('ECG above 40 Hz, last 3 s; shaded: left out around R', x0, a0 - 6);
+      label(`ECG above 40 Hz, last 3 s; shaded: −${P.pre} to +${P.post} ms around R, ${how}`, x0, a0 - 6);
       if (j > 0) {
         cx.fillStyle = 'rgba(255,107,122,.18)'; for (let i = Math.max(0, j - 390); i <= j; i++) if (mg.g[i & mg.M]) cx.fillRect(xt(mg.tt[i & mg.M]) - 2, a0, 4, a1 - a0);
         const rg = { n: j + 1, N: mg.M + 1, t: mg.tt, v: [mg.y] };
         REC.plot(cx, rg, 0, T0, T1, x0, x1, a0, a1, COL.ecg);
       }
     }
-  });
+  }, pp);
   return H;
 })();
 if (typeof module !== 'undefined') module.exports = HEART;

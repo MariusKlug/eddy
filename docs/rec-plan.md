@@ -29,12 +29,14 @@ device the camera alone works. A Python relay is needed only to pass the streams
 | MuseACC | Accelerometer | 52 | x, y, z | Muse |
 | Face | Face | camera rate | 52 blendshapes, head pose, iris, eyelid | MediaPipe |
 | Gaze | Gaze | camera rate | x, y (px), valid | calibration |
-| Beats | Markers | irregular | ibi, pred1, pred2 (model), naive, flag, breath, use (ms) | processing |
+| Beats | Beats | irregular | ibi, flag, breath, use, then the next two intervals by each model: nv1, nv2, ar1, ar2, rsa1, rsa2, acc1, acc2 (ms) | processing |
 | HRV | HRV | 1 | hr, hr10, strap, rmssd, sdnn, pnn50, score, sd1, sd2, lf, hf, lfhf | processing |
-| ChestEMG | EMG | 10 | mean \|ECG above 40 Hz\| outside R −50..+100 ms (µV) | processing |
-| Breathing | Respiration | 10 | level, slope (SD), rate (per min), from the strap's tilt | processing |
+| ChestEMG | EMG | 10 | mean \|ECG above 40 Hz\|, R waves gated or interpolated (µV) | processing |
+| Breathing | Respiration | 10 | level, slope (SD), rate (per min), moving, from the strap's tilt | processing |
 | EEGBands | EEG | 4 | delta to gamma per channel | processing |
-| EEGRatios | EEG | 4 | engagement, engagement_gamma, inv_workload, inv_workload_gamma, channels | processing |
+| EEGRatios | EEG | 4 | engagement, engagement_gamma, inv_workload, inv_workload_gamma, channels, segments | processing |
+| EEGClean | EEG | 256 | filtered, frontal, camera and wavelet versions of the four channels, eye flag; 1.125 s behind, stamped with the raw times | processing |
+| InkPulse | Markers | irregular | mode, delay, gain, lead, from (detected beat or which model's prediction) | engine |
 | Game | Game | frame rate | ring fills, power, ink-weighted water speed, screen brightness | engine |
 | Events | Markers | irregular | JSON events (vocabulary below) | engine, UI |
 
@@ -46,7 +48,8 @@ with drift fitted. Arrival jitter then drops out.
 
 **Events:** level header (JSON: id, tags, conditions, board), level start / end, tool placed / moved /
 removed, gate open / close, ring filled / lost, mix right / wrong, fail, retry, pause, questionnaire
-shown / answered, calibration point shown, recording start / stop. Stamped with the frame that draws
+shown / answered, calibration point shown, recording start / stop (with every view's settings), params
+(one live-view setting changed: view, key, value). Stamped with the frame that draws
 them.
 
 ## Phases

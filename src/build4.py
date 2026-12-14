@@ -32,8 +32,9 @@ print('lab built')
 import subprocess; subprocess.run(['node', ROOT + '/ctrl/split.js'], check=True); subprocess.run(['node', ROOT + '/ctrl/compose.js'], check=True, capture_output=True)
 game_lv = open(ROOT + '/ctrl/levels_game.js').read()   # the full game: the lessons, each followed by many levels
 ctrl_lv = open(ROOT + '/ctrl/levels_lab.js').read()   # the Lab: the lessons up to the finale
+i18n = '\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>'
 ctrl_head = head0.replace('<title>Eddy</title>', '<title>Eddy Lab</title>').replace('<!--MANIFEST-->',
-  '<link rel="icon" href="../icon-192.png">\n<link rel="apple-touch-icon" href="../icon-192.png">\n<script>window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;</script>\n<script>' + open(ROOT + '/lab/i18n.js').read() + open(ROOT + '/lab/de.js').read() + open(ROOT + '/ctrl/de.js').read() + '</script>')
+  '<link rel="icon" href="../icon-192.png">\n<link rel="apple-touch-icon" href="../icon-192.png">\n<script>window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;</script>' + i18n)
 ctrl = page(ctrl_head, ctrl_lv)
 open(ROOT + '/ctrl/index.html', 'w').write(ctrl)
 os.makedirs(ROOT + '/site/ctrl', exist_ok=True)
@@ -55,10 +56,10 @@ open(ROOT + '/game/index.html', 'w').write(game)
 open(ROOT + '/game/deploy.html', 'w').write(deploy(game, 'game:', 'gamedev:'))   # the game as / and /dev/ on the site
 print('game built')
 # the recording page (docs/rec-plan.md): the Lab plus src/rec/, which goes inside the engine's block so it reads the engine's state directly. No manifest or offline cache
-rec_head = ctrl_head.replace('<title>Eddy Lab</title>', '<title>Eddy Rec</title>').replace('window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;', 'window.EDDY_NS = "rec:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_REC = 1;')
+rec_head = ctrl_head.replace(i18n, '').replace('<title>Eddy Lab</title>', '<title>Eddy Rec</title>').replace('window.EDDY_NS = "ctrl:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1;', 'window.EDDY_NS = "rec:"; window.EDDY_LAB = 1; window.EDDY_CTRL = 1; window.EDDY_REC = 1;')   # no i18n: German is for the game's players, not the research (Marius)
 assert ctrl_lv.rstrip().endswith(']')
 rec_lv = ctrl_lv.rstrip()[:-1].rstrip() + ',\n' + open(ROOT + '/rec/levels.js').read() + ']'
-rec = page(rec_head, rec_lv).replace(tail, '\n' + ''.join(open(ROOT + '/rec/' + f).read() for f in ['xdf.js', 'rec.js', 'heart.js', 'brain.js', 'ble.js', 'face.js', 'gaze.js', 'lsl.js', 'pulse.js', 'demo.js', 'session.js', 'sim.js']) + tail)
+rec = page(rec_head, rec_lv).replace(tail, '\n' + ''.join(open(ROOT + '/rec/' + f).read() for f in ['xdf.js', 'rec.js', 'heart.js', 'eog.js', 'brain.js', 'ble.js', 'face.js', 'gaze.js', 'lsl.js', 'pulse.js', 'demo.js', 'session.js', 'sim.js']) + tail)
 assert 'window.REC = ' in rec
 os.makedirs(ROOT + '/rec', exist_ok=True)
 open(ROOT + '/rec/index.html', 'w').write(rec)

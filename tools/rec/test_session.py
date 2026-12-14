@@ -14,7 +14,7 @@ CFG = {'name': 'Test session', 'devices': {'polar': 'required', 'camera': 'off'}
                   {'name': 'late', 'levels': ['p-river'], 'pulse': {'mode': 'delayed'}, 'time_limit': LIM, 'ask': 'after'},
                   {'name': 'fixed', 'levels': ['p-river'], 'pulse': {'mode': 'fixed', 'bpm': 75}, 'time_limit': LIM, 'ask': 'after'},
                   {'name': 'end', 'ask': 'end'}],
-       'questionnaires': {'after': [{'type': 'affect_grid'}, {'type': 'rating', 'id': 'sync', 'text': {'en': 'Did the ink beat with your heart?', 'de': 'Schlug die Tinte mit deinem Herzen?'}, 'steps': 7, 'low': 'not at all', 'high': 'exactly'}],
+       'questionnaires': {'after': [{'type': 'affect_grid'}, {'type': 'rating', 'id': 'sync', 'text': 'Did the ink beat with your heart?', 'steps': 7, 'low': 'not at all', 'high': 'exactly'}],
                           'end': [{'type': 'choice', 'id': 'which', 'text': 'Which level felt most like your heartbeat?', 'options': ['first', 'second', 'third']}, {'type': 'text', 'id': 'note', 'text': 'Anything else?'}]},
        'end': 'Thank you.'}
 bad = dict(CFG, blocks=CFG['blocks'] + [{'levels': ['nope']}])
@@ -25,8 +25,8 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1280, 'height': 800}, accept_downloads=True)
     ctx.add_init_script("localStorage.setItem('eddy-lang', 'en'); localStorage.setItem('rec:eddy-speed', 'off'); window.EDDY_INK_TEST = 1; window.EDDY_SIM = 1; window.__pulseLog = [];")
     pg = ctx.new_page(); errs = []
-    pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
-    pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: (errs.append(str(e)[:300]), print('page error:', str(e)[:300])))
+    pg.on('console', lambda m: (errs.append(m.text[:300]), print('console error:', m.text[:300])) if m.type == 'error' else None)
     pg.goto(URL); pg.wait_for_timeout(1500)
     for _ in range(10): pg.evaluate(DIS); pg.wait_for_timeout(200)
     fi = pg.locator('#recp input[type=file]')

@@ -2,8 +2,7 @@
 const SESSION = (() => {
   const KEY = NS + 'eddy-session', now = () => performance.now() / 1000;
   const DEVS = { polar: ['Polar H10', () => (BLE.devs.polar || {}).state === 'on'], muse: ['Muse', () => (BLE.devs.muse || {}).state === 'on'], camera: ['Camera', () => FACE.st.on && FACE.st.state === 'on'] };
-  const txt = s => s && typeof s === 'object' ? s[LANG] ?? s.en ?? Object.values(s)[0] : s ?? '';
-  const esc = s => String(txt(s)).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
   const lvIndex = n => LEVELS.findIndex(l => l.name === n || l.title === n);
 
   function check(c) {   // what in the file would break the session, one line each
@@ -174,7 +173,7 @@ const SESSION = (() => {
   rs.onclick = () => live ? over('skip') : startCard(true);
   function row() {
     const open = S && S.list && S.k < S.list.length;   // not finished: running here, or cut off by a crash or reload
-    d.querySelector('.nm').textContent = S ? ' ' + txt(S.cfg.name) + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
+    d.querySelector('.nm').textContent = S ? ' ' + (S.cfg.name || '') + (open ? ` · ${S.k + 1}/${S.list.length}` : '') : '';
     st.hidden = !S; st.textContent = tr0(live ? 'Stop session' : 'Start');
     rs.hidden = live ? !(run && run.level) : !open; rs.textContent = tr0(live ? 'Skip level' : 'Resume');
     ld.hidden = dm.hidden = live;

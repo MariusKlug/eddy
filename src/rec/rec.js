@@ -1,7 +1,7 @@
 // Eddy Rec: recorder, game streams and events (plan: docs/rec-plan.md). build4.py puts it inside the engine's block in the rec build only.
 window.REC = (() => {
   const now = () => performance.now() / 1000;
-  const streams = [];
+  const streams = [], prm = {};   // prm: each live view's settings (params()), logged at rec_start and on every change
   let sess = null;   // the recording in progress: { id, n (next chunk), info, start }
   let tap = null;    // the LSL relay's feed (lsl.js), recording or not
 
@@ -46,7 +46,7 @@ window.REC = (() => {
     const d = new Date();
     sess = { id: d.getTime(), n: 0, t0: now(), saved: false, name: 'eddy-' + d.toISOString().slice(0, 19).replace('T', '_').replace(/:/g, '-'),
       info: { datetime: d.toISOString(), time_origin_unix: performance.timeOrigin / 1000, clock: 'performance.now() in seconds', page: location.href.split('?')[0], build: BUILD } };
-    ev('rec_start'); flush(); ui();
+    ev('rec_start', { params: prm }); flush(); ui();
   }
   async function stop() {
     if (!sess) return;
@@ -216,25 +216,55 @@ window.REC = (() => {
   const vst = document.createElement('style');
   vst.textContent = `.recv{position:fixed;right:8px;top:8px;z-index:61;background:rgba(10,13,24,.94);border-radius:10px;padding:6px;font:12px Outfit,sans-serif}
     .recv canvas{position:static;display:block;width:min(760px,calc(100vw - 30px));height:min(560px,calc(100vh - 60px))}
-    .recv button{font:inherit;color:#dfe8ff;background:#26304d;border:0;border-radius:6px;padding:3px 8px;margin:0 4px 4px 0;cursor:pointer} .recv .on{background:#4b5c94} .recv .x{float:right;margin:0}`;
+    .recv button{font:inherit;color:#dfe8ff;background:#26304d;border:0;border-radius:6px;padding:3px 8px;margin:0 4px 4px 0;cursor:pointer} .recv .on{background:#4b5c94} .recv .x{float:right;margin:0}
+    .recv .form{width:min(760px,calc(100vw - 30px));height:min(560px,calc(100vh - 60px));overflow:auto;color:#dfe8ff;display:grid;grid-template-columns:auto 9em;gap:4px 12px;align-content:start}
+    .recv .form h4{grid-column:1/3;margin:8px 0 0;font-size:13px} .recv .form p{grid-column:1/3;margin:0;color:#9fb0d8;white-space:pre-wrap}
+    .recv .form input,.recv .form select{font:inherit;color:#dfe8ff;background:#1a2138;border:1px solid #3a4670;border-radius:4px}`;
   document.head.appendChild(vst);
-  function view(id, tabs, draw) {   // draw(cx, width, height, tab, now); returns show()
+  // A view's settings: defs = [key, label, default, step or [[value, label], ...]], or a string for a heading. Kept per page, logged as events.
+  function params(id, defs, change) {
+    const KEY = NS + 'recp-' + id, P = {}; let st = {};
+    try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    for (const d of defs) if (Array.isArray(d)) P[d[0]] = d[0] in st ? st[d[0]] : d[2];
+    prm[id] = P;
+    const o = { P, defs, note: null, set(k, v) { P[k] = v; localStorage.setItem(KEY, JSON.stringify(P)); ev('params', { view: id, [k]: v }); if (change) change(k); } };
+    return o;
+  }
+  function form(el, pp) {
+    el.innerHTML = '';
+    const add = (tag, txt) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; el.appendChild(e); return e; };
+    if (pp.note) add('p', pp.note());
+    for (const d of pp.defs) {
+      if (!Array.isArray(d)) { add('h4', d); continue; }
+      const [k, label, , step] = d; add('span', label);
+      let inp;
+      if (Array.isArray(step)) { inp = add('select'); for (const [v, l] of step) { const op = document.createElement('option'); op.value = JSON.stringify(v); op.textContent = l; inp.appendChild(op); } inp.value = JSON.stringify(pp.P[k]); inp.onchange = () => { pp.set(k, JSON.parse(inp.value)); form(el, pp); }; }
+      else { inp = add('input'); inp.type = 'number'; inp.step = step; inp.value = pp.P[k]; inp.onchange = () => { const v = +inp.value; if (v === v) pp.set(k, v); form(el, pp); }; }
+    }
+    const b = add('button', 'Defaults'); b.onclick = () => { for (const d of pp.defs) if (Array.isArray(d) && pp.P[d[0]] !== d[2]) pp.set(d[0], d[2]); form(el, pp); };
+  }
+  function view(id, tabs, draw, pp) {   // draw(cx, width, height, tab, now); pp from params() adds a Settings tab; returns show()
     const box = document.createElement('div'); box.id = id; box.className = 'recv'; box.hidden = true; box.setAttribute('translate', 'no');
-    box.innerHTML = `<button class="x">×</button>${tabs.map(s => `<button>${tr0(s)}</button>`).join('')}<canvas></canvas>`;
+    const all = pp ? [...tabs, 'Settings'] : tabs;
+    box.innerHTML = `<button class="x">×</button>${all.map(s => `<button>${tr0(s)}</button>`).join('')}<canvas></canvas><div class="form" hidden></div>`;
     document.body.appendChild(box);
-    const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), bt = [...box.querySelectorAll('button:not(.x)')]; let tab = 0;
-    bt.forEach((b, i) => { b.onclick = () => { tab = i; bt.forEach((c, j) => c.classList.toggle('on', j === i)); }; });
+    const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), fm = box.querySelector('.form'), bt = [...box.querySelectorAll('button:not(.x)')]; let tab = 0;
+    bt.forEach((b, i) => { b.onclick = () => {
+      tab = i; bt.forEach((c, j) => c.classList.toggle('on', j === i));
+      const f = i === tabs.length; fm.hidden = !f; cv.style.display = f ? 'none' : ''; if (f) form(fm, pp); else if (!run) frame();
+    }; });
     bt[0].classList.add('on');
     box.querySelector('.x').onclick = () => { box.hidden = true; };
+    let run = 0;
     function frame() {
-      if (box.hidden) return;
-      requestAnimationFrame(frame);
+      if (box.hidden || tab === tabs.length) { run = 0; return; }
+      run = 1; requestAnimationFrame(frame);
       const r = cv.getBoundingClientRect(), k = devicePixelRatio, w = Math.round(r.width * k), h = Math.round(r.height * k);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, r.width, r.height); cx.font = '12px Outfit,sans-serif';
       draw(cx, r.width, r.height, tab, now());
     }
-    return () => { if (box.hidden) { box.hidden = false; frame(); } };
+    return () => { if (box.hidden) { box.hidden = false; if (!run) frame(); } };
   }
   function ring(ch, N) {   // the last N samples of ch channels with their times
     const r = { n: 0, N, t: new Float64Array(N), v: [...Array(ch)].map(() => new Float32Array(N)) };
@@ -255,7 +285,7 @@ window.REC = (() => {
     cx.stroke(); return ty;
   }
 
-  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, view, ring, plot, set tap(f) { tap = f; },
+  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, view, params, ring, plot, set tap(f) { tap = f; },
     /*TEST*/ check() {   // the reductions against a full readback of the ink, and against a screen of known grey
       const g = ensureGs(); reduce(dye.read, g.a, 0);
       const rd = (o, w, h) => { const b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); return b; };
