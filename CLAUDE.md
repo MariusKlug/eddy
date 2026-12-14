@@ -182,7 +182,10 @@ Dragging a pump's dot sets aim and strength (`t.p` .3 to 2 in 5% steps). Tapping
 - Plan `docs/rec-plan.md`, session files `docs/rec-session.md`. `src/rec/*.js` are pasted into `v4.js`'s scope by `build4.py` in its list order (`demo.js` before `session.js`); output `src/rec/index.html` and `deploy.html`. Saves under `rec:` (`recdev:` on dev).
 - `tools/pubrec.sh` publishes to `/eddy/rec/dev/`; `?demo` there (or `EDDY_SIM=1` in tests) uses the simulated H10 and Muse.
 - The chapter "Rec" (`src/rec/levels.js`, landscape 32 × 20) exists only on the Rec page. `bot.py` loads `ink_test.html`, which lacks it: test a Rec level by swapping it into a Lab level with `EDDY_PRE`; `EDDY_TMAX` raises the 120 s run limit.
-- Tests: `tools/rec/test_session.py` (whole session against the simulator's true R waves).
+- Tests: `tools/rec/test_session.py` (whole session against the simulator's true R waves), `tools/rec/test_ble.py <s>` (simulated devices, all derived streams, screenshots of every live-view tab), `node tools/rec/test_heart.js` (detector, predictor, breathing).
+- Heart (`heart.js`): the beat predictor regresses the next interval on the last one plus breathing level and slope from the strap's tilt (ridge, last 20 intervals); the glow follows it only while it beats the last interval over 30 beats. On real ECG no interval-only model beat the last interval; the breathing gain is shown only in the simulator so far. Chest EMG leaves R −50..+100 ms out instead of interpolating (the QRS reaches |hp40| until +65 ms); the H10's bandwidth above 40 Hz is unknown.
+- Brain (`brain.js`): live EEG .5–40 Hz (display only, streams stay raw). EEGRatios follow the IXR suite (Welch 1.5 s, bins summed, gamma 30–60 without 48–52), without its 1–59 Hz bandpass, re-referencing or bad-channel test.
+- The glow fires from a prediction when the beat's ECG packet arrives after the pulse is due: in the simulator a third to 40% of pulses in sync (R + 250 ms), about one in seven delayed (R + 550 ms).
 
 ## Local setup (Windows)
 

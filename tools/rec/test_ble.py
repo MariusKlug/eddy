@@ -27,11 +27,11 @@ with sync_playwright() as p:
     lost_text = pg.inner_text('#recp .devs')
     pg.wait_for_function("!document.querySelectorAll('#recp .devs .vw')[0].hidden", timeout=15000)
     pg.wait_for_timeout(DUR * 600 - 3000)
-    pg.locator('#recp .devs .vw').nth(0).click(); pg.wait_for_timeout(2500)
-    pg.screenshot(path=OUT[:-4] + '_heart.png')
-    pg.click('#heartv button'); pg.locator('#recp .devs .vw').nth(1).click(); pg.wait_for_timeout(1000)
-    pg.screenshot(path=OUT[:-4] + '_brain.png')
-    pg.click('#brainv button')
+    for k, v in enumerate(['heartv', 'brainv']):   # every tab of both live views
+        pg.locator('#recp .devs .vw').nth(k).click()
+        for i in range(pg.locator(f'#{v} button:not(.x)').count()):
+            pg.locator(f'#{v} button:not(.x)').nth(i).click(); pg.wait_for_timeout(800); pg.screenshot(path=OUT[:-4] + f'_{v}{i}.png')
+        pg.click(f'#{v} .x')
     panel = pg.inner_text('#recp')
     with pg.expect_download() as dl: pg.click('#recp .go')
     dl.value.save_as(OUT)
@@ -76,6 +76,14 @@ ppg = S['MusePPG']['time_series']; print(f"MusePPG: {len(ppg)} samples, channel 
 assert gaps == sent['lostWhole'] and len(ppg) > 50 * DUR and not np.isnan(ppg).any()
 bands = S['EEGBands']['time_series']; lab = [c['label'][0] for c in S['EEGBands']['info']['desc'][0]['channels'][0]['channel']]
 mean = dict(zip(lab, bands[4:].mean(0))); print('TP9 bands (log10):', {k[4:]: round(v, 2) for k, v in mean.items() if k.startswith('TP9')})
+ra = S['EEGRatios']['time_series']; print('EEGRatios, mean of the last half:', ra[len(ra) // 2:].mean(0).round(4))
+assert np.isfinite(ra[len(ra) // 2:]).all()
+hv = S['HRV']['time_series']; hl = [c['label'][0] for c in S['HRV']['info']['desc'][0]['channels'][0]['channel']]
+print('HRV at the end:', {k: round(float(v), 2) for k, v in zip(hl, hv[-1])})
+assert abs(hv[-1][hl.index('hr10')] - 60 / np.diff(truth[-15:]).mean()) < 3
+br = S['Breathing']['time_series']; em = S['ChestEMG']['time_series'][:, 0]
+print(f'Breathing: rate at the end {br[-1, 2]:.1f}/min (simulated 8.6 to 20); ChestEMG {np.nanmedian(em):.1f} µV median, {np.isnan(em).mean():.0%} empty')
+assert 8 < br[-1, 2] < 21 and np.isfinite(em[len(em) // 2:]).all()
 assert nan_rows == 12 * sent['lostOne'], 'one-channel drops'
 assert max(('delta', 'theta', 'alpha', 'beta', 'gamma'), key=lambda k: mean['TP9_' + k]) == 'alpha'
 assert 'device_lost' in types and types.count('device_on') == 3

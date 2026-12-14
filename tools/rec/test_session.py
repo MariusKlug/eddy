@@ -101,8 +101,11 @@ for t0, t1, name in spans:
     pk = np.array([log[(log[:, 0] >= x) & (log[:, 0] < x + .22), 1].max(initial=0) for x in t[:-1]])
     gap = np.array([log[(log[:, 0] >= x + .23) & (log[:, 0] < y - .01), 1].max(initial=0) for x, y in zip(t[:-1], t[1:])])
     shape = pk.min() > .4 and pk.max() <= .5 and gap.max() == 0   # a dropped frame at the peak shows .43
-    if name in ('beat', 'late'):   # in sync R + 250, delayed R + 550 (the defaults): both wait for the detected beat, so they carry its lag
-        e = (t - prev) * 1000 - v[:, 1]; good = abs(np.nanmean(e) - lag.mean()) < 8 and np.nanstd(e) < 30 and abs(v[0, 1] - (250 if name == 'beat' else 550)) < 1
+    if name in ('beat', 'late'):   # in sync R + 250, delayed R + 550 (the defaults). A pulse on a detected beat carries its lag; both also
+        # fire from a prediction when the beat's ECG packet arrives after the pulse is due, and only early predictions get there first
+        e = (t - prev) * 1000 - v[:, 1]; bt = S['Beats']['time_stamps']; det = np.array([abs(bt - (x - d / 1000)).min() < .02 for x, d in zip(t, v[:, 1])])
+        good = abs(np.nanmean(e[det]) - lag.mean()) < 8 and np.nanstd(e) < 30 and abs(v[0, 1] - (250 if name == 'beat' else 550)) < 1
+        print(f'{name}: {(~det).sum()} of {len(t)} pulses from predictions')
     else: e = np.diff(t) * 1000 - 800; good = abs(e.mean()) < 3 and e.std() < 12
     good = good and shape and len(t) > (t1 - t0 - 3) / 1.0
     ok = ok and good

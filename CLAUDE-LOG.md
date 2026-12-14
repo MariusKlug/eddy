@@ -2,6 +2,15 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 14 Dec 2026: Rec live views, breathing, HRV, chest EMG, EEG ratios
+
+- **Detector** against an offline reference on a real H10 recording: found 95.9%, 34 extra, 2.8 ms rms (before: 34.8%, 323 extra, 23.7 ms). T-wave slope rule, same-beat merge under 250 ms, relearning after 3 s without a beat.
+- **Prediction, real ECG, 1 beat ahead (rms):** last interval 37.9 ms, old AR4 41.2 ms, AR1 over 60 beats 38.1 ms. No interval-only model beat the last interval.
+- **Prediction with breathing** (ridge on last interval + breathing level and slope from the strap's tilt), simulator, 1 ahead: model 11.7 to 26.7 ms vs last interval 26.2 to 69.6 ms over seven cases (alternation, breathing 3 to 7 s per breath, 50 and 110 bpm, noise); mean error −2.3 to +0.6 ms. Not yet checked on a real recording.
+- **Chest EMG:** the beat-locked profile of |ECG hp 40 Hz| rises 1.5 to 7× from −40 to +65 ms around R. The hackathon gate (−75..+25 ms, interpolated) misses the S wave and its interpolation leaves a dip (ripple 27.3 µV vs 13 µV ungated). Now: R −50..+100 ms left out of a 1 s mean, plus a 50 Hz notch (the simulator's mains term dominated without it).
+- **EEGRatios** gave NaN when a dropped AF8 notification left NaN inside the 1.5 s window: a channel now also needs its last 384 samples NaN-free.
+- **Session test:** in sync fired 10 to 13 of 30 pulses from predictions (the beat's packet arrives after R + 250 ms), delayed 4 of 29; only early predictions get there first, so the old "mean = detector lag" check sat at its 8 ms limit. It now checks the lag over pulses on detected beats only.
+
 ## 10 Dec 2026: CLAUDE.md slimmed down
 
 CLAUDE.md as it was before, with every measurement, dropped attempt and "until 0.6.x" note. Headings demoted by two levels.

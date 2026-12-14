@@ -212,7 +212,50 @@ window.REC = (() => {
   }, 1000);
   ui();
 
-  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, set tap(f) { tap = f; },
+  // ---- live views (heart.js, brain.js): a window with tabs over one canvas, ring buffers, traces
+  const vst = document.createElement('style');
+  vst.textContent = `.recv{position:fixed;right:8px;top:8px;z-index:61;background:rgba(10,13,24,.94);border-radius:10px;padding:6px;font:12px Outfit,sans-serif}
+    .recv canvas{position:static;display:block;width:min(760px,calc(100vw - 30px));height:min(560px,calc(100vh - 60px))}
+    .recv button{font:inherit;color:#dfe8ff;background:#26304d;border:0;border-radius:6px;padding:3px 8px;margin:0 4px 4px 0;cursor:pointer} .recv .on{background:#4b5c94} .recv .x{float:right;margin:0}`;
+  document.head.appendChild(vst);
+  function view(id, tabs, draw) {   // draw(cx, width, height, tab, now); returns show()
+    const box = document.createElement('div'); box.id = id; box.className = 'recv'; box.hidden = true; box.setAttribute('translate', 'no');
+    box.innerHTML = `<button class="x">×</button>${tabs.map(s => `<button>${tr0(s)}</button>`).join('')}<canvas></canvas>`;
+    document.body.appendChild(box);
+    const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), bt = [...box.querySelectorAll('button:not(.x)')]; let tab = 0;
+    bt.forEach((b, i) => { b.onclick = () => { tab = i; bt.forEach((c, j) => c.classList.toggle('on', j === i)); }; });
+    bt[0].classList.add('on');
+    box.querySelector('.x').onclick = () => { box.hidden = true; };
+    function frame() {
+      if (box.hidden) return;
+      requestAnimationFrame(frame);
+      const r = cv.getBoundingClientRect(), k = devicePixelRatio, w = Math.round(r.width * k), h = Math.round(r.height * k);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      cx.setTransform(k, 0, 0, k, 0, 0); cx.clearRect(0, 0, r.width, r.height); cx.font = '12px Outfit,sans-serif';
+      draw(cx, r.width, r.height, tab, now());
+    }
+    return () => { if (box.hidden) { box.hidden = false; frame(); } };
+  }
+  function ring(ch, N) {   // the last N samples of ch channels with their times
+    const r = { n: 0, N, t: new Float64Array(N), v: [...Array(ch)].map(() => new Float32Array(N)) };
+    r.push = (v, t) => { const i = r.n++ % N; r.t[i] = t; for (let c = 0; c < ch; c++) r.v[c][i] = v[c]; };
+    return r;
+  }
+  // channel c of a ring between times t0 and t1 into the box x0..x1, y0..y1 (y0 on top); scaled to the visible part unless lim = [lo, hi].
+  // NaN breaks the line. Returns the value-to-y function, or null if the part is flat or empty.
+  function plot(cx, r, c, t0, t1, x0, x1, y0, y1, col, lim) {
+    const v = r.v[c], a = Math.max(0, r.n - r.N); let i0 = r.n;
+    while (i0 > a && r.t[(i0 - 1) % r.N] >= t0) i0--;
+    let [lo, hi] = lim || [Infinity, -Infinity];
+    if (!lim) for (let i = i0; i < r.n; i++) { const y = v[i % r.N]; if (y < lo) lo = y; if (y > hi) hi = y; }
+    if (!(hi > lo)) return null;
+    const ty = y => y1 - (Math.max(lo, Math.min(hi, y)) - lo) / (hi - lo) * (y1 - y0);
+    cx.strokeStyle = col; cx.lineWidth = 1.2; cx.beginPath();
+    for (let i = i0, up = 1; i < r.n; i++) { const X = x0 + (r.t[i % r.N] - t0) / (t1 - t0) * (x1 - x0), Y = ty(v[i % r.N]); if (Y !== Y) { up = 1; continue; } up ? cx.moveTo(X, Y) : cx.lineTo(X, Y); up = 0; }
+    cx.stroke(); return ty;
+  }
+
+  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, view, ring, plot, set tap(f) { tap = f; },
     /*TEST*/ check() {   // the reductions against a full readback of the ink, and against a screen of known grey
       const g = ensureGs(); reduce(dye.read, g.a, 0);
       const rd = (o, w, h) => { const b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); return b; };

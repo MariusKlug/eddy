@@ -4,23 +4,37 @@ const SIM = (() => {
   if (typeof window !== 'undefined' && /[?&]demo\b/.test(location.search)) window.EDDY_SIM = 1;
   const rng = seed => { let s = seed >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 2 ** 32; };
   const gauss = r => { let u = 0; for (let i = 0; i < 6; i++) u += r(); return (u - 3) * Math.SQRT2; };   // about N(0, 1)
+  // breathing phase in cycles at time t: period o.br, wandering by ±o.brv s over o.brp s
+  function breath(o) {
+    const dt = .1, ph = [0];
+    return t => {
+      const x = Math.max(0, t / dt), i = Math.floor(x);
+      while (ph.length < i + 2) { const k = ph.length; ph.push(ph[k - 1] + dt / (o.br + (o.brv || 0) * Math.sin(2 * Math.PI * k * dt / (o.brp || 90)))); }
+      return ph[i] + (ph[i + 1] - ph[i]) * (x - i);
+    };
+  }
   // R waves in device seconds: mean interval, odd/even alternation, breathing (RSA), slow wander, small beat noise
   function beats(dur, o) {
-    const r = rng(o.seed), R = []; let t = .7, k = 0, w = 0;
-    while (t < dur) { R.push(t); w = .97 * w + .006 * gauss(r); t += o.ibi + (k++ % 2 ? o.alt : -o.alt) + o.rsa * Math.sin(2 * Math.PI * t / o.br) + w + .004 * gauss(r); }
+    const r = rng(o.seed), R = [], ph = breath(o); let t = .7, k = 0, w = 0;
+    while (t < dur) { R.push(t); w = .97 * w + .006 * gauss(r); t += o.ibi + (k++ % 2 ? o.alt : -o.alt) + o.rsa * Math.sin(2 * Math.PI * ph(t)) + w + .004 * gauss(r); }
     return R;
+  }
+  // the strap's accelerometer (mg) at sample i of 200 Hz: breathing tilts it a little, plus sensor noise
+  function acc(o) {
+    const ph = breath(o), r = rng(o.seed + 11);
+    return i => { const b = Math.cos(2 * Math.PI * (ph(i / 200) - .1)); return [3 * gauss(r), -8 + 20 * b + 3 * gauss(r), 990 + 6 * b + 3 * gauss(r)]; };
   }
   const WAVES = [[-.2, 120, .025], [-.03, -90, .008], [0, 1100, .009], [.03, -280, .01], [.27, 280, .045]];   // P Q R S T: offset s, µV, width s
   function ecg(R, o) {   // call with increasing t
-    const r = rng(o.seed + 7); let j = 0;
+    const r = rng(o.seed + 7), ph = breath(o); let j = 0;
     return t => {
       while (j < R.length - 1 && R[j + 1] < t - .6) j++;
       let v = 0;
-      for (let i = j; i < R.length && R[i] < t + .6; i++) for (const [d, a, s] of WAVES) { const x = (t - R[i] - d) / s; if (x * x < 40) v += a * (1 + .1 * Math.sin(2 * Math.PI * R[i] / o.br)) * Math.exp(-x * x / 2); }
+      for (let i = j; i < R.length && R[i] < t + .6; i++) for (const [d, a, s] of WAVES) { const x = (t - R[i] - d) / s; if (x * x < 40) v += a * (1 + .1 * Math.sin(2 * Math.PI * ph(R[i]))) * Math.exp(-x * x / 2); }
       return v + 150 * Math.sin(2 * Math.PI * .3 * t) + 25 * Math.sin(2 * Math.PI * 50 * t) + (o.noise ?? 15) * gauss(r) + 300;
     };
   }
-  const S = { beats, ecg, rng, gauss };
+  const S = { beats, ecg, acc, rng, gauss };
   if (typeof window === 'undefined' || !window.EDDY_SIM) return S;
 
   const now = () => performance.now() / 1000;
@@ -53,8 +67,8 @@ const SIM = (() => {
 
   // ---- H10: device clock 40 ppm fast, starts at an arbitrary epoch
   const DRIFT = 40e-6, T0 = now(), EPOCH = 6e8, pd = t => (t - T0) * (1 + DRIFT);   // page time to device time
-  const OPT = { seed: 3, ibi: .82, alt: .02, rsa: .04, br: 4.3 };
-  const R = beats(3600, OPT), ecgAt = ecg(R, OPT);
+  const OPT = { seed: 3, ibi: .82, alt: .02, rsa: .05, br: 5, brv: 2, brp: 80 };
+  const R = beats(3600, OPT), ecgAt = ecg(R, OPT), accAt = acc(OPT);
   S.truth = () => R.map(d => d / (1 + DRIFT) + T0).filter(t => t < now());   // R waves in page time
   const PMD = 'fb005c80-02e7-f387-1cad-8acd2d8df0c8', CP = 'fb005c81-02e7-f387-1cad-8acd2d8df0c8', DATA = 'fb005c82-02e7-f387-1cad-8acd2d8df0c8';
   const ns = d => { const b = BigInt(Math.round((EPOCH + d) * 1e9)), o = []; for (let i = 0n; i < 8n; i++) o.push(Number((b >> (8n * i)) & 255n)); return o; };
@@ -74,7 +88,7 @@ const SIM = (() => {
     let hrNext = now() + 1;
     function tick() {
       const d = pd(now());
-      for (const [type, hz, per, f] of [[0, 130, 73, i => ecgAt(i / 130)], [2, 200, 36, i => [5 * Math.sin(i / 50), -8, 990]]]) {
+      for (const [type, hz, per, f] of [[0, 130, 73, i => ecgAt(i / 130)], [2, 200, 36, accAt]]) {
         const s = st[type ? 'acc' : 'ecg'];
         if (s && on[type]) while (s.i / hz <= d) { s.buf.push(f(s.i)); s.i++; if (s.buf.length === per) {
           const bytes = [type, ...ns((s.i - 1) / hz), type ? 1 : 0];

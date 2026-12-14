@@ -48,7 +48,7 @@ const BLE = (() => {
       let i = (f & 1 ? 3 : 2) + (f & 8 ? 2 : 0), any = false;
       if (f & 16) for (; i + 1 < v.byteLength; i += 2) { s.hr.push([hr, v.getUint16(i, true) / 1.024], arr); any = true; }
       if (!any) s.hr.push([hr, NaN], arr);
-      st.hr = hr;
+      st.hr = HEART.strap = hr;
     });
     await hm.startNotifications();
     try { st.batt = (await (await (await g.getPrimaryService('battery_service')).getCharacteristic('battery_level')).readValue()).getUint8(0); } catch (e) { /* optional */ }
@@ -70,7 +70,7 @@ const BLE = (() => {
       } else if (type === 2) {
         const k = ft + 1, n = (v.byteLength - 10) / (3 * k), at = spread(accT, T, n, 200); accT.ck.see(T, arr);   // frame type 0/1/2: 1/2/3 bytes per axis
         const rd = o => k === 1 ? v.getInt8(o) : k === 2 ? v.getInt16(o, true) : v.getUint8(o) | v.getUint8(o + 1) << 8 | v.getInt8(o + 2) << 16;
-        for (let i = 0; i < n; i++) { const b = 10 + 3 * k * i; s.acc.push([rd(b), rd(b + k), rd(b + 2 * k)], accT.ck.t(at(i))); }
+        for (let i = 0; i < n; i++) { const b = 10 + 3 * k * i, x = [rd(b), rd(b + k), rd(b + 2 * k)], t = accT.ck.t(at(i)); s.acc.push(x, t); HEART.acc(x, t); }
       }
     });
     await cp.startNotifications(); await data.startNotifications();
@@ -131,7 +131,7 @@ const BLE = (() => {
     await st.send(ppg ? 'p50' : 'p21'); await st.send('s'); await st.send('d');
     clearInterval(st.keep); st.keep = setInterval(() => g.connected && st.send('k').catch(() => {}), 5000);
     st.info = () => `${st.batt !== undefined ? st.batt + '% · ' : ''}${tr0('lost packets')} ${st.lost}`;
-    if (typeof BRAIN !== 'undefined') BRAIN.attach(s.eeg);
+    if (typeof BRAIN !== 'undefined') BRAIN.attach(s);
   }
 
   // ---- connecting, reconnecting, the panel rows

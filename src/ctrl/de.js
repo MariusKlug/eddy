@@ -252,7 +252,7 @@ Object.assign(DE, {
 "slope squared, summed over 150 ms; threshold": "Steigung quadriert, über 150 ms summiert; Schwelle",
 "beat intervals (ms): measured, model, last interval": "Schlagabstände (ms): gemessen, Modell, letzter Abstand",
 "1 beat ahead": "1 Schlag voraus", "2 beats ahead": "2 Schläge voraus", "model": "Modell", "last interval": "letzter Abstand", "heart rate": "Puls", "beats": "Schläge",
-"EEG, last 5 s (±100 µV per row)": "EEG, letzte 5 s (±100 µV pro Zeile)", "band power (µV²/Hz, log)": "Bandleistung (µV²/Hz, log)",
+"EEG .5–40 Hz, last 5 s (±100 µV per row)": "EEG .5–40 Hz, letzte 5 s (±100 µV pro Zeile)","band power (µV²/Hz, log)": "Bandleistung (µV²/Hz, log)",
 "delta": "Delta", "theta": "Theta", "alpha": "Alpha", "beta": "Beta", "gamma": "Gamma",
 "no signal": "kein Signal", "good": "gut", "so-so": "mittel", "poor": "schlecht",
 "Camera": "Kamera", "Turn off": "Ausschalten", "loading face model…": "lade Gesichtsmodell…", "no face": "kein Gesicht",
@@ -276,7 +276,23 @@ Object.assign(DE, {
 "How do you feel right now? Choose one square: from unpleasant on the left to pleasant on the right, from sleepy at the bottom to wide awake at the top.": "Wie fühlst du dich gerade? Wähle ein Feld: links unangenehm, rechts angenehm, unten schläfrig, oben hellwach.",
 "Stress": "Stress", "High arousal": "Hohe Erregung", "Excitement": "Begeisterung", "Unpleasant feelings": "Unangenehme Gefühle", "Pleasant feelings": "Angenehme Gefühle",
 "Depression": "Niedergeschlagenheit", "Sleepiness": "Schläfrigkeit", "Relaxation": "Entspannung",
-"Demo session": "Demo-Sitzung", "Rec": "Rec", "Two large levels for a computer screen.": "Zwei große Level für einen Computerbildschirm."
+"Demo session": "Demo-Sitzung", "Rec": "Rec", "Two large levels for a computer screen.": "Zwei große Level für einen Computerbildschirm.",
+"Detector": "Erkennung", "Prediction": "Vorhersage", "Breathing": "Atmung", "HRV": "HRV", "Muscles": "Muskeln",
+"EEG": "EEG", "Ratios": "Quotienten", "PPG & motion": "PPG & Bewegung",
+"the glow follows": "das Leuchten folgt", "the model": "dem Modell", "the last interval": "dem letzten Abstand",
+"breathing (strap tilt) and beat intervals, last 30 s": "Atmung (Neigung des Gurts) und Schlagabstände, letzte 30 s", "breaths per minute": "Atemzüge pro Minute",
+"strap accelerometer (mg), last 10 s": "Beschleunigung des Gurts (mg), letzte 10 s",
+"heart rate, last beat": "Puls, letzter Schlag", "heart rate, mean over 10 s": "Puls, Mittel über 10 s", "heart rate from the strap": "Puls vom Gurt",
+"RMSSD, 60 s": "RMSSD, 60 s", "SDNN, 60 s": "SDNN, 60 s", "pNN50, 60 s": "pNN50, 60 s", "HRV score, ln(RMSSD) / 6.5": "HRV-Wert, ln(RMSSD) / 6,5",
+"SD1, 60 s": "SD1, 60 s", "SD2, 60 s": "SD2, 60 s", "LF .04–.15 Hz, 120 s": "LF .04–.15 Hz, 120 s", "HF .15–.4 Hz, 120 s": "HF .15–.4 Hz, 120 s", "LF/HF": "LF/HF",
+"clean intervals only; frequency values after 60 s": "nur saubere Abstände; Frequenzwerte nach 60 s",
+"chest muscles: mean |ECG above 40 Hz| (µV), last 60 s": "Brustmuskeln: Mittel von |EKG über 40 Hz| (µV), letzte 60 s",
+"ECG above 40 Hz, last 3 s; shaded: left out around R": "EKG über 40 Hz, letzte 3 s; schattiert: um R ausgelassen",
+"as in the IXR suite: z against the last 10 min, 10 s mean; last 2 min": "wie in der IXR-Suite: z gegen die letzten 10 min, Mittel über 10 s; letzte 2 min",
+"engagement: beta / (theta + alpha)": "Engagement: Beta / (Theta + Alpha)", "inverse workload: alpha / theta": "inverse Beanspruchung: Alpha / Theta",
+"as is": "unverändert", "divided by gamma (muscle)": "geteilt durch Gamma (Muskeln)", "channels with good contact": "Kanäle mit gutem Kontakt",
+"PPG (raw), last 10 s": "PPG (roh), letzte 10 s", "ambient": "Umgebung", "infrared": "Infrarot", "red": "Rot", "this Muse has no PPG": "diese Muse hat kein PPG",
+"head motion (g), last 10 s": "Kopfbewegung (g), letzte 10 s"
 });
 Object.assign(DE, { 'All steps done. Play on, or go to the next lesson.': 'Alle Schritte geschafft. Spiel weiter oder geh zur nächsten Lektion.' });
 Object.assign(DE, {

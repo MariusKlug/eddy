@@ -29,8 +29,12 @@ device the camera alone works. A Python relay is needed only to pass the streams
 | MuseACC | Accelerometer | 52 | x, y, z | Muse |
 | Face | Face | camera rate | 52 blendshapes, head pose, iris, eyelid | MediaPipe |
 | Gaze | Gaze | camera rate | x, y (px), valid | calibration |
-| Beats | Markers | irregular | R-peak, predicted beat | processing |
+| Beats | Markers | irregular | ibi, pred1, pred2 (model), naive, flag, breath, use (ms) | processing |
+| HRV | HRV | 1 | hr, hr10, strap, rmssd, sdnn, pnn50, score, sd1, sd2, lf, hf, lfhf | processing |
+| ChestEMG | EMG | 10 | mean \|ECG above 40 Hz\| outside R −50..+100 ms (µV) | processing |
+| Breathing | Respiration | 10 | level, slope (SD), rate (per min), from the strap's tilt | processing |
 | EEGBands | EEG | 4 | delta to gamma per channel | processing |
+| EEGRatios | EEG | 4 | engagement, engagement_gamma, inv_workload, inv_workload_gamma, channels | processing |
 | Game | Game | frame rate | ring fills, power, ink-weighted water speed, screen brightness | engine |
 | Events | Markers | irregular | JSON events (vocabulary below) | engine, UI |
 
