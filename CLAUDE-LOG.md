@@ -2,6 +2,10 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec live views movable and resizable
+
+The live views covered part of the water on the PC. Dragging the tab bar moves them, the bottom-right corner resizes canvas and Settings (min 320 × 200, capped by the screen); both kept per view. Found on the way: `.recv .form{display:grid}` overrode its `hidden` attribute, so every view carried an empty 560 px block under the canvas (box 1180 px tall at 1280 × 800), mostly off-screen but covering the water.
+
 ## 15 Dec 2026: Rec LF/HF windows over ~200 s
 
 The 13 slowdowns in the teaching recording were breath holds while Marius showed the live data: real beats, kept clean. LF/HF was already a moving window (`fw`, every second), but `pr.beats` held only 400 beats, ~200 s at 120 bpm: on synthetic beats at 120 bpm, `fw` 300 silently covered 199 s and `fw` 600 never showed (it waits for fw/2 s). `pr.beats` now keeps at least `max(fw, tw)` s; 300 and 600 cover 300 and 600 s.

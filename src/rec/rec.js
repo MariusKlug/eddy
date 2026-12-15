@@ -215,10 +215,11 @@ window.REC = (() => {
   // ---- live views (heart.js, brain.js): a window with tabs over one canvas, ring buffers, traces
   const vst = document.createElement('style');
   vst.textContent = `.recv{position:fixed;right:8px;top:8px;z-index:61;background:rgba(10,13,24,.94);border-radius:10px;padding:6px;font:12px Outfit,sans-serif}
-    .recv canvas{position:static;display:block;width:min(760px,calc(100vw - 30px));height:min(560px,calc(100vh - 60px))}
+    .recv canvas{position:static;display:block;width:min(var(--w,760px),calc(100vw - 30px));height:min(var(--h,560px),calc(100vh - 60px))}
+    .recv .bar{cursor:move;touch-action:none} .recv .grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,#4b5c94 55%);border-radius:0 0 10px 0}
     .recv button{font:inherit;color:#dfe8ff;background:#26304d;border:0;border-radius:6px;padding:3px 8px;margin:0 4px 4px 0;cursor:pointer} .recv .on{background:#4b5c94} .recv .x{float:right;margin:0}
-    .recv .form{width:min(760px,calc(100vw - 30px));height:min(560px,calc(100vh - 60px));overflow:auto;color:#dfe8ff;display:grid;grid-template-columns:auto 9em;gap:4px 12px;align-content:start}
-    .recv .form h4{grid-column:1/3;margin:8px 0 0;font-size:13px} .recv .form p{grid-column:1/3;margin:0;color:#9fb0d8;white-space:pre-wrap}
+    .recv .form{width:min(var(--w,760px),calc(100vw - 30px));height:min(var(--h,560px),calc(100vh - 60px));overflow:auto;color:#dfe8ff;display:grid;grid-template-columns:auto 9em;gap:4px 12px;align-content:start}
+    .recv .form[hidden]{display:none} .recv .form h4{grid-column:1/3;margin:8px 0 0;font-size:13px} .recv .form p{grid-column:1/3;margin:0;color:#9fb0d8;white-space:pre-wrap}
     .recv .form input,.recv .form select{font:inherit;color:#dfe8ff;background:#1a2138;border:1px solid #3a4670;border-radius:4px}`;
   document.head.appendChild(vst);
   // A view's settings: defs = [key, label, default, step or [[value, label], ...]], or a string for a heading. Kept per page, logged as events.
@@ -246,9 +247,25 @@ window.REC = (() => {
   function view(id, tabs, draw, pp) {   // draw(cx, width, height, tab, now); pp from params() adds a Settings tab; returns show()
     const box = document.createElement('div'); box.id = id; box.className = 'recv'; box.hidden = true; box.setAttribute('translate', 'no');
     const all = pp ? [...tabs, 'Settings'] : tabs;
-    box.innerHTML = `<button class="x">×</button>${all.map(s => `<button>${tr0(s)}</button>`).join('')}<canvas></canvas><div class="form" hidden></div>`;
+    box.innerHTML = `<div class="bar"><button class="x">×</button>${all.map(s => `<button>${tr0(s)}</button>`).join('')}</div><canvas></canvas><div class="form" hidden></div><div class="grip"></div>`;
     document.body.appendChild(box);
     const cv = box.querySelector('canvas'), cx = cv.getContext('2d'), fm = box.querySelector('.form'), bt = [...box.querySelectorAll('button:not(.x)')]; let tab = 0;
+    // drag the tab bar (or the frame) to move, the corner to resize; position and size kept per view, clamped so the bar stays on screen
+    const KEY = NS + 'recv-' + id; let g = {};
+    try { g = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    const place = () => {
+      if (g.w) { box.style.setProperty('--w', g.w + 'px'); box.style.setProperty('--h', g.h + 'px'); }
+      if (g.x != null) { g.x = Math.max(0, Math.min(innerWidth - 80, g.x)); g.y = Math.max(0, Math.min(innerHeight - 30, g.y)); box.style.left = g.x + 'px'; box.style.top = g.y + 'px'; box.style.right = 'auto'; }
+    };
+    const grab = (el, on, f) => el.addEventListener('pointerdown', e => {
+      if (!on(e.target)) return; e.preventDefault(); el.setPointerCapture(e.pointerId);
+      const r = box.getBoundingClientRect(), s = (tab === tabs.length ? fm : cv).getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+      el.onpointermove = m => { f(m.clientX - x0, m.clientY - y0, r, s); place(); };
+      el.onpointerup = () => { el.onpointermove = null; localStorage.setItem(KEY, JSON.stringify(g)); };
+    });
+    grab(box, t => t === box || t.classList.contains('bar'), (dx, dy, r) => { g.x = r.left + dx; g.y = r.top + dy; });
+    grab(box.querySelector('.grip'), () => true, (dx, dy, r, s) => { g.w = Math.max(320, s.width + dx); g.h = Math.max(200, s.height + dy); });
+    place(); addEventListener('resize', place);
     bt.forEach((b, i) => { b.onclick = () => {
       tab = i; bt.forEach((c, j) => c.classList.toggle('on', j === i));
       const f = i === tabs.length; fm.hidden = !f; cv.style.display = f ? 'none' : ''; if (f) form(fm, pp); else if (!run) frame();
