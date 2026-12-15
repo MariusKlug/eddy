@@ -2,6 +2,10 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec live plots end at now, spans selectable, axes labelled
+
+Breathing, HRV and muscle panel 4 scrolled smoothly because they ended at now; Prediction (x by beat index), muscle panels 1 to 3 and the EEG (both ending at their last sample) jumped by a packet each time. All time plots now end at now with a shared time axis and a range on the y axis. Detector N 2048 → 8192 and EMG N 2048 → 8192 to hold 60 s at 130 Hz: the offline replay of the real recording gives byte-identical output to the committed code, `test_heart.js` unchanged. Breathing got its own 120 s view ring because the breather's ring is its 30 s analysis window. Y labels for values ≥ 1e4 printed 2.0e4 at both ends of the PPG ambient row (it spans 20002 to 20402): numbers below 1e6 now print whole.
+
 ## 15 Dec 2026: Rec live views movable and resizable
 
 The live views covered part of the water on the PC. Dragging the tab bar moves them, the bottom-right corner resizes canvas and Settings (min 320 × 200, capped by the screen); both kept per view. Found on the way: `.recv .form{display:grid}` overrode its `hidden` attribute, so every view carried an empty 560 px block under the canvas (box 1180 px tall at 1280 × 800), mostly off-screen but covering the water.

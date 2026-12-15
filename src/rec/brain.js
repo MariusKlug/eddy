@@ -20,14 +20,16 @@ const BRAIN = (() => {
     ['win', 'window (s)', 1.5, .25], ['seg', 'segment (s, half overlapping)', 1, .25],
     ['th0', 'theta from (Hz)', 4, 1], ['al0', 'alpha from (Hz)', 8, 1], ['be0', 'beta from (Hz)', 13, 1], ['ga0', 'gamma from (Hz)', 30, 1], ['ga1', 'gamma to (Hz)', 60, 1],
     ['mains', 'gamma without 48 to 52 Hz', 1, [[1, 'yes'], [0, 'no']]],
-    ['zh', 'z against the last (s)', 600, 60], ['sm', 'then the mean over (s)', 10, 1]],
+    ['zh', 'z against the last (s)', 600, 60], ['sm', 'then the mean over (s)', 10, 1],
+    'Live view: time shown (s)',
+    ['xs', 'EEG (at most 30)', 5, 1], ['xr', 'Ratios (at most 600)', 120, 30], ['xm', 'PPG and motion (at most 60)', 10, 1]],
     k => { if (EOGK.includes(k)) proc = mk(); if (k === 'zh' || k === 'sm') zr(); });
-  const P = pp.P, opt = () => Object.assign({}, P, { taps: P.taps | 1 });
+  const P = pp.P, span = (k, hi) => Math.max(.5, Math.min(hi, P[k])), opt =() => Object.assign({}, P, { taps: P.taps | 1 });
   pp.note = () => { const h = EOG.fir(P.fc, P.taps | 1), f = x => EOG.db(h, x).toFixed(1);
     return `Lowpass: ${f(35)} dB at 35 Hz, ${f(50)} at 50, ${f(60)} at 60. EEGClean, the EEG tab, bands and ratios run ${(EOG.DELAY(opt()) / FS).toFixed(2)} s behind the raw EEG, stamped with the raw samples' times.`; };
 
   // E: every EOG.ROW column per sample; ratios, bands and contact read it, so they all see the same samples
-  const E = REC.ring(EOG.ROW.length, 2048), C = (m, c) => EOG.ROW.indexOf((m ? m + ' ' : '') + CH[c]), FLAG = EOG.ROW.indexOf('eye flag');
+  const E = REC.ring(EOG.ROW.length, 8192), C = (m, c) => EOG.ROW.indexOf((m ? m + ' ' : '') + CH[c]), FLAG = EOG.ROW.indexOf('eye flag');
   const rd = (k, len) => { const x = new Float32Array(len); for (let i = 0; i < len; i++) x[i] = E.v[k][(E.n - len + i) % E.N]; return x; };
   const EYE = ['eyeBlinkLeft', 'eyeBlinkRight', 'eyeR_u', 'eyeL_u', 'eyeR_v', 'eyeL_v'];
   function eyes(t) {   // the camera's blink score and gaze at page time t, between frames; null without frames around t less than .2 s apart
@@ -83,7 +85,7 @@ const BRAIN = (() => {
   const SR = REC.stream({ name: 'EEGRatios', type: 'EEG', rate: 4, format: 'float32',
     channels: [['engagement', 'beta/(theta+alpha)'], ['engagement_gamma', 'beta/(theta+alpha)/gamma'], ['inv_workload', 'alpha/theta'], ['inv_workload_gamma', 'alpha/theta/gamma'], ['channels', 'channels used'], ['segments', 'Welch segments used']].map(([label, unit]) => ({ label, unit })),
     desc: { note: 'defaults as the IXR suite: raw EEG, Welch over the last 1.5 s, bins summed, gamma 30-60 Hz without 48-52, mean over channels with good contact; no bandpass, re-referencing or bad-channel test before; not z-scored. Source, bands, window and eye-flag skipping: the params events of view brainv' } });
-  const ppg = REC.ring(3, 640), acc = REC.ring(3, 520), shown = REC.ring(4, 480); let hist, sc;
+  const ppg = REC.ring(3, 4096), acc = REC.ring(3, 4096), shown = REC.ring(4, 2400); let hist, sc;   // the view's 60 s at 64 and 52 Hz, 600 s at 4 Hz
   const zr = () => { hist = REC.ring(4, Math.max(20, Math.round(P.zh * 4))); sc = REC.ring(4, Math.max(1, Math.round(P.sm * 4))); }; zr();
   const good = s => s >= 1 && s < 60;
   B.attach = s => {   // taps the Muse streams' pushes
@@ -115,50 +117,54 @@ const BRAIN = (() => {
   // contact: a flat line means no signal reaches the amplifier, a large one means the electrode moves or is off
   const grade = s => s < 1 ? ['no signal', '#ff6b7a'] : s < 25 ? ['good', '#8be0a4'] : s < 60 ? ['so-so', '#ffd36b'] : ['poor', '#ff6b7a'];
   B.show = REC.view('brainv', ['EEG', 'Ratios', 'PPG & motion'], (cx, W, Hh, tab, t) => {
-    const label = (s, x, y, c) => { cx.fillStyle = c || '#dfe8ff'; cx.fillText(s, x, y); }, T = E.n ? E.t[(E.n - 1) % E.N] : t;
+    const label = (s, x, y, c) => { cx.fillStyle = c || '#dfe8ff'; cx.fillText(s, x, y); };
     if (tab === 0) {
-      const narrow = W < 520, tw = narrow ? W - 10 : W * .62, h = ((narrow ? Hh * .62 : Hh) - 40) / 5, tx = s => 50 + (s - T + 5) / 5 * (tw - 50);   // narrow: band bars below the traces
-      label(`EEG .5–${P.fc - 5} Hz, last 5 s, ±100 µV per row · ${P.show ? `grey filtered, colour ${SHOW[P.show]} · ` : ''}shaded: eye flag`, 10, 16);
+      const narrow = W < 520, tw = narrow ? W - 10 : W * .62, h = ((narrow ? Hh * .62 : Hh) - 54) / 5, S = span('xs', 30), tx = REC.tax(cx, t, S, 0, 50, tw, 26, 26 + 5 * h - 4);   // narrow: band bars below the traces
+      label(`EEG .5–${P.fc - 5} Hz, ±100 µV per row, ${(EOG.DELAY(opt()) / FS).toFixed(2)} s behind · ${P.show ? `grey filtered, colour ${SHOW[P.show]} · ` : ''}shaded: eye flag`, 10, 16);
       cx.fillStyle = 'rgba(255,211,107,.13)';
       for (let i = Math.max(0, E.n - E.N), s0 = null; i <= E.n; i++) {
-        const j = i % E.N, f = i < E.n && E.t[j] >= T - 5 && E.v[FLAG][j];
+        const j = i % E.N, f = i < E.n && E.t[j] >= t - S && E.v[FLAG][j];
         if (f && s0 === null) s0 = E.t[j];
         if (!f && s0 !== null) { cx.fillRect(tx(s0), 26, tx(E.t[(i - 1) % E.N]) - tx(s0), 5 * h - 4); s0 = null; }
       }
       NAMES.forEach((c, j) => {
         const y0 = 26 + j * h, k = j < 4 && P.show ? C(P.show, j) : -1;
-        REC.plot(cx, E, j < 4 ? C('', j) : EOG.ROW.indexOf('AUX'), T - 5, T, 50, tw, y0, y0 + h - 4, k >= 0 ? 'rgba(223,232,255,.35)' : COLS[j], [-100, 100]);
-        if (k >= 0) REC.plot(cx, E, k, T - 5, T, 50, tw, y0, y0 + h - 4, COLS[j], [-100, 100]);
+        REC.plot(cx, E, j < 4 ? C('', j) : EOG.ROW.indexOf('AUX'), t - S, t, 50, tw, y0, y0 + h - 4, k >= 0 ? 'rgba(223,232,255,.35)' : COLS[j], [-100, 100]);
+        if (k >= 0) REC.plot(cx, E, k, t - S, t, 50, tw, y0, y0 + h - 4, COLS[j], [-100, 100]);
         label(c, 10, y0 + h / 2 - 2, COLS[j]);
         if (j < 4) { const [g, gc] = B.quality[j] !== undefined ? grade(B.quality[j]) : ['–', '#dfe8ff']; label(g, 10, y0 + h / 2 + 12, gc); }
       });
       // band power: log scale, one group per band, one bar per channel
       const X0 = narrow ? 10 : tw + 20, X1 = W - 10, Y0 = narrow ? Hh * .62 + 10 : 40, Y1 = Hh - 30, gw = (X1 - X0) / BANDS.length, lo = -1, hi = 3;
-      label('band power, raw (µV²/Hz, log)', X0, narrow ? Y0 - 4 : 16);
+      label('band power, raw (µV²/Hz, log, 0.1 to 1000)', X0, Y0 - 6);
       BANDS.forEach(([b], i) => {
         label(b, X0 + i * gw, Y1 + 16, 'rgba(223,232,255,.6)');
         CH.forEach((_, j) => { const v = B.now[j] ? Math.log10(B.now[j][i]) : lo, hgt = Math.max(0, Math.min(1, (v - lo) / (hi - lo))) * (Y1 - Y0);
           cx.fillStyle = COLS[j]; cx.fillRect(X0 + i * gw + j * (gw - 6) / 4, Y1 - hgt, (gw - 6) / 4 - 1, hgt); });
       });
     } else if (tab === 1) {
-      label(`from ${SHOW[P.src]}${P.skip ? ', eye-flagged segments left out' : ''}: z against the last ${P.zh / 60} min, ${P.sm} s mean; last 2 min`, 10, 16);
-      [['engagement: beta / (theta + alpha)', 0], ['inverse workload: alpha / theta', 2]].forEach(([s, i], j) => {
-        const y0 = 44 + j * (Hh - 60) / 2, y1 = y0 + (Hh - 60) / 2 - 46;
+      label(`from ${SHOW[P.src]}${P.skip ? ', eye-flagged segments left out' : ''}: z against the last ${P.zh / 60} min, ${P.sm} s mean`, 10, 16);
+      const S = span('xr', 600);
+      [['engagement: beta / (theta + alpha), scaled 0 to 1', 0], ['inverse workload: alpha / theta, scaled 0 to 1', 2]].forEach(([s, i], j) => {
+        const y0 = 44 + j * (Hh - 60) / 2, y1 = y0 + (Hh - 60) / 2 - 56, ty = v => y1 - v * (y1 - y0);
+        ty.lo = 0; ty.hi = 1;
         label(s, 10, y0 - 8);
-        cx.strokeStyle = 'rgba(223,232,255,.15)'; cx.strokeRect(10, y0, W - 20, y1 - y0);
-        REC.plot(cx, shown, i, t - 120, t, 10, W - 10, y0, y1, COLS[0], [0, 1]);
-        REC.plot(cx, shown, i + 1, t - 120, t, 10, W - 10, y0, y1, COLS[2], [0, 1]);
-        label('as is', 10, y1 + 14, COLS[0]); label('divided by gamma (muscle)', 70, y1 + 14, COLS[2]);
+        REC.tax(cx, t, S, 0, 50, W - 10, y0, y1); REC.yax(cx, ty, 50, W - 10, y0, y1);
+        REC.plot(cx, shown, i, t - S, t, 50, W - 10, y0, y1, COLS[0], [0, 1]);
+        REC.plot(cx, shown, i + 1, t - S, t, 50, W - 10, y0, y1, COLS[2], [0, 1]);
+        label('as is', 50, y1 + 28, COLS[0]); label('divided by gamma (muscle)', 110, y1 + 28, COLS[2]);
       });
       const q = B.quality.filter(good).length;
       label(`channels with good contact ${B.quality.length ? q : '–'}`, 10, Hh - 6, 'rgba(223,232,255,.6)');
     } else {
-      const h = (Hh - 50) / 6;
-      label('PPG (raw), last 10 s', 10, 16);
-      ['ambient', 'infrared', 'red'].forEach((c, j) => { const y0 = 24 + j * h; REC.plot(cx, ppg, j, t - 10, t, 70, W - 10, y0, y0 + h - 4, COLS[j]); label(c, 10, y0 + h / 2, COLS[j]); });
-      if (!ppg.n) label('this Muse has no PPG', 70, 24 + h);
-      label('head motion (g), last 10 s', 10, 24 + 3 * h + 14);
-      ['x', 'y', 'z'].forEach((c, j) => { const y0 = 30 + (3 + j) * h; REC.plot(cx, acc, j, t - 10, t, 70, W - 10, y0, y0 + h - 4, COLS[j]); label(c, 10, y0 + h / 2, COLS[j]); });
+      const h = (Hh - 80) / 6, S = span('xm', 60), m0 = 24 + 3 * h + 24;
+      const rows = (r, names, y) => { REC.tax(cx, t, S, 0, 110, W - 10, y, y + 3 * h - 4);
+        names.forEach((c, j) => { const y0 = y + j * h; REC.yax(cx, REC.plot(cx, r, j, t - S, t, 110, W - 10, y0, y0 + h - 4, COLS[j]), 110, W - 10, y0, y0 + h - 4); label(c, 10, y0 + h / 2, COLS[j]); }); };
+      label('PPG (raw counts)', 10, 16);
+      rows(ppg, ['ambient', 'infrared', 'red'], 24);
+      if (!ppg.n) label('this Muse has no PPG', 110, 24 + h);
+      label('head motion (g)', 10, m0);
+      rows(acc, ['x', 'y', 'z'], m0 + 8);
     }
   }, pp);
   return B;

@@ -301,8 +301,27 @@ window.REC = (() => {
     for (let i = i0, up = 1; i < r.n; i++) { const X = x0 + (r.t[i % r.N] - t0) / (t1 - t0) * (x1 - x0), Y = ty(v[i % r.N]); if (Y !== Y) { up = 1; continue; } up ? cx.moveTo(X, Y) : cx.lineTo(X, Y); up = 0; }
     cx.stroke(); return ty;
   }
+  const fmt = v => { const a = Math.abs(v); return a >= 1e6 ? v.toExponential(2).replace('e+', 'e') : a >= 100 || a === 0 ? Math.round(v) + '' : +v.toPrecision(2) + ''; };
+  const seg = (cx, xa, ya, xb, yb) => { cx.beginPath(); cx.moveTo(xa, ya); cx.lineTo(xb, yb); cx.stroke(); };
+  function yax(cx, ty, x, x1, y0, y1) {   // plot()'s range: its ends left of x, zero dashed across to x1
+    if (!ty) return;
+    cx.fillStyle = 'rgba(223,232,255,.45)'; cx.textAlign = 'right'; cx.fillText(fmt(ty.hi), x - 6, y0 + 9); cx.fillText(fmt(ty.lo), x - 6, y1); cx.textAlign = 'left';
+    cx.strokeStyle = 'rgba(223,232,255,.25)'; seg(cx, x - 2, y0, x - 2, y1);
+    if (ty.lo < 0 && ty.hi > 0) { cx.setLineDash([2, 4]); seg(cx, x, ty(0), x1, ty(0)); cx.setLineDash([]); }
+  }
+  // time axis over x0..x1 for t - span .. t + ahead: grid lines from y0 to y1 at whole steps before now, labelled under y1. Fixed to
+  // now, so traces scroll smoothly and packets join at the right. Returns time to x.
+  function tax(cx, t, span, ahead, x0, x1, y0, y1) {
+    const xt = s => x0 + (s - t + span) / (span + ahead) * (x1 - x0), st = [.5, 1, 2, 5, 10, 15, 30, 60, 120, 300].find(s => xt(t) - xt(t - s) >= 55) || 600;
+    cx.textAlign = 'center';
+    for (let k = 0; k * st <= span + 1e-6; k++) {
+      const X = xt(t - k * st); cx.strokeStyle = 'rgba(223,232,255,.1)'; seg(cx, X, y0, X, y1);
+      cx.fillStyle = 'rgba(223,232,255,.45)'; cx.fillText(k ? `−${+(k * st).toFixed(1)} s` : 'now', X, y1 + 12);
+    }
+    cx.textAlign = 'left'; return xt;
+  }
 
-  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, view, params, ring, plot, set tap(f) { tap = f; },
+  return { stream, frame, ev, start, stop, save, get recording() { return !!sess; }, streams, devs: q('.devs'), err, view, params, ring, plot, fmt, yax, tax, set tap(f) { tap = f; },
     /*TEST*/ check() {   // the reductions against a full readback of the ink, and against a screen of known grey
       const g = ensureGs(); reduce(dye.read, g.a, 0);
       const rd = (o, w, h) => { const b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, o.fbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); return b; };
