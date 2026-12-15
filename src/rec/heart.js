@@ -172,10 +172,11 @@ const HEART = (() => {
     h.score = m => { const e = h.err[m][0].slice(-P.cmp); return e.length >= 10 ? rms(e.map(x => x[0])) / rms(e.map(x => x[1])) : NaN; };
     h.beat = (t, back, f) => {   // f: breathing [level, slope] at t, or null; returns the row for the Beats stream
       const B = h.beats, prev = h.gap ? null : B[B.length - 1], ibi = prev ? t - prev.t : NaN; h.gap = false;
-      // a missed beat doubles an interval and an extra one splits it; slow deep breathing swung real ones by +43% (CLAUDE-LOG).
+      // a missed beat doubles an interval and an extra one splits it, against both the median and the last interval; real sudden
+      // slowing (up to ×1.8 of the median while teaching, the H10 agreed) moved ≤ ×1.46 from the last one (CLAUDE-LOG).
       // The median is of measured intervals: of the history's, an artefact's median stand-in locked it to an old rate.
-      const med = h.R.length >= 5 ? median(h.R) : NaN;
-      const clean = ibi > .3 && ibi < 2 && !(ibi > 1.6 * med || ibi < med / 1.6) && !back;
+      const med = h.R.length >= 5 ? median(h.R) : NaN, off = r => ibi > 1.6 * r || ibi < r / 1.6;
+      const clean = ibi > .3 && ibi < 2 && !(off(med) && off(h.R[h.R.length - 1])) && !back;
       if (ibi > .3 && ibi < 2) { h.R.push(ibi); if (h.R.length > 9) h.R.shift(); }
       const I = h.I, T = h.T, F = h.F, O = h.O;
       if (prev) {   // an artefact keeps the history's rhythm with the median
@@ -213,7 +214,7 @@ const HEART = (() => {
   // as the mean of 60/IBI over P.hrw s (the IK25 PolarBelt hackathon code's, 10 s); RMSSD, SDNN, pNN50, SD1, SD2 over P.tw s; that
   // code's score ln(RMSSD in ms) / 6.5 × 100; LF and HF power and LF/HF over P.fw s like that code: intervals linearly resampled at
   // 4 Hz, Welch with P.seg s Hann segments, half overlapping, trapezoid sums. Frequency values once half the window is in.
-  function hrv(B, now, P = { hrw: 10, tw: 30, fw: 120, seg: 32, lf0: .04, lf1: .15, hf1: .4 }) {
+  function hrv(B, now, P = { hrw: 10, tw: 30, fw: 120, seg: 120, lf0: .04, lf1: .15, hf1: .4 }) {
     const o = {}, mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
     const ok = B.filter(b => b.clean), L = ok[ok.length - 1], wh = ok.filter(b => b.t > now - P.hrw);
     o.hr = L && L.t > now - 5 ? 60 / L.ibi : NaN;
@@ -224,19 +225,21 @@ const HEART = (() => {
       o.rmssd = Math.sqrt(mean(d.map(v => v * v))); o.sdnn = sd(I); o.pnn50 = 100 * d.filter(v => Math.abs(v) > 50).length / d.length;
       o.score = Math.max(0, Math.min(100, Math.log(o.rmssd) / 6.5 * 100)); o.sd1 = sd(d) / Math.SQRT2; o.sd2 = Math.sqrt(Math.max(0, 2 * o.sdnn ** 2 - o.sd1 ** 2));
     }
-    const T = B.filter(b => b.clean && b.t > now - P.fw), fs = 4, S = Math.round(P.seg * fs);
-    if (T.length > 20 && T[T.length - 1].t - T[0].t >= Math.max(P.seg, P.fw / 2)) {
-      const n = Math.floor((T[T.length - 1].t - T[0].t) * fs), x = new Float64Array(n), nb = Math.ceil(P.hf1 * S / fs) + 1;
+    const T = B.filter(b => b.clean && b.t > now - P.fw), fs = 4;
+    if (T.length > 20 && T[T.length - 1].t - T[0].t >= P.fw / 2) {
+      // segments at most as long as the data; the spectrum is evaluated Z times finer than 1/segment (zero padding) so peaks show
+      // where they are. 32 s segments had 0.03 Hz bins, a 0.125 Hz wide main lobe, and LF summed over three bins (CLAUDE-LOG).
+      const n = Math.floor((T[T.length - 1].t - T[0].t) * fs), x = new Float64Array(n), S = Math.min(Math.round(P.seg * fs), n), Z = 4, df = fs / (S * Z), nb = Math.ceil(P.hf1 / df) + 1;
       for (let i = 0, j = 0; i < n; i++) { const t = T[0].t + i / fs; while (T[j + 1].t < t) j++; x[i] = 1000 * (T[j].ibi + (T[j + 1].ibi - T[j].ibi) * (t - T[j].t) / (T[j + 1].t - T[j].t)); }
-      const Pw = new Float64Array(nb + 1); let k = 0, U = 0;
-      for (let i = 0; i < S; i++) U += (.5 - .5 * Math.cos(2 * Math.PI * i / S)) ** 2;
+      const Pw = new Float64Array(nb + 1), win = new Float64Array(S); let k = 0, U = 0;
+      for (let i = 0; i < S; i++) { win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / S); U += win[i] ** 2; }
       for (let s0 = 0; s0 + S <= n; s0 += S >> 1, k++) {
         let m = 0; for (let i = 0; i < S; i++) m += x[s0 + i]; m /= S;
-        for (let f = 1; f <= nb; f++) { let re = 0, im = 0; for (let i = 0; i < S; i++) { const v = (x[s0 + i] - m) * (.5 - .5 * Math.cos(2 * Math.PI * i / S)); re += v * Math.cos(2 * Math.PI * f * i / S); im -= v * Math.sin(2 * Math.PI * f * i / S); } Pw[f] += 2 * (re * re + im * im) / (fs * U); }
+        for (let f = 1; f <= nb; f++) { const w = 2 * Math.PI * f / (S * Z); let re = 0, im = 0; for (let i = 0; i < S; i++) { const v = (x[s0 + i] - m) * win[i]; re += v * Math.cos(w * i); im -= v * Math.sin(w * i); } Pw[f] += 2 * (re * re + im * im) / (fs * U); }
       }
-      const band = (a, b) => { const f = []; for (let i = 1; i <= nb; i++) if (i * fs / S >= a && i * fs / S <= b) f.push(i); let s = 0; for (let i = 1; i < f.length; i++) s += (Pw[f[i]] + Pw[f[i - 1]]) / 2 / k * fs / S; return s; };
+      const band = (a, b) => { const f = []; for (let i = 1; i <= nb; i++) if (i * df >= a && i * df <= b) f.push(i); let s = 0; for (let i = 1; i < f.length; i++) s += (Pw[f[i]] + Pw[f[i - 1]]) / 2 / k * df; return s; };
       o.lf = band(P.lf0, P.lf1); o.hf = band(P.lf1, P.hf1); o.lfhf = o.lf / o.hf;
-      o.f = []; o.psd = []; for (let i = 1; i <= nb; i++) { o.f.push(i * fs / S); o.psd.push(Pw[i] / k); }   // ms²/Hz, for the view
+      o.f = []; o.psd = []; for (let i = 1; i <= nb; i++) { o.f.push(i * df); o.psd.push(Pw[i] / k); }   // ms²/Hz, for the view
     }
     return o;
   }
@@ -285,7 +288,7 @@ const HEART = (() => {
     ['hrw', 'heart rate, mean over (s)', 10, 1],
     ['tw', 'RMSSD, SDNN, pNN50, SD1, SD2 over (s)', 30, 10],
     ['fw', 'LF and HF over (s)', 120, 10],
-    ['seg', 'Welch segment (s)', 32, 4],
+    ['seg', 'Welch segment (s, at most the data)', 120, 10],
     ['lf0', 'LF from (Hz)', .04, .01], ['lf1', 'LF to, HF from (Hz)', .15, .01], ['hf1', 'HF to (Hz)', .4, .05],
     'Chest muscles',
     ['ew', 'mean over (s)', 1, .1],
@@ -471,7 +474,7 @@ const HEART = (() => {
         cx.fillStyle = 'rgba(255,211,107,.15)'; cx.fillRect(p.X(P.lf0), p.Y0, p.X(P.lf1) - p.X(P.lf0), p.Y1 - p.Y0);
         cx.fillStyle = 'rgba(201,160,255,.15)'; cx.fillRect(p.X(P.lf1), p.Y0, p.X(Math.min(P.hf1, fx)) - p.X(P.lf1), p.Y1 - p.Y0);
         cx.strokeStyle = COL.ecg; cx.lineWidth = 1.5; cx.beginPath(); hv.f.forEach((v, i) => i ? cx.lineTo(p.X(v), p.Y(hv.psd[i])) : cx.moveTo(p.X(v), p.Y(hv.psd[i]))); cx.stroke(); cx.lineWidth = 1;
-      } else { const [a, b] = boxes[3]; label(`spectrum: after ${Math.max(P.seg, P.fw / 2)} s of clean beats`, a, b + 12, COL.dim); }
+      } else { const [a, b] = boxes[3]; label(`spectrum: after ${P.fw / 2} s of clean beats`, a, b + 12, COL.dim); }
     } else {
       // chest muscles step by step: the ECG, its fast part, rectified, averaged
       const j = mg.n - 1 - mg.DL, T1 = mg.tt[j & mg.M], T0 = T1 - 3, xt = s => xa + (s - T0) / 3 * (x1 - xa), R = stack([1.3, 1, 1, 1.3], 0, Hh - 20, 16);

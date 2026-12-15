@@ -61,7 +61,9 @@ for (let i = 13; i < beats.length; i++) {
   if (w.some(r => r[1] || !(r[0] > 0))) continue;
   const tag = Math.max(...w.slice(0, 13).slice(-12).map(r => r[0])) - Math.min(...w.slice(0, 13).slice(-12).map(r => r[0])) > 150 ? 'deep' : 'rest', p = w[12], y = w[13][0];
   const es = [...H.MODELS.map((m, k) => [m, p[4 + 2 * k]]), ['glow\'s pick', p[4 + 2 * p[3]]]];
-  if (es.some(([, v]) => !(v > 0))) continue;
-  for (const [m, v] of es) for (const t of ['all', tag]) ((E[m] = E[m] || {})[t] = E[m][t] || []).push(v - y);
+  // 'same': beats where every model predicted (acc has none while the strap moves); 'own': each model on all its beats
+  const all = es.every(([, v]) => v > 0);
+  for (const [m, v] of es) if (v > 0) for (const t of all ? ['same', tag, 'own'] : ['own']) ((E[m] = E[m] || {})[t] = E[m][t] || []).push(v - y);
 }
-console.log(`next interval rms (ms), all / deep / rest, n ${E.nv.all.length} / ${E.nv.deep.length} / ${E.nv.rest.length}: ` + Object.entries(E).map(([m, e]) => `${m} ${rms(e.all).toFixed(1)} / ${rms(e.deep).toFixed(1)} / ${rms(e.rest).toFixed(1)}`).join(' · '));
+const line = (k, n) => console.log(`next interval rms (ms), ${k}: ` + Object.entries(E).map(([m, e]) => `${m} ${(e[k] ? rms(e[k]).toFixed(1) : '-')}${n ? ` (n ${e[k] ? e[k].length : 0})` : ''}`).join(' · '));
+['same', 'deep', 'rest'].forEach(k => line(k)); line('own', 1);

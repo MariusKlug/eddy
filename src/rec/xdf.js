@@ -35,6 +35,20 @@ const XDF = (() => {
       }
       return chunk(3, b);
     },
+    // one-channel string streams named in `names` from a file this recorder wrote (every sample stamped): { name: [[t, text]] }
+    read(buf, names) {
+      const dv = new DataView(buf), dec = new TextDecoder(), id = {}, out = {};
+      const len = o => { const k = dv.getUint8(o); return [k === 1 ? dv.getUint8(o + 1) : k === 4 ? dv.getUint32(o + 1, true) : Number(dv.getBigUint64(o + 1, true)), o + 1 + k]; };
+      if (dec.decode(new Uint8Array(buf, 0, 4)) !== 'XDF:') throw Error('Not an XDF file.');
+      for (let o = 4; o < buf.byteLength;) {
+        const [n, c] = len(o), tag = dv.getUint16(c, true), sid = dv.getUint32(c + 2, true); o = c + n;
+        if (tag === 2) { const nm = /<name>(.*?)<\/name>/.exec(dec.decode(new Uint8Array(buf, c + 6, n - 6)))[1]; if (names.includes(nm)) out[id[sid] = nm] = []; }
+        if (tag !== 3 || !id[sid]) continue;
+        let [k, p] = len(c + 6); const r = out[id[sid]];
+        for (; k > 0; k--) { const t = dv.getFloat64(p + 1, true), [m, s] = len(p + 9); r.push([t, dec.decode(new Uint8Array(buf, s, m))]); p = s + m; }
+      }
+      return out;
+    },
     footer: (s, first, last, count) => chunk(6, withId(s.id, info({ first_timestamp: first ?? 0, last_timestamp: last ?? 0, sample_count: count, clock_offsets: '' }))),
   };
 })();

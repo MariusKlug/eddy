@@ -59,7 +59,7 @@ const SIM = (() => {
     };
   }
   const S = { beats, ecg, acc, rng, gauss };
-  if (typeof window === 'undefined' || !window.EDDY_SIM) return S;
+  if (typeof window === 'undefined') return S;
 
   const now = () => performance.now() / 1000;
   const full = u => typeof u === 'number' ? '0000' + u.toString(16).padStart(4, '0') + '-0000-1000-8000-00805f9b34fb'
@@ -88,13 +88,45 @@ const SIM = (() => {
     dev.deliver = (u, bytes) => { const at = Math.max(lastAt, now() + .008 + .052 * rr() ** 3); lastAt = at; fifo.push([at, u, bytes]); if (fifo.length === 1) pump(); };
     return dev;
   }
+  const PMD = 'fb005c80-02e7-f387-1cad-8acd2d8df0c8', CP = 'fb005c81-02e7-f387-1cad-8acd2d8df0c8', DATA = 'fb005c82-02e7-f387-1cad-8acd2d8df0c8';
+  const mid = n => `273e${n}-4c4d-454d-96be-f03bac821358`, MUSE_CH = ['0001', '0003', '0004', '0005', '0006', '0007', '0009', '000a', '000b', '000f', '0010', '0011'].map(mid);
+
+  // ---- replay: a recorded session's PolarRaw and MuseRaw notifications sent again as they arrived (radio delays included),
+  // from when the first device starts; the recording's control replies are skipped, the devices answer like the simulated ones
+  S.replay = (rec, file) => {
+    const P = rec.PolarRaw || [], M = rec.MuseRaw || [], t0 = Math.min(...[P, M].filter(r => r.length).map(r => r[0][0]));
+    let at0 = null;
+    const play = (dev, rows, uuid) => {
+      let i = 0, timer = null;
+      const next = () => {
+        const t = now() - at0 + t0;
+        while (i < rows.length && rows[i][0] <= t) { const [c, h] = rows[i++][1].split(' '), u = uuid(c); if (u) dev.ch(u).send(h.match(/../g).map(x => parseInt(x, 16))); }
+        timer = i < rows.length ? setTimeout(next, (rows[i][0] - t) * 1000) : null;
+      };
+      dev.go = () => {
+        if (timer) return;
+        if (at0 === null) { at0 = now(); REC.ev('replay', { file }); }
+        const t = now() - at0 + t0; while (i < rows.length && rows[i][0] < t) i++;   // a device started later joins the recording's timeline
+        next();
+      };
+      dev.stopAll = () => { clearTimeout(timer); timer = null; };
+    };
+    const h10 = device('Polar H10 replay', { [full('heart_rate')]: [full('heart_rate_measurement')], [PMD]: [CP, DATA] });
+    play(h10, P, c => ({ hr: full('heart_rate_measurement'), pmd: DATA })[c]);
+    h10.write = (u, b) => { if (u !== CP) return; setTimeout(() => h10.ch(CP).send([0xf0, b[0], b[1], 0, 0]), 5); if (b[0] === 2) h10.go(); };
+    const muse = device('Muse replay', { [full(0xfe8d)]: MUSE_CH });
+    play(muse, M, c => c === '0001' ? null : mid(c));
+    muse.write = (u, b) => { if (new TextDecoder().decode(b.slice(1)).trim() === 'd') muse.go(); };
+    Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async o => o.filters.some(f => f.services) ? muse : h10 } });
+    return { polar: P.length && P[P.length - 1][0] - P[0][0], muse: M.length && M[M.length - 1][0] - M[0][0] };
+  };
+  if (!window.EDDY_SIM) return S;
 
   // ---- H10: device clock 40 ppm fast, starts at an arbitrary epoch
   const DRIFT = 40e-6, T0 = now(), EPOCH = 6e8, pd = t => (t - T0) * (1 + DRIFT);   // page time to device time
   const OPT = { seed: 3, ibi: .82, alt: 0, rsa: .05, br: 5, brv: 2, brp: 80, move: 1 };
   const R = beats(3600, OPT), ecgAt = ecg(R, OPT), accAt = acc(OPT);
   S.truth = () => R.map(d => d / (1 + DRIFT) + T0).filter(t => t < now());   // R waves in page time
-  const PMD = 'fb005c80-02e7-f387-1cad-8acd2d8df0c8', CP = 'fb005c81-02e7-f387-1cad-8acd2d8df0c8', DATA = 'fb005c82-02e7-f387-1cad-8acd2d8df0c8';
   const ns = d => { const b = BigInt(Math.round((EPOCH + d) * 1e9)), o = []; for (let i = 0n; i < 8n; i++) o.push(Number((b >> (8n * i)) & 255n)); return o; };
   function h10() {
     const dev = device('Polar H10 SIM0001', { [full('heart_rate')]: [full('heart_rate_measurement')], [full('battery_service')]: [full('battery_level')], [PMD]: [CP, DATA] });
@@ -165,8 +197,8 @@ const SIM = (() => {
 
   // one whole packet in 200 lost, one channel's notification in 300
   function muse() {
-    const id = n => `273e${n}-4c4d-454d-96be-f03bac821358`, EEG = ['0003', '0004', '0005', '0006', '0007'].map(id);
-    const dev = device('Muse-SIM', { [full(0xfe8d)]: ['0001', '0003', '0004', '0005', '0006', '0007', '0009', '000a', '000b', '000f', '0010', '0011'].map(id) });
+    const id = mid, EEG = ['0003', '0004', '0005', '0006', '0007'].map(id);
+    const dev = device('Muse-SIM', { [full(0xfe8d)]: MUSE_CH });
     let timer = null, seq = 65500, eegSeq = 0, accSeq = 0, ppgSeq = 0, t0 = 0, sent = { lostWhole: 0, lostOne: 0 };
     S.muse = sent;
     dev.write = (u, b) => { const c = new TextDecoder().decode(b.slice(1)).trim(); if (c === 'd') { t0 = now(); eegSeq = accSeq = ppgSeq = 0; timer = timer || setInterval(tick, 10); } if (c === 'h') { clearInterval(timer); timer = null; } };
@@ -201,7 +233,7 @@ const SIM = (() => {
   }
 
   const made = {};
-  Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async o => {
+  Object.defineProperty(navigator, 'bluetooth', { configurable: true, value: { requestDevice: async o => {
     const k = o.filters.some(f => f.services) ? 'muse' : 'h10';
     return made[k] = made[k] || (k === 'muse' ? muse() : h10()); } } });
   S.drop = k => made[k].gatt.disconnect();   // what the strap slipping off looks like
@@ -213,4 +245,15 @@ else if (window.REC) {   // panel switch: reloads with or without ?demo
   d.innerHTML = `<input type="checkbox"${window.EDDY_SIM ? ' checked' : ''}> ${tr0('Simulated devices')}`;
   d.firstChild.onchange = () => { const u = new URL(location); if (d.firstChild.checked) u.searchParams.set('demo', ''); else u.searchParams.delete('demo'); location = u; };
   REC.devs.prepend(d);
+  // replay a recording as if live: pick its .xdf, then connect the devices as usual
+  const r = document.createElement('label'); r.style.display = 'block';
+  r.innerHTML = `<span>${tr0('Replay a recording:')}</span> <input type="file" accept=".xdf">`;
+  r.lastChild.onchange = async () => {
+    const f = r.lastChild.files[0]; if (!f) return;
+    try {
+      const len = SIM.replay(XDF.read(await f.arrayBuffer(), ['PolarRaw', 'MuseRaw']), f.name), m = s => s ? Math.round(s / 60) + ' min' : 'none';
+      r.firstChild.textContent = `${f.name}: Polar ${m(len.polar)}, Muse ${m(len.muse)}. Connect the devices to start.`;
+    } catch (e) { REC.err(e); }
+  };
+  d.after(r);
 }
