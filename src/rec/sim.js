@@ -29,11 +29,13 @@ const SIM = (() => {
     };
   }
   // R waves in device seconds. Breathing (RSA): the interval shortens as the chest fills and lengthens as it empties, .5 s
-  // behind the chest, by o.rsa s at the mean period and more for slower, deeper breaths. Plus odd/even alternation o.alt,
-  // a .1 Hz Mayer wave (o.mayer), slow wander and beat noise.
+  // behind the chest, by o.rsa s at the mean period and more for slower, deeper breaths. Plus odd/even alternation o.alt
+  // (only between o.alt0 and o.alt1 s if given), a .1 Hz Mayer wave (o.mayer), slow wander and beat noise o.jit (Marius's
+  // recording: ~.03 s around a centred 5-beat mean).
   function beats(dur, o) {
     const r = rng(o.seed), R = [], ch = chest(o); let t = .7, k = 0, w = 0;
-    while (t < dur) { R.push(t); w = .995 * w + .002 * gauss(r); t += o.ibi + (k++ % 2 ? o.alt : -o.alt) - o.rsa * ch(t - .5) + (o.mayer ?? .015) * Math.sin(2 * Math.PI * .1 * t) + w + .003 * gauss(r); }
+    while (t < dur) { R.push(t); w = .995 * w + .002 * gauss(r); const a = t > (o.alt0 ?? 0) && t < (o.alt1 ?? Infinity) ? o.alt : 0;
+      t += o.ibi + (k++ % 2 ? a : -a) - o.rsa * ch(t - .5) + (o.mayer ?? .015) * Math.sin(2 * Math.PI * .1 * t) + w + (o.jit ?? .003) * gauss(r); }
     return R;
   }
   // the strap's accelerometer (mg) at sample i of 200 Hz: breathing tilts it a little, sensor noise; with o.move, movement bouts

@@ -117,14 +117,14 @@ const HEART = (() => {
 
   // Beat intervals and their prediction, 1 and 2 beats ahead, by four models refitted every beat on the last P.hist intervals:
   //  nv   the last interval again;
-  //  ar   ridge on the last two intervals: an alternation of short and long beats shows as I(n+1) ≈ I(n-1), I(n+2) ≈ I(n);
+  //  ar   ridge on the last P.art intervals: covers alternation (I(n+1) ≈ I(n-1)), carrying on the last change, and any mix;
   //  rsa  ar plus the breathing wave in the intervals themselves: a sinusoid (.1 to .5 Hz) plus line fitted to the last P.rsaw
   //       intervals against beat time, its wave at the next beats; works when the strap moves;
   //  acc  ar plus the strap's breathing level and slope at the beat; unavailable while the strap moves.
-  // Ridge on standardised columns, λ .1. On a VR participant's 30 min ECG (CLAUDE-LOG) none beat nv one beat ahead (nv 37.6 ms
-  // rms, ar 38.9 to 40.4, ar plus a fitted sinusoid 38.6). The glow follows the model whose rms error over the last P.cmp beats,
-  // relative to nv's on the same beats, is lowest and below 1; otherwise nv.
-  const MODELS = ['nv', 'ar', 'rsa', 'acc'], PDEF = { hist: 20, cmp: 30, rsaw: 15, force: 'auto' };
+  // Ridge on standardised columns, λ .1. Beat-to-beat jitter (~30 ms on real ECG) swamps short fits: curves through the last
+  // few beats lose to nv, a 4-interval ridge over 80 beats edges it (CLAUDE-LOG 15 Dec 2026). The glow follows the model whose
+  // rms error over the last P.cmp beats, relative to nv's on the same beats, is lowest and below 1; otherwise nv.
+  const MODELS = ['nv', 'ar', 'rsa', 'acc'], PDEF = { hist: 80, art: 4, cmp: 30, rsaw: 15, force: 'auto' };
   function solve(A, b) {   // Gauss with partial pivoting; A is small
     const n = b.length; A = A.map((r, i) => [...r, b[i]]);
     for (let c = 0; c < n; c++) {
@@ -184,7 +184,7 @@ const HEART = (() => {
       }
       while (I.length > P.hist) { I.shift(); T.shift(); F.shift(); O.shift(); }
       const L = I.length - 1, last = I[L], mean = I.reduce((a, b) => a + b, 0) / I.length;
-      const fe = { ar: j => j >= 1 ? [I[j], I[j - 1]] : null, rsa: (j, k) => j >= 1 && O[j] ? [I[j], I[j - 1], O[j][k - 1]] : null, acc: j => j >= 1 && F[j] ? [I[j], I[j - 1], ...F[j]] : null };
+      const fe = { ar: j => j >= P.art - 1 ? I.slice(j - P.art + 1, j + 1) : null, rsa: (j, k) => j >= 1 && O[j] ? [I[j], I[j - 1], O[j][k - 1]] : null, acc: j => j >= 1 && F[j] ? [I[j], I[j - 1], ...F[j]] : null };
       const b = { t, ibi, clean, f, p: {} };
       for (const m of MODELS) {
         const p = m === 'nv' ? (L >= 0 ? [last, last] : [NaN]) : [pred(I, fe[m], 1), pred(I, fe[m], 2)];
@@ -270,10 +270,11 @@ const HEART = (() => {
   if (typeof REC === 'undefined') return H;
 
   // ---- in the page: settings, streams, the live view
-  const NAMES = { nv: 'last interval', ar: 'last two intervals', rsa: 'breathing wave in the intervals', acc: 'breathing from the strap' };
+  const NAMES = { nv: 'last interval', ar: 'fit on the last intervals', rsa: 'breathing wave in the intervals', acc: 'breathing from the strap' };
   const pp = REC.params('heartv', [
     'Beat prediction',
-    ['hist', 'intervals each model is fitted on', 20, 1],
+    ['hist', 'intervals each model is fitted on', 80, 1],
+    ['art', 'last intervals the fit uses', 4, 1],
     ['cmp', 'beats the models are compared over', 30, 1],
     ['rsaw', 'intervals the breathing wave is fitted on', 15, 1],
     ['force', 'the glow follows', 'auto', [['auto', 'the best model'], ...MODELS.map(m => [m, NAMES[m]])]],

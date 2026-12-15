@@ -2,6 +2,14 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec interval fits on the deep-breathing recording, ar on 4 intervals over 80
+
+- **Causal 1-ahead rms on 535 clean intervals** (all / deep / rest, ms; scratchpad `real/fits.js`): last interval 39.7 / 50.5 / 27.2; last + .25 × last change 39.0; + .5 40.8; + 1 50.4; mean of last 2 47.5; two back (same parity) 60.9; same parity + its change 80.2; line through last 3 / 4 / 5 / 6 / 8: 46.6 / 49.8 / 55.0 / 60.5 / 70.2; parabola through last 4 / 5 / 6 / 8: 63.4 / 57.8 / 58.2 / 64.7; line + odd/even over last 4 / 6 / 8 / 10: 56.6 / 64.8 / 74.0 / 80.0; mean + odd/even 71.6 to 77.0. Linear fit on the last 4, learned over the previous 80: 38.1 / 48.9 / 25.6 (over 20: 42.5). Ceiling, best fixed filter fitted on the whole recording: last 2 / 4 / 8 / 12 intervals 37.0 / 36.4 / 35.9 / 35.7. Curves fit the ~30 ms jitter and extrapolate it.
+- **No alternation in this recording:** odd/even amplitude per 8 beats median 3.3 ms, same sign in the next window 49%; autocorrelation of successive changes +.25 / +.12 at lag 1 / 2 (alternation gives strongly negative at lag 1). Marius has seen alternation in his own ECG at other times.
+- **Page models, whole recording** (`replay.js`, all / deep / rest): hist 20 + ar on 2 (before): nv 41.1, ar 43.5, rsa 42.8, acc 46.6, glow's pick 43.6 / glow 33.9 ms off R+250, 701 beats with a glow. hist 80 + ar on 4: nv 41.1, ar 40.2, rsa 40.1, acc 41.3, pick 41.1 / glow 33.1, 704. hist 120 + ar 4: ar 39.3, rsa 39.5, glow 33.5. ar on 8 intervals is worse at every hist.
+- **Simulator** with real-like jitter (`jit` .03) and alternation 30 ms switched on for 200 s: while alternating nv 80.7, ar 52.4 → 44.1 ms (hist 20 / 2 → 80 / 4). Constant alternation without jitter: ar 11.7 → 9.0. Only the moving-strap case got worse for ar (18.1 → 23.0), its glow better (14.6 → 14.3).
+- Kept: `hist` 80, `art` 4.
+
 ## 15 Dec 2026: Rec glow skips, artefact rule, live-view graphs
 
 Marius's recording (H10 + Muse, slow deep breathing then rest, 709 beats), replayed offline with `tools/rec/replay.js` (beats match the recorded ones to 0.00 ms).

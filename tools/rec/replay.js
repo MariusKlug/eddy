@@ -1,11 +1,11 @@
 // node tools/rec/replay.js <json from replay_prep.py>: the page's heart code and glow timing (pulse.js, in sync) over a real
 // recording, packets at their arrival times; compares with the recorded beats and pulses and lists beats without a glow.
-// OLD=1 uses the committed heart.js; LATE=ms overrides late_ms (100); FORCE=nv|ar|rsa|acc fixes the model.
+// OLD=1 uses the committed heart.js; LATE=ms overrides late_ms (100); FORCE=nv|ar|rsa|acc fixes the model; HIST, ART override hist, art.
 const fs = require('fs'), M = require('module'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
 const H = process.env.OLD ? (() => { const m = new M('old'); m._compile(require('child_process').execSync(`git -C "${ROOT}" show HEAD:src/rec/heart.js`, { encoding: 'utf8' }), 'old.js'); return m.exports; })() : require(path.join(ROOT, 'src', 'rec', 'heart.js'));
 const LATE = (process.env.LATE !== undefined ? +process.env.LATE : 100) / 1000;
 const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8').replace(/\bNaN\b/g, 'null'));
-const P = { hist: 20, cmp: 30, rsaw: 15, force: process.env.FORCE || 'auto', motion: 30, hold: 2 };
+const P = { hist: +process.env.HIST || 80, art: +process.env.ART || 4, cmp: 30, rsaw: 15, force: process.env.FORCE || 'auto', motion: 30, hold: 2 };
 const pr = H.predictor(P), br = H.breather(() => {}, P), beats = [];
 let det, lastT = -Infinity, nowA = 0;
 const fresh = () => { det = H.detector((t, back) => { const row = pr.beat(t, back, br.at(t)); beats.push({ t, row, found: nowA }); }); };
@@ -53,5 +53,15 @@ const err = {}; for (const g of got.filter(g => g.p)) (err[g.p.from] = err[g.p.f
 for (const [f, e] of Object.entries(err)) { const s = [...e].sort((a, b) => a - b); console.log(`glow minus (R+250), from ${f}: n ${e.length}, median ${s[s.length >> 1].toFixed(0)}, rms ${Math.sqrt(e.reduce((a, x) => a + x * x, 0) / e.length).toFixed(0)}, min ${s[0].toFixed(0)}, max ${s[s.length - 1].toFixed(0)} ms`); }
 const all = Object.values(err).flat(); console.log(`all glows: rms ${Math.sqrt(all.reduce((a, x) => a + x * x, 0) / all.length).toFixed(1)} ms off R+250, within 50 ms: ${all.filter(x => Math.abs(x) <= 50).length} of ${all.length}`);
 console.log(`late pulses ${pulses.filter(p => p.late).length}; flagged beats ${beats.filter(b => b.row[1]).length}`);
-const rms = e => Math.sqrt(e.reduce((s, x) => s + x * x, 0) / e.length) * 1000;
-console.log('1 ahead rms (ms), on the same clean beats:', H.MODELS.map(m => `${m} ${rms(pr.err[m][0].map(x => x[0])).toFixed(1)} (nv ${rms(pr.err[m][0].map(x => x[1])).toFixed(1)}, n ${pr.err[m][0].length})`).join(' · '), `· glow's pick ${rms(pr.err.use.map(x => x[0])).toFixed(1)}`);
+// next interval, 1 ahead, over the whole recording from the Beats rows (row: ibi, flag, strap, use, then per model next and next-but-one in ms).
+// deep: the last 12 intervals span over 150 ms (slow deep breathing)
+const rms = e => Math.sqrt(e.reduce((s, x) => s + x * x, 0) / e.length), E = {};
+for (let i = 13; i < beats.length; i++) {
+  const w = beats.slice(i - 13, i + 1).map(b => b.row);
+  if (w.some(r => r[1] || !(r[0] > 0))) continue;
+  const tag = Math.max(...w.slice(0, 13).slice(-12).map(r => r[0])) - Math.min(...w.slice(0, 13).slice(-12).map(r => r[0])) > 150 ? 'deep' : 'rest', p = w[12], y = w[13][0];
+  const es = [...H.MODELS.map((m, k) => [m, p[4 + 2 * k]]), ['glow\'s pick', p[4 + 2 * p[3]]]];
+  if (es.some(([, v]) => !(v > 0))) continue;
+  for (const [m, v] of es) for (const t of ['all', tag]) ((E[m] = E[m] || {})[t] = E[m][t] || []).push(v - y);
+}
+console.log(`next interval rms (ms), all / deep / rest, n ${E.nv.all.length} / ${E.nv.deep.length} / ${E.nv.rest.length}: ` + Object.entries(E).map(([m, e]) => `${m} ${rms(e.all).toFixed(1)} / ${rms(e.deep).toFixed(1)} / ${rms(e.rest).toFixed(1)}`).join(' · '));
