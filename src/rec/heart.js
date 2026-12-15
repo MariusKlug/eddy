@@ -197,7 +197,8 @@ const HEART = (() => {
       for (const m of MODELS) for (const e of E[m]) if (e.length > 300) e.shift();
       if (E.use.length > 300) E.use.shift();
       h.use = P.force !== 'auto' ? (b.p[P.force] ? P.force : 'nv') : MODELS.reduce((u, m) => b.p[m] && h.score(m) < (u === 'nv' ? 1 : h.score(u)) ? m : u, 'nv');
-      b.use = h.use; B.push(b); if (B.length > 400) B.shift();
+      // keep at least the HRV windows (400 beats were only ~200 s at 117 bpm)
+      b.use = h.use; B.push(b); while (B.length > 400 && B[0].t < t - (Math.max(P.fw, P.tw) || 0) - 5) B.shift();
       const ms = (m, k) => b.p[m] ? (k ? b.p[m][1] - b.p[m][0] : b.p[m][0] - t) * 1000 : NaN;
       return [ibi * 1000, clean ? 0 : back ? 2 : 1, f ? f[0] : NaN, MODELS.indexOf(h.use), ...MODELS.flatMap(m => [ms(m, 0), ms(m, 1)])];
     };

@@ -2,6 +2,10 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec LF/HF windows over ~200 s
+
+The 13 slowdowns in the teaching recording were breath holds while Marius showed the live data: real beats, kept clean. LF/HF was already a moving window (`fw`, every second), but `pr.beats` held only 400 beats, ~200 s at 120 bpm: on synthetic beats at 120 bpm, `fw` 300 silently covered 199 s and `fw` 600 never showed (it waits for fw/2 s). `pr.beats` now keeps at least `max(fw, tw)` s; 300 and 600 cover 300 and 600 s.
+
 ## 15 Dec 2026: Rec teaching recording (39 min, standing, talking): artefact rule, HRV spectrum, live replay
 
 - Recording be195a0d, H10 only, glow on 2259 to 3389 s. HR 5th/50th/95th pct 88/117/128 bpm; strap moving 87% of the time, so `acc` predicted only 366 beats.
