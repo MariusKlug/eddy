@@ -272,14 +272,14 @@ window.REC = (() => {
     return r;
   }
   // channel c of a ring between times t0 and t1 into the box x0..x1, y0..y1 (y0 on top); scaled to the visible part unless lim = [lo, hi].
-  // NaN breaks the line. Returns the value-to-y function, or null if the part is flat or empty.
+  // NaN breaks the line. Returns the value-to-y function with its range (.lo, .hi), or null if the part is flat or empty.
   function plot(cx, r, c, t0, t1, x0, x1, y0, y1, col, lim) {
     const v = r.v[c], a = Math.max(0, r.n - r.N); let i0 = r.n;
     while (i0 > a && r.t[(i0 - 1) % r.N] >= t0) i0--;
     let [lo, hi] = lim || [Infinity, -Infinity];
     if (!lim) for (let i = i0; i < r.n; i++) { const y = v[i % r.N]; if (y < lo) lo = y; if (y > hi) hi = y; }
     if (!(hi > lo)) return null;
-    const ty = y => y1 - (Math.max(lo, Math.min(hi, y)) - lo) / (hi - lo) * (y1 - y0);
+    const ty = y => y1 - (Math.max(lo, Math.min(hi, y)) - lo) / (hi - lo) * (y1 - y0); ty.lo = lo; ty.hi = hi;
     cx.strokeStyle = col; cx.lineWidth = 1.2; cx.beginPath();
     for (let i = i0, up = 1; i < r.n; i++) { const X = x0 + (r.t[i % r.N] - t0) / (t1 - t0) * (x1 - x0), Y = ty(v[i % r.N]); if (Y !== Y) { up = 1; continue; } up ? cx.moveTo(X, Y) : cx.lineTo(X, Y); up = 0; }
     cx.stroke(); return ty;

@@ -2,6 +2,17 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec glow skips, artefact rule, live-view graphs
+
+Marius's recording (H10 + Muse, slow deep breathing then rest, 709 beats), replayed offline with `tools/rec/replay.js` (beats match the recorded ones to 0.00 ms).
+- **Detection latency:** beat found after R: min 63, p25 276, median 407, p75 553, p95 672, max 741 ms. 560 of 709 are found after R + 250, so in sync most glows must come from predictions.
+- **Skip 1:** a prediction later than the true beat gave way when the beat was detected, but the detected target was already more than a frame past, so it was skipped, and `last = tg` dropped the prediction too. Now a target up to `late_ms` (100) past fires at once (InkPulse `late` column).
+- **Skip 2, and the Breathing tab missing beats:** the artefact rule took the median of `h.I`, which holds median stand-ins for flagged beats, so it locked to 647 ms while real intervals were 750 to 900 and flagged 67 real beats. Deep breathing moves intervals by up to +43% from the median of the last 9 (9 of 703 over 30%, 1 over 40%, down at most 26%). Now: median of the last 9 measured intervals (`h.R`), × or ÷ 1.6. 1 beat flagged (the recording start).
+- **Beats with a glow within 200 ms** (708 in the glow span): old rule 664, old + late 675, new rule 687, new + late 701. The 7 left: recording start, a gap at 848 s, sudden long intervals at 491.9 and 783.7 to 786.3 s.
+- **Glow vs R + 250:** rms 33.9 ms, 627 of 701 within 50 ms. Forcing one model: nv 34.3, ar 33.6. Auto kept.
+- **Predictors, 1 ahead rms:** whole recording nv 40.7, trend .3 40.6, ar 40.9, rsa 41.0, acc 42.6; deep breathing nv 49.5, ar 49.1; rest nv 28.2. Successive changes in deep breathing correlate 0.09 at lag 1. Interval minus a centred 5-beat mean (non-causal, so a ceiling for any breathing model): rms 30 ms. Strap level vs interval correlates at best −0.33. A breathing model cannot remove the beat-to-beat noise; a learned model would need a lot more recordings.
+- **Live view:** Detector shows all five Pan-Tompkins steps with thresholds and peak kinds; ticks in the colour of the source that timed the glow, or each beat's prediction when the glow is off. HRV as graphs (tachogram, successive differences, Poincaré, spectrum); Breathing with strap, intervals and x/y/z; Muscles in four steps with units. 30 s everywhere except the Detector (8.5 s + 1.5 ahead).
+
 ## 14 Dec 2026: Rec glow sources, curve fits on real intervals
 
 - **Glow sources, corrected:** the session test counted a pulse within 20 ms of a detected beat as detected, but accurate predictions land there too, so it reported 1 to 3 (earlier 10 to 13) of 30 from predictions. The InkPulse `from` channel says in sync (250 ms) 23 to 27 of 30 to 31 from predictions, delayed (550 ms) 9 of 31. ECG packets are 73 samples (.56 s), so the R wave reaches the page 0 to .56 s late. The test now reads `from`.

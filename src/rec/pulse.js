@@ -5,8 +5,8 @@ const PULSE = (() => {
   const MODES = ['off', 'real', 'delayed', 'fixed'], NAMES = ['off', 'in sync', 'delayed', 'fixed rate'], DELAY = { real: 250, delayed: 550 };
   const S = REC.stream({ name: 'InkPulse', type: 'Markers', rate: 0, format: 'float32',
     channels: [['mode', '1 real, 2 delayed, 3 fixed'], ['delay', 'ms after the R wave'], ['gain', 'brightness added at the peak'], ['lead', 'ms, frame start to screen, assumed'],
-      ['from', '0 the detected beat, else predicted by 1 nv, 2 ar, 3 rsa, 4 acc (Beats stream); NaN fixed rate']].map(([label, unit]) => ({ label, unit })),
-    desc: { note: 'one sample per pulse, stamped with its onset on screen; the ink brightness rises over rise_ms (raised cosine) to 1 + gain and falls back over fall_ms' } });
+      ['from', '0 the detected beat, else predicted by 1 nv, 2 ar, 3 rsa, 4 acc (Beats stream); NaN fixed rate'], ['late', 'ms after it was due (its beat found late), else 0']].map(([label, unit]) => ({ label, unit })),
+    desc: { note: 'one sample per pulse, stamped with its onset on screen; a pulse whose beat was found after it was due fires at once, at most late_ms (default 100) late; the ink brightness rises over rise_ms (raised cosine) to 1 + gain and falls back over fall_ms' } });
   let o = { mode: 'off' }, last = -Infinity, onset = -Infinity, rate = 0, fi = 1 / 60, prevT = 0;
   const delay = () => (o.delay_ms ?? DELAY[o.mode] ?? 0) / 1000;
   const target = (after, show) => o.mode === 'fixed' ? (last > -Infinity ? last + 60 / rate : show) : HEART.next(after - delay()) + delay();
@@ -21,11 +21,13 @@ const PULSE = (() => {
     if (o.mode !== 'off') {
       if (o.mode === 'fixed' && !rate) rate = o.bpm || (HEART.ibi() > 0 ? 60 / HEART.ibi() : 70);
       const tg = target(last + .3, show), g = o.gain ?? .5;
-      if (show >= tg - fi / 2) {   // a target already a frame past (a late prediction) is skipped
-        if (show - tg <= fi) {
-          const from = o.mode === 'fixed' ? NaN : HEART.from; onset = tg;
-          S.push([MODES.indexOf(o.mode), o.mode === 'fixed' ? NaN : delay() * 1000, g, lead * 1000, from], tg);
-          HEART.marks.push([tg, from, delay()]); if (HEART.marks.length > 30) HEART.marks.shift();
+      // The beat's ECG packet often arrives after R + 250 ms, so a prediction later than the beat gave way to a target already past:
+      // skipping it left 4% of beats without a glow (CLAUDE-LOG). Up to late_ms past, it fires at once; further past, it is skipped.
+      if (show >= tg - fi / 2) {
+        if (show - tg <= Math.max(fi, (o.late_ms ?? 100) / 1000)) {
+          const from = o.mode === 'fixed' ? NaN : HEART.from; onset = show - tg > fi ? show : tg;
+          S.push([MODES.indexOf(o.mode), o.mode === 'fixed' ? NaN : delay() * 1000, g, lead * 1000, from, (onset - tg) * 1000], onset);
+          HEART.marks.push([onset, from, tg - delay()]); if (HEART.marks.length > 60) HEART.marks.shift();
         }
         last = tg;
       }
