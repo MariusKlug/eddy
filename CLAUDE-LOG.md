@@ -2,6 +2,10 @@
 
 History, measurements and what was tried. Newest first, append-only. CLAUDE.md holds only the current state.
 
+## 15 Dec 2026: Rec HRV trends
+
+The HRV tab only showed the current window's diagnostics; RMSSD and LF/HF over time were recorded but never drawn. New Trends tab. Marius's watch reports a nightly HRV in ms (25), most likely RMSSD averaged over 5 min windows. His teaching recording's RMSSD (clean beats, windows every 5 s): 30 s window median 21 ms (5 to 95%: 9 to 37), 60 s 23 (11 to 33), 300 s 23 (17 to 30). `tw` stays 30 s by default; 300 s is the watch-like setting. No rating band: population norms (resting, supine, 5 min, ~19 to 75 ms) do not hold during play.
+
 ## 15 Dec 2026: Rec live plots end at now, spans selectable, axes labelled
 
 Breathing, HRV and muscle panel 4 scrolled smoothly because they ended at now; Prediction (x by beat index), muscle panels 1 to 3 and the EEG (both ending at their last sample) jumped by a packet each time. All time plots now end at now with a shared time axis and a range on the y axis. Detector N 2048 → 8192 and EMG N 2048 → 8192 to hold 60 s at 130 Hz: the offline replay of the real recording gives byte-identical output to the committed code, `test_heart.js` unchanged. Breathing got its own 120 s view ring because the breather's ring is its 30 s analysis window. Y labels for values ≥ 1e4 printed 2.0e4 at both ends of the PPG ambient row (it spans 20002 to 20402): numbers below 1e6 now print whole.

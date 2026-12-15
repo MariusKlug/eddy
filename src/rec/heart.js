@@ -297,7 +297,7 @@ const HEART = (() => {
     ['pre', 'from before R (ms)', 50, 5], ['post', 'to after R (ms, at most 450)', 100, 5],
     'Live view: time shown (s)',
     ['xd', 'Detector, before now (at most 60)', 8.5, .5], ['xp', 'Prediction', 30, 5], ['xb', 'Breathing (at most 120)', 30, 5],
-    ['xm', 'Muscles 1 to 3 (at most 60)', 3, 1], ['xe', 'Muscles 4 (at most 120)', 30, 5],
+    ['xh', 'Trends (at most 3600)', 600, 60], ['xm', 'Muscles 1 to 3 (at most 60)', 3, 1], ['xe', 'Muscles 4 (at most 120)', 30, 5],
   ]), P = pp.P, span = (k, hi) => Math.max(.5, Math.min(hi, P[k]));
   const now = () => performance.now() / 1000, mk = a => a.map(([label, unit]) => ({ label, unit })), see = 'settings: the params events of view heartv';
   const S = REC.stream({ name: 'Beats', type: 'Beats', rate: 0, format: 'float32',
@@ -313,7 +313,8 @@ const HEART = (() => {
   const SB = REC.stream({ name: 'Breathing', type: 'Respiration', rate: 10, format: 'float32', channels: mk([['level', 'SD of the last 30 s'], ['slope', 'SD'], ['rate', 'breaths per minute'], ['moving', '1 while the strap moves']]),
     desc: { note: 'strap accelerometer, 10 Hz means bandpassed .05 to .7 Hz, projected on the direction that moved most over the last 30 s; ' + see } });
   // view buffers for 120 s; bv: the breathing trace and moving flag (the breather keeps only its own 30 s)
-  const pr = predictor(P), acc = REC.ring(3, 32768), em = REC.ring(1, 1200), bv = REC.ring(2, 1200);
+  // tr: the HRV values once a second for the Trends tab (an hour): hr10, strap, rmssd, sdnn, lfhf
+  const pr = predictor(P), acc = REC.ring(3, 32768), em = REC.ring(1, 1200), bv = REC.ring(2, 1200), tr = REC.ring(5, 3600);
   const br = breather((l, s, r, m, t) => SB.push([l, s, r, m], t), P);
   // after a gap in the ECG (dropout, lost frame) the detector learns afresh and the interval across the gap is not a beat
   let det, mg;
@@ -331,6 +332,7 @@ const HEART = (() => {
     const B = pr.beats, t = now(); if (!B.length || B[B.length - 1].t < t - 3) return;
     hv = hrv(B, t, P);
     SH.push(['hr', 'hr10', 'strap', 'rmssd', 'sdnn', 'pnn50', 'score', 'sd1', 'sd2', 'lf', 'hf', 'lfhf'].map(k => k === 'strap' ? H.strap : hv[k] ?? NaN), t);
+    tr.push([hv.hr10, H.strap, hv.rmssd, hv.sdnn, hv.lfhf].map(v => v ?? NaN), t);
   }, 1000);
 
   // Live view for teaching: the detector's stages with the glow onsets, the prediction and its errors, breathing, HRV, chest muscles.
@@ -341,7 +343,7 @@ const HEART = (() => {
     const g = ws.map((w, i) => Array.isArray(gap) ? gap[i] : gap), k = (y1 - y0 - g.reduce((a, b) => a + b)) / ws.reduce((a, b) => a + b); let y = y0;
     return ws.map((w, i) => { y += g[i]; const a = y; y += w * k; return [a, y]; });
   };
-  H.show = REC.view('heartv', ['Detector', 'Prediction', 'Breathing', 'HRV', 'Muscles'], (cx, W, Hh, tab, t) => {
+  H.show = REC.view('heartv', ['Detector', 'Prediction', 'Breathing', 'HRV', 'Trends', 'Muscles'], (cx, W, Hh, tab, t) => {
     const label = (s, x, y, c) => { cx.fillStyle = c || COL.tx; cx.fillText(s, x, y); return x + cx.measureText(s).width; };
     const x0 = 10, x1 = W - 10, xa = x0 + LM, lb = pr.beats[pr.beats.length - 1], Y = f => 18 + f * (Hh - 36);
     const foot = lb && lb.ibi > 0 ? Math.round(60 / lb.ibi) : '–';
@@ -474,6 +476,20 @@ const HEART = (() => {
         cx.fillStyle = 'rgba(201,160,255,.15)'; cx.fillRect(p.X(P.lf1), p.Y0, p.X(Math.min(P.hf1, fx)) - p.X(P.lf1), p.Y1 - p.Y0);
         cx.strokeStyle = COL.ecg; cx.lineWidth = 1.5; cx.beginPath(); hv.f.forEach((v, i) => i ? cx.lineTo(p.X(v), p.Y(hv.psd[i])) : cx.moveTo(p.X(v), p.Y(hv.psd[i]))); cx.stroke(); cx.lineWidth = 1;
       } else { const [a, b] = boxes[3]; label(`spectrum: after ${P.fw / 2} s of clean beats`, a, b + 12, COL.dim); }
+    } else if (tab === 4) {
+      // the HRV values over time, each from its own moving window, scaled from 0 except heart rate
+      const SPAN = span('xh', 3600), T0 = t - SPAN, R = stack([1, 1.3, 1], 0, Hh - 34, [16, 30, 30]), xt = tax(SPAN, 0, R[0][0], R[2][1]);
+      const V = c => { const a = []; for (let q = Math.max(0, tr.n - tr.N); q < tr.n; q++) { const v = tr.v[c][q % tr.N]; if (tr.t[q % tr.N] >= T0 && v === v) a.push(v); } return a; };
+      const f = (v, d = 0) => v === undefined || isNaN(v) ? '–' : v.toFixed(d), last = c => tr.n ? tr.v[c][(tr.n - 1) % tr.N] : NaN;
+      const med = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : NaN, top = cs => Math.max(...cs.flatMap(V), 0) * 1.1 || 1;
+      const hr = [...V(0), ...V(1)], hl = Math.min(...hr, Infinity), hh = Math.max(...hr, -Infinity);
+      label(`heart rate (bpm), mean over ${P.hrw} s: ${f(last(0))} · strap's own (yellow): ${f(last(1))}`, x0, R[0][0] - 4);
+      if (hh > hl) { yax(REC.plot(cx, tr, 0, T0, t, xa, x1, ...R[0], COL.ecg, [hl - 2, hh + 2]), ...R[0]); REC.plot(cx, tr, 1, T0, t, xa, x1, ...R[0], AX[2], [hl - 2, hh + 2]); }
+      label(`RMSSD (ms, blue) over the last ${P.tw} s: ${f(last(2))}, median ${f(med(V(2)))} over this view · SDNN (green): ${f(last(3))}, median ${f(med(V(3)))}`, x0, R[1][0] - 4);
+      const rm = top([2, 3]); yax(REC.plot(cx, tr, 2, T0, t, xa, x1, ...R[1], COL.ecg, [0, rm]), ...R[1]); REC.plot(cx, tr, 3, T0, t, xa, x1, ...R[1], AX[1], [0, rm]);
+      label(`LF/HF over the last ${P.fw} s: ${f(last(4), 2)}, median ${f(med(V(4)), 2)} over this view · dashed: 1, LF and HF equal`, x0, R[2][0] - 4);
+      const ty = REC.plot(cx, tr, 4, T0, t, xa, x1, ...R[2], AX[2], [0, Math.max(top([4]), 1.5)]);
+      yax(ty, ...R[2]); cx.strokeStyle = COL.dim; cx.setLineDash([3, 3]); line(xa, ty(1), x1, ty(1)); cx.setLineDash([]);
     } else {
       // chest muscles step by step: the ECG, its fast part, rectified, averaged
       const j = mg.n - 1 - mg.DL, SPAN = span('xm', 60), T0 = t - SPAN, R = stack([1.3, 1, 1, 1.3], 0, Hh - 34, [16, 16, 16, 30]), xt = tax(SPAN, 0, R[0][0], R[2][1]);
