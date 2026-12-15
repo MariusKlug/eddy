@@ -382,7 +382,7 @@ function physSettings(p) { const L = PHYS; phys = p = Math.min(p, L.length - 1);
 let qPref = 'auto', autoTier = 0, fpsPref = 0, screenHz = 60, stepHz = 60, tier = 0, fpsCap = 60;
 try { const v = LS.getItem('eddy-q'); if (v !== null) qPref = v === 'auto' ? 'auto' : +v;
   autoTier = +(LS.getItem('eddy-q-auto') || 0); const f = LS.getItem('eddy-fps'); fpsPref = +(LS.getItem('eddy-rate') || 0); if (![0, 1, 2].includes(fpsPref)) fpsPref = 0; } catch (e) {}   // the frame rate: 0 = auto (Quality's last step halves it), 1 = full, 2 = half
-const BUILD = '2026-12-15 12:40 UTC 7667073';
+const BUILD = '2026-12-15 12:53 UTC 7667073';
 const VERSION = '0.6.48';   // major.minor.patch: patch counts dev pushes, minor means saves are affected (the update notice asks), major a big change; also the offline cache's name
 const VER_MINOR = VERSION.split('.').slice(0, 2).join('.'), verCmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1] || (x[2] || 0) - (y[2] || 0); };
 const DEVICE = { model: '', os: '', browser: '', gpu: '', cores: navigator.hardwareConcurrency || 0, mem: navigator.deviceMemory || 0 };
@@ -5634,7 +5634,8 @@ const HEART = (() => {
       for (const m of MODELS) for (const e of E[m]) if (e.length > 300) e.shift();
       if (E.use.length > 300) E.use.shift();
       h.use = P.force !== 'auto' ? (b.p[P.force] ? P.force : 'nv') : MODELS.reduce((u, m) => b.p[m] && h.score(m) < (u === 'nv' ? 1 : h.score(u)) ? m : u, 'nv');
-      b.use = h.use; B.push(b); if (B.length > 400) B.shift();
+      // keep at least the HRV windows (400 beats were only ~200 s at 117 bpm)
+      b.use = h.use; B.push(b); while (B.length > 400 && B[0].t < t - (Math.max(P.fw, P.tw) || 0) - 5) B.shift();
       const ms = (m, k) => b.p[m] ? (k ? b.p[m][1] - b.p[m][0] : b.p[m][0] - t) * 1000 : NaN;
       return [ibi * 1000, clean ? 0 : back ? 2 : 1, f ? f[0] : NaN, MODELS.indexOf(h.use), ...MODELS.flatMap(m => [ms(m, 0), ms(m, 1)])];
     };
